@@ -461,7 +461,7 @@ const refs = {};
 const GROUPS = [
   ['Actions', ['button', 'icon-button', 'button-group', 'fab']],
   ['Navigation and Shell', ['app', 'layout', 'page', 'top-app-bar', 'nav-bar', 'nav-rail', 'tabs', 'toolbar', 'search', 'desktop', 'menubar', 'doc-tabs', 'statusbar', 'commands', 'breadcrumbs', 'pagination', 'stepper']],
-  ['Containment and Data', ['card', 'pane', 'fit', 'list', 'table', 'stat', 'amount', 'meter', 'board', 'description-list', 'divider', 'avatar', 'picture', 'accordion', 'expand', 'empty-state', 'states', 'direct', 'filter', 'tree', 'chart', 'spark', 'ring', 'milestones', 'timeline', 'month']],
+  ['Containment and Data', ['card', 'pane', 'fit', 'list', 'table', 'cells', 'stat', 'amount', 'meter', 'board', 'description-list', 'divider', 'avatar', 'picture', 'accordion', 'expand', 'empty-state', 'states', 'direct', 'filter', 'tree', 'chart', 'spark', 'ring', 'milestones', 'timeline', 'month']],
   ['Content', ['prose', 'message', 'code', 'copy']],
   ['Websites', ['site']],
   ['Inputs', ['form', 'text-field', 'combobox', 'tag-input', 'number-field', 'code-field', 'upload', 'time-field', 'rating', 'date-picker', 'chip', 'switch', 'checkbox', 'radio', 'slider', 'swatches', 'image-color', 'color-field', 'password', 'inline-edit']],

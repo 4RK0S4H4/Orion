@@ -124,3 +124,8 @@ full speed and 4x slower, never held to a budget; `--why=<text>` says which elem
 `--only`, `--repeats`, `--report` and `SPEED_ROOT` as above. CI runs it in the `speed` job.
 
 When a component gains a new kind of interaction, teach `use()` in `suite.mjs` to exercise it.
+
+**`npm run test:table`** (`tests/working-table.mjs`, decision 0146): the working table in thirteen parts: moving, editing, refusals, undo, a block copied, pasted and
+filled, a block's contrast in every scheme and where its question stands, everything the plain table does with every opt-in on, 5,000 rows held by a count of nodes and
+layouts, a table that does not ask, the shared undo, the palette's sources, the view that fills the window, dense and fitting columns, and the table's one list of methods
+against the code. `--only=5,12` runs parts, `--shots=dir` keeps pictures.

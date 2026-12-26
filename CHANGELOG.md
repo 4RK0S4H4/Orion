@@ -8,6 +8,18 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 
 ## [Unreleased]
 
+### The working table (round 157, decision 0146)
+
+- **Work in a table cell by cell** (`data-cells`, the new cells pack): arrows move, typing edits, Enter and Tab save and go on, Escape puts back. A value the app refuses keeps its words and what was typed on the cell.
+- **Paste a block from a spreadsheet**, with a question first when something will not fit or is refused. **Fill down** by key, button or handle. One step each to undo.
+- **One undo for the whole app: `S4.undo`.** Tables, boards, reordered lists and every snackbar with Undo write to it; mod+Z, mod+Shift+Z and Ctrl+Y work. It never takes a text field's own undo.
+- **`data-dense`**: rows 28 high for a mouse; touch keeps its size. **`data-fit-columns`**: columns fit a narrow window without splitting a word, and "2 Columns Hidden" says when some are out of sight.
+- **`data-fill-view`**: a view that fills the window, with parts that scroll by themselves. Apps no longer write `:has()` rules for it.
+- **The palette finds the app's own things** (`S4.palette.source`), also when the answer comes later, without flicker or stale results.
+- **Every table method, option and event in one list**, held against the code by `check:api`.
+- **Fixed:** opening a question on a short page moved the page 5px. A total wider than its column was cut. A data table with a select column had two Tab stops in its body. A copied row left out the columns folded to fit, in silence. An app's `mod+z` command ran while someone typed in a field.
+- `options.parse` works in the plain editable table too.
+
 ### The page checker sees more (round 152, decision 0144)
 
 - **Words over a picture are measured on the picture's pixels.** Dark words on a dark photo passed, and white words on it failed.

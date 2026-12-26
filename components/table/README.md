@@ -116,18 +116,8 @@ t.sort('date', 'descending');         // drawn once, together with setRows, at t
 current task. `t.view`, `t.current` and `t.selection()` are right straight after a call. To read the drawn rows from the page itself
 in the same task, call `t.now()` first.
 
-Script: `now()` (draw what waits), `setRows(rows)`, `filter(fn)`, `search(text, fields)`, `sort(field, 'ascending'|'descending'|null)`,
-`group(field|null)`, `expand(id, open)`, `update(id, patch)`, `remove(ids)` (returns the removed rows, for Undo),
-`selection()` (the selected ids: the shown ones in the table's order, then any the filter hides), `select(ids, { add })`
-(`select('all')` is every row the filter shows), `selectedRows()`, `clear()`, `.rows`, `.view` (indices of the rows shown),
-`.selected` (the Set of selected ids). Columns: `S4.tableColumns(table)`:
-`width(field, px)`, `fit(field)`, `hide(field, on)`, `move(field, index)`, `pin(field, 'start'|'end'|'')`.
-Events on the table: `s4-change` with `type` `view` (`count`, `total`), `sort`, `select` (`rows`, `ids`, `count`,
-`hidden` (selected but filtered out), `added`, `removed`, `why`: `click`, `toggle`, `range`, `all`, `clear`, `escape` or
-`api`), `edit`
-(`field`, `value`, `previous`, `undo`), `update`, `resize`, `columns`; `s4-select { row, data }` when a row opens;
-`s4-toggle { id, open }` for details; `s4-row-action`. The [filter](../filter/) component drives `filter`, `search` and
-`sort` and writes them into the address.
+Every method, option and event is in [one list](#every-method-option-and-event) below. The [filter](../filter/) component drives
+`filter`, `search` and `sort` and writes them into the address.
 
 **Rows on screen only.** The body holds the rows in view plus a few either side, between two spacer rows whose height
 is the rest of the table, so the scrollbar is the real length from the start and never jumps. Each frame reads the
@@ -177,6 +167,81 @@ says so (`12 Selected, 3 Not Shown`, said once in the live region); Select All a
 Every change is said in a polite live region ("12 selected"). The table is `role="grid"` with
 `aria-multiselectable="true"` and every drawn row carries `aria-selected`. Text in cells is still selectable with a plain
 drag; a Shift+click never selects text. A table without a select column has no selection: a click opens the row.
+
+### Worked in cell by cell, dense, and columns that fit (opt-in, decision 0146; the [cells](../cells/) pack)
+
+The same table with one attribute each, on the `<table>`. Without them nothing changes, and with them everything else on this page
+still works. They need `orion.cells.min.css` and `.js` (the full bundle has them).
+
+| Attribute | What |
+|---|---|
+| `data-cells` | move from cell to cell, type to edit, refusals that stay on the cell, copy, paste and fill a block, one undo: the [cells README](../cells/) |
+| `data-dense` | rows 28 high, the header 32, 8 to each side of a cell, for a mouse. Every control still takes 24 pixels. On a touch screen the rows stay 52 |
+| `data-fit-columns` | columns of words are squeezed as far as their longest word, so the text goes on to a second line and no word is split; numbers, dates and drawn cells keep their width. What still does not fit folds by `data-priority`; then the table scrolls with the `data-primary` column held in place. While a column is out of sight "2 Columns Hidden" stands under the table and opens its Columns menu (the app's own, or one made for it) |
+
+A copied row has the columns folded to fit too, in every table; a copied block or range says how many hidden columns it leaves out.
+
+### Every method, option and event
+
+`npm run check:api` holds this list against the code, both ways. `t` is what `S4.table(el, options)` returns.
+
+| Method | What |
+|---|---|
+| `setRows(rows)` | the rows, and the table is drawn at the end of the task |
+| `now()` | draws what waits, for code that reads the page in the same task |
+| `filter(fn)`, `search(text, fields)` | which rows show; `null` or `''` shows all |
+| `sort(field, direction)`, `group(field)` | `'ascending'`, `'descending'` or `null`; `null` ungroups |
+| `expand(id, open)` | a row's details; without `open` it flips |
+| `update(id, patch)` | changes a row in the data and on screen |
+| `remove(ids)`, `restore(rows)` | takes rows out and returns them; `restore` puts those back where they were, for Undo |
+| `redraw()` | draws again when the app changed what `cell` or `detail` would write |
+| `reveal(n)` | scrolls the nth line shown into view (from 0; a group's line counts) |
+| `selection()`, `selectedRows()` | the picked ids (the shown ones in the table's order, then any the filter hides), or their rows |
+| `select(ids, { add })`, `clear()` | picks rows (`'all'` is every row the filter shows), or none |
+| `plain(row, whole)` | a row as its cells read, one text a column shown (`null` for a column with no value); `whole` adds the folded ones |
+| `fill()` | with `data-cells`: the block's first row down over the rest, or one cell from the cell above |
+| `copy(rows)` | with `data-cells`: the block, or the picked rows with `true`; a promise of whether it worked |
+| `paste(text)` | with `data-cells`: a block of text at the current cell, asking first when something will not fit or is refused |
+| `set(changes, label)` | with `data-cells`: the app's own change to many cells, `[{ id, field, value }]`, as one step of `S4.undo` |
+| `refuse(change, words)` | with `data-cells`: a value already taken comes back, with what was typed and why (a server said no) |
+| `block(from, to)` | with `data-cells`: picks a block, each end `{ id, field }`; with nothing it lets go |
+| `cellNow()` | with `data-cells`: the current cell, `{ id, field, row, value }`, or `null` |
+
+| Property | What |
+|---|---|
+| `.rows`, `.view` | the data, and the indices of the rows shown |
+| `.selected`, `.current` | the Set of picked ids, and the number of the line that has the keyboard |
+| `.refused` | with `data-cells`: the cells still refused, `[{ id, field, text, why }]` |
+
+| Option | What |
+|---|---|
+| `id:` | the property that names a row (`id`) |
+| `noun:`, `nouns:` | what a row is called (`row`, `rows`) |
+| `cell:` | `{ field: (value, row) => html }`: a column drawn by the app |
+| `detail:` | `(row) => html`: what a row's details show |
+| `row:` | `(tr, row)`: called for every row drawn, to mark it |
+| `group:` | the field to group by from the start |
+| `rowMenu:` | the row menu's element (or `data-row-menu`) |
+| `parse:` | `{ field: (text, row) => value }`: what was typed as a value, or `{ refuse: 'Needs a time, like 07:42' }` |
+| `text:` | `{ field: (value, row) => text }`, with `data-cells`: the text an edit starts from |
+
+| Event | Detail |
+|---|---|
+| `s4-change` `view` | `count`, `total`: other rows show |
+| `s4-change` `sort` | `field` (a static table: `column`), `label`, `direction`: a header was pressed |
+| `s4-change` `select` | `rows`, `ids`, `count`, `hidden` (picked but filtered out), `added`, `removed`, `why`: `click`, `toggle`, `range`, `all`, `clear`, `escape` or `api` |
+| `s4-change` `edit` | `id`, `field`, `value`, `previous`, `row`, `undo` (`true` when it is taken back); with `data-cells` also `why` and `changes`, one for each cell |
+| `s4-change` `update` | `id`, `row`, `patch`: `update()` was called |
+| `s4-change` `resize` | `field`, `width` |
+| `s4-change` `columns` | `columns`: shown, hidden, moved or pinned |
+| `s4-select` | `row`, `data`: a row opens |
+| `s4-toggle` | `id`, `open`, `row`: a row's details |
+| `s4-row-action` | `action`, `row`, `id`: chosen in the row menu |
+
+| Column (`S4.tableColumns(table)`) | What |
+|---|---|
+| `width(field, px)`, `fit(field)` | a column's width, or as wide as its widest cell |
+| `hide(field, on)`, `move(field, index)`, `pin(field, side)` | `side` is `'start'`, `'end'` or `''` |
 
 ### Tables that copy (opt-in, decision 0099; the [copy](../copy/) pack)
 

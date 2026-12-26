@@ -395,6 +395,28 @@
      "dispatchEvent\\(new (?:Event|InputEvent|CustomEvent)\\([\"'](?:input|change)"
     ]
    }
+  },
+  {
+   "id": "3.0.0-undo-in-fields",
+   "decision": "0146",
+   "title": "mod+Z in a text field is the field's own",
+   "what": "An app's mod+z, mod+y or mod+shift+z command no longer runs while someone types in a text field: the browser takes the typing back. Put data-undo=\"app\" on a field whose undo is the app's (an editor), or on something around it. One history for the whole app is S4.undo.",
+   "find": {
+    "text": [
+     "mod\\+(?:shift\\+)?z|mod\\+y"
+    ]
+   }
+  },
+  {
+   "id": "3.0.0-fill-view",
+   "decision": "0146",
+   "title": "A view that fills the window",
+   "what": "Replace :has() rules on .s4-app-body or .s4-content that stop the page's scrolling for one view with data-fill-view on that view and on the part of it that scrolls.",
+   "find": {
+    "text": [
+     "\\.s4-(?:app-body|content):has\\("
+    ]
+   }
   }
  ],
  "fixed": [],

@@ -21,6 +21,7 @@
                       data-selectable) that Orion's selection model does not drive (no data-s4-multiselect, which only the
                       model writes): Shift+click, Shift with the arrows, Ctrl+A and Escape do nothing there (decision 0078).
                       A combobox's popup listbox is not one: focus stays in its field, typing and Enter pick
+       unreached      a view that fills the window with more in it than fits, and no part that scrolls (decision 0146)
      edgeAudit()      glass whose edge is not one even line (decision 0088): floating glass with a rim, a glow, a shade or a
                       line on only some sides; a docked bar with more than its one line on the content-facing edge
        icons          an icon at 24px or under that draws a piece of its one shape in the half tone (decision 0128), and a badge whose
@@ -43,7 +44,12 @@ export async function knownClasses() {
 }
 
 export function silentAudit() {
-  const out = { unknown: [], broken: [], clipped: [], container: [], loud: [], nav: [], overfull: [], reach: [], select: [], copy: [], sharp: [], shape: [], chip: [], rows: [], icons: [] };
+  const out = { unknown: [], broken: [], clipped: [], container: [], loud: [], nav: [], overfull: [], reach: [], select: [], copy: [], sharp: [], shape: [], chip: [], rows: [], icons: [], unreached: [] };
+  /* a view that fills the window (data-fill-view, decision 0146) does not scroll as a page: what is taller than it cannot be reached */
+  document.querySelectorAll('.s4-content > [data-fill-view]').forEach((v) => {
+    const body = v.closest('.s4-app-body'); if (!body || !v.getClientRects().length || getComputedStyle(body).overflowY !== 'hidden') return;
+    const past = v.scrollHeight - v.clientHeight; if (past > 1) out.unreached.push(`${past}px of ${v.getAttribute('aria-label') ? `"${v.getAttribute('aria-label')}"` : 'the view'} are below the window and nothing scrolls to them`);
+  });
   const TRUNCATES = '.s4-timeline-label, .s4-app-bar-title, .s4-app-bar-collapsed-title, .s4-titlebar-title, .s4-date-picker-value';   /* the five places of decision 0058 (a doc tab's label, the sixth, 0062, ends in an ellipsis on one line and is never split) */
   const known = new Set(window.__s4known || []);
   const skip = (e) => !!e.closest('[data-s4-skip], iframe, template, pre, code, .s4-code, svg, [hidden], [inert], [aria-hidden="true"], .s4-visually-hidden');

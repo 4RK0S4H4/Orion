@@ -29,6 +29,7 @@ context beside it). Works inside an [app shell](../app/); window classes are con
 
 | Part / attribute | Values | Default |
 |---|---|---|
+| `data-fill-view` on a `.s4-view` and on parts in it | **the view fills the window** (decision 0146): the page does not scroll; each part with the attribute takes what is left and scrolls by itself (a table's wrap, a list; a `.s4-split`'s panes scroll each on their own), the others keep their height. Under 600 wide or 480 high the page scrolls as ever. Give the long part the attribute too, or its end cannot be reached (the page checker fails it) | off |
 | `data-width` on `.s4-content` or `.s4-view` | `reading` (720: articles, forms, settings, sign-in), `wide` (1600: tables, boards, editors), `full` (no cap, content only) | 1200 |
 | `.s4-split` | grid of two `.s4-split-pane`s, 24 apart | — |
 | `data-layout` | `list-detail`, `supporting` | `list-detail` |

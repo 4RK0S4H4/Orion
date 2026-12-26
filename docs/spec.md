@@ -718,6 +718,9 @@ Do, then offer Undo, instead of "Are you sure?".
   detail is open (the title cross-fades). `data-sticky="fill"` makes a sticky pane as tall as the window under the bars, with
   its last part (a composer) at the bottom; a plain `data-sticky` pane is as tall as what it holds. A third pane
   (`data-join="extra-large"`) joins from 1600 only. [0133, issue 56]
+- **A view that fills the window** [0146]: `data-fill-view` on the `.s4-view` and on each part in it that takes the rest and scrolls (a table's wrap, a list, a
+  `.s4-split`, whose panes scroll each on their own). The page does not scroll. Under 600 wide or 480 high it scrolls as ever. Never `:has()` rules on the shell for it. More in it
+  than fits with no part that scrolls fails the page checker.
 
 ### Containment and data (card, pane, list, table, stat, meter, board, description-list, divider, avatar, accordion, expand, empty-state, states, direct, filter, tree, chart, spark, ring, milestones, timeline, month)
 - A card's parts stack. A row inside a card (a title beside a meter) is a `.s4-row` in its `.s4-card-body`, the part that
@@ -916,7 +919,7 @@ Do, then offer Undo, instead of "Are you sure?".
   rolls, Clear and Escape end selecting, and `S4.util.release` runs before it hides what holds focus (0076, 0085). The
   page checker and suite fail a selection bar docked in a top bar (`tests/fixtures/bad-selection-docked.html`).
 
-### Data at scale [0061, 0065, 0067, 0083]
+### Data at scale [0061, 0065, 0067, 0083, 0146]
 - More than about 50 rows, or rows from data: `S4.table(el, opts).setRows(rows)` (virtual rows, a real `<table>`, the
   identifying column `data-pin`ned; `data-resizable`, `data-key`, `data-column-menu` for daily tools; `data-edit` only for
   short values, with Undo).
@@ -929,15 +932,35 @@ Do, then offer Undo, instead of "Are you sure?".
 - A table that hides columns to one side fades that side into its surface inside the pinned columns (`.s4-table-cue`,
   never a shadow). A focused row's ring is drawn by its cells, visible on all four sides over pinned cells.
 
+- **Work in it all day** [0146]: `data-cells` on the table (the cells pack) makes one cell current: typing, Enter or F2 edits, Enter and
+  Tab save and go on, Escape puts back. `options.parse` turns text into a value or refuses it with words that stay on the cell with what was typed.
+  A click picks a cell, not the row. Without the attribute nothing changes.
+- A block of cells wears the strong neutral of a picked row, 1.8:1 or more from the row in every scheme, words 7:1 (4.5:1 on a picked row). [0124, 0146]
+- A paste that will not all fit, or has values that are refused, asks before it writes; the question stands beside the block, never over it. Paste
+  and fill are one undo step each, and fill has a key and a button as well as the handle (8 to look at, 24 to take). [0146]
+- `data-dense`: rows 28 high for a mouse only; every control still takes 24. It is not a density dial. [0146]
+- `data-fit-columns`: text columns squeeze to their longest word, then fold by priority, then the table scrolls with the `data-primary` column in place.
+  **A column out of sight always says so** ("2 Columns Hidden", which opens the Columns menu); a copied row has its folded columns, and a copied block or range says how many hidden ones
+  it leaves out. [0146]
+- Every table method, option and event is in one list (`components/table/README.md`) that `check:api` holds against the code both ways. [0146]
+
+### One history [0146]
+- `S4.undo` is the one history: the app (`S4.undo.add({ label, undo, redo, el })`), tables, boards, reordering and every snackbar with Undo write to it. Off until a page
+  asks (`<html data-undo>`, a table with `data-cells`, the first `add`).
+- mod+Z, mod+Shift+Z and Ctrl+Y never act while someone types in a text field, also when they are an app's command, unless the field says
+  `data-undo="app"`. A step made in a dialog is taken back only while that dialog is in front. What was undone is said.
+
 ### Filters [0061, 0070]
 - Narrowing a collection is `.s4-filter`: views and filters as chips, a tool panel with counts, state in the address
   query, never an Apply button. No pressed chip at rest.
 
-### Commands and the palette [0051, 0062, 0067, 0087]
+### Commands and the palette [0051, 0062, 0067, 0087, 0146]
 - A desktop app writes every action once in `S4.commands`: menus, the menu bar, shortcuts, `data-cmd` buttons, the palette
   and a shell's native menu all read it.
 - `S4.palette` opens with mod+K. The cursor goes into its search field only for the person's own act: the shortcut, or
   their own trusted click on a search button (§12).
+- The app's own things come from `S4.palette.source({ id, group, find })`: commands show at once and results under them when they come; only what still matches
+  stays meanwhile, a late answer to older words is dropped, the picked row stays picked, and a failure says so with Try Again. [0146]
 - A control's shortcut hint (`.s4-kbd` in a button, chip, FAB, menu item, `data-cmd` or `data-shortcut` element) is not
   shown where the pointer is a finger and nothing hovers (`(hover: none) and (pointer: coarse)`); keys written in running
   text (`.s4-keys`) still show. [0135]
@@ -1130,10 +1153,11 @@ purpose. Everything below lives in `base.css` (core, site and tokens bundles) un
 - **Lean app pages** link `orion.core.min.css/js` plus only the packs they use, core first: `data` (table, filter,
   month, timeline, amount), `commands` (commands, desktop, palette), `desktop` (menubar, statusbar, doc-tabs, tree; needs
   `commands`), `direct` (direct, board), `inputs` (date-picker, combobox, tag-input, upload, color-field, number-field,
-  code-field, time-field, rating, password, inline-edit, jump-pill, media-overlay, fast-index, picture), `sitekit` (site), `copy`
+  code-field, time-field, rating, password, inline-edit, jump-pill, media-overlay, fast-index, picture), `cells` (cell by cell work, dense rows and columns that fit;
+  needs `data`; 0146), `sitekit` (site), `copy`
   (copy boxes, a field's Copy, Copy All, batches, generated text, tables that copy; 0099), `fit` (`data-wide-only`, `data-adapt`;
   0109), `imagecolor` (`S4.theme.fromImage`, `.s4-image-color`; 0108), `charts` (every chart;
-  0118, 0140), `spark` (`.s4-spark`; 0140), `code` (`.s4-code`; 0140), `extras` (ring, milestones, slider, accordion, toolbar, reward: the parts few apps use, out of core; 0122). A pack never relies on another except through core, apart from `desktop` (needs `commands`); a stylesheet two packs need is shipped in both (`PACK_SHARED`: the selection bar, in `data` and `direct`; 0140). `node scripts/packs.mjs page.html` lists them; the page checker and `npm run check` fail too few or too many. [0069]
+  0118, 0140), `spark` (`.s4-spark`; 0140), `code` (`.s4-code`; 0140), `extras` (ring, milestones, slider, accordion, toolbar, reward: the parts few apps use, out of core; 0122). A pack never relies on another except through core, apart from `desktop` (needs `commands`) and `cells` (needs `data`); a stylesheet two packs need is shipped in both (`PACK_SHARED`: the selection bar, in `data` and `direct`; 0140). `node scripts/packs.mjs page.html` lists them; the page checker and `npm run check` fail too few or too many. [0069]
 - `node scripts/packs.mjs page.html` reads the page's own local scripts with it (classes and calls the app's script writes)
   and, on a `body.s4-site` page, names the site bundle. An app made from the skill records its version with
   `upgrade.mjs --init` (which lists `inter-app.woff2` among the vendored files). [round 125]
@@ -1333,6 +1357,8 @@ reference holds each rule [0117].
   skip link and F6, the clipboard refusing.
 - The page checker looks closely at 390 and 1280, and at 320, 768, 1024, 1440 and 1920 for words, figures and sideways scroll; words over a
   picture are measured on its pixels (`bad-picture-words.html`, `ok-picture-words.html`, `bad-wide-figure.html`). [0144]
+- `test:table` (`tests/working-table.mjs`): cells, refusals, undo, paste, fill, the opt-ins with everything the table already did, 5,000 rows by a count of nodes and layouts, the palette's
+  sources, the filling view, dense and fitting columns. [0146]
 - `test:reach`: `rtl`, `print`, `zoom`, `reflow`, `reflowz`, `longtext`, `long320`, `dirflip`, `forced`, `motion`, `keys`,
   `contrast` (`prefers-contrast: more`).
 - `test:pages` (the page checker over templates, the Showcase, the hub, the gallery and the two examples, brand trial and installed web app), `test:layout`, `test:checker`

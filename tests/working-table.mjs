@@ -12,8 +12,9 @@
    9. S4.undo on its own: the app's steps, snackbars with Undo, moved rows and edits in place, promises, a field's own undo left alone,
       dialogs, the app's own mod+Z.
   10. S4.palette.source: results that come late, in any order, never flicker, never show what no longer matches, never move the pick;
-  11. a view that fills the window (data-fill): the page does not scroll, its parts do; on a phone and in a low window it does;
+  11. a view that fills the window (data-fill-view): the page does not scroll, its parts do; on a phone and in a low window it does;
   12. dense rows for a mouse, tall ones for a finger; columns that fit a narrow window with every word whole and the naming column in view.
+  13. the README's list of methods, options and events is what the code has.
    Usage: node tests/working-table.mjs [--only=<numbers>] [--shots=dir] */
 import { readFileSync, existsSync, statSync, mkdirSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -370,17 +371,17 @@ if (want(10)) {
 const APP = (view) => `<!doctype html><html lang="en"><head><title>t</title><meta name="viewport" content="width=device-width"><link rel="stylesheet" href="/components/orion.min.css"></head><body><div class="s4-app"><nav class="s4-nav-rail" aria-label="Main"><a class="s4-nav-item" href="#log"><span class="s4-nav-label">Log</span></a><a class="s4-nav-item" href="#notes"><span class="s4-nav-label">Notes</span></a></nav><div class="s4-app-body"><header class="s4-top-app-bar"><div class="s4-app-bar-title-group"><h1 class="s4-app-bar-title">Log</h1></div></header><main class="s4-content" data-width="full">${view}<section class="s4-view" data-view="notes" data-title="Notes" aria-label="Notes" hidden><div style="block-size: 3000px">Long</div></section></main></div></div><script src="/components/assets/icons-app.js"></script><script src="/components/orion.min.js"></script></body></html>`;
 if (want(11)) {
   console.log('11. a view that fills the window');
-  const TABLE = '<div class="s4-table-wrap" data-sticky ATTR><table class="s4-table" id="t"><thead><tr><th scope="col" data-field="a" data-primary>Lot</th><th scope="col" data-field="b" class="num">Grams</th></tr></thead></table></div>', VIEW = (inner) => `<section class="s4-view" data-view="log" data-title="Log" aria-label="Log" data-fill><div class="s4-row" id="tools"><button class="s4-button" type="button">Add</button></div>${inner}</section>`;
+  const TABLE = '<div class="s4-table-wrap" data-sticky ATTR><table class="s4-table" id="t"><thead><tr><th scope="col" data-field="a" data-primary>Lot</th><th scope="col" data-field="b" class="num">Grams</th></tr></thead></table></div>', VIEW = (inner) => `<section class="s4-view" data-view="log" data-title="Log" aria-label="Log" data-fill-view><div class="s4-row" id="tools"><button class="s4-button" type="button">Add</button></div>${inner}</section>`;
   const page = async (html, ctx, win) => { const p = await open({ url: ORIGIN + '/blank', ctx }); filled = win ? APP(html).replace('class="s4-app"', 'class="s4-app" data-window') : APP(html); await p.goto(ORIGIN + '/fill'); await Q.ready(p); await p.evaluate(() => { const t = document.getElementById('t'); if (t) S4.table(t, {}).setRows(Array.from({ length: 400 }, (x, i) => ({ id: i, a: 'Lot ' + i, b: i }))); }); await Q.quiet(p); return p; };
   const look = (p) => p.evaluate(() => { const R = (e) => e && e.getBoundingClientRect(), w = R(document.querySelector('.s4-table-wrap')), s = [...document.querySelectorAll('.s4-app-body, html')].map((e) => e.scrollHeight - e.clientHeight); return { page: Math.max(...s), under: [...document.querySelector('[data-view=log]').children].map((e) => e.className + ' ' + Math.round(R(e).height)), bottom: innerHeight - w.bottom, high: w.height, inner: document.querySelector('.s4-table-wrap').scrollHeight - document.querySelector('.s4-table-wrap').clientHeight }; });
   for (const win of [false, true]) {
-    let p = await page(VIEW(TABLE.replace('ATTR', 'data-fill')), {}, win), r = await look(p); const what = win ? 'in a desktop window' : 'in an app';
+    let p = await page(VIEW(TABLE.replace('ATTR', 'data-fill-view')), {}, win), r = await look(p); const what = win ? 'in a desktop window' : 'in an app';
     expect(r.page <= 0 && r.bottom >= 0 && r.bottom <= 64 && r.high > 500 && r.inner > 1000, `${what} the table takes the rest and scrolls, the page does not`, r);
     await p.setViewportSize({ width: 700, height: 900 }); await Q.quiet(p); r = await look(p); expect(r.page <= 0 && r.bottom >= 0 && r.high > 500, `${what}, 700 wide too`, r);
     await p.evaluate(() => S4.app.go(document.querySelector('.s4-app'), 'notes')); await Q.quiet(p); expect(await p.evaluate(() => Math.max(...[...document.querySelectorAll('.s4-app-body, html')].map((e) => e.scrollHeight - e.clientHeight))) > 1000, `${what}, another view scrolls as ever`);
     await p.evaluate(() => S4.app.go(document.querySelector('.s4-app'), 'log')); await p.setViewportSize({ width: 1280, height: 400 }); await Q.quiet(p); r = await look(p); expect(r.page > 0 && r.high > 250, `${what}, a window 400 tall: the page scrolls`, r); await p.context().close();
-    p = await page(VIEW(TABLE.replace('ATTR', 'data-fill')), { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }, win); r = await look(p); await p.evaluate(() => document.querySelectorAll('[data-fill]').forEach((e) => e.removeAttribute('data-fill'))); await Q.quiet(p); const u = await look(p); r.inner = u.inner = 0; same(r, u, `${what}, on a phone it lays out as if it had not asked`); await p.context().close();
-    p = await page(VIEW(`<div class="s4-split" data-fill><div class="s4-split-pane" id="l"><div style="block-size: 2000px">List</div></div><div class="s4-split-pane" id="r">${TABLE.replace('ATTR', '')}<div style="block-size: 1500px">Detail</div></div></div>`), {}, win); const q = await p.evaluate(() => ['l', 'r'].map((i) => { const e = document.getElementById(i); return [e.scrollHeight - e.clientHeight > 900, innerHeight - e.getBoundingClientRect().bottom >= 0]; }).concat([Math.max(...[...document.querySelectorAll('.s4-app-body, html')].map((e) => e.scrollHeight - e.clientHeight)) <= 0])); same(q, [[true, true], [true, true], true], `${what}, a split’s two panes scroll each on their own`); await p.context().close();
+    p = await page(VIEW(TABLE.replace('ATTR', 'data-fill-view')), { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }, win); r = await look(p); await p.evaluate(() => document.querySelectorAll('[data-fill-view]').forEach((e) => e.removeAttribute('data-fill-view'))); await Q.quiet(p); const u = await look(p); r.inner = u.inner = 0; same(r, u, `${what}, on a phone it lays out as if it had not asked`); await p.context().close();
+    p = await page(VIEW(`<div class="s4-split" data-fill-view><div class="s4-split-pane" id="l"><div style="block-size: 2000px">List</div></div><div class="s4-split-pane" id="r">${TABLE.replace('ATTR', '')}<div style="block-size: 1500px">Detail</div></div></div>`), {}, win); const q = await p.evaluate(() => ['l', 'r'].map((i) => { const e = document.getElementById(i); return [e.scrollHeight - e.clientHeight > 900, innerHeight - e.getBoundingClientRect().bottom >= 0]; }).concat([Math.max(...[...document.querySelectorAll('.s4-app-body, html')].map((e) => e.scrollHeight - e.clientHeight)) <= 0])); same(q, [[true, true], [true, true], true], `${what}, a split’s two panes scroll each on their own`); await p.context().close();
   }
 }
 
@@ -419,6 +420,14 @@ if (want(12)) {
     await p.setViewportSize({ width: 1500, height: 800 }); await Q.quiet(p); same(await words(), null, '  with room for all it is gone'); await p.context().close();
   }
   p = await page('data-fit-columns', 640); await p.setViewportSize({ width: 1600, height: 800 }); await p.waitForFunction(() => t.c.visible().length === 7).catch(() => {}); await Q.quiet(p); r = await look(p); same([r.shown.split(',').length, r.pin, r.is.note === plain.note], [7, '', true], 'with room again every column is back at its own width, and nothing is pinned'); await p.context().close();
+}
+
+if (want(13)) {
+  console.log('13. the table’s one list of methods, options and events');
+  const { tableProblems, tableDocs, treeReader } = await import('../scripts/api.mjs'), r = treeReader(), README = r.read('components/table/README.md');
+  const bent = (from, to) => { expect(README.includes(from), `(the list has ${from})`); return tableProblems({ ...r, read: (p) => (p === 'components/table/README.md' ? README.replace(from, to) : r.read(p)) }); };
+  expect(tableDocs(README).length > 40, 'the list is read', tableDocs(README).length); same(tableProblems(r), [], 'and says what the code has, all of it');
+  expect(bent('`redraw()`', '`redrawn()`').length === 2, 'a method under another name is found both ways'); expect(bent('| `parse:` |', '| parse |').length === 1, 'so is an option that is left out'); expect(bent('`s4-change` `resize`', '`s4-change` `sized`').length === 2, 'and an event');
 }
 
 if (errs.length) { expect(false, 'no errors on the pages', errs.slice(0, 4)); }

@@ -32,7 +32,10 @@ not checked).
   of what a script fills: its first rows in the markup, a `min-block-size` while it is `:empty`, a skeleton of the same size, `width` and `height`
   on images. What a script hides at once is written `hidden`. On a page with a board write `data-rail="collapsed"` on `<html>`, or `data-expand="off"` on the rail;
 - a line of the app's own script that makes the browser lay the page out more than 12 times when the page's content is put in: it reads a size
-  right after something was written, once for each copy. The message names the line. Read every size first, then write (`S4.util.measure`).
+  right after something was written, once for each copy. The message names the line. Read every size first, then write (`S4.util.measure`);
+- a view that fills the window (`data-fill-view`, decision 0146) with more in it than fits and no part of it that scrolls: give the long part
+  `data-fill-view` too;
+- a picked block of cells (`data-cells`, 0146) under 1.8:1 from its row or with words under 7:1: the checker picks a block in each such table itself.
 
 It warns when the page's words wait for its scripts, when the first words take over a second, and on an app rule that uses one of Orion's
 internal `--_` names (they are short in the `.min.css` files, so the rule does nothing there; a `--_` name the app both sets and reads is fine). The line under each page

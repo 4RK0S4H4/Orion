@@ -7,7 +7,7 @@ Every component has a live reference page at https://4rk0s4h4.github.io/Orion/co
 
 - **Actions:** [button](#button), [icon-button](#icon-button), [button-group](#button-group), [fab](#fab)
 - **Navigation and Shell:** [app](#app), [layout](#layout), [page](#page), [top-app-bar](#top-app-bar), [nav-bar](#nav-bar), [nav-rail](#nav-rail), [tabs](#tabs), [toolbar](#toolbar), [search](#search), [desktop](#desktop), [menubar](#menubar), [doc-tabs](#doc-tabs), [statusbar](#statusbar), [commands](#commands), [breadcrumbs](#breadcrumbs), [pagination](#pagination), [stepper](#stepper)
-- **Containment and Data:** [card](#card), [pane](#pane), [fit](#fit), [list](#list), [table](#table), [stat](#stat), [amount](#amount), [meter](#meter), [board](#board), [description-list](#description-list), [divider](#divider), [avatar](#avatar), [picture](#picture), [accordion](#accordion), [expand](#expand), [empty-state](#empty-state), [states](#states), [direct](#direct), [filter](#filter), [tree](#tree), [chart](#chart), [spark](#spark), [ring](#ring), [milestones](#milestones), [timeline](#timeline), [month](#month)
+- **Containment and Data:** [card](#card), [pane](#pane), [fit](#fit), [list](#list), [table](#table), [cells](#cells), [stat](#stat), [amount](#amount), [meter](#meter), [board](#board), [description-list](#description-list), [divider](#divider), [avatar](#avatar), [picture](#picture), [accordion](#accordion), [expand](#expand), [empty-state](#empty-state), [states](#states), [direct](#direct), [filter](#filter), [tree](#tree), [chart](#chart), [spark](#spark), [ring](#ring), [milestones](#milestones), [timeline](#timeline), [month](#month)
 - **Content:** [prose](#prose), [message](#message), [code](#code), [copy](#copy)
 - **Websites:** [site](#site)
 - **Inputs:** [form](#form), [text-field](#text-field), [combobox](#combobox), [tag-input](#tag-input), [number-field](#number-field), [code-field](#code-field), [upload](#upload), [time-field](#time-field), [rating](#rating), [date-picker](#date-picker), [chip](#chip), [switch](#switch), [checkbox](#checkbox), [radio](#radio), [slider](#slider), [swatches](#swatches), [image-color](#image-color), [color-field](#color-field), [password](#password), [inline-edit](#inline-edit)
@@ -378,6 +378,7 @@ context beside it). Works inside an [app shell](#app); window classes are contai
 
 | Part / attribute | Values | Default |
 |---|---|---|
+| `data-fill-view` on a `.s4-view` and on parts in it | **the view fills the window** (decision 0146): the page does not scroll; each part with the attribute takes what is left and scrolls by itself (a table's wrap, a list; a `.s4-split`'s panes scroll each on their own), the others keep their height. Under 600 wide or 480 high the page scrolls as ever. Give the long part the attribute too, or its end cannot be reached (the page checker fails it) | off |
 | `data-width` on `.s4-content` or `.s4-view` | `reading` (720: articles, forms, settings, sign-in), `wide` (1600: tables, boards, editors), `full` (no cap, content only) | 1200 |
 | `.s4-split` | grid of two `.s4-split-pane`s, 24 apart | — |
 | `data-layout` | `list-detail`, `supporting` | `list-detail` |
@@ -1814,18 +1815,8 @@ t.sort('date', 'descending');         // drawn once, together with setRows, at t
 current task. `t.view`, `t.current` and `t.selection()` are right straight after a call. To read the drawn rows from the page itself
 in the same task, call `t.now()` first.
 
-Script: `now()` (draw what waits), `setRows(rows)`, `filter(fn)`, `search(text, fields)`, `sort(field, 'ascending'|'descending'|null)`,
-`group(field|null)`, `expand(id, open)`, `update(id, patch)`, `remove(ids)` (returns the removed rows, for Undo),
-`selection()` (the selected ids: the shown ones in the table's order, then any the filter hides), `select(ids, { add })`
-(`select('all')` is every row the filter shows), `selectedRows()`, `clear()`, `.rows`, `.view` (indices of the rows shown),
-`.selected` (the Set of selected ids). Columns: `S4.tableColumns(table)`:
-`width(field, px)`, `fit(field)`, `hide(field, on)`, `move(field, index)`, `pin(field, 'start'|'end'|'')`.
-Events on the table: `s4-change` with `type` `view` (`count`, `total`), `sort`, `select` (`rows`, `ids`, `count`,
-`hidden` (selected but filtered out), `added`, `removed`, `why`: `click`, `toggle`, `range`, `all`, `clear`, `escape` or
-`api`), `edit`
-(`field`, `value`, `previous`, `undo`), `update`, `resize`, `columns`; `s4-select { row, data }` when a row opens;
-`s4-toggle { id, open }` for details; `s4-row-action`. The [filter](#filter) component drives `filter`, `search` and
-`sort` and writes them into the address.
+Every method, option and event is in [one list](#every-method-option-and-event) below. The [filter](#filter) component drives
+`filter`, `search` and `sort` and writes them into the address.
 
 **Rows on screen only.** The body holds the rows in view plus a few either side, between two spacer rows whose height
 is the rest of the table, so the scrollbar is the real length from the start and never jumps. Each frame reads the
@@ -1875,6 +1866,81 @@ says so (`12 Selected, 3 Not Shown`, said once in the live region); Select All a
 Every change is said in a polite live region ("12 selected"). The table is `role="grid"` with
 `aria-multiselectable="true"` and every drawn row carries `aria-selected`. Text in cells is still selectable with a plain
 drag; a Shift+click never selects text. A table without a select column has no selection: a click opens the row.
+
+### Worked in cell by cell, dense, and columns that fit (opt-in, decision 0146; the [cells](#cells) pack)
+
+The same table with one attribute each, on the `<table>`. Without them nothing changes, and with them everything else on this page
+still works. They need `orion.cells.min.css` and `.js` (the full bundle has them).
+
+| Attribute | What |
+|---|---|
+| `data-cells` | move from cell to cell, type to edit, refusals that stay on the cell, copy, paste and fill a block, one undo: the [cells README](#cells) |
+| `data-dense` | rows 28 high, the header 32, 8 to each side of a cell, for a mouse. Every control still takes 24 pixels. On a touch screen the rows stay 52 |
+| `data-fit-columns` | columns of words are squeezed as far as their longest word, so the text goes on to a second line and no word is split; numbers, dates and drawn cells keep their width. What still does not fit folds by `data-priority`; then the table scrolls with the `data-primary` column held in place. While a column is out of sight "2 Columns Hidden" stands under the table and opens its Columns menu (the app's own, or one made for it) |
+
+A copied row has the columns folded to fit too, in every table; a copied block or range says how many hidden columns it leaves out.
+
+### Every method, option and event
+
+`npm run check:api` holds this list against the code, both ways. `t` is what `S4.table(el, options)` returns.
+
+| Method | What |
+|---|---|
+| `setRows(rows)` | the rows, and the table is drawn at the end of the task |
+| `now()` | draws what waits, for code that reads the page in the same task |
+| `filter(fn)`, `search(text, fields)` | which rows show; `null` or `''` shows all |
+| `sort(field, direction)`, `group(field)` | `'ascending'`, `'descending'` or `null`; `null` ungroups |
+| `expand(id, open)` | a row's details; without `open` it flips |
+| `update(id, patch)` | changes a row in the data and on screen |
+| `remove(ids)`, `restore(rows)` | takes rows out and returns them; `restore` puts those back where they were, for Undo |
+| `redraw()` | draws again when the app changed what `cell` or `detail` would write |
+| `reveal(n)` | scrolls the nth line shown into view (from 0; a group's line counts) |
+| `selection()`, `selectedRows()` | the picked ids (the shown ones in the table's order, then any the filter hides), or their rows |
+| `select(ids, { add })`, `clear()` | picks rows (`'all'` is every row the filter shows), or none |
+| `plain(row, whole)` | a row as its cells read, one text a column shown (`null` for a column with no value); `whole` adds the folded ones |
+| `fill()` | with `data-cells`: the block's first row down over the rest, or one cell from the cell above |
+| `copy(rows)` | with `data-cells`: the block, or the picked rows with `true`; a promise of whether it worked |
+| `paste(text)` | with `data-cells`: a block of text at the current cell, asking first when something will not fit or is refused |
+| `set(changes, label)` | with `data-cells`: the app's own change to many cells, `[{ id, field, value }]`, as one step of `S4.undo` |
+| `refuse(change, words)` | with `data-cells`: a value already taken comes back, with what was typed and why (a server said no) |
+| `block(from, to)` | with `data-cells`: picks a block, each end `{ id, field }`; with nothing it lets go |
+| `cellNow()` | with `data-cells`: the current cell, `{ id, field, row, value }`, or `null` |
+
+| Property | What |
+|---|---|
+| `.rows`, `.view` | the data, and the indices of the rows shown |
+| `.selected`, `.current` | the Set of picked ids, and the number of the line that has the keyboard |
+| `.refused` | with `data-cells`: the cells still refused, `[{ id, field, text, why }]` |
+
+| Option | What |
+|---|---|
+| `id:` | the property that names a row (`id`) |
+| `noun:`, `nouns:` | what a row is called (`row`, `rows`) |
+| `cell:` | `{ field: (value, row) => html }`: a column drawn by the app |
+| `detail:` | `(row) => html`: what a row's details show |
+| `row:` | `(tr, row)`: called for every row drawn, to mark it |
+| `group:` | the field to group by from the start |
+| `rowMenu:` | the row menu's element (or `data-row-menu`) |
+| `parse:` | `{ field: (text, row) => value }`: what was typed as a value, or `{ refuse: 'Needs a time, like 07:42' }` |
+| `text:` | `{ field: (value, row) => text }`, with `data-cells`: the text an edit starts from |
+
+| Event | Detail |
+|---|---|
+| `s4-change` `view` | `count`, `total`: other rows show |
+| `s4-change` `sort` | `field` (a static table: `column`), `label`, `direction`: a header was pressed |
+| `s4-change` `select` | `rows`, `ids`, `count`, `hidden` (picked but filtered out), `added`, `removed`, `why`: `click`, `toggle`, `range`, `all`, `clear`, `escape` or `api` |
+| `s4-change` `edit` | `id`, `field`, `value`, `previous`, `row`, `undo` (`true` when it is taken back); with `data-cells` also `why` and `changes`, one for each cell |
+| `s4-change` `update` | `id`, `row`, `patch`: `update()` was called |
+| `s4-change` `resize` | `field`, `width` |
+| `s4-change` `columns` | `columns`: shown, hidden, moved or pinned |
+| `s4-select` | `row`, `data`: a row opens |
+| `s4-toggle` | `id`, `open`, `row`: a row's details |
+| `s4-row-action` | `action`, `row`, `id`: chosen in the row menu |
+
+| Column (`S4.tableColumns(table)`) | What |
+|---|---|
+| `width(field, px)`, `fit(field)` | a column's width, or as wide as its widest cell |
+| `hide(field, on)`, `move(field, index)`, `pin(field, side)` | `side` is `'start'`, `'end'` or `''` |
 
 ### Tables that copy (opt-in, decision 0099; the [copy](#copy) pack)
 
@@ -1961,6 +2027,91 @@ checked rows.
 `--md-sys-color-outline-variant`, `--md-sys-typescale-title-small-*`, `-body-medium-*`, `-title-medium-*`,
 `-label-large-*`, `--md-sys-state-*`, `--md-sys-motion-spring-spatial` (rows slide into their sorted place),
 `--md-sys-motion-spring-fast-spatial` (sort arrow).
+
+---
+
+<a id="cells"></a>
+
+## Cells
+
+An Orion addition: a data table that is worked in from the keyboard, cell by cell. It is the same [table](#table) with one more
+attribute, and a pack of its own (`orion.cells.min.css` and `.js`, after the data pack).
+
+```html
+<div class="s4-table-wrap" data-sticky>
+  <table class="s4-table" id="kiln" data-cells>
+    <caption>Kiln Log</caption>
+    <thead><tr>
+      <th scope="col" data-field="piece" data-primary>Piece</th>
+      <th scope="col" data-field="fired" data-edit>Fired</th>
+      <th scope="col" data-field="weight" data-edit="number" class="num">Weight</th>
+    </tr></thead>
+  </table>
+</div>
+```
+```js
+const t = S4.table(document.getElementById('kiln'), {
+  parse: { fired: (text) => /^([01]?\d|2[0-3]):[0-5]\d$/.test(text) ? text : { refuse: 'Needs a time, like 07:42' } }
+}).setRows(rows);
+document.getElementById('kiln').addEventListener('s4-change', (e) => {
+  if (e.detail.type !== 'edit') return;
+  save(e.detail.changes).catch(() => e.detail.changes.forEach((c) => t.refuse(c, 'Couldn’t save this')));
+});
+```
+
+| Attribute (on the table) | What |
+|---|---|
+| `data-cells` | one cell is current; everything below |
+| `data-dense` | rows 28 high for a mouse; a finger keeps 52. Works without `data-cells` too |
+| `data-fit-columns` | columns squeeze to their longest word, then fold by `th[data-priority]`, then scroll with the `data-primary` column in place; "2 Columns Hidden" under the table opens the Columns menu. Works without `data-cells` too |
+| `th[data-edit]`, `th[data-edit="number"]` | the column can be edited; `data-required`, `data-min`, `data-max` refuse by themselves |
+
+| Keys | |
+|---|---|
+| Arrows, Home, End, Page Up, Page Down, Ctrl with them | move the current cell |
+| Shift with them; Shift+click; a drag | pick a block of cells |
+| Any letter or figure, Enter, F2, a double-click (a tap on touch) | edit the cell. Typing replaces it, F2 and Enter keep what is there |
+| Enter, Tab, Up, Down while editing | save and go on: down, to the next cell that edits, up, down. After Tabs, Enter goes back to the column they began in |
+| Escape | puts the cell back; then lets the block go |
+| Delete | empties the cells picked |
+| Ctrl+C, Ctrl+X, Ctrl+V (⌘ on a Mac) | copy, cut, paste a block, to and from a spreadsheet |
+| Ctrl+D | fills the block's first row down over the rest; on one cell, takes the cell above |
+| Ctrl+Z, Ctrl+Shift+Z, Ctrl+Y | undo and redo, through `S4.undo` |
+| Shift+Space, Ctrl+A | pick the row, or every row shown |
+| Enter on a cell that does not edit; a double-click | opens the row |
+
+**A refusal stays on its cell.** The words show under it, the cell is `aria-invalid`, and what was typed is still there when you come back.
+Nothing else is held up: you can go on and return. `t.refused` lists them, for a Save that must wait.
+
+**A paste that does not all fit asks first.** The question names each column, what is wrong and how many, marks the cells, and stands beside
+them. Its answers are "Paste the Other 14" and Cancel. A paste that all fits is written at once, with Undo in a snackbar.
+
+**Fill has three ways:** Ctrl+D, `t.fill()` from a button or a command, and the handle at the block's corner.
+
+**What differs from a plain table:** a click picks a cell, not the row. Pick rows with their checkbox, Ctrl+click or Shift+Space. No snackbar follows an edit made
+with the keyboard: Ctrl+Z takes it back (a tap, a paste and a fill still say it, with Undo). Everything else is the same table: sorting, filtering, grouping,
+details, pinned and resized columns, the row menu, totals and virtual rows.
+
+`s4-change` with `type: 'edit'` comes once for each step. Its `changes` has every cell, `why` says what made it (`type`, `clear`, `paste`, `fill`, `set`, `undo`, `redo`). Every
+method, option and event: in the [table's](#table) one list. `S4.cells.parse(text)` reads a spreadsheet's text as rows.
+
+**When to use what:** `data-cells` where people change figures row after row (a price list, a count, hours). A register that is mostly read and opened keeps the plain
+table; one value on a page is an [inline edit](#inline-edit); a whole record is a form on its page.
+
+**Do**
+- Give each column that can be wrong a `parse` that says what it needs, in a few words.
+- Keep the state of saving out of the cells: save quietly and call `t.refuse()` when it fails.
+
+**Don't**
+- Don't put `data-dense` on a table people mostly read in full sentences.
+- Don't confirm an edit. It can be undone.
+
+**Accessibility:** the table is a grid: `role="grid"`, one Tab stop for the header and one for the body, `aria-readonly` on cells that do not edit, `aria-invalid`
+with the words on one that was refused. Blocks, pastes, fills and undo are said in a live region. In forced colors the block wears the system's highlight. On a phone the
+rows stack as ever and a tap on a value edits it on its own line.
+
+**Tokens:** `--md-sys-color-on-surface` (the block, over the row's own color), `--md-sys-color-error-container`, `--s4-size-table-row`, `--s4-size-table-header`,
+`--s4-size-touch-target`, `--s4-focus-ring-*`, `--md-sys-shape-corner-small`. **Motion:** none on a move; the ring fades in with State.
 
 ---
 
@@ -3370,7 +3521,7 @@ as a rare opt-in (decision 0099).
 ### Tables
 
 All opt-in: a table without these attributes behaves exactly as before (decision 0099). Headers never change and never
-copy. Works on static tables and data tables (`S4.table`); a data table copies from its data, so a range or a selection
+copy. A copied row has the columns folded to fit too; a range or a row with hidden columns says how many it leaves out (decision 0146). Works on static tables and data tables (`S4.table`); a data table copies from its data, so a range or a selection
 that runs past the drawn rows copies in full.
 
 | Gesture | `data-copy-cells` | adds with `data-copy-range` |
@@ -5345,10 +5496,34 @@ S4.palette.register([
 | The app's own | its [commands](#commands) (`S4.commands.add`), the same list that feeds the menu bar, menus and shortcuts; `palette: false` keeps one out, disabled ones are left out. `S4.palette.register([{ label, group, icon, shortcut, keywords, run }])` adds to the same list |
 | Buttons and links on the page | `data-command="Label"` (optional `data-command-group`, `data-command-keywords`); running it clicks the element; its `data-shortcut` is shown |
 | The navigation | every destination appears as "Go to …" |
+| The app's own things | `S4.palette.source({ id: 'orders', group: 'Orders', find: (query, signal) => list or a promise })`, below |
 | Appearance | "Switch to Dark Mode" / "Light Mode" (turn off with `S4.palette.theme = false`) |
 
 Script: `S4.palette.open()`, `S4.palette.close()`, `S4.palette.commands()`, `S4.palette.clear()`;
 `S4.palette.shortcut = false` frees mod+K. `document` gets `s4-command { command }` when one runs.
+
+**Results from the app** (decision 0146). A source finds the app's own things: orders, people, files.
+
+```js
+S4.palette.source({
+  id: 'orders', group: 'Orders',
+  find: (query, signal) => fetch('/orders?q=' + encodeURIComponent(query), { signal }).then((r) => r.json()),   // [{ id, label, detail, icon }]
+  run: (order) => S4.page.open('order', order.id)
+});
+```
+
+| Option | What | Default |
+|---|---|---|
+| `id`, `group` | the source's name, and the heading over its results. Both are needed | |
+| `find(query, signal)` | returns `[{ id, label, detail, icon, keywords, run }]`, or a promise of it. `signal` aborts when the words change or the palette closes | |
+| `run(item)` | for items without a `run` of their own | |
+| `min` | letters before it is asked; 0 shows some at once (recent ones) | 1 |
+| `wait` | milliseconds without typing before it is asked; 0 for a list the page already holds | 120 |
+| `limit` | how many show | 8 |
+
+Commands show at once, results under them when they come, in the order the sources were added. While an answer is on its way only what still matches stays; an answer to older
+words is dropped; rows keep their element and the picked row stays picked. After half a second it says "Looking…"; a source that fails says so, with Try Again. The count is said
+to a screen reader. `S4.palette.source({ id: 'orders', find: null })` takes one away.
 
 **When to use what:** give every desktop app a palette: it is how people who know what they want skip the menus.
 Put the app's ten or twenty real actions in it, named the way the buttons are. It does not replace visible
