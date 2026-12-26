@@ -87,7 +87,7 @@ if (!pages.length) { console.error('Usage: node check.mjs page.html [more.html |
 /* Exit codes: 0 no errors (every check ran, or --static asked for the static half only); 1 errors found; 2 usage; 3 no errors
    in the static checks, but the browser checks could not run (no Playwright or no Chromium here: see the line it prints) */
 
-const SYSTEM_CSS = /(^|\/)orion(\.(site|core|tokens|data|commands|desktop|direct|inputs|sitekit|copy|fit|imagecolor))?(\.min)?\.css$/;
+const SYSTEM_CSS = /(^|\/)orion(\.(site|scene|core|tokens|data|commands|desktop|direct|inputs|sitekit|copy|fit|imagecolor))?(\.min)?\.css$/;
 
 /* Orion's own rules in a stylesheet the app built (GitHub #4): a single-file build inlines orion.core.min.css and the brand
    file into the app's own <style>, and its minifier may drop the banner. Everything Orion writes is in an @layer s4.*

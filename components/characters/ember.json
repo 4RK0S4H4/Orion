@@ -1,0 +1,9 @@
+{
+  "name": "ember",
+  "says": "Hot, old and close: a kitchen, a forge, a bar, a night. Blackletter over a warm page.",
+  "typeface": { "family": "Grenze Gotisch", "file": "ember.woff2", "license": "ember-OFL.txt", "weights": "100 900", "fallback": "serif" },
+  "titles": { "weight": 600, "tracking": "-0.01em", "line": 0.8, "grow": 1.2 },
+  "corners": "firm",
+  "light": { "seed": "#c23b06", "accent": "vibrant", "page": "tinted" },
+  "dark": { "seed": "#ff5a1f", "accent": "vibrant", "page": "tinted" }
+}

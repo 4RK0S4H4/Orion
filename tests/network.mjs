@@ -82,8 +82,11 @@ for (const page of pages) {
   const all = [...seen.values()].flat().reduce((n, x) => n + x.size, 0);
   let budgetText;
   if (kind === 'site') {
-    budgetText = `budget ${NETWORK_BUDGET.site}`;
-    if (total / 1024 > NETWORK_BUDGET.site) problems.push(`${page}: Orion files transfer ${kb(total)} KB > the site budget ${NETWORK_BUDGET.site} KB`);
+    /* the scene pack and a character are held to their own room (decision 0148); the rest of the page to the site's, as before */
+    const extra = mine.filter((x) => /orion\.scene\.min|\/characters\//.test(x.path)).reduce((n, x) => n + x.size, 0), rest = total - extra;
+    budgetText = `budget ${NETWORK_BUDGET.site}${extra ? `; scene ${kb(extra)} of ${NETWORK_BUDGET.scene}` : ''}`;
+    if (extra / 1024 > NETWORK_BUDGET.scene) problems.push(`${page}: the scene pack and its character transfer ${kb(extra)} KB > ${NETWORK_BUDGET.scene} KB`);
+    if (rest / 1024 > NETWORK_BUDGET.site) problems.push(`${page}: Orion files transfer ${kb(rest)} KB > the site budget ${NETWORK_BUDGET.site} KB`);
   } else {
     const b = NETWORK_BUDGET[kind];
     budgetText = `budgets ${b.bundle || '-'}/${b.font}/${b.icons}`;

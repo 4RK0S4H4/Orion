@@ -1,0 +1,167 @@
+/* Scene (decision 0148, round 154): what a site adds when it wants to be a place rather than a page of cards. A pack of its
+   own (orion.scene.min.css and .js), linked after the site bundle; a site that does not link it is exactly as before.
+
+   Cover    one picture, edge to edge, with the words where the picture is calm
+     <header class="s4-site-header" data-over>…</header>                 the header lies on the picture, then is glass
+     <section class="s4-cover" data-place="end | start | spread" [data-shade="low | medium | high"] [data-wide="beside"]>
+       <picture class="s4-cover-picture"><source media="(width >= 840px)" srcset="wide.webp"><img src="tall.webp" alt="…"></picture>
+       <div class="s4-cover-words">
+         <div class="s4-cover-head"><h1 class="s4-cover-title" style="--s4-fit: 3.4">…</h1><p class="s4-site-lead">…</p></div>
+         <div class="s4-cover-foot">actions</div>
+       </div>
+     </section>
+   Edges    <section class="s4-site-section" data-tone="…" data-edge="full">   a band that reaches both edges
+            <figure class="s4-bleed" [data-drift]><img …></figure>              a picture that does
+            <div class="s4-edge-pair">two of them</div>                         side by side from 840
+   Story    the picture holds while the words pass; a tall one ([data-long]) travels with them
+     <section class="s4-story"><div class="s4-story-picture" [data-long]><img …></div>
+       <div class="s4-story-steps"><div class="s4-story-step">…</div></div></section>
+   [data-arrive]   words that fade in and rise a little as they come onto the screen
+   Page to page    a soft change on every link between two pages that load this pack; the header stays still.
+                   <html data-page-change="plain"> keeps the plain load.
+
+   What moves here has no time of its own: the scroll moves it, at the reader's speed, and never the other way round. It is
+   all written inside prefers-reduced-motion: no-preference and @supports, so without either the page is still and whole. */
+@layer s4.components {
+  /* ================= the header on a picture ================= */
+  .s4-site-header[data-over] { margin-block-end: calc(-1 * (var(--s4-size-top-app-bar) + env(safe-area-inset-top, 0px))); }
+  .s4-site-header[data-over]:not([data-scrolled]) { background: transparent; }
+  /* small words on a picture take the full text color, never the quieter one */
+  .s4-site-header[data-over]:not([data-scrolled]) .s4-button[data-variant="text"]:not([aria-current]) { --_fg: var(--md-sys-color-on-surface); }
+  /* the cover says the name itself: the bar's own waits until it is needed (data-over="name" shows it from the start) */
+  .s4-site-header[data-over=""]:not([data-scrolled]) .s4-site-logo { visibility: hidden; }
+
+  /* ================= cover ================= */
+  .s4-cover {
+    position: relative;
+    display: grid;
+    min-block-size: 100svh;
+    overflow: clip;
+    background: var(--md-sys-color-surface);
+    color: var(--md-sys-color-on-surface);
+  }
+  /* a short phone keeps the picture's own shape, so the words stay on its calm part instead of sliding onto the busy one */
+  @media (width < 480px) { .s4-cover { min-block-size: max(100svh, 192vi); } }
+  .s4-cover-picture { position: absolute; inset: 0; display: block; }
+  .s4-cover-picture > :is(img, video) { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; object-position: var(--s4-cover-at, 50% 50%); }
+  /* the shade: one even tone of the page over the whole picture, never a gradient; the page checker names the least that passes */
+  .s4-cover[data-shade] > .s4-cover-picture::after { content: ""; position: absolute; inset: 0; background: var(--md-sys-color-surface); opacity: 0.25; }
+  .s4-cover[data-shade="medium"] > .s4-cover-picture::after { opacity: 0.45; }
+  .s4-cover[data-shade="high"] > .s4-cover-picture::after { opacity: 0.65; }
+  .s4-cover-words {
+    position: relative;
+    display: grid;
+    align-content: end;
+    gap: var(--s4-space-6);
+    min-inline-size: 0;
+    padding: calc(var(--s4-size-top-app-bar) + env(safe-area-inset-top, 0px) + var(--s4-space-4)) var(--_wrap) calc(var(--s4-space-8) + env(safe-area-inset-bottom, 0px));
+  }
+  .s4-cover[data-place="start"] > .s4-cover-words { align-content: start; }
+  .s4-cover[data-place="spread"] > .s4-cover-words { align-content: space-between; }
+  .s4-cover-head { container-type: inline-size; display: grid; gap: var(--s4-space-6); }
+  .s4-cover-head > * { margin: 0; }
+  .s4-cover-head > .s4-site-lead { color: inherit; }
+  .s4-cover-foot { display: grid; justify-items: start; gap: var(--s4-space-4); }
+  /* the title fills its column: --s4-fit is the width of its longest line in em (scripts/fit.mjs measures it), so the size is
+     right at every width without a script and nothing moves when the page loads */
+  .s4-cover-title {
+    font-family: var(--s4-site-hero-font);
+    font-size: min(calc(100cqi / var(--s4-fit, 6)), var(--s4-cover-title-max, 18rem));
+    line-height: var(--s4-cover-title-line, 0.92);
+    letter-spacing: var(--s4-site-hero-tracking);
+    font-weight: var(--s4-site-hero-weight);
+    font-stretch: var(--s4-cover-title-stretch, normal);
+  }
+  .s4-cover-title > span { display: block; white-space: nowrap; }
+  /* from 840 the picture is a wide one with its subject on the end side, and the words are a column on the other */
+  @media (width >= 840px) {
+    .s4-cover-words { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-content: center; gap: var(--s4-space-8); }
+    .s4-cover-words > * { grid-column: 1; }
+    .s4-cover[data-place="spread"] > .s4-cover-words { padding-block-end: var(--s4-space-12); }
+    /* no wide picture: the tall one stands on the end side, still to the edges, and the words are on the page beside it */
+    .s4-cover[data-wide="beside"] { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .s4-cover[data-wide="beside"] > .s4-cover-picture { position: relative; inset: auto; grid-area: 1 / 2; block-size: 100%; min-block-size: 0; }
+    .s4-cover[data-wide="beside"] > .s4-cover-picture > :is(img, video) { position: absolute; inset: 0; }
+    .s4-cover[data-wide="beside"] > .s4-cover-words { grid-area: 1 / 1; grid-template-columns: minmax(0, 1fr); padding-inline: max(var(--s4-site-margin), (100vi - var(--s4-site-width)) / 2) var(--s4-space-12); }
+    .s4-cover[data-wide="beside"][data-shade] > .s4-cover-picture::after { content: none; }
+  }
+
+  /* ================= edge to edge ================= */
+  /* a toned band that reaches both edges of the screen; what is in it keeps the page's margins and its own round corners */
+  .s4-site-section[data-tone][data-edge="full"] {
+    margin: 0;
+    padding: var(--s4-site-section-space-compact) var(--_wrap);
+    border-radius: 0;
+  }
+  /* the strong tone: the accent itself, its roles remapped like the accent band's, so buttons and words stay proven pairs */
+  .s4-site-section[data-tone="strong"] {
+    --md-sys-color-on-surface: var(--md-sys-color-on-primary);
+    --md-sys-color-on-surface-variant: var(--md-sys-color-on-primary);
+    --s4-focus-ring-color: var(--md-sys-color-on-primary);
+    background: var(--md-sys-color-primary);
+    color: var(--md-sys-color-on-primary);
+  }
+  .s4-bleed { margin: 0; overflow: clip; aspect-ratio: var(--s4-bleed-ratio, 4 / 5); background: var(--md-sys-color-surface-container); }
+  .s4-bleed > img { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; object-position: var(--s4-bleed-at, 50% 50%); }
+  @media (width >= 600px) { .s4-bleed { aspect-ratio: var(--s4-bleed-ratio-wide, 16 / 9); max-block-size: 100svh; inline-size: 100%; } }
+  .s4-edge-pair { display: grid; }
+  .s4-edge-pair > .s4-site-section { display: grid; align-content: center; }
+  @media (width >= 840px) {
+    .s4-edge-pair { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .s4-edge-pair > .s4-bleed { aspect-ratio: var(--s4-bleed-ratio-pair, 1); block-size: 100%; }
+    .s4-edge-pair > .s4-site-section { --_wrap: max(var(--s4-site-margin), (100vi - var(--s4-site-width)) / 2); padding-block: var(--s4-site-section-space); }
+    .s4-edge-pair > .s4-site-section:first-child { padding-inline-end: var(--s4-space-12); }
+    .s4-edge-pair > .s4-site-section:last-child { padding-inline-start: var(--s4-space-12); }
+  }
+
+  /* ================= story ================= */
+  .s4-story { display: grid; grid-template-columns: minmax(0, 38fr) minmax(0, 62fr); position: relative; }
+  .s4-story-picture { position: relative; overflow: clip; min-block-size: 100%; }
+  .s4-story-picture > img { position: absolute; inset: 0; display: block; inline-size: 100%; block-size: 100%; max-inline-size: none; object-fit: cover; }
+  .s4-story-steps { display: grid; gap: var(--s4-site-section-gap); padding: var(--s4-site-section-gap) var(--s4-site-margin) var(--s4-site-section-gap) var(--s4-space-6); }
+  .s4-story-step { display: grid; gap: var(--s4-space-3); align-content: start; max-inline-size: var(--s4-site-measure); }
+  .s4-story-step > * { margin: 0; }
+  @media (width >= 840px) {
+    .s4-story { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .s4-story-steps { padding-inline: var(--s4-space-16) var(--s4-site-margin); }
+  }
+
+  /* ================= moved by the scroll ================= */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      :root:not([data-motion="reduced"]) .s4-story { view-timeline: --s4-story block; }
+      :root:not([data-motion="reduced"]) .s4-story-picture { position: sticky; inset-block-start: 0; align-self: start; block-size: 100svh; min-block-size: 0; }
+      :root:not([data-motion="reduced"]) .s4-story-steps { padding-block: 34svh 44svh; gap: 44svh; }
+      :root:not([data-motion="reduced"]) .s4-story-picture[data-long] > img { inset-block-end: auto; block-size: auto; min-block-size: 100%; animation: s4-story-travel linear both; animation-timeline: --s4-story; animation-range: contain; }
+      /* whole once the whole of it is on the screen, so nothing at the foot of a page is left half there */
+      :root:not([data-motion="reduced"]) [data-arrive] { animation: s4-scene-arrive linear both; animation-timeline: view(); animation-range: entry; }
+      :root:not([data-motion="reduced"]) [data-drift] > img { animation: s4-scene-drift linear both; animation-timeline: view(); }
+    }
+  }
+  @keyframes s4-story-travel { to { transform: translateY(min(0px, calc(-100% + 100svh))); } }
+  @keyframes s4-scene-arrive { from { opacity: 0; transform: translateY(var(--s4-space-6)); } }
+  @keyframes s4-scene-drift { from { transform: scale(1.08); } }
+  @media print {
+    .s4-cover { min-block-size: 0; }
+    :is([data-arrive], [data-drift] > img, .s4-story-picture > img) { animation: none !important; }
+  }
+}
+
+/* ================= page to page ================= */
+/* both pages must ask for it, and a browser without it loads plainly; decided by the browser, so no script and no wait */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+}
+@layer s4.components {
+  .s4-site-header { view-transition-name: s4-site-header; }
+  :root[data-page-change="plain"], :root[data-page-change="plain"] .s4-site-header, :root[data-motion="reduced"], :root[data-motion="reduced"] .s4-site-header { view-transition-name: none; }
+  /* the header stays: the new one is simply there, over the page that changes under it */
+  ::view-transition-group(s4-site-header) { animation: none; z-index: 1; }
+  ::view-transition-old(s4-site-header) { display: none; }
+  ::view-transition-new(s4-site-header) { animation: none; }
+  /* Switch, as views do inside an app: the old page fades, the new one fades in and settles */
+  ::view-transition-old(root) { animation: s4-scene-out var(--s4-motion-switch-fade) both; }
+  ::view-transition-new(root) { animation: s4-scene-in var(--s4-motion-switch) both; }
+  @keyframes s4-scene-out { to { opacity: 0; } }
+  @keyframes s4-scene-in { from { opacity: 0; transform: translateY(var(--s4-space-4)); } }
+}

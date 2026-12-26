@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en" data-character="ember" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="orion" content="2.3.0">
+<title>Tonight · Ashpan</title>
+<!-- Orion template, site bundle (decision 0066). Copy next to it from the skill's assets/: orion.site.min.css, orion.scene.min.css, characters/ember.css, icons-site.js, orion.site.min.js, orion.scene.min.js, inter-site.woff2, characters/ember.woff2; and icons-solar.js and m3color.js beside them (fetched on demand). The same list for every way of loading Orion: references/setup.md, "Which files to copy". Restaurant, the Menu Page. The second page of restaurant.html: its header stays still while this page takes the place of
+     the last one (decision 0148). Words first, no cover: a page people read at the table. -->
+<meta name="description" content="What comes off the fire tonight, and what to drink with it.">
+<meta name="theme-color" content="#1a110e">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Ashpan">
+<meta property="og:title" content="Tonight · Ashpan">
+<meta property="og:description" content="What comes off the fire tonight, and what to drink with it.">
+<link rel="preload" href="inter-site.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="characters/ember.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="orion.site.min.css">
+<link rel="stylesheet" href="orion.scene.min.css">
+<link rel="stylesheet" href="characters/ember.css">
+<style>
+  /* Ashpan's own pieces: the list of dishes and the hours */
+  .ash-say { max-inline-size: 22ch; margin: 0; font-family: var(--s4-site-title-font); font-size: calc(var(--s4-site-title-size) * 1.15); line-height: 1.04; font-weight: var(--s4-site-title-weight); letter-spacing: var(--s4-site-title-tracking); text-wrap: balance; }
+  .ash-menu { display: grid; gap: var(--s4-space-8) var(--s4-space-16); margin: 0; }
+  .ash-menu > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s4-space-1) var(--s4-space-4); align-content: start; align-items: baseline; }
+  .ash-menu dt { font-family: var(--s4-site-title-font); font-weight: var(--s4-site-title-weight); font-size: calc(var(--md-sys-typescale-headline-large-size) * 1.1); line-height: 1.05; }
+  .ash-menu dd { margin: 0; }
+  .ash-menu dd:last-child { grid-column: 1 / -1; color: var(--md-sys-color-on-surface-variant); }
+  .ash-price { color: var(--md-sys-color-primary); font-size: var(--md-sys-typescale-title-large-size); font-variant-numeric: tabular-nums; }
+  .ash-hours { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s4-space-2) var(--s4-space-8); margin: 0; font-size: var(--s4-site-lead-size); line-height: 1.5; }
+  .ash-hours dt { color: var(--md-sys-color-on-surface-variant); }
+  .ash-hours dd { margin: 0; }
+  .ash-stack { display: grid; gap: var(--s4-space-6); justify-items: start; }
+  .ash-stack > * { margin: 0; }
+  @media (width >= 840px) { .ash-menu { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+</style>
+</head>
+<body class="s4-site">
+<a class="s4-skip-link" href="#main">Skip to Content</a>
+
+<header class="s4-site-header">
+  <div class="s4-site-bar">
+    <a class="s4-site-logo" href="restaurant.html">Ashpan</a>
+    <nav class="s4-site-nav" aria-label="Main">
+      <ul>
+        <li><a class="s4-button" data-variant="text" href="restaurant-menu.html" aria-current="page">Tonight</a></li>
+        <li><a class="s4-button" data-variant="text" href="restaurant-visit.html">Visit</a></li>
+      </ul>
+    </nav>
+    <div class="s4-site-actions">
+      <button class="s4-icon-button s4-site-menu-button" type="button" aria-label="Menu"><span class="s4-icon" data-icon="menu"></span></button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <section class="s4-site-section" aria-labelledby="menu">
+    <div class="s4-site-section-head"><h1 class="s4-hero-title" id="menu">Tonight</h1><p class="s4-site-lead">It changes with the wood and the weather. Tell us what you cannot eat, and the fire will find you something.</p></div>
+    <h2 class="s4-site-title">To Start</h2>
+    <dl class="ash-menu">
+      <div><dt>Leeks Buried in Ash</dt><dd class="ash-price">14</dd><dd>Peeled at the table. Brown butter, hazelnut.</dd></div>
+      <div><dt>Three Soups</dt><dd class="ash-price">16</dd><dd>Red pepper, squash, nettle.</dd></div>
+      <div><dt>Bread From Last Night</dt><dd class="ash-price">6</dd><dd>Baked in the last coals. Smoked butter.</dd></div>
+      <div><dt>Oysters, Barely Warm</dt><dd class="ash-price">18</dd><dd>Six, set on the grate until they sigh.</dd></div>
+    </dl>
+  </section>
+  <figure class="s4-bleed" data-drift><picture><source media="(width >= 600px)" srcset="pictures/embers-wide.webp"><img src="pictures/embers.webp" width="980" height="735" alt="Oak embers, close up" loading="lazy"></picture></figure>
+  <section class="s4-site-section" aria-labelledby="pot">
+    <div class="s4-site-section-head"><h2 class="s4-site-title" id="pot" data-arrive>From the Pot</h2></div>
+    <dl class="ash-menu">
+      <div data-arrive><dt>Hogget, Eleven Hours</dt><dd class="ash-price">29</dd><dd>The shoulder, from the pot on the hook.</dd></div>
+      <div data-arrive><dt>Beans and Burnt Onion</dt><dd class="ash-price">21</dd><dd>White beans, sage, a lot of oil.</dd></div>
+      <div data-arrive><dt>Hake Under a Lid</dt><dd class="ash-price">27</dd><dd>Potatoes, its own broth, green sauce.</dd></div>
+      <div data-arrive><dt>Squash in Its Skin</dt><dd class="ash-price">19</dd><dd>Baked whole. Brown rice, chilli, lime.</dd></div>
+    </dl>
+  </section>
+  <section class="s4-site-section" aria-labelledby="sweet">
+    <div class="s4-site-section-head"><h2 class="s4-site-title" id="sweet" data-arrive>After</h2></div>
+    <dl class="ash-menu">
+      <div data-arrive><dt>Burnt Cream</dt><dd class="ash-price">9</dd><dd>Burnt with a coal, not a torch.</dd></div>
+      <div data-arrive><dt>Pears in Red Wine</dt><dd class="ash-price">10</dd><dd>Four hours at the edge of the fire.</dd></div>
+    </dl>
+  </section>
+  <section class="s4-site-section" data-tone="low" data-edge="full" id="drinks" aria-labelledby="drinks-h">
+    <div class="s4-site-section-head"><h2 class="s4-site-title" id="drinks-h">Drinks</h2><p class="s4-site-lead">Twelve wines, two beers and a very good cider. All of them by the glass.</p></div>
+    <p><a class="s4-button" data-size="m" href="restaurant-visit.html">Book a Table</a></p>
+  </section>
+</main>
+
+<footer class="s4-site-footer">
+  <div class="s4-site-footer-top">
+    <div class="s4-site-footer-brand">
+      <a class="s4-site-logo" href="restaurant.html">Ashpan</a>
+      <p>One fire, one pot, thirty seats. 14 Kiln Lane, by the canal.</p>
+    </div>
+    <nav class="s4-site-footer-links" aria-label="Footer">
+      <div><h2>Eat</h2><ul><li><a href="restaurant-menu.html">Tonight</a></li><li><a href="restaurant-menu.html#drinks">Drinks</a></li></ul></div>
+      <div><h2>Come</h2><ul><li><a href="restaurant-visit.html">Book a Table</a></li><li><a href="restaurant-visit.html#hours">Hours</a></li><li><a href="restaurant-visit.html#find">Find Us</a></li></ul></div>
+    </nav>
+  </div>
+  <div class="s4-site-footer-base">
+    <p>Ashpan is an invented restaurant. Icons by 480 Design (CC BY 4.0). Grenze Gotisch, SIL Open Font License.</p>
+  </div>
+</footer>
+<script src="icons-site.js" defer></script>
+<script src="orion.site.min.js" defer></script>
+<script src="orion.scene.min.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en" data-character="ember" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="orion" content="2.3.0">
+<title>Ashpan · One Fire, One Pot, Thirty Seats</title>
+<!-- Orion template, site bundle (decision 0066). Copy next to it from the skill's assets/: orion.site.min.css, orion.scene.min.css, characters/ember.css, icons-site.js, orion.site.min.js, orion.scene.min.js, inter-site.woff2, characters/ember.woff2; and icons-solar.js and m3color.js beside them (fetched on demand). The same list for every way of loading Orion: references/setup.md, "Which files to copy". Restaurant. A site that is a place: one picture edge to edge with the name on its calm part, embers from edge to edge, the
+     day of the fire told beside a picture that holds, and a soft change to its other pages (restaurant-menu.html,
+     restaurant-visit.html). The scene pack beside the site bundle and the "ember" character (decision 0148); its pictures are
+     of a dark room, so the page is dark for everyone (data-theme on <html>). Pictures: templates/pictures/, rendered for this
+     template; swap them for your own and keep the calm part where the words are (the page checker measures it). -->
+<!-- The cover: a tall picture for phones, a wide one from 840. --s4-fit is the width of the title in em, so it fills its
+     column at every width; the page checker says the number when it is wrong. -->
+<meta name="description" content="A fire kitchen by the canal. We light the oak at noon, and cook on the embers from seven.">
+<meta name="theme-color" content="#1a110e">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Ashpan">
+<meta property="og:title" content="Ashpan · One Fire, One Pot, Thirty Seats">
+<meta property="og:description" content="A fire kitchen by the canal. We light the oak at noon, and cook on the embers from seven.">
+<link rel="preload" href="pictures/pot.webp" as="image" media="(width < 840px)" fetchpriority="high">
+<link rel="preload" href="pictures/pot-wide.webp" as="image" media="(width >= 840px)" fetchpriority="high">
+<link rel="preload" href="inter-site.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="characters/ember.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="orion.site.min.css">
+<link rel="stylesheet" href="orion.scene.min.css">
+<link rel="stylesheet" href="characters/ember.css">
+<style>
+  /* Ashpan's own pieces: the list of dishes and the hours */
+  .ash-say { max-inline-size: 22ch; margin: 0; font-family: var(--s4-site-title-font); font-size: calc(var(--s4-site-title-size) * 1.15); line-height: 1.04; font-weight: var(--s4-site-title-weight); letter-spacing: var(--s4-site-title-tracking); text-wrap: balance; }
+  .ash-menu { display: grid; gap: var(--s4-space-8) var(--s4-space-16); margin: 0; }
+  .ash-menu > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s4-space-1) var(--s4-space-4); align-content: start; align-items: baseline; }
+  .ash-menu dt { font-family: var(--s4-site-title-font); font-weight: var(--s4-site-title-weight); font-size: calc(var(--md-sys-typescale-headline-large-size) * 1.1); line-height: 1.05; }
+  .ash-menu dd { margin: 0; }
+  .ash-menu dd:last-child { grid-column: 1 / -1; color: var(--md-sys-color-on-surface-variant); }
+  .ash-price { color: var(--md-sys-color-primary); font-size: var(--md-sys-typescale-title-large-size); font-variant-numeric: tabular-nums; }
+  .ash-hours { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s4-space-2) var(--s4-space-8); margin: 0; font-size: var(--s4-site-lead-size); line-height: 1.5; }
+  .ash-hours dt { color: var(--md-sys-color-on-surface-variant); }
+  .ash-hours dd { margin: 0; }
+  .ash-stack { display: grid; gap: var(--s4-space-6); justify-items: start; }
+  .ash-stack > * { margin: 0; }
+  @media (width >= 840px) { .ash-menu { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+</style>
+</head>
+<body class="s4-site">
+<a class="s4-skip-link" href="#main">Skip to Content</a>
+
+<header class="s4-site-header" data-over>
+  <div class="s4-site-bar">
+    <a class="s4-site-logo" href="restaurant.html">Ashpan</a>
+    <nav class="s4-site-nav" aria-label="Main">
+      <ul>
+        <li><a class="s4-button" data-variant="text" href="restaurant-menu.html">Tonight</a></li>
+        <li><a class="s4-button" data-variant="text" href="restaurant-visit.html">Visit</a></li>
+      </ul>
+    </nav>
+    <div class="s4-site-actions">
+      <a class="s4-button" data-variant="tonal" href="restaurant-visit.html" data-keep>Book a Table</a>
+      <button class="s4-icon-button s4-site-menu-button" type="button" aria-label="Menu"><span class="s4-icon" data-icon="menu"></span></button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <section class="s4-cover" id="top" aria-labelledby="name">
+    <picture class="s4-cover-picture">
+      <source media="(width >= 840px)" srcset="pictures/pot-wide.webp" width="1760" height="990">
+      <img src="pictures/pot.webp" width="900" height="1600" alt="An iron pot hanging over a bed of embers" fetchpriority="high">
+    </picture>
+    <div class="s4-cover-words">
+      <div class="s4-cover-head">
+        <h1 class="s4-cover-title" id="name" style="--s4-fit: 2.82">Ashpan</h1>
+        <p class="s4-site-lead">One fire, one pot, thirty seats.</p>
+      </div>
+      <div class="s4-cover-foot"><a class="s4-button" data-size="m" href="restaurant-visit.html">Book a Table</a></div>
+    </div>
+  </section>
+
+  <section class="s4-site-section" aria-label="How We Cook">
+    <p class="ash-say" data-arrive>We light the oak at noon. By seven it is only embers. That is when we cook.</p>
+  </section>
+
+  <!-- the day of the fire: the picture holds while the hours pass -->
+  <section class="s4-story" aria-label="A Day of the Fire">
+    <div class="s4-story-picture"><img src="pictures/embers.webp" width="980" height="735" alt="Oak embers, close up" loading="lazy"></div>
+    <div class="s4-story-steps">
+      <div class="s4-story-step" data-arrive><h2 class="s4-site-title">Noon</h2><p class="s4-site-lead">Oak, split last winter, and one match. Nobody touches it for an hour.</p></div>
+      <div class="s4-story-step" data-arrive><h2 class="s4-site-title">Four</h2><p class="s4-site-lead">The pot goes on the hook. Hogget, onions, and what the garden sent.</p></div>
+      <div class="s4-story-step" data-arrive><h2 class="s4-site-title">Seven</h2><p class="s4-site-lead">No flame left. The doors open, and the leeks go into the ash.</p></div>
+      <div class="s4-story-step" data-arrive><h2 class="s4-site-title">Midnight</h2><p class="s4-site-lead">We bury the last coals. They light tomorrow’s bread.</p></div>
+    </div>
+  </section>
+
+  <section class="s4-site-section" aria-labelledby="tonight">
+    <div class="s4-site-section-head"><h2 class="s4-site-title" id="tonight" data-arrive>Tonight</h2></div>
+    <dl class="ash-menu">
+      <div data-arrive><dt>Leeks Buried in Ash</dt><dd class="ash-price">14</dd><dd>Peeled at the table. Brown butter, hazelnut.</dd></div>
+      <div data-arrive><dt>Three Soups</dt><dd class="ash-price">16</dd><dd>Red pepper, squash, nettle.</dd></div>
+      <div data-arrive><dt>Hogget, Eleven Hours</dt><dd class="ash-price">29</dd><dd>The shoulder, from the pot on the hook.</dd></div>
+      <div data-arrive><dt>Burnt Cream</dt><dd class="ash-price">9</dd><dd>Burnt with a coal, not a torch.</dd></div>
+    </dl>
+    <p><a class="s4-button" data-variant="tonal" data-color="neutral" data-size="m" href="restaurant-menu.html">See the Whole Menu</a></p>
+  </section>
+
+  <div class="s4-edge-pair">
+    <figure class="s4-bleed" data-drift><img src="pictures/bowls.webp" width="1000" height="1250" alt="Three bowls of soup on a dark table" loading="lazy"></figure>
+    <section class="s4-site-section" data-tone="low" data-edge="full" aria-labelledby="come">
+      <div class="ash-stack">
+        <h2 class="s4-site-title" id="come">Come Hungry, Come at Seven</h2>
+        <dl class="ash-hours"><dt>Tuesday to Saturday</dt><dd>From 7</dd><dt>Sunday</dt><dd>Noon to 4</dd><dt>Where</dt><dd>14 Kiln Lane, by the canal</dd></dl>
+        <a class="s4-button" data-variant="tonal" data-color="neutral" data-size="m" href="restaurant-visit.html#find">How to Find Us</a>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="s4-site-footer">
+  <div class="s4-site-footer-top">
+    <div class="s4-site-footer-brand">
+      <a class="s4-site-logo" href="restaurant.html">Ashpan</a>
+      <p>One fire, one pot, thirty seats. 14 Kiln Lane, by the canal.</p>
+    </div>
+    <nav class="s4-site-footer-links" aria-label="Footer">
+      <div><h2>Eat</h2><ul><li><a href="restaurant-menu.html">Tonight</a></li><li><a href="restaurant-menu.html#drinks">Drinks</a></li></ul></div>
+      <div><h2>Come</h2><ul><li><a href="restaurant-visit.html">Book a Table</a></li><li><a href="restaurant-visit.html#hours">Hours</a></li><li><a href="restaurant-visit.html#find">Find Us</a></li></ul></div>
+    </nav>
+  </div>
+  <div class="s4-site-footer-base">
+    <p>Ashpan is an invented restaurant. Icons by 480 Design (CC BY 4.0). Grenze Gotisch, SIL Open Font License.</p>
+  </div>
+</footer>
+<script src="icons-site.js" defer></script>
+<script src="orion.site.min.js" defer></script>
+<script src="orion.scene.min.js" defer></script>
+</body>
+</html>

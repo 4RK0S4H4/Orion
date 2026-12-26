@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en" data-character="ember" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="orion" content="2.3.0">
+<title>Book a Table · Ashpan</title>
+<!-- Orion template, site bundle (decision 0066). Copy next to it from the skill's assets/: orion.site.min.css, orion.scene.min.css, characters/ember.css, icons-site.js, orion.site.min.js, orion.scene.min.js, inter-site.woff2, characters/ember.woff2; and icons-solar.js and m3color.js beside them (fetched on demand). The same list for every way of loading Orion: references/setup.md, "Which files to copy". Restaurant, the Booking Page. The third page of restaurant.html: a short form in the page, the hours and the way there. -->
+<meta name="description" content="Thirty seats, from seven. Book one, or come and stand by the fire.">
+<meta name="theme-color" content="#1a110e">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Ashpan">
+<meta property="og:title" content="Book a Table · Ashpan">
+<meta property="og:description" content="Thirty seats, from seven. Book one, or come and stand by the fire.">
+<link rel="preload" href="inter-site.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="characters/ember.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="orion.site.min.css">
+<link rel="stylesheet" href="orion.scene.min.css">
+<link rel="stylesheet" href="characters/ember.css">
+<style>
+  /* Ashpan's own pieces: the list of dishes and the hours */
+  .ash-say { max-inline-size: 22ch; margin: 0; font-family: var(--s4-site-title-font); font-size: calc(var(--s4-site-title-size) * 1.15); line-height: 1.04; font-weight: var(--s4-site-title-weight); letter-spacing: var(--s4-site-title-tracking); text-wrap: balance; }
+  .ash-menu { display: grid; gap: var(--s4-space-8) var(--s4-space-16); margin: 0; }
+  .ash-menu > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s4-space-1) var(--s4-space-4); align-content: start; align-items: baseline; }
+  .ash-menu dt { font-family: var(--s4-site-title-font); font-weight: var(--s4-site-title-weight); font-size: calc(var(--md-sys-typescale-headline-large-size) * 1.1); line-height: 1.05; }
+  .ash-menu dd { margin: 0; }
+  .ash-menu dd:last-child { grid-column: 1 / -1; color: var(--md-sys-color-on-surface-variant); }
+  .ash-price { color: var(--md-sys-color-primary); font-size: var(--md-sys-typescale-title-large-size); font-variant-numeric: tabular-nums; }
+  .ash-hours { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s4-space-2) var(--s4-space-8); margin: 0; font-size: var(--s4-site-lead-size); line-height: 1.5; }
+  .ash-hours dt { color: var(--md-sys-color-on-surface-variant); }
+  .ash-hours dd { margin: 0; }
+  .ash-stack { display: grid; gap: var(--s4-space-6); justify-items: start; }
+  .ash-stack > * { margin: 0; }
+  @media (width >= 840px) { .ash-menu { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .ash-form { display: grid; gap: var(--s4-space-5); max-inline-size: calc(var(--s4-space-16) * 7); }
+  .ash-form fieldset { display: grid; gap: var(--s4-space-3); margin: 0; padding: 0; border: 0; }
+  .ash-form legend { padding: 0; margin-block-end: var(--s4-space-3); font-size: var(--md-sys-typescale-title-medium-size); font-weight: var(--md-sys-typescale-title-medium-weight); }
+  .ash-visit { display: grid; gap: var(--s4-site-section-gap); }
+  @media (width >= 840px) { .ash-visit { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); } }
+</style>
+</head>
+<body class="s4-site">
+<a class="s4-skip-link" href="#main">Skip to Content</a>
+
+<header class="s4-site-header">
+  <div class="s4-site-bar">
+    <a class="s4-site-logo" href="restaurant.html">Ashpan</a>
+    <nav class="s4-site-nav" aria-label="Main">
+      <ul>
+        <li><a class="s4-button" data-variant="text" href="restaurant-menu.html">Tonight</a></li>
+        <li><a class="s4-button" data-variant="text" href="restaurant-visit.html" aria-current="page">Visit</a></li>
+      </ul>
+    </nav>
+    <div class="s4-site-actions">
+      <button class="s4-icon-button s4-site-menu-button" type="button" aria-label="Menu"><span class="s4-icon" data-icon="menu"></span></button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <section class="s4-site-section" aria-labelledby="visit">
+    <div class="s4-site-section-head"><h1 class="s4-hero-title" id="visit">Book a Table</h1><p class="s4-site-lead">Thirty seats, from seven. Two of them are always kept for people who just walk in.</p></div>
+    <div class="ash-visit">
+      <form class="ash-form s4-form" action="#booked" novalidate>
+        <fieldset><legend>How Many</legend>
+          <div class="s4-button-group" data-connected data-select="single" aria-label="Seats">
+            <button class="s4-button" type="button" value="1" aria-pressed="false">1</button><button class="s4-button" type="button" value="2" aria-pressed="true">2</button><button class="s4-button" type="button" value="3" aria-pressed="false">3</button><button class="s4-button" type="button" value="4" aria-pressed="false">4</button><button class="s4-button" type="button" value="5" aria-pressed="false">5</button>
+          </div></fieldset>
+        <fieldset><legend>When</legend>
+          <div class="s4-button-group" data-connected data-select="single" aria-label="Time">
+            <button class="s4-button" type="button" value="19:00" aria-pressed="true">7:00</button><button class="s4-button" type="button" value="19:45" aria-pressed="false">7:45</button><button class="s4-button" type="button" value="20:30" aria-pressed="false">8:30</button>
+          </div></fieldset>
+        <div class="s4-text-field"><input id="bk-name" name="name" autocomplete="name" required data-msg-required="Enter the name the table is under."><label for="bk-name">Name</label></div>
+        <div class="s4-text-field"><input id="bk-tel" name="tel" type="tel" autocomplete="tel" required data-msg-required="Enter a phone number, in case the fire goes out."><label for="bk-tel">Phone</label></div>
+        <div><button class="s4-button" data-size="m" type="submit">Book for Tonight</button></div>
+      </form>
+      <div class="ash-stack">
+        <h2 class="s4-site-title" id="hours">Hours</h2>
+        <dl class="ash-hours"><dt>Tuesday to Saturday</dt><dd>From 7</dd><dt>Sunday</dt><dd>Noon to 4</dd><dt>Monday</dt><dd>We sleep</dd></dl>
+        <h2 class="s4-site-title" id="find">Find Us</h2>
+        <p class="s4-site-lead">14 Kiln Lane, by the canal. Follow the smell of oak. Nine minutes on foot from Lock Street station.</p>
+      </div>
+    </div>
+  </section>
+  <figure class="s4-bleed" data-drift><picture><source media="(width >= 600px)" srcset="pictures/embers-wide.webp"><img src="pictures/embers.webp" width="980" height="735" alt="Oak embers, close up" loading="lazy"></picture></figure>
+</main>
+
+<footer class="s4-site-footer">
+  <div class="s4-site-footer-top">
+    <div class="s4-site-footer-brand">
+      <a class="s4-site-logo" href="restaurant.html">Ashpan</a>
+      <p>One fire, one pot, thirty seats. 14 Kiln Lane, by the canal.</p>
+    </div>
+    <nav class="s4-site-footer-links" aria-label="Footer">
+      <div><h2>Eat</h2><ul><li><a href="restaurant-menu.html">Tonight</a></li><li><a href="restaurant-menu.html#drinks">Drinks</a></li></ul></div>
+      <div><h2>Come</h2><ul><li><a href="restaurant-visit.html">Book a Table</a></li><li><a href="restaurant-visit.html#hours">Hours</a></li><li><a href="restaurant-visit.html#find">Find Us</a></li></ul></div>
+    </nav>
+  </div>
+  <div class="s4-site-footer-base">
+    <p>Ashpan is an invented restaurant. Icons by 480 Design (CC BY 4.0). Grenze Gotisch, SIL Open Font License.</p>
+  </div>
+</footer>
+<script src="icons-site.js" defer></script>
+<script src="orion.site.min.js" defer></script>
+<script src="orion.scene.min.js" defer></script>
+<script>
+addEventListener('DOMContentLoaded', function () {
+  document.querySelector('.ash-form').addEventListener('submit', function (e) {
+    e.preventDefault(); if (!this.checkValidity()) return;
+    S4.snackbar({ text: 'Booked for tonight. See you at the fire.' });
+  });
+});
+</script>
+</body>
+</html>

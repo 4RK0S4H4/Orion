@@ -9,7 +9,7 @@
 import { readFileSync, writeFileSync, existsSync, mkdirSync, copyFileSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, relative, posix } from 'node:path';
-import { SITE_BUDGET, APP_BUDGET, FULL_BUDGET, TOKENS_BUDGET } from './budgets.mjs';   /* the budgets (also read by tests/network.mjs) */
+import { SITE_BUDGET, SCENE_BUDGET, APP_BUDGET, FULL_BUDGET, TOKENS_BUDGET } from './budgets.mjs';   /* the budgets (also read by tests/network.mjs) */
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const CHECK = process.argv.includes('--check');
@@ -105,6 +105,13 @@ outputs['components/orion.site.min.css'] = minBanner('site stylesheet') + minCss
 outputs['components/orion.site.min.js'] = minBanner('site runtime') + minJs(siteJs);
 outputs['skill/orion/assets/orion.site.min.css'] = minBanner('site stylesheet') + minCss(siteCssSkill);
 outputs['skill/orion/assets/orion.site.min.js'] = outputs['components/orion.site.min.js'];
+/* ---------- the scene pack (decision 0148): what a site adds to be a place rather than a page of cards ----------
+   Linked after the site bundle and never part of it: components/scene is not in components/index.css, so the site bundle, the
+   full bundle and every page that does not link the pack stay byte for byte. Its size has its own budget. */
+{
+  const sceneCss = minBanner('scene pack, for websites; after orion.site.min.css') + minCss(readFileSync(join(comp, 'scene/scene.css'), 'utf8')), sceneJs = minBanner('scene pack, for websites; after orion.site.min.js') + minJs(readFileSync(join(comp, 'scene/scene.js'), 'utf8'));
+  for (const d of ['components/', 'skill/orion/assets/']) { outputs[d + 'orion.scene.min.css'] = sceneCss; outputs[d + 'orion.scene.min.js'] = sceneJs; }
+}
 /* ---------- the lean app bundle (decision 0069): a core every app needs, and packs for the heavier parts ----------
    orion.core.min.css/js hold tokens, base, dials, the app shell, navigation, actions, containers, lists, fields, menus,
    dialogs and sheets, feedback and the glass and motion layers. A pack adds one family: data (tables at scale, filters,
@@ -319,6 +326,8 @@ for (const f of ['skill/orion/assets/m3color.js', 'demo/m3color.js']) outputs[f]
 const { brandCss, useM3 } = await import('./brand.mjs');
 useM3(outputs['components/assets/m3color.js']);
 outputs['skill/orion/scripts/brand.mjs'] = readFileSync(join(root, 'scripts/brand.mjs'), 'utf8');
+const { characterCss, readCharacters } = await import('./characters.mjs');
+outputs['skill/orion/scripts/characters.mjs'] = readFileSync(join(root, 'scripts/characters.mjs'), 'utf8');
 for (const page of htmlIn('templates')) {
   const src = readFileSync(join(root, page), 'utf8'), link = src.match(/href="(brand\/[\w-]+\.css)\?v=/);
   if (!link) continue;
@@ -404,7 +413,16 @@ for (const page of pages.filter((p) => p !== 'index.html').concat(pages.includes
   });
   if (out !== src) outputs[page] = out;
 }
+/* ---------- characters (decision 0148): one complete look per file, proven before it is written (scripts/characters.mjs) ---------- */
+const characters = readCharacters(join(comp, 'characters')), characterFiles = [];
+for (const c of characters) {
+  try { outputs[`components/characters/${c.name}.css`] = outputs[`skill/orion/assets/characters/${c.name}.css`] = characterCss(c); } catch (e) { problems.push(e.message); }
+  characterFiles.push(c.name + '.json', ...(c.typeface ? [c.typeface.file, c.typeface.license] : []));
+  for (const f of c.typeface ? [c.typeface.file, c.typeface.license] : []) if (!existsSync(join(comp, 'characters', f))) problems.push(`components/characters/${c.name}.json: ${f} is not beside it`);
+}
 const copies = {
+  ...Object.fromEntries(characterFiles.map((f) => ['skill/orion/assets/characters/' + f, 'components/characters/' + f])),
+  ...Object.fromEntries(readdirSync(join(root, 'templates/pictures')).map((f) => ['skill/orion/templates/pictures/' + f, 'templates/pictures/' + f])),
   'skill/orion/assets/icons.js': 'components/assets/icons.js',
   'skill/orion/assets/inter-variable.woff2': 'components/assets/inter-variable.woff2',
   'demo/icons.js': 'components/assets/icons.js',
@@ -417,6 +435,7 @@ const FILESETS = [
   ['A page people load on the full bundle (the same code, minified)', ['orion.min.css', 'orion.min.js', 'icons.js', 'inter-variable.woff2'], ['m3color.js']],
   ['A finished app (the lean bundle, decision 0069): core plus one pair per pack it uses', ['orion.core.min.css', 'orion.core.min.js', 'orion.<pack>.min.css and .js', 'icons-app.js', 'inter-app.woff2'], ['icons-solar.js', 'm3color.js']],
   ['A website (the site bundle, decision 0066)', ['orion.site.min.css', 'orion.site.min.js', 'icons-site.js', 'inter-site.woff2'], ['icons-solar.js', 'm3color.js']],
+  ['A website with full pictures, a story or a character (the scene pack beside the site bundle, decision 0148)', ['orion.site.min.css', 'orion.scene.min.css', 'characters/<name>.css', 'orion.site.min.js', 'orion.scene.min.js', 'icons-site.js', 'inter-site.woff2'], ['icons-solar.js']],
   ['An app that brings its own elements (tokens only; its brand file sets the accent)', ['orion.tokens.min.css', 'orion.input.min.js'], []],
 ];
 const LAZY = { 'icons-solar.js': 'fetched the first time the page draws an icon its icon file lacks', 'm3color.js': 'fetched only when the page works out a seed\'s colors at run time (an accent the person picks, or a seed with no brand file); a page with a fixed brand file never fetches it' };
@@ -429,9 +448,9 @@ for (const page of htmlIn('templates')) {
   const name = page.split('/').pop();
   if (name === 'index.html') continue;
   const src = page in outputs ? outputs[page] : readFileSync(join(root, page), 'utf8');
-  const flat = src.replace(/(?:\.\.\/components\/(?:assets\/)?)([\w.-]+?)(?:\?v=[\w.-]*)?(?=["'\s)])/g, '$1');   /* stamped or not (round 139: an unstamped link stayed ../components/) */
+  const flat = src.replace(/(?:\.\.\/components\/(?:assets\/)?)((?:characters\/)?[\w.-]+?)(?:\?v=[\w.-]*)?(?=["'\s)])/g, '$1');   /* stamped or not (round 139: an unstamped link stayed ../components/) */
   /* the files this page links (the assets it loads), then what they fetch, then its brand file: the same words as setup.md */
-  const linked = [...new Set([...src.matchAll(/(?:src|href)="\.\.\/components\/(?:assets\/)?([\w.-]+?)(?:\?v=[\w.-]*)?"/g)].map((m) => m[1]))].sort((a, b) => ['.css', '.js', '.woff2'].indexOf(a.slice(a.lastIndexOf('.'))) - ['.css', '.js', '.woff2'].indexOf(b.slice(b.lastIndexOf('.'))));
+  const linked = [...new Set([...src.matchAll(/(?:src|href)="\.\.\/components\/(?:assets\/)?((?:characters\/)?[\w.-]+?)(?:\?v=[\w.-]*)?"/g)].map((m) => m[1]))].sort((a, b) => ['.css', '.js', '.woff2'].indexOf(a.slice(a.lastIndexOf('.'))) - ['.css', '.js', '.woff2'].indexOf(b.slice(b.lastIndexOf('.'))));
   const lazy = [/icons-(app|site)\.js/.test(linked.join(' ')) ? 'icons-solar.js' : null, /brand\//.test(src) && /orion\.site\.min/.test(src) ? null : 'm3color.js'].filter(Boolean);
   const brand = (src.match(/href="(brand\/[\w-]+\.css)/) || [])[1];
   const kind = /orion\.core\.min\.css/.test(src) ? 'lean bundle (decision 0069)' : /orion\.site\.min\.css/.test(src) ? 'site bundle (decision 0066)' : /orion\.min\.css/.test(src) ? 'full bundle, minified' : 'full bundle';
@@ -555,6 +574,8 @@ for (const [f, c] of Object.entries(refs)) outputs['skill/orion/references/' + f
 import { gzipSync } from 'node:zlib';
 const siteMinCss = outputs['components/orion.site.min.css'];
 const siteClasses = new Set([...siteMinCss.matchAll(/\.(s4-[a-z0-9-]+)/g)].map((m) => m[1]));
+/* the scene pack and the characters (decision 0148): their own budgets, and only for a page that links them */
+const SCENE = /orion\.scene\.min\.css/, sceneClasses = new Set([...outputs['components/orion.scene.min.css'].matchAll(/\.(s4-[a-z0-9-]+)/g)].map((m) => m[1]));
 const scriptDirs = new Set(jsOrder.map((f) => f.split('/')[0])), siteDirs = new Set(SITE_JS.map((f) => f.split('/')[0]));
 const classDir = new Map();
 for (const rel of imports) { const d = rel.split('/')[0]; for (const m of readFileSync(join(comp, rel), 'utf8').matchAll(/\.(s4-[a-z0-9-]+)/g)) if (!classDir.has(m[1]) && m[1].startsWith('s4-' + d)) classDir.set(m[1], d); }
@@ -563,6 +584,7 @@ for (const page of sitePages) {
   const src = outputs[page] || readFileSync(join(root, page), 'utf8'), own = (src.match(/<style>[\s\S]*?<\/style>/g) || []).join('');
   for (const m of src.matchAll(/class="([^"]*)"/g)) for (const c of m[1].split(/\s+/)) {
     if (!c.startsWith('s4-')) continue;
+    if (sceneClasses.has(c) && !siteClasses.has(c)) { if (!SCENE.test(src)) problems.push(`${page}: .${c} is in the scene pack; link orion.scene.min.css and .js after the site bundle`); continue; }
     if (!siteClasses.has(c) && !own.includes('.' + c)) problems.push(`${page}: .${c} is not in the site bundle (add its component to SITE_CSS in scripts/build.mjs, or load orion.min.css)`);
     const d = classDir.get(c); if (d && scriptDirs.has(d) && !siteDirs.has(d) && d !== 'table') problems.push(`${page}: .${c} needs ${d}.js, which the site runtime leaves out`);
   }
@@ -573,9 +595,18 @@ const iconsGz = gz(outputs['components/assets/icons-site.js'] || '');
 siteSize.icons = iconsGz;
 siteSize.total = siteSize.css + siteSize.js + siteSize.font + iconsGz;
 for (const k of ['css', 'js', 'font', 'icons', 'total']) if (siteSize[k] > SITE_BUDGET[k]) problems.push(`site bundle over budget: ${k} ${siteSize[k].toFixed(1)} KB > ${SITE_BUDGET[k]} KB (${Math.ceil((siteSize[k] - SITE_BUDGET[k]) * 1024)} bytes over)`);
+const sceneSize = { css: gz(outputs['components/orion.scene.min.css']), js: gz(outputs['components/orion.scene.min.js']) };
+for (const k of ['css', 'js']) if (sceneSize[k] > SCENE_BUDGET[k]) problems.push(`scene pack over budget: ${k} ${sceneSize[k].toFixed(2)} KB > ${SCENE_BUDGET[k]} KB`);
+for (const c of characters) {
+  const css = gz(outputs[`components/characters/${c.name}.css`] || ''), font = c.typeface ? statSync(join(comp, 'characters', c.typeface.file)).size / 1024 : 0;
+  if (css > SCENE_BUDGET.character || font > SCENE_BUDGET.font) problems.push(`character ${c.name} over budget: css ${css.toFixed(1)} KB of ${SCENE_BUDGET.character}, typeface ${font.toFixed(1)} KB of ${SCENE_BUDGET.font}`);
+}
+/* a page with a scene names its character and links that one file, and a page without the attribute links none */
+for (const page of sitePages) { const src = readFileSync(join(root, page), 'utf8'), named = (src.match(/<html[^>]*data-character="([^"]+)"/) || [])[1], linked = [...src.matchAll(/characters\/([\w-]+)\.css/g)].map((m) => m[1]);
+  if ((named || linked.length) && (linked.length !== 1 || linked[0] !== named)) problems.push(`${page}: data-character="${named || ''}" and the linked character file (${linked.join(', ') || 'none'}) must name the same one`); }
 /* the budget counts the site icon set, so every site page must load it (not icons.js or the whole set) */
 for (const page of sitePages) { const src = readFileSync(join(root, page), 'utf8'); if (!/assets\/icons-site\.js\?v=/.test(src) || /assets\/icons(-solar)?\.js/.test(src)) problems.push(`${page}: a site page loads components/assets/icons-site.js (the site icon set), and no other icon file`); }
-const siteReport = `site bundle ${siteSize.css.toFixed(1)} KB css + ${siteSize.js.toFixed(1)} KB js (gzip) + ${siteSize.font.toFixed(1)} KB font + ${iconsGz.toFixed(1)} KB icons = ${siteSize.total.toFixed(1)} KB (budgets ${SITE_BUDGET.css}/${SITE_BUDGET.js}/${SITE_BUDGET.font}/${SITE_BUDGET.icons}/${SITE_BUDGET.total})`;
+const siteReport = `site bundle ${siteSize.css.toFixed(1)} KB css + ${siteSize.js.toFixed(1)} KB js (gzip) + ${siteSize.font.toFixed(1)} KB font + ${iconsGz.toFixed(1)} KB icons = ${siteSize.total.toFixed(1)} KB (budgets ${SITE_BUDGET.css}/${SITE_BUDGET.js}/${SITE_BUDGET.font}/${SITE_BUDGET.icons}/${SITE_BUDGET.total}); scene pack ${sceneSize.css.toFixed(1)} + ${sceneSize.js.toFixed(1)} KB (${SCENE_BUDGET.css}/${SCENE_BUDGET.js})`;
 if (sitePages.filter((p) => p.startsWith('templates/')).length < 5) problems.push(`site bundle: only ${sitePages.length} templates load it (expected the five site templates)`);
 
 /* ---------- lean app bundle: coverage and budget (decision 0069) ----------

@@ -44,6 +44,7 @@ export const PATTERNS = {
 const NOT_PATTERNS = { loop: null, 'hover-delay': 'components/tooltip/tooltip.js', 'emerge-delay': 'components/motion/motion.js', lead: 'components/motion/motion.js', linger: 'components/app/app.js' };
 const LOOP_EASING = ['linear', 'ease-in-out', 'var(--s4-motion-loop)'];
 const problems = [];
+const SCENE = /^(components\/scene\/scene\.css|components\/orion\.scene\.min\.css)$/;
 /* the containers that hold much: the page, the shell's parts, and the collections */
 /* parts a page holds few of: a :has() may stand before them */
 const FEW = /^(legend|\[aria-current\]|\[data-(today|s4-in-range|color="?error"?)\]|\.s4-(code-field-slot|site-nav|slider-(handle|label|value)))(?![\w-])/;
@@ -62,6 +63,21 @@ function checkCss(file, raw, offset = 0) {
   const at = (i) => lineOf(css, i) + offset;
   for (const m of css.matchAll(/(?<![\w-])(transition|animation)(-[a-z-]+)?\s*:\s*([^;{}]+)/g)) {
     const [, kind, long, valueRaw] = m, value = valueRaw.trim().replace(/\s+/g, ' ');
+    /* moved by the scroll (decision 0148): in the scene pack only, an animation may be "<name> linear both" when the same rule
+       gives it a view timeline (it then has no time of its own: the reader's scroll is its clock), and only where a person has
+       not asked for less motion */
+    if (SCENE.test(file)) {
+      if (css[m.index - 1] === '(') continue;   /* @supports (animation-timeline: …) */
+      const rule = css.slice(css.lastIndexOf('{', m.index) + 1, css.indexOf('}', m.index));
+      if (/^-(timeline|range)$/.test(long || '')) { if (!/animation:\s*[\w-]+ linear both/.test(rule)) bad(file, at(m.index), `${kind}${long} without "animation: <name> linear both" in the same rule`); continue; }
+      if (!long && /^[\w-]+ linear both$/.test(value)) {
+        if (!/animation-timeline:\s*(view\([^)]*\)|--s4-[\w-]+)/.test(rule)) bad(file, at(m.index), `animation "${value}" has no view timeline in the same rule: without one it plays by itself, off-pattern`);
+        const before = css.slice(0, m.index), open = Math.max(before.lastIndexOf('prefers-reduced-motion: no-preference'), before.lastIndexOf('prefers-reduced-motion:no-preference')), depth = open < 0 ? 0 : [...before.slice(open)].reduce((d, c) => d + (c === '{' ? 1 : c === '}' ? -1 : 0), 0);
+        if (open < 0 || depth < 1) bad(file, at(m.index), `animation "${value}" is outside prefers-reduced-motion: no-preference`);
+        continue;
+      }
+      if (/^none( ?!important)?$/.test(value)) continue;
+    }
     if (long) {
       if (long === '-timing-function' && kind === 'animation' && LOOP_EASING.includes(value)) continue;   /* inside a loop's keyframes */
       if (/^-(name|play-state|fill-mode|delay|behavior|property)$/.test(long) && !/\d(ms|s)\b/.test(value.replace(/var\([^)]*\)/g, ''))) continue;

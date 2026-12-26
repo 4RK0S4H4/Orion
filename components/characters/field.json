@@ -1,0 +1,8 @@
+{
+  "name": "field",
+  "says": "Plain and very large: science, a museum, an atlas, a practice whose pictures do the talking. Orion's own face and its black and white, with titles that fill the page.",
+  "titles": { "weight": 600, "tracking": "-0.05em", "line": 0.82 },
+  "corners": "round",
+  "light": {},
+  "dark": {}
+}

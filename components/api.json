@@ -1819,6 +1819,7 @@
   "window-restore"
  ],
  "files": [
+  "characters",
   "icons-app.js",
   "icons-phosphor-bold-duotone.js",
   "icons-phosphor-duotone.js",
@@ -1860,6 +1861,8 @@
   "orion.js",
   "orion.min.css",
   "orion.min.js",
+  "orion.scene.min.css",
+  "orion.scene.min.js",
   "orion.site.min.css",
   "orion.site.min.js",
   "orion.sitekit.min.css",
