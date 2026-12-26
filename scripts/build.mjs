@@ -200,7 +200,7 @@ const packFiles = {};   /* name -> { css, js } as written */
   /* a class belongs to the component whose name it starts with (longest match: s4-code-field is the code field's, not code's); a
      class that carries no component name belongs to a pack when only that pack styles it */
   const compDirs = readdirSync(comp).filter((d) => existsSync(join(comp, d, d + '.css'))), ownerDir = (c) => compDirs.filter((d) => c === 's4-' + d || c.startsWith('s4-' + d + '-')).sort((a, b) => b.length - a.length)[0];
-  const ownedBy = (pk, c) => { const d = ownerDir(c); return d ? packOf[d] === pk : !cls.core.includes(c); };
+  const ownedBy = (pk, c) => { const d = ownerDir(c); return d ? packOf[d] === pk : ![].concat('core', PACK_NEEDS[pk] || []).some((n) => cls[n].includes(c)); };   /* one it styles of a pack it needs is that pack's */
   for (const pk of Object.keys(PACKS)) index.packs[pk] = { classes: cls[pk].filter((c) => ownedBy(pk, c) && !shared[c]), attrs: PACK_ATTRS[pk], ...(PACK_SCOPED[pk] ? { scoped: PACK_SCOPED[pk] } : {}), names: nam[pk].filter((n) => !nam.core.includes(n)) };
   outputs['components/packs.json'] = JSON.stringify(index, null, 1) + '\n';
   outputs['skill/orion/assets/packs.json'] = outputs['components/packs.json'];
@@ -260,7 +260,7 @@ const iconPacks = {};   /* file -> { names, of } for the report and the checks b
       const out = new Set();
       for (const p of files) {
         const src = readFileSync(join(root, p), 'utf8');
-        for (const x of src.matchAll(/data-icon[\w-]*="([a-z0-9-]+)"/g)) if (s.icons[x[1]]) out.add(x[1]);
+        for (const x of src.matchAll(/data-(?:tab-)?icon[\w-]*="([a-z0-9-]+)"/g)) if (s.icons[x[1]]) out.add(x[1]);
         for (const b of src.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)) for (const x of b[1].matchAll(/["']([a-z0-9-]+)["']/g)) if (s.icons[x[1]]) out.add(x[1]);
       }
       for (const f of scripts) for (const x of readFileSync(join(comp, f), 'utf8').matchAll(/["']([a-z0-9-]+)["']/g)) if (s.icons[x[1]] && !(NOT_ICONS[f] || []).includes(x[1])) out.add(x[1]);

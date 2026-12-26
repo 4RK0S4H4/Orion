@@ -181,7 +181,6 @@
   "desktop": {
    "classes": [
     "s4-doc-tab-close",
-    "s4-doc-tab-label",
     "s4-doc-tab-panel",
     "s4-doc-tab-text",
     "s4-doc-tabs",
@@ -468,8 +467,6 @@
   },
   "workspace": {
    "classes": [
-    "s4-doc-tab-close",
-    "s4-doc-tab-label",
     "s4-workspace",
     "s4-workspace-drop",
     "s4-workspace-input",

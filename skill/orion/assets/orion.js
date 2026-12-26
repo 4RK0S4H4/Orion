@@ -4764,6 +4764,8 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
     w.draw(); commands();
     S4.util.hold(new ResizeObserver(function () { if (el.clientWidth + ',' + el.clientHeight !== w.was) { w.was = el.clientWidth + ',' + el.clientHeight; w.draw(); commands(); } }), signal).observe(el); w.was = el.clientWidth + ',' + el.clientHeight;
     var here = function (e) { var p = e.target.closest && e.target.closest(PANE + ', .s4-doc-tabs'), id; if (w.busy) return; if (!p || p.parentNode !== el) { w.mark(); return; } id = p.dataset.pane || (leaves(w.view).filter(function (l) { return l.bar === p; })[0] || {}).a; if (id && w.at(id) && (last !== w || w.current() !== id)) { w.touch(id); S4.commands.refresh(); } w.mark(); };
+    var main = el.closest('main, [role="main"]');   /* "Skip to Content", and whatever else lands on main, lands in the pane last used */
+    if (main) main.addEventListener('focusin', function (e) { var p = e.target === main && w.pane.get(w.current()); if (p && el.getClientRects().length) S4.desktop.enter(p); }, on);
     el.addEventListener('focusout', function (e) { if (!el.contains(e.relatedTarget)) w.bars.forEach(function (b) { b.removeAttribute('data-s4-in'); }); }, on);
     el.addEventListener('focusin', here, on); el.addEventListener('pointerdown', here, on);
     el.addEventListener('contextmenu', function (e) { var t = e.target.closest('.s4-doc-tab'); if (t && t.closest('.s4-doc-tabs').parentNode === el) S4.docTabs.select(t); }, { signal: signal, capture: true });
