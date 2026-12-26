@@ -171,7 +171,10 @@
      and restyled about a hundred elements a tap (0126) */
   function modal() {
     var v = document.querySelector('dialog:modal') ? document.querySelector('body > .s4-app[data-window]') ? 'window' : 'page' : null;
-    put('data-s4-modal', v);
+    /* room is kept only for a scrollbar that takes some: a page too short to scroll has none, and keeping it moved the page 5 to 8px
+       to the side behind the question (round 157). Asked once, as the first one opens */
+    if (v === 'page' && !root.dataset.s4Modal && !document.querySelector('body > .s4-app') && innerWidth <= root.clientWidth) v = 'still';
+    if (v !== 'page' || root.dataset.s4Modal !== 'still') put('data-s4-modal', v);
   }
   new MutationObserver(modal).observe(root, { attributes: true, subtree: true, attributeFilter: ['open'] });
 

@@ -182,10 +182,10 @@
     fold: function (room) {
       if (!this.table._s4data || !this.wrap) return false;
       var shown = this.cols.filter(function (c) { return !c.hidden; });
-      var total = shown.reduce(function (a, c) { return a + (c.width || 0); }, 0), out = new Set();
+      var need = function (c) { return c.least || c.width || 0; }, total = shown.reduce(function (a, c) { return a + need(c); }, 0), out = new Set();   /* least: what a column that may be squeezed needs (data-fit-columns) */
       shown.filter(function (c) { return c.prio && !c.pin && !c.keep && c.width; })
         .sort(function (a, b) { return b.prio - a.prio || b.index - a.index; })
-        .forEach(function (c) { if (total > room + 1) { out.add(c); total -= c.width; } });
+        .forEach(function (c) { if (total > room + 1) { out.add(c); total -= need(c); } });
       var changed = false;
       this.cols.forEach(function (c) {
         var f = out.has(c); if (c.folded !== f) changed = true;
@@ -216,10 +216,12 @@
     save: function () {
       if (!this.key) return;
       var o = { widths: {}, order: this.cols.map(function (c) { return c.field; }), hidden: [], pins: {}, keep: [] };
-      this.cols.forEach(function (c) { if (c.width) o.widths[c.field] = Math.round(c.width); if (c.hidden) o.hidden.push(c.field); if (c.keep) o.keep.push(c.field); if (c.kind === 'field') o.pins[c.field] = c.pin; });
+      this.cols.forEach(function (c) { if (c.width) o.widths[c.field] = Math.round(c.width); if (c.hidden) o.hidden.push(c.field); if (c.keep) o.keep.push(c.field); if (c.kind === 'field') o.pins[c.field] = c.held ? '' : c.pin; });
       store(this.key, o);
     },
-    min: function (c) { return c.kind === 'field' ? Math.max(64, textWidth([c.label], c.th) * 0.5 + 48) : 0; },
+    /* dense rows for a mouse (data-dense, decision 0146): 8 to each side of a cell instead of 16 */
+    slim: function () { return this.table.hasAttribute('data-dense') && window.matchMedia && matchMedia('(pointer: fine)').matches ? 16 : 0; },
+    min: function (c) { return c.kind === 'field' ? Math.max(64, textWidth([c.label], c.th) * 0.5 + 48) - this.slim() : 0; },
     layout: function () { this.look()(); },
     /* measure the widths the browser chose once, then hold them: table-layout fixed from here on. Reads first, returns the
        writes (S4.util.measure) */
@@ -242,12 +244,14 @@
         vis.forEach(function (c, i) { c.width = Math.max(self.min(c), Math.ceil(w[i]));   /* never round a column below its text: the last letter would wrap */ });
         this.measured = true;
       }
+      if (S4.tableFit && t.hasAttribute('data-fit-columns')) S4.tableFit(this, room);
       if (this.fold(room)) { vis = this.visible(); if (this.onChange) this.onChange('fold'); }
       /* the fill column takes what is left when the columns are narrower than the table */
       var fill = vis.filter(function (c) { return c.th.hasAttribute('data-fill'); })[0] || vis.filter(function (c) { return c.th.hasAttribute('data-primary'); })[0] || vis.filter(function (c) { return c.kind === 'field' && !c.pin; })[0];
       var total = vis.reduce(function (a, c) { return a + c.width; }, 0);
-      var extra = Math.max(0, room - total);
-      var html = vis.map(function (c) { c.is = c.width + (c === fill ? extra : 0); return '<col style="width:' + c.is + 'px">'; }).join('') + '<!--' + (total + extra) + '-->';
+      var extra = Math.max(0, room - total), tight = total > room && S4.tableFit && vis[0].least && S4.tableFit.share(vis, room);
+      if (tight) total = vis.reduce(function (a, c, i) { return a + tight[i]; }, 0);
+      var html = vis.map(function (c, i) { c.is = tight ? tight[i] : c.width + (c === fill ? extra : 0); return '<col style="width:' + c.is + 'px">'; }).join('') + '<!--' + (total + extra) + '-->';
       if (this.html !== html || !t.hasAttribute('data-fixed')) {   /* the same widths: nothing to write, nothing to lay out */
         this.colgroup.innerHTML = this.html = html;
         t.style.setProperty('--_table-w', (total + extra) + 'px');
@@ -337,7 +341,7 @@
       var c = this.col(field); if (!c) return;
       var html = this.texts ? this.shown(field) : slice(this.table.querySelectorAll('tbody tr')).map(function (tr) { var x = tr.cells[c.th.cellIndex]; return x && x.innerHTML; }), texts = html ? [] : this.texts(field);
       var body = this.table.querySelector('tbody td') || c.th;
-      var w = Math.max(textWidth(texts, body), textWidth([c.label], c.th) + (c.th.hasAttribute('aria-sort') ? 24 : 0)) + 32 + 16;
+      var w = Math.max(textWidth(texts, body), textWidth([c.label], c.th) + (c.th.hasAttribute('aria-sort') ? 24 : 0)) + 32 + 16 - this.slim();
       this.width(field, html ? Math.max(w, drawnWidth(this.table, c.th, html)) : w);
     },
     hide: function (field, hidden) {
@@ -467,10 +471,10 @@
     /* first widths from the data itself (a sample of it), never from whichever rows happen to be drawn */
     size: function () {
       var self = this, sample = this.rows.length > 400 ? this.rows.filter(function (r, i) { return i % Math.ceil(self.rows.length / 400) === 0; }) : this.rows;
-      var body = this.table.tHead.rows[0].cells[0], pad = 36;
+      var pad = 36 - this.c.slim();
       this.c.cols.forEach(function (c) {
         if (c.width) return;
-        if (c.kind !== 'field') { c.width = 52; return; }
+        if (c.kind !== 'field') { c.width = 52 - self.c.slim() / 2; return; }
         var f = formatter(c.th.getAttribute('data-format')), edit = self.input(c), custom = !edit && self.opts.cell && self.opts.cell[c.field];
         var data = custom ? drawnWidth(self.table, c.th, sample.map(function (r) { return custom(r[c.field], r); })) - pad : textWidth(sample.map(function (r) { return f(r[c.field]); }), self.table) + (edit ? 16 : 0);
         var touch = window.matchMedia && matchMedia('(hover: none)').matches;
@@ -485,7 +489,7 @@
     setRows: function (rows) {
       /* the current row's key is read from the rows it was an index into, before they are replaced (a shorter list used to throw) */
       this.keepKey = this.keepKey !== undefined ? this.keepKey : this.curKey();
-      this.rows = (rows || []).slice(); this.loaded = true; this.known = {}; this.sure = false;
+      this.rows = (rows || []).slice(); this.loaded = true; this.known = {}; this.sure = false; this.c.worded = false;
       this.index = {}; for (var i = 0; i < this.rows.length; i++) this.index[this.id(this.rows[i], i)] = i;
       var ids = this.index; this.selected.forEach(function (id) { if (!(id in ids)) this.selected.delete(id); }, this);
       if (this.rows.length && !this.sized) this.size();

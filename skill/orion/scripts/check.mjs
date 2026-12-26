@@ -599,7 +599,14 @@ async function lookClosely(v, url, label, lean, browser, barsBrowser) {
     for (const [text, at2] of r.caseLabels || []) if (caseProblems(text, { lower: true, max: 8 }).length) warnings.add(`label may not be Title Case: "${text}" (${at2})`);
   };
   await p.evaluate(knownClasses);
-  const audited = async () => Object.assign(await p.evaluate(audit), await p.evaluate(silentAudit), { sections: await sectionAudit(p) }, { dials: await p.evaluate(() => (window.S4 && S4.theme && S4.theme.audit ? S4.theme.audit() : [])), windows: await p.evaluate(windowAudit), edge: await p.evaluate(edgeAudit), hand: await handAudit(p), face: await faceAudit(p) });
+  /* a table worked in cell by cell (decision 0146) is looked at with a block of its cells picked: two rows, every column that is a field */
+  const blocks = (on) => p.evaluate((on) => document.querySelectorAll('.s4-table[data-cells]').forEach((t) => {
+    const d = t._s4data; if (!d || !d.block || !t.getClientRects().length || (on ? t.querySelector('[data-s4-in]') : !t.hasAttribute('data-s4-tried'))) return;
+    const r = d.rows.filter((x, i) => d.view.indexOf(i) >= 0 && d.view.indexOf(i) < 2), f = d.c.visible().filter((c) => c.kind === 'field'); t.toggleAttribute('data-s4-tried', on);
+    if (!on) d.block(); else if (r.length && f.length) d.block({ id: r[0][d.idKey], field: f[0].field }, { id: r[r.length - 1][d.idKey], field: f[f.length - 1].field });
+  }), on);
+  const silent = async () => { await blocks(true); try { return await p.evaluate(silentAudit); } finally { await blocks(false); } };
+  const audited = async () => Object.assign(await p.evaluate(audit), await silent(), { sections: await sectionAudit(p) }, { dials: await p.evaluate(() => (window.S4 && S4.theme && S4.theme.audit ? S4.theme.audit() : [])), windows: await p.evaluate(windowAudit), edge: await p.evaluate(edgeAudit), hand: await handAudit(p), face: await faceAudit(p) });
   const pictures = async (where) => { (await pictureAudit(p)).forEach((x) => errors.add(`[${v.name}${where ? ', ' + where : ''}] low contrast ${x}`)); };
   await pictures();
   report(await audited());

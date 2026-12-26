@@ -11,6 +11,9 @@
    8. a table without data-cells is as it was;
    9. S4.undo on its own: the app's steps, snackbars with Undo, moved rows and edits in place, promises, a field's own undo left alone,
       dialogs, the app's own mod+Z.
+  10. S4.palette.source: results that come late, in any order, never flicker, never show what no longer matches, never move the pick;
+  11. a view that fills the window (data-fill): the page does not scroll, its parts do; on a phone and in a low window it does;
+  12. dense rows for a mouse, tall ones for a finger; columns that fit a narrow window with every word whole and the naming column in view.
    Usage: node tests/working-table.mjs [--only=<numbers>] [--shots=dir] */
 import { readFileSync, existsSync, statSync, mkdirSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -25,8 +28,10 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 let pw;
 try { pw = await import('playwright'); } catch { try { pw = createRequire(resolve('x.js'))('playwright'); } catch { pw = createRequire(import.meta.url)('playwright'); } }
 const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.woff2': 'font/woff2' };
+let filled = '';
 const server = createServer((req, res) => {
   const path = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+  if (path === '/fill') { res.writeHead(200, { 'content-type': MIME['.html'] }); return res.end(filled); }
   if (path === '/blank') { res.writeHead(200, { 'content-type': MIME['.html'] }); return res.end('<!doctype html><html lang="en"><head><title>t</title><link rel="stylesheet" href="/components/orion.min.css"></head><body><main></main><script src="/components/assets/icons-app.js"></script><script src="/components/orion.min.js"></script></body></html>'); }
   const file = join(root, path);
   if (!file.startsWith(root) || !existsSync(file) || statSync(file).isDirectory()) { res.writeHead(404); return res.end(); }
@@ -210,6 +215,38 @@ async function ops(p, cells) {
   out.foot = await ev(() => document.querySelector('#specimens tfoot').textContent.replace(/\s+/g, ' ').trim());
   return out;
 }
+if (want('5b')) {
+  console.log('5b. a block is seen at a glance, and a question about it stands beside it');
+  const p = await open();
+  /* the block, the current cell and a block in a picked row, from the row they stand on, and their words, as painted, in every scheme */
+  await at(p, 4, 'check').locator('.s4-checkbox').click(); await at(p, 6, 'glaze').click(); await p.evaluate(() => pieces.block({ id: 'p2', field: 'glaze' }, { id: 'p5', field: 'state' })); await p.evaluate(() => document.activeElement.blur());
+  const worst = await p.evaluate(async () => {
+    const c = document.createElement('canvas').getContext('2d', { willReadFrequently: true }), px = (list) => { c.clearRect(0, 0, 1, 1); list.forEach((v) => { c.fillStyle = v; c.fillRect(0, 0, 1, 1); }); return [...c.getImageData(0, 0, 1, 1).data].slice(0, 3); };
+    const lum = (v) => v.map((x) => { x /= 255; return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }).reduce((a, x, i) => a + x * [0.2126, 0.7152, 0.0722][i], 0), ratio = (a, b) => { a = lum(a); b = lum(b); return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05); };
+    const at = (e) => { const l = []; for (let n = e; n; n = n.parentElement) l.unshift(getComputedStyle(n).backgroundColor); return l; };
+    const out = {}, root = document.documentElement, q = (n, k) => document.querySelector(`#pieces tr[data-n="${n}"] td:nth-child(${k})`);
+    for (const theme of ['light', 'dark']) for (const contrast of ['standard', 'medium', 'high']) for (const seed of [null, 'blue', 'red', 'green', 'amber']) for (const surfaces of ['neutral', 'tinted']) {
+      if (!seed && surfaces === 'tinted') continue;
+      S4.theme({ seed: seed || 'mono', theme, contrast, surfaces }); await new Promise((r) => requestAnimationFrame(r)); await new Promise((r) => setTimeout(r, 0)); document.getAnimations().forEach((a) => a.finish());
+      const words = (e) => Math.min(...[e, ...e.querySelectorAll('span')].filter((x) => x.textContent.trim()).map((x) => { const g = px(at(x)); return ratio(px([...at(x), getComputedStyle(x).color]), g); }));
+      const n = { [surfaces]: [ratio(px(at(q(2, 4))), px(at(q(2, 4).parentElement))), words(q(2, 4))], chip: [9, words(q(2, 8))], picked: [ratio(px(at(q(4, 4))), px(at(q(4, 4).parentElement))), words(q(4, 4))] };
+      for (const k in n) { const o = out[k] = out[k] || { apart: 99, words: 99 }; const key = [theme, contrast, seed, surfaces].join(' '); if (n[k][0] < o.apart) { o.apart = +n[k][0].toFixed(2); o.at = key; } if (n[k][1] < o.words) { o.words = +n[k][1].toFixed(2); o.wat = key; } }
+    }
+    return out;
+  });
+  expect(worst.neutral.apart >= 2 && worst.neutral.words >= 7 && worst.tinted.apart >= 1.8 && worst.tinted.words >= 4.5, `a block stands ${worst.neutral.apart}:1 from its row at worst and its words ${worst.neutral.words}:1 (2 and 7); on tinted surfaces ${worst.tinted.apart}:1 and ${worst.tinted.words}:1 (1.8 and 4.5)`, worst);
+  expect(worst.picked.apart >= 1.3 && worst.picked.words >= 4.5, `on a picked row ${worst.picked.apart}:1 and ${worst.picked.words}:1`, worst.picked); expect(worst.chip.words >= 4.5, `a status in it ${worst.chip.words}:1`, worst.chip);
+  await p.context().close();
+  /* the question about a paste: nothing behind it moves, and it does not cover the block while there is room */
+  for (const [n, field, h] of [[0, 'weight', 900], [6, 'glaze', 900], [0, 'glaze', 560]]) {
+    const p = await open({ ctx: { viewport: { width: 1280, height: h } } }); await p.locator('#pieces').scrollIntoViewIfNeeded(); await p.evaluate((f) => navigator.clipboard.writeText(Array(5).fill(f === 'weight' ? '5\t09:15\tmuch' : 'Ash\tKiln 2\theavy').join('\n')), field); await at(p, n, field).click(); const left0 = await p.evaluate(() => document.querySelector('#pieces').getBoundingClientRect().left);
+    await keys(p, 'Control+v'); await p.waitForSelector('.s4-cell-paste[open]'); await Q.quiet(p);
+    const r = await p.evaluate(() => { const d = document.querySelector('.s4-cell-paste').getBoundingClientRect(), w = document.querySelector('#pieces').parentNode.getBoundingClientRect(); return { left: document.querySelector('#pieces').getBoundingClientRect().left, over: [...document.querySelectorAll('#pieces td[data-s4-in]')].filter((t) => { const b = t.getBoundingClientRect(); return b.bottom <= w.bottom && b.left < d.right - 1 && b.right > d.left + 1 && b.top < d.bottom - 1 && b.bottom > d.top + 1; }).length, dlg: [d.left, d.top, d.width, d.height].map(Math.round), refused: document.querySelectorAll('[data-s4-refused]').length }; });
+    same([r.left, r.over], [left0, 0], `a question about 5 rows from row ${n + 1} (${field}, ${h} tall) covers none of them and moves nothing behind it`); if (args.shots) await p.screenshot({ path: join(args.shots, `paste-asks-${n}-${h}.png`) });
+    await p.context().close();
+  }
+}
+
 if (want(6)) {
   console.log('6. one table, not two kinds');
   const run = async (cells) => {
@@ -230,6 +267,8 @@ if (want(6)) {
   await p.context().close();
   p = await open({ ctx: { forcedColors: 'active' } }); await at(p, 1, 'glaze').click(); await keys(p, 'Shift+ArrowDown'); const f = await p.evaluate(() => { const a = getComputedStyle(document.querySelector('#pieces td[data-s4-in]')).backgroundColor, b = getComputedStyle(document.querySelector('#pieces tr[data-n="5"] td:nth-child(3)')).backgroundColor; return a !== b; }); expect(f, 'forced colors: a block shows', f); await p.context().close();
   p = await open({ ctx: { viewport: { width: 390, height: 800 }, hasTouch: true, isMobile: true } }); await at(p, 0, 'glaze').tap(); await Q.quiet(p); expect((await spot(p))[2].startsWith('edit:'), 'on a phone a tap on a cell that edits puts the cursor in it', await spot(p));
+  const line = await p.evaluate(() => { const i = document.querySelector('.s4-cell-input'), td = i.parentNode, r = i.getBoundingClientRect(), c = td.getBoundingClientRect(), g = document.createRange(); g.selectNodeContents(td.firstChild); const w = g.getBoundingClientRect(), next = td.nextElementSibling.getBoundingClientRect(); return { h: c.height, next: next.height, off: Math.abs((r.top + r.bottom) / 2 - (w.top + w.bottom) / 2), inside: r.top >= c.top - 1 && r.bottom <= c.bottom + 1, gap: next.top - r.bottom }; });
+  expect(line.off <= 1.5 && line.inside && line.h === line.next && line.h >= 44, 'the field is on the line of its label, inside its row, and the row is as tall as before', line);
   await keys(p, 'Control+a'); await p.keyboard.type('Tapped'); if (args.shots) await p.screenshot({ path: join(args.shots, 'phone.png') }); await keys(p, 'Enter'); same(await val(p, 0, 'glaze'), 'Tapped', 'and Enter saves'); expect(await p.evaluate(() => (document.querySelector('.s4-snackbar')?.textContent || '').includes('Undo')), 'with Undo in reach of a finger');
   await p.evaluate(() => document.querySelector('#pieces').addEventListener('s4-select', (e) => { window.opened = e.detail.data.id; })); await at(p, 2, 'piece').tap(); await Q.quiet(p); same(await p.evaluate(() => window.opened), 'p3', 'a tap on another cell opens the row'); await p.context().close();
 }
@@ -282,6 +321,8 @@ if (want(9)) {
     const e0 = errs.length; await p.evaluate(() => S4.undo.add({ label: 'Sent', undo: () => Promise.reject(new Error('offline')) })); await keys(p, 'Control+z'); await p.waitForSelector('.s4-snackbar'); same([await p.evaluate(() => document.querySelector('.s4-snackbar').textContent.trim()), await p.evaluate(() => S4.undo.can)], ['Couldn’t undo: Sent', 'Sent'], 'one that fails says so and stays'); errs.splice(e0);
     same(await p.evaluate(() => { S4.undo.clear(); return [S4.undo.can, S4.undo()]; }), ['', false], 'clear() forgets');
   }
+  /* nothing behind a question moves: a page too short to scroll has no scrollbar whose room is to be kept (round 157) */
+  { const l = await p.evaluate(async () => { const m = document.querySelector('main'); m.innerHTML = '<div id="mid" style="inline-size: 300px; margin-inline: auto">Mid</div><dialog class="s4-dialog" id="dd" aria-label="D"><button class="s4-button" type="button" data-close>Done</button></dialog>'; S4.init(m); const x = () => document.getElementById('mid').getBoundingClientRect().left, a = x(); S4.dialog.open(document.getElementById('dd')); await new Promise((r) => setTimeout(r, 100)); return [a, x()]; }); same(l[1], l[0], 'a question on a short page moves nothing behind it'); }
   await p.context().close();
   /* Orion's own parts, only with data-undo */
   const LIST = '<ul class="s4-list" data-reorder id="l" aria-label="Kilns"><li class="s4-list-item" tabindex="0">One</li><li class="s4-list-item" tabindex="0">Two</li><li class="s4-list-item" tabindex="0">Three</li></ul><button id="b" type="button">B</button><dialog class="s4-dialog" id="d" aria-label="D"><button class="s4-button" type="button" data-close>Done</button></dialog>';
@@ -298,6 +339,70 @@ if (want(9)) {
   await p.evaluate(() => S4.undo?.add({ label: 'Other', undo: () => { n = 'other'; } })); await p.click('#f'); await p.keyboard.type('words'); await keys(p, 'Control+z'); same(await p.evaluate(() => [ran, n]), [1, 'mine'], 'and even that never takes the key from a field someone types in');
   await p.context().close();
   p = await page(LIST); await p.evaluate(() => { S4.reorder.move(document.querySelector('#l > li'), 2); }); await p.focus('#b'); await keys(p, 'Control+z'); same(await order(p), 'Two,Three,One', 'without data-undo nothing is kept'); await p.context().close();
+}
+
+if (want(10)) {
+  console.log('10. the palette takes results from the app');
+  const p = await open({ url: ORIGIN + '/blank' });
+  await p.evaluate(() => {
+    window.calls = []; window.pend = {}; window.ran = [];
+    S4.palette.theme = false; S4.commands.add([{ id: 'open', label: 'Open Order', group: 'File', run() { ran.push('open'); } }, { id: 'print', label: 'Print', group: 'File', run() {} }]);
+    S4.palette.source({ id: 'orders', group: 'Orders', wait: 0, find: (q, signal) => { calls.push(q); return new Promise((ok, no) => { pend[q] = { ok: (l) => ok(l.map((x) => ({ id: x, label: x, detail: 'Lot' }))), no, signal }; }); }, run: (c) => ran.push(c.id) });
+    window.rows = () => [...document.querySelectorAll('.s4-palette [role="option"] .s4-list-headline')].map((x) => x.textContent); window.picked = () => document.querySelector('.s4-palette [aria-selected="true"] .s4-list-headline')?.textContent || null;
+  });
+  const rows = () => p.evaluate(() => rows()), reply = async (q, l) => { await p.evaluate(([q, l]) => pend[q].ok(l), [q, l]); await Q.quiet(p); }, asked = (q) => p.waitForFunction((q) => pend[q], q);
+  await p.keyboard.press('Control+k'); await Q.quiet(p); same([await rows(), await p.evaluate(() => calls.length)], [['Open Order', 'Print'], 0], 'nothing is asked before a letter is typed');
+  await p.keyboard.type('o'); await asked('o'); same(await rows(), ['Open Order'], 'commands show at once'); await reply('o', ['Oak 12', 'Olive 3', 'Order 77']); same(await rows(), ['Open Order', 'Oak 12', 'Olive 3', 'Order 77'], 'then what the app found, under them');
+  expect((await said(p)).includes('4 results'), 'and the count is said', await said(p)); await p.keyboard.press('ArrowDown'); await p.keyboard.press('ArrowDown');
+  await p.evaluate(() => { window.gone = 0; new MutationObserver((l) => l.forEach((m) => m.removedNodes.forEach((n) => { gone += n.nodeType === 1 && n.textContent.includes('Order 77') ? 1 : 0; }))).observe(document.querySelector('.s4-palette-list'), { childList: true, subtree: true }); window.el77 = [...document.querySelectorAll('.s4-palette [role="option"]')].find((x) => x.textContent.includes('Order 77')); });
+  await p.keyboard.type('r'); await asked('or'); same(await rows(), ['Open Order', 'Order 77'], 'typing on keeps only what still matches while the answer is on its way'); same(await p.evaluate(() => [gone, el77.isConnected, pend.o.signal.aborted]), [0, true, true], 'in the same element, and the old question is called off');
+  await p.keyboard.type('d'); await asked('ord'); await p.keyboard.press('ArrowDown'); same(await p.evaluate(() => picked()), 'Order 77', 'a row is picked');
+  await reply('or', ['Orchid 1']); same(await rows(), ['Open Order', 'Order 77'], 'an answer to older words is dropped');
+  await reply('ord', ['Order 5', 'Order 77', 'Order 8']); same([await rows(), await p.evaluate(() => [picked(), el77.isConnected, gone])], [['Open Order', 'Order 5', 'Order 77', 'Order 8'], ['Order 77', true, 0]], 'the answer comes, and the picked row stays picked, in its element');
+  await p.keyboard.press('Enter'); await Q.quiet(p); same(await p.evaluate(() => ran), ['Order 77'], 'Enter runs it');
+  await p.keyboard.press('Control+k'); await p.keyboard.type('zz'); await asked('zz'); same(await p.evaluate(() => document.querySelector('.s4-palette-empty').textContent), 'Looking…', 'with nothing to show yet it says it is looking, not that there is nothing'); await p.keyboard.press('Enter'); expect(await p.evaluate(() => document.querySelector('.s4-palette').open), 'and Enter waits');
+  await p.waitForFunction(() => document.querySelector('.s4-palette-list').textContent.includes('Looking…')); await reply('zz', []); same(await p.evaluate(() => [document.querySelector('.s4-palette-empty').hidden, document.querySelector('.s4-palette-empty').textContent]), [false, 'No matches. Try another word.'], 'then that there is nothing');
+  const e0 = errs.length; await p.keyboard.type('y'); await asked('zzy'); await p.evaluate(() => pend.zzy.no(new Error('offline'))); await Q.quiet(p); same([await rows(), await p.evaluate(() => calls.length)], [['Try Again'], 6], 'a source that fails says so, with a way to ask again'); await p.evaluate(() => { delete pend.zzy; }); await p.keyboard.press('Enter'); await asked('zzy'); expect(await p.evaluate(() => document.querySelector('.s4-palette').open), 'which keeps the palette open'); errs.splice(e0);
+  await p.keyboard.press('Escape'); await p.keyboard.press('Escape'); await Q.quiet(p); await p.evaluate(() => { S4.palette.source({ id: 'orders', find: null }); S4.palette.source({ id: 'near', group: 'Nearby', min: 0, find: (q) => ['Ash', 'Beech', 'Birch'].filter((x) => x.toLowerCase().includes(q)).map((x) => ({ label: x, run() { ran.push(x); } })) }); });
+  await p.keyboard.press('Control+k'); same(await rows(), ['Open Order', 'Print', 'Ash', 'Beech', 'Birch'], 'a list at once, before a letter with min: 0'); await p.keyboard.type('b'); await p.waitForFunction(() => rows().join() === 'Beech,Birch'); expect(true, 'narrowed as it is typed'); await p.context().close();
+}
+
+const APP = (view) => `<!doctype html><html lang="en"><head><title>t</title><meta name="viewport" content="width=device-width"><link rel="stylesheet" href="/components/orion.min.css"></head><body><div class="s4-app"><nav class="s4-nav-rail" aria-label="Main"><a class="s4-nav-item" href="#log"><span class="s4-nav-label">Log</span></a><a class="s4-nav-item" href="#notes"><span class="s4-nav-label">Notes</span></a></nav><div class="s4-app-body"><header class="s4-top-app-bar"><div class="s4-app-bar-title-group"><h1 class="s4-app-bar-title">Log</h1></div></header><main class="s4-content" data-width="full">${view}<section class="s4-view" data-view="notes" data-title="Notes" aria-label="Notes" hidden><div style="block-size: 3000px">Long</div></section></main></div></div><script src="/components/assets/icons-app.js"></script><script src="/components/orion.min.js"></script></body></html>`;
+if (want(11)) {
+  console.log('11. a view that fills the window');
+  const TABLE = '<div class="s4-table-wrap" data-sticky ATTR><table class="s4-table" id="t"><thead><tr><th scope="col" data-field="a" data-primary>Lot</th><th scope="col" data-field="b" class="num">Grams</th></tr></thead></table></div>', VIEW = (inner) => `<section class="s4-view" data-view="log" data-title="Log" aria-label="Log" data-fill><div class="s4-row" id="tools"><button class="s4-button" type="button">Add</button></div>${inner}</section>`;
+  const page = async (html, ctx, win) => { const p = await open({ url: ORIGIN + '/blank', ctx }); filled = win ? APP(html).replace('class="s4-app"', 'class="s4-app" data-window') : APP(html); await p.goto(ORIGIN + '/fill'); await Q.ready(p); await p.evaluate(() => { const t = document.getElementById('t'); if (t) S4.table(t, {}).setRows(Array.from({ length: 400 }, (x, i) => ({ id: i, a: 'Lot ' + i, b: i }))); }); await Q.quiet(p); return p; };
+  const look = (p) => p.evaluate(() => { const R = (e) => e && e.getBoundingClientRect(), w = R(document.querySelector('.s4-table-wrap')), s = [...document.querySelectorAll('.s4-app-body, html')].map((e) => e.scrollHeight - e.clientHeight); return { page: Math.max(...s), under: [...document.querySelector('[data-view=log]').children].map((e) => e.className + ' ' + Math.round(R(e).height)), bottom: innerHeight - w.bottom, high: w.height, inner: document.querySelector('.s4-table-wrap').scrollHeight - document.querySelector('.s4-table-wrap').clientHeight }; });
+  for (const win of [false, true]) {
+    let p = await page(VIEW(TABLE.replace('ATTR', 'data-fill')), {}, win), r = await look(p); const what = win ? 'in a desktop window' : 'in an app';
+    expect(r.page <= 0 && r.bottom >= 0 && r.bottom <= 64 && r.high > 500 && r.inner > 1000, `${what} the table takes the rest and scrolls, the page does not`, r);
+    await p.setViewportSize({ width: 700, height: 900 }); await Q.quiet(p); r = await look(p); expect(r.page <= 0 && r.bottom >= 0 && r.high > 500, `${what}, 700 wide too`, r);
+    await p.evaluate(() => S4.app.go(document.querySelector('.s4-app'), 'notes')); await Q.quiet(p); expect(await p.evaluate(() => Math.max(...[...document.querySelectorAll('.s4-app-body, html')].map((e) => e.scrollHeight - e.clientHeight))) > 1000, `${what}, another view scrolls as ever`);
+    await p.evaluate(() => S4.app.go(document.querySelector('.s4-app'), 'log')); await p.setViewportSize({ width: 1280, height: 400 }); await Q.quiet(p); r = await look(p); expect(r.page > 0 && r.high > 250, `${what}, a window 400 tall: the page scrolls`, r); await p.context().close();
+    p = await page(VIEW(TABLE.replace('ATTR', 'data-fill')), { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }, win); r = await look(p); await p.evaluate(() => document.querySelectorAll('[data-fill]').forEach((e) => e.removeAttribute('data-fill'))); await Q.quiet(p); const u = await look(p); r.inner = u.inner = 0; same(r, u, `${what}, on a phone it lays out as if it had not asked`); await p.context().close();
+    p = await page(VIEW(`<div class="s4-split" data-fill><div class="s4-split-pane" id="l"><div style="block-size: 2000px">List</div></div><div class="s4-split-pane" id="r">${TABLE.replace('ATTR', '')}<div style="block-size: 1500px">Detail</div></div></div>`), {}, win); const q = await p.evaluate(() => ['l', 'r'].map((i) => { const e = document.getElementById(i); return [e.scrollHeight - e.clientHeight > 900, innerHeight - e.getBoundingClientRect().bottom >= 0]; }).concat([Math.max(...[...document.querySelectorAll('.s4-app-body, html')].map((e) => e.scrollHeight - e.clientHeight)) <= 0])); same(q, [[true, true], [true, true], true], `${what}, a split’s two panes scroll each on their own`); await p.context().close();
+  }
+}
+
+if (want(12)) {
+  console.log('12. dense rows, and columns that fit');
+  const T = (attrs) => `<div class="s4-table-wrap" data-sticky><table class="s4-table" id="t" ${attrs}><thead><tr><th scope="col" data-check><label class="s4-checkbox"><input type="checkbox" aria-label="All"><span class="s4-checkbox-box"></span></label></th><th scope="col" data-field="name" data-primary aria-sort="none"><button class="s4-table-sort" type="button">Name</button></th><th scope="col" data-field="note" data-edit>Handling Note</th><th scope="col" data-field="place" data-priority="2">Storage Place</th><th scope="col" data-field="state" data-priority="1">State</th><th scope="col" data-field="grams" class="num" data-edit="number">Grams</th><th scope="col" data-field="price" class="num" data-format="currency:USD" data-total="sum">Price</th></tr></thead></table></div>`;
+  const page = async (attrs, width, ctx) => { const p = await open({ url: ORIGIN + '/blank', ctx: { viewport: { width, height: 800 }, ...ctx } }); await p.evaluate((html) => { const m = document.querySelector('main'); m.innerHTML = html; S4.init(m); window.rows = Array.from({ length: 900 }, (x, i) => ({ id: i, name: ['Field Pea', 'Borage', 'Perennial Rye Grass'][i % 3] + ' ' + i, note: i === 733 ? 'Keep in the electromagnetically shielded box' : 'Keep dry and turn the sacks once a month', place: 'North shed, shelf ' + i % 9, state: 'In store', grams: i * 7, price: i * 1.31 })); window.t = S4.table(document.getElementById('t'), { cell: { state: (v) => '<span class="s4-status">' + v + '</span>' } }).setRows(rows); }, T(attrs)); await Q.quiet(p); return p; };
+  const look = (p) => p.evaluate(() => { const tr = document.querySelector('#t tbody tr[data-n="1"]'), w = document.querySelector('.s4-table-wrap'), h = (e) => e.getBoundingClientRect().height, box = tr.querySelector('.s4-checkbox').getBoundingClientRect(); return { row: h(tr), head: h(document.querySelector('#t thead tr')), box: [box.width, box.height], over: w.scrollWidth - w.clientWidth, shown: t.c.visible().map((c) => c.field).join(), is: Object.fromEntries(t.c.visible().map((c) => [c.field, c.is])), pin: t.c.col('name').pin }; });
+  /* a word split over two lines, or cut: each word of every cell drawn is on one line and inside its cell */
+  const split = (p) => p.evaluate(() => { const out = []; document.querySelectorAll('#t :is(tbody tr[data-n], thead tr) > :is(td, th)').forEach((td) => { const w = document.createTreeWalker(td, 4), c = td.getBoundingClientRect(); for (let n; (n = w.nextNode());) for (const m of n.nodeValue.matchAll(/\S+/g)) { const g = document.createRange(); g.setStart(n, m.index); g.setEnd(n, m.index + m[0].length); const q = [...g.getClientRects()]; if (q.length > 1 && q[0].top !== q[q.length - 1].top || q.length && q[0].right > c.right + 1) out.push(m[0]); } }); return [...new Set(out)]; });
+  let p = await page('data-dense data-cells', 1280), r = await look(p); expect(Math.abs(r.row - 28) <= 1 && r.head <= 34, 'dense: a row is 28 tall and the header 32', r); expect(r.box[0] >= 24 && r.box[1] >= 24, 'and its checkbox still takes 24 pixels', r.box); if (args.shots) await p.screenshot({ path: join(args.shots, 'dense.png') });
+  await p.locator('#t tbody tr[data-n="2"] td').nth(2).click(); await p.keyboard.type('Dry'); await Q.quiet(p); expect(Math.abs((await p.evaluate(() => document.querySelector('#t tbody tr[data-n="2"]').getBoundingClientRect().height)) - 28) <= 1, 'typing in one does not make it taller'); await p.context().close();
+  p = await page('data-dense', 1280, { hasTouch: true, isMobile: true }); r = await look(p); expect(r.row >= 48, 'for a finger the rows stay tall', r); await p.context().close();
+  p = await page('', 1280); r = await look(p); same([r.row, r.head], [52, 56], 'without data-dense: 52 and 56'); const plain = r.is; await p.context().close();
+  for (const dense of ['', ' data-dense']) for (const width of [1280, 900, 760, 640]) {
+    p = await page('data-fit-columns data-cells' + dense, width); r = await look(p); const s = await split(p);
+    expect(!s.length && r.shown.includes('name') && r.shown.includes('note') && (r.over <= 1 || r.pin === 'start'), `fit${dense}, ${width} wide: ${r.shown.split(',').length} columns, no word split or cut, the naming column in view${r.over > 1 ? ' and pinned' : ''}`, { s, r });
+    if (args.shots) await p.screenshot({ path: join(args.shots, `fit${dense.trim()}-${width}.png`) });
+    if (width === 760) { await p.evaluate(() => t.reveal(733)); await Q.quiet(p); same(await split(p), [], '  and the longest word of all, far down, is whole too'); }
+    await p.context().close();
+  }
+  p = await page('data-fit-columns', 640); await p.setViewportSize({ width: 1600, height: 800 }); await Q.quiet(p); r = await look(p); same([r.shown.split(',').length, r.pin, r.is.note === plain.note], [7, '', true], 'with room again every column is back at its own width, and nothing is pinned'); await p.context().close();
 }
 
 if (errs.length) { expect(false, 'no errors on the pages', errs.slice(0, 4)); }

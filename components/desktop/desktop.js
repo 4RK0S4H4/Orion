@@ -127,7 +127,7 @@
     if (set.length) root.dataset.windowState = set.join(' '); else delete root.dataset.windowState;
   }
   document.addEventListener('fullscreenchange', function () { state('fullscreen', !!document.fullscreenElement); });
-  if (window.matchMedia) { var fs = matchMedia('(display-mode: fullscreen)'); state('fullscreen', fs.matches || !!document.fullscreenElement); if (fs.addEventListener) fs.addEventListener('change', function () { state('fullscreen', fs.matches); }); }
+  { var fs = matchMedia('(display-mode: fullscreen)'); state('fullscreen', fs.matches || !!document.fullscreenElement); fs.addEventListener('change', function () { state('fullscreen', fs.matches); }); }
   var wco = navigator.windowControlsOverlay;
   if (wco) { state('overlay', wco.visible); wco.addEventListener('geometrychange', function (e) { state('overlay', e.visible); }); }
   /* window controls (decision 0072): while the window is maximized, Maximize is Restore. Each control holds one icon from
@@ -149,7 +149,7 @@
       if (icon.getAttribute('data-icon') !== name) { if (S4.icon) S4.icon.set(icon, name); else icon.setAttribute('data-icon', name); }
     });
   }
-  if (window.MutationObserver) new MutationObserver(windowControls).observe(root, { attributes: true, attributeFilter: ['data-window-state'] });
+  new MutationObserver(windowControls).observe(root, { attributes: true, attributeFilter: ['data-window-state'] });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', windowControls); else windowControls();
 
   /* ---------- the inspector ---------- */

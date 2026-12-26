@@ -113,7 +113,7 @@
     };
     /* a block of cells is one rounded shape: every drawn cell in it says which of its edges are the block's (cells.css) */
     function mark(to) {
-      var next = new Map(), b = box(), lone = b[0] === b[1] && b[2] === b[3];
+      var next = new Map(), b = box(), lone = !from && b[0] === b[1] && b[2] === b[3];
       if (to != null) b[1] = Math.max(b[1], to);
       var corner = null, x = vis(), rows = d.items.length;
       if (rows) d.rendered.forEach(function (tr) {
@@ -414,9 +414,18 @@
           setTimeout(function () { dlg.remove(); }, 1000);
           if (e.detail.value === 'paste') yes(done()); else { from = null; mark(); yes([]); }
         });
-        S4.dialog.open(dlg, { anchor: cellAt(b[0], b[2]) });
+        S4.dialog.open(dlg, { anchor: cellAt(b[0], b[2]), around: function () {   /* the block, as far as it shows */
+          var w = wrap.getBoundingClientRect(), a = cellAt(b[0], b[2]) || knob, z = cellAt(Math.min(b[1], d.last), b[3]) || a, p = a.getBoundingClientRect(), q = z.getBoundingClientRect();
+          return new DOMRect(Math.max(w.left, Math.min(p.left, q.left)), p.top, Math.min(w.right, Math.max(p.right, q.right)) - Math.max(w.left, Math.min(p.left, q.left)), Math.min(w.bottom, innerHeight, q.bottom) - p.top);
+        } });
       });
     }
+    /* block({ id, field }, { id, field }): picks a block of cells from code; the focus stays where it is. block() lets it go */
+    d.block = function (a, z) {
+      from = null; var f = function (p) { return { n: d.find('r' + p.id), c: c.col(p.field) }; };
+      if (a) { a = f(a); z = z ? f(z) : a; if (a.n < 0 || z.n < 0 || !a.c || !z.c) return; from = a; d.current = z.n; cc = z.c; d.roving(); }
+      mark();
+    };
     /* set([{ id, field, value }], label): the app's own change to many cells, one step of the history */
     d.set = function (list, label) { return change(list, 'set', label || many(list.length, 'cell') + ' changed'); };
     /* refuse(change, words): a value already taken comes back (a server said no): the value before it, what was typed and why */
@@ -555,4 +564,31 @@
     };
   };
   S4.cells.parse = fromTSV;
+
+  /* columns that fit a narrow window (data-fit-columns): a column of words is squeezed as far as its longest word, so its text goes on
+     to a second line and no word is split; numbers, dates and drawn cells keep their width. What still does not fit folds by
+     data-priority, and then the table scrolls with the column that names the row held in place */
+  S4.tableFit = function (cols, room) {
+    var d = cols.table._s4data, probe = document.createElement('canvas').getContext('2d'), fonts = {};
+    var wide = function (words, el) { var s = getComputedStyle(el); probe.font = fonts[el.tagName] = fonts[el.tagName] || s.fontWeight + ' ' + s.fontSize + ' ' + s.fontFamily; return words.reduce(function (m, w) { return Math.max(m, probe.measureText(w).width); }, 0); };
+    if (!d || !d.sized) return;
+    if (!cols.worded) {
+      cols.worded = true; var pad = 36 - cols.slim();
+      cols.cols.forEach(function (c) {
+        c.word = 0; if (c.kind !== 'field' || c.th.matches('.num, .s4-num, [data-format], [data-edit="number"]') || (d.opts.cell && d.opts.cell[c.field])) return;
+        var top = [];   /* the longest words of every row, by their letters; the widest of them is measured */
+        d.rows.forEach(function (r) { str(r[c.field]).split(/\s+/).forEach(function (w) { if (top.length < 12 || w.length > top[11].length) { if (top.indexOf(w) < 0) { top.push(w); top.sort(function (a, b) { return b.length - a.length; }); top.length = Math.min(top.length, 12); } } }); });
+        c.word = Math.ceil(Math.max(wide(top, cols.table), wide(c.label.split(/\s+/), c.th) + (c.th.hasAttribute('aria-sort') ? 24 : 0))) + pad;
+      });
+    }
+    var need = 0; cols.cols.forEach(function (c) { c.least = c.word ? Math.min(c.word, c.width) : c.width; if (!c.hidden && !(c.prio && !c.keep)) need += c.least; });
+    var first = cols.cols.filter(function (c) { return c.kind === 'field' && !c.hidden; })[0], hold = need > room + 1 && first && first.th.hasAttribute('data-primary');
+    if (first && (hold ? !first.pin : first.held)) { first.held = hold; first.pin = hold ? 'start' : ''; cols.pinSort(); cols.headerOrder(); if (cols.onChange) cols.onChange('fold'); }
+  };
+  /* the room, shared: each column gives up the same part of what it can spare */
+  S4.tableFit.share = function (vis, room) {
+    var total = 0, spare = 0; vis.forEach(function (c) { total += c.width; spare += c.width - c.least; });
+    var part = spare ? Math.min(1, (total - room) / spare) : 0;
+    return vis.map(function (c) { return Math.max(c.least, Math.floor(c.width - (c.width - c.least) * part)); });
+  };
 })();

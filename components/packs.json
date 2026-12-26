@@ -453,6 +453,8 @@
    "names": [
     "cells",
     "cells.parse",
+    "tableFit",
+    "tableFit.share",
     "undo.on"
    ]
   },

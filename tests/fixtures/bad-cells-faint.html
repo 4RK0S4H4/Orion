@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Known Bad: A Block of Cells You Can Hardly See</title>
+<!-- Known-bad fixture (decision 0146). tests/checker.mjs expects the page checker to FAIL this page: it paints a block of picked
+     cells in the quiet neutral (on-surface at 12%), 1.3:1 from the rows around it, so what is picked is a guess. A block wears the
+     strong neutral of a picked row (decision 0124). Never "fix" it. -->
+<link rel="stylesheet" href="../../components/orion.css">
+<style>
+  .s4-table[data-cells] tbody td[data-s4-in] { background-color: color-mix(in srgb, var(--md-sys-color-on-surface) 12%, var(--_row-bg)); }
+</style>
+</head>
+<body>
+<main style="padding: 16px">
+  <h1>Seed Lots</h1>
+  <div class="s4-table-wrap">
+    <table class="s4-table" id="lots" data-cells>
+      <caption>Lots in Store</caption>
+      <thead><tr><th scope="col" data-field="lot" data-primary>Lot</th><th scope="col" data-field="shelf" data-edit>Shelf</th><th scope="col" data-field="grams" data-edit="number" class="num">Grams</th></tr></thead>
+    </table>
+  </div>
+</main>
+<script src="../../components/assets/icons.js"></script>
+<script src="../../components/orion.js"></script>
+<script>
+  S4.table(document.getElementById('lots'), {}).setRows([{ id: 1, lot: 'Borage 12', shelf: 'B4', grams: 180 }, { id: 2, lot: 'Field Pea 03', shelf: 'C1', grams: 940 }, { id: 3, lot: 'Rue 7', shelf: 'A2', grams: 65 }]);
+</script>
+</body>
+</html>

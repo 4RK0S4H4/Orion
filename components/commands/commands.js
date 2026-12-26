@@ -138,7 +138,7 @@
       ? items.map(function (m) { return { label: m.label, submenu: plain(m.items) }; }) : plain(items);
   }
 
-  S4.commands = { add: add, remove: remove, run: run, get: function (id) { return byId[id]; }, list: function () { return list.slice(); },
+  S4.commands = { _esc: esc, add: add, remove: remove, run: run, get: function (id) { return byId[id]; }, list: function () { return list.slice(); },
     enabled: function (id) { var c = byId[id]; return !!c && enabled(c); }, checked: function (id) { var c = byId[id]; return !!c && checked(c); },
     menu: menu, menus: function () { return Object.keys(menus); }, refresh: refresh, native: native, accelerator: accel,
     build: makeMenu   /* build(id, items, label): one .s4-menu from items (the menu bar uses it for each of its menus) */ };

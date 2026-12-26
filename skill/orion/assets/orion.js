@@ -174,7 +174,10 @@
      and restyled about a hundred elements a tap (0126) */
   function modal() {
     var v = document.querySelector('dialog:modal') ? document.querySelector('body > .s4-app[data-window]') ? 'window' : 'page' : null;
-    put('data-s4-modal', v);
+    /* room is kept only for a scrollbar that takes some: a page too short to scroll has none, and keeping it moved the page 5 to 8px
+       to the side behind the question (round 157). Asked once, as the first one opens */
+    if (v === 'page' && !root.dataset.s4Modal && !document.querySelector('body > .s4-app') && innerWidth <= root.clientWidth) v = 'still';
+    if (v !== 'page' || root.dataset.s4Modal !== 'still') put('data-s4-modal', v);
   }
   new MutationObserver(modal).observe(root, { attributes: true, subtree: true, attributeFilter: ['open'] });
 
@@ -3618,7 +3621,7 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
       ? items.map(function (m) { return { label: m.label, submenu: plain(m.items) }; }) : plain(items);
   }
 
-  S4.commands = { add: add, remove: remove, run: run, get: function (id) { return byId[id]; }, list: function () { return list.slice(); },
+  S4.commands = { _esc: esc, add: add, remove: remove, run: run, get: function (id) { return byId[id]; }, list: function () { return list.slice(); },
     enabled: function (id) { var c = byId[id]; return !!c && enabled(c); }, checked: function (id) { var c = byId[id]; return !!c && checked(c); },
     menu: menu, menus: function () { return Object.keys(menus); }, refresh: refresh, native: native, accelerator: accel,
     build: makeMenu   /* build(id, items, label): one .s4-menu from items (the menu bar uses it for each of its menus) */ };
@@ -3767,7 +3770,7 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
     if (set.length) root.dataset.windowState = set.join(' '); else delete root.dataset.windowState;
   }
   document.addEventListener('fullscreenchange', function () { state('fullscreen', !!document.fullscreenElement); });
-  if (window.matchMedia) { var fs = matchMedia('(display-mode: fullscreen)'); state('fullscreen', fs.matches || !!document.fullscreenElement); if (fs.addEventListener) fs.addEventListener('change', function () { state('fullscreen', fs.matches); }); }
+  { var fs = matchMedia('(display-mode: fullscreen)'); state('fullscreen', fs.matches || !!document.fullscreenElement); fs.addEventListener('change', function () { state('fullscreen', fs.matches); }); }
   var wco = navigator.windowControlsOverlay;
   if (wco) { state('overlay', wco.visible); wco.addEventListener('geometrychange', function (e) { state('overlay', e.visible); }); }
   /* window controls (decision 0072): while the window is maximized, Maximize is Restore. Each control holds one icon from
@@ -3789,7 +3792,7 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
       if (icon.getAttribute('data-icon') !== name) { if (S4.icon) S4.icon.set(icon, name); else icon.setAttribute('data-icon', name); }
     });
   }
-  if (window.MutationObserver) new MutationObserver(windowControls).observe(root, { attributes: true, attributeFilter: ['data-window-state'] });
+  new MutationObserver(windowControls).observe(root, { attributes: true, attributeFilter: ['data-window-state'] });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', windowControls); else windowControls();
 
   /* ---------- the inspector ---------- */
@@ -5519,10 +5522,10 @@ S4.register('accordion', '.s4-accordion', function (acc) {
     fold: function (room) {
       if (!this.table._s4data || !this.wrap) return false;
       var shown = this.cols.filter(function (c) { return !c.hidden; });
-      var total = shown.reduce(function (a, c) { return a + (c.width || 0); }, 0), out = new Set();
+      var need = function (c) { return c.least || c.width || 0; }, total = shown.reduce(function (a, c) { return a + need(c); }, 0), out = new Set();   /* least: what a column that may be squeezed needs (data-fit-columns) */
       shown.filter(function (c) { return c.prio && !c.pin && !c.keep && c.width; })
         .sort(function (a, b) { return b.prio - a.prio || b.index - a.index; })
-        .forEach(function (c) { if (total > room + 1) { out.add(c); total -= c.width; } });
+        .forEach(function (c) { if (total > room + 1) { out.add(c); total -= need(c); } });
       var changed = false;
       this.cols.forEach(function (c) {
         var f = out.has(c); if (c.folded !== f) changed = true;
@@ -5553,10 +5556,12 @@ S4.register('accordion', '.s4-accordion', function (acc) {
     save: function () {
       if (!this.key) return;
       var o = { widths: {}, order: this.cols.map(function (c) { return c.field; }), hidden: [], pins: {}, keep: [] };
-      this.cols.forEach(function (c) { if (c.width) o.widths[c.field] = Math.round(c.width); if (c.hidden) o.hidden.push(c.field); if (c.keep) o.keep.push(c.field); if (c.kind === 'field') o.pins[c.field] = c.pin; });
+      this.cols.forEach(function (c) { if (c.width) o.widths[c.field] = Math.round(c.width); if (c.hidden) o.hidden.push(c.field); if (c.keep) o.keep.push(c.field); if (c.kind === 'field') o.pins[c.field] = c.held ? '' : c.pin; });
       store(this.key, o);
     },
-    min: function (c) { return c.kind === 'field' ? Math.max(64, textWidth([c.label], c.th) * 0.5 + 48) : 0; },
+    /* dense rows for a mouse (data-dense, decision 0146): 8 to each side of a cell instead of 16 */
+    slim: function () { return this.table.hasAttribute('data-dense') && window.matchMedia && matchMedia('(pointer: fine)').matches ? 16 : 0; },
+    min: function (c) { return c.kind === 'field' ? Math.max(64, textWidth([c.label], c.th) * 0.5 + 48) - this.slim() : 0; },
     layout: function () { this.look()(); },
     /* measure the widths the browser chose once, then hold them: table-layout fixed from here on. Reads first, returns the
        writes (S4.util.measure) */
@@ -5579,12 +5584,14 @@ S4.register('accordion', '.s4-accordion', function (acc) {
         vis.forEach(function (c, i) { c.width = Math.max(self.min(c), Math.ceil(w[i]));   /* never round a column below its text: the last letter would wrap */ });
         this.measured = true;
       }
+      if (S4.tableFit && t.hasAttribute('data-fit-columns')) S4.tableFit(this, room);
       if (this.fold(room)) { vis = this.visible(); if (this.onChange) this.onChange('fold'); }
       /* the fill column takes what is left when the columns are narrower than the table */
       var fill = vis.filter(function (c) { return c.th.hasAttribute('data-fill'); })[0] || vis.filter(function (c) { return c.th.hasAttribute('data-primary'); })[0] || vis.filter(function (c) { return c.kind === 'field' && !c.pin; })[0];
       var total = vis.reduce(function (a, c) { return a + c.width; }, 0);
-      var extra = Math.max(0, room - total);
-      var html = vis.map(function (c) { c.is = c.width + (c === fill ? extra : 0); return '<col style="width:' + c.is + 'px">'; }).join('') + '<!--' + (total + extra) + '-->';
+      var extra = Math.max(0, room - total), tight = total > room && S4.tableFit && vis[0].least && S4.tableFit.share(vis, room);
+      if (tight) total = vis.reduce(function (a, c, i) { return a + tight[i]; }, 0);
+      var html = vis.map(function (c, i) { c.is = tight ? tight[i] : c.width + (c === fill ? extra : 0); return '<col style="width:' + c.is + 'px">'; }).join('') + '<!--' + (total + extra) + '-->';
       if (this.html !== html || !t.hasAttribute('data-fixed')) {   /* the same widths: nothing to write, nothing to lay out */
         this.colgroup.innerHTML = this.html = html;
         t.style.setProperty('--_table-w', (total + extra) + 'px');
@@ -5674,7 +5681,7 @@ S4.register('accordion', '.s4-accordion', function (acc) {
       var c = this.col(field); if (!c) return;
       var html = this.texts ? this.shown(field) : slice(this.table.querySelectorAll('tbody tr')).map(function (tr) { var x = tr.cells[c.th.cellIndex]; return x && x.innerHTML; }), texts = html ? [] : this.texts(field);
       var body = this.table.querySelector('tbody td') || c.th;
-      var w = Math.max(textWidth(texts, body), textWidth([c.label], c.th) + (c.th.hasAttribute('aria-sort') ? 24 : 0)) + 32 + 16;
+      var w = Math.max(textWidth(texts, body), textWidth([c.label], c.th) + (c.th.hasAttribute('aria-sort') ? 24 : 0)) + 32 + 16 - this.slim();
       this.width(field, html ? Math.max(w, drawnWidth(this.table, c.th, html)) : w);
     },
     hide: function (field, hidden) {
@@ -5804,10 +5811,10 @@ S4.register('accordion', '.s4-accordion', function (acc) {
     /* first widths from the data itself (a sample of it), never from whichever rows happen to be drawn */
     size: function () {
       var self = this, sample = this.rows.length > 400 ? this.rows.filter(function (r, i) { return i % Math.ceil(self.rows.length / 400) === 0; }) : this.rows;
-      var body = this.table.tHead.rows[0].cells[0], pad = 36;
+      var pad = 36 - this.c.slim();
       this.c.cols.forEach(function (c) {
         if (c.width) return;
-        if (c.kind !== 'field') { c.width = 52; return; }
+        if (c.kind !== 'field') { c.width = 52 - self.c.slim() / 2; return; }
         var f = formatter(c.th.getAttribute('data-format')), edit = self.input(c), custom = !edit && self.opts.cell && self.opts.cell[c.field];
         var data = custom ? drawnWidth(self.table, c.th, sample.map(function (r) { return custom(r[c.field], r); })) - pad : textWidth(sample.map(function (r) { return f(r[c.field]); }), self.table) + (edit ? 16 : 0);
         var touch = window.matchMedia && matchMedia('(hover: none)').matches;
@@ -5822,7 +5829,7 @@ S4.register('accordion', '.s4-accordion', function (acc) {
     setRows: function (rows) {
       /* the current row's key is read from the rows it was an index into, before they are replaced (a shorter list used to throw) */
       this.keepKey = this.keepKey !== undefined ? this.keepKey : this.curKey();
-      this.rows = (rows || []).slice(); this.loaded = true; this.known = {}; this.sure = false;
+      this.rows = (rows || []).slice(); this.loaded = true; this.known = {}; this.sure = false; this.c.worded = false;
       this.index = {}; for (var i = 0; i < this.rows.length; i++) this.index[this.id(this.rows[i], i)] = i;
       var ids = this.index; this.selected.forEach(function (id) { if (!(id in ids)) this.selected.delete(id); }, this);
       if (this.rows.length && !this.sized) this.size();
@@ -6905,7 +6912,7 @@ S4.register('table', 'table.s4-table', function (table) {
     };
     /* a block of cells is one rounded shape: every drawn cell in it says which of its edges are the block's (cells.css) */
     function mark(to) {
-      var next = new Map(), b = box(), lone = b[0] === b[1] && b[2] === b[3];
+      var next = new Map(), b = box(), lone = !from && b[0] === b[1] && b[2] === b[3];
       if (to != null) b[1] = Math.max(b[1], to);
       var corner = null, x = vis(), rows = d.items.length;
       if (rows) d.rendered.forEach(function (tr) {
@@ -7206,9 +7213,18 @@ S4.register('table', 'table.s4-table', function (table) {
           setTimeout(function () { dlg.remove(); }, 1000);
           if (e.detail.value === 'paste') yes(done()); else { from = null; mark(); yes([]); }
         });
-        S4.dialog.open(dlg, { anchor: cellAt(b[0], b[2]) });
+        S4.dialog.open(dlg, { anchor: cellAt(b[0], b[2]), around: function () {   /* the block, as far as it shows */
+          var w = wrap.getBoundingClientRect(), a = cellAt(b[0], b[2]) || knob, z = cellAt(Math.min(b[1], d.last), b[3]) || a, p = a.getBoundingClientRect(), q = z.getBoundingClientRect();
+          return new DOMRect(Math.max(w.left, Math.min(p.left, q.left)), p.top, Math.min(w.right, Math.max(p.right, q.right)) - Math.max(w.left, Math.min(p.left, q.left)), Math.min(w.bottom, innerHeight, q.bottom) - p.top);
+        } });
       });
     }
+    /* block({ id, field }, { id, field }): picks a block of cells from code; the focus stays where it is. block() lets it go */
+    d.block = function (a, z) {
+      from = null; var f = function (p) { return { n: d.find('r' + p.id), c: c.col(p.field) }; };
+      if (a) { a = f(a); z = z ? f(z) : a; if (a.n < 0 || z.n < 0 || !a.c || !z.c) return; from = a; d.current = z.n; cc = z.c; d.roving(); }
+      mark();
+    };
     /* set([{ id, field, value }], label): the app's own change to many cells, one step of the history */
     d.set = function (list, label) { return change(list, 'set', label || many(list.length, 'cell') + ' changed'); };
     /* refuse(change, words): a value already taken comes back (a server said no): the value before it, what was typed and why */
@@ -7347,6 +7363,33 @@ S4.register('table', 'table.s4-table', function (table) {
     };
   };
   S4.cells.parse = fromTSV;
+
+  /* columns that fit a narrow window (data-fit-columns): a column of words is squeezed as far as its longest word, so its text goes on
+     to a second line and no word is split; numbers, dates and drawn cells keep their width. What still does not fit folds by
+     data-priority, and then the table scrolls with the column that names the row held in place */
+  S4.tableFit = function (cols, room) {
+    var d = cols.table._s4data, probe = document.createElement('canvas').getContext('2d'), fonts = {};
+    var wide = function (words, el) { var s = getComputedStyle(el); probe.font = fonts[el.tagName] = fonts[el.tagName] || s.fontWeight + ' ' + s.fontSize + ' ' + s.fontFamily; return words.reduce(function (m, w) { return Math.max(m, probe.measureText(w).width); }, 0); };
+    if (!d || !d.sized) return;
+    if (!cols.worded) {
+      cols.worded = true; var pad = 36 - cols.slim();
+      cols.cols.forEach(function (c) {
+        c.word = 0; if (c.kind !== 'field' || c.th.matches('.num, .s4-num, [data-format], [data-edit="number"]') || (d.opts.cell && d.opts.cell[c.field])) return;
+        var top = [];   /* the longest words of every row, by their letters; the widest of them is measured */
+        d.rows.forEach(function (r) { str(r[c.field]).split(/\s+/).forEach(function (w) { if (top.length < 12 || w.length > top[11].length) { if (top.indexOf(w) < 0) { top.push(w); top.sort(function (a, b) { return b.length - a.length; }); top.length = Math.min(top.length, 12); } } }); });
+        c.word = Math.ceil(Math.max(wide(top, cols.table), wide(c.label.split(/\s+/), c.th) + (c.th.hasAttribute('aria-sort') ? 24 : 0))) + pad;
+      });
+    }
+    var need = 0; cols.cols.forEach(function (c) { c.least = c.word ? Math.min(c.word, c.width) : c.width; if (!c.hidden && !(c.prio && !c.keep)) need += c.least; });
+    var first = cols.cols.filter(function (c) { return c.kind === 'field' && !c.hidden; })[0], hold = need > room + 1 && first && first.th.hasAttribute('data-primary');
+    if (first && (hold ? !first.pin : first.held)) { first.held = hold; first.pin = hold ? 'start' : ''; cols.pinSort(); cols.headerOrder(); if (cols.onChange) cols.onChange('fold'); }
+  };
+  /* the room, shared: each column gives up the same part of what it can spare */
+  S4.tableFit.share = function (vis, room) {
+    var total = 0, spare = 0; vis.forEach(function (c) { total += c.width; spare += c.width - c.least; });
+    var part = spare ? Math.min(1, (total - room) / spare) : 0;
+    return vis.map(function (c) { return Math.max(c.least, Math.floor(c.width - (c.width - c.least) * part)); });
+  };
 })();
 
 /* ---- filter/filter.js ---- */
@@ -11935,7 +11978,11 @@ S4.register('banner', '.s4-banner [data-dismiss]', function (btn) {
     var on = question(d) && shown(d._s4anchor) && !narrow() && S4.position;
     d.toggleAttribute('data-s4-anchored', !!on);
     d.style.left = d.style.top = ''; d._s4pin = 0;
-    if (on) S4.position(d, d._s4anchor, { gap: 8 });
+    if (on) {
+      /* around: what the question is about (a pasted block): below it, above it, or beside it when neither has room, so it stays in view */
+      var w = d._s4around, r = w && w(), b = d.getBoundingClientRect(), H = innerHeight - 16, W = innerWidth - 16;
+      S4.position(d, w ? { getBoundingClientRect: w } : d._s4anchor, { gap: 8, side: !!r && r.bottom + b.height > H && r.top - b.height < 16 && (W - r.right >= b.width || r.left - 16 >= b.width) });
+    }
     return on;
   }
   /* what it comes out of (0091): its button when anchored; the bottom edge for the bottom card; a panel out of its button,
@@ -11955,7 +12002,7 @@ S4.register('banner', '.s4-banner [data-dismiss]', function (btn) {
     var ev = window.event, a = opts.anchor || opts.from || (ev && ev.isTrusted && ev.type === 'click' && ev.target.closest && ev.target.closest('button, a[href], [role="button"], [role="menuitem"]'));
     for (var i = 0, m; a && i < 4 && (m = a.closest('.s4-menu')) && m._s4anchor; i++) a = m._s4anchor;
     var from = opts.from || a || null;
-    d._s4anchor = a || null;
+    d._s4anchor = a || null; d._s4around = opts.around;
     d._s4from = from; d.style.visibility = '';
     d._s4prev = document.activeElement && document.activeElement !== document.body ? document.activeElement : null;   /* what had focus, for the way back */
     d._s4modeless = modeless(d);
@@ -12133,6 +12180,14 @@ S4.register('banner', '.s4-banner [data-dismiss]', function (btn) {
        the app's navigation                                                                 "Go to Inbox", one per destination
                                                                                             (left out when a command of that name opens it)
      plus "Switch to Dark Mode" / "Light Mode" unless S4.palette.theme = false.
+   - The app's own things (orders, people, files) come from a source, also when the answer takes a while (decision 0146):
+       S4.palette.source({ id: 'orders', group: 'Orders', find: function (query, signal) { return fetch(…, { signal: signal }).then(…); } })
+     find returns a list, or a promise of one, of { id, label, detail, icon, keywords, run }. min (1): letters before it is asked; limit (8): how
+     many show; wait (120): ms without typing before it is asked, 0 for a list the app
+     already has; run(item): for items without their own. They stand under the
+     commands, in the order the sources were added. What is on screen stays while an answer is on its way, but only what still matches;
+     an answer to older words is dropped (its signal aborts); rows keep their element and the picked row stays picked.
+     S4.palette.source({ id: 'orders', find: null }) takes one away.
    - Type to filter (every word must match), Arrow keys move (Home, End, PageUp and PageDown too, when the box is empty or the
      focus is on the list), Enter runs, Escape closes; clearing the box (Escape, the cross) shows every command again.
    - S4.palette.open() / close(). Fires s4-open and s4-close on the dialog and s4-command { command } on document.
@@ -12142,88 +12197,124 @@ S4.register('banner', '.s4-banner [data-dismiss]', function (btn) {
    pressed goes into the box anyway.
    Motion: Pop. */
 (function () {
-  var S4 = window.S4, dlg, input, list, empty, shown = [], active = -1;
-  function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  var S4 = window.S4, esc = S4.commands._esc, dlg, input, list, empty, shown = [], active = -1, sources = [], turn = 0, rowOf = new Map(), n = 0, NONE = 'No matches. Try another word.', LOOK = 'Looking…';
   function text(el) { return (el.getAttribute('aria-label') || el.textContent || '').replace(/\s+/g, ' ').trim(); }
+  function iconOf(el) { var i = el.querySelector('.s4-icon[data-icon]'); return i ? i.dataset.icon : ''; }
   function build() {
     if (dlg) return;
     dlg = document.createElement('dialog'); dlg.className = 's4-dialog s4-palette'; dlg.setAttribute('aria-label', 'Command palette');
     dlg.innerHTML = '<div class="s4-search s4-palette-search" role="search"><span class="s4-icon" data-icon="search"></span>' +
       '<input class="s4-search-input" type="search" placeholder="Search or Run a Command" aria-label="Search or run a command" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="s4-palette-list"></div>' +
       '<ul class="s4-list s4-palette-list" id="s4-palette-list" role="listbox" aria-label="Commands"></ul>' +
-      '<p class="s4-palette-empty" role="status" hidden>No matches. Try another word.</p>';
+      '<p class="s4-palette-empty s4-body-medium" role="status" hidden>' + NONE + '</p>';
     document.body.appendChild(dlg);
     input = dlg.querySelector('input'); list = dlg.querySelector('ul'); empty = dlg.querySelector('.s4-palette-empty');
-    input.addEventListener('input', function () { render(input.value); });
-    input.addEventListener('search', function () { render(input.value); });   /* the field's own clear (Escape, the cross) fires no input event: the list follows the box (decision 0076) */
+    input.addEventListener('input', function () { ask(input.value); });
+    input.addEventListener('search', function () { ask(input.value); });   /* the field's own clear (Escape, the cross) fires no input event: the list follows the box (decision 0076) */
     dlg.addEventListener('keydown', function (e) {
       if (e.key === 'ArrowDown') { e.preventDefault(); move(1); }
       else if (e.key === 'ArrowUp') { e.preventDefault(); move(-1); }
       /* the first Escape clears the box and the list with it (the search field may have cleared the box already and said so by consuming the key); the next one closes */
-      else if (e.key === 'Escape' && (input.value || e.defaultPrevented)) { e.preventDefault(); input.value = ''; render(''); }
-      else if (e.key === 'PageDown' || e.key === 'PageUp') { e.preventDefault(); if (shown.length) mark(Math.max(0, Math.min(shown.length - 1, active + (e.key === 'PageDown' ? 8 : -8)))); }
-      else if ((e.key === 'Home' || e.key === 'End') && (document.activeElement !== input || !input.value)) { e.preventDefault(); if (shown.length) mark(e.key === 'Home' ? 0 : shown.length - 1); }   /* in a typed query they move the caret */
+      else if (e.key === 'Escape' && (input.value || e.defaultPrevented)) { e.preventDefault(); input.value = ''; ask(''); }
+      else if (e.key === 'PageDown' || e.key === 'PageUp') { e.preventDefault(); if (shown[0]) mark(Math.max(0, Math.min(shown.length - 1, active + (e.key === 'PageDown' ? 8 : -8)))); }
+      else if ((e.key === 'Home' || e.key === 'End') && (document.activeElement !== input || !input.value)) { e.preventDefault(); if (shown[0]) mark(e.key === 'Home' ? 0 : shown.length - 1); }   /* in a typed query they move the caret */
       else if (e.key === 'Enter') {
         e.preventDefault();
         if (shown[active]) run(shown[active]);
-        else { input.setAttribute('aria-invalid', 'true'); empty.hidden = false; empty.textContent = ''; empty.textContent = 'No matches. Try another word.'; }   /* nothing to run: say so again, stay open */
+        else { input.setAttribute('aria-invalid', 'true'); S4.util.say(empty.textContent); }   /* nothing to run: say so again, stay open */
       }
       else if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey && document.activeElement !== input) input.focus({ preventScroll: true });   /* your own key press starts the typing */
     });
-    list.addEventListener('click', function (e) { var li = e.target.closest('[data-i]'); if (li) run(shown[+li.dataset.i]); });
-    list.addEventListener('pointermove', function (e) { var li = e.target.closest('[data-i]'); if (li && +li.dataset.i !== active) mark(+li.dataset.i, false); });
-    dlg.addEventListener('s4-close', function () { input.value = ''; });
+    var on = function (type, fn) { list.addEventListener(type, function (e) { var li = e.target.closest('[data-i]'); if (li) fn(+li.dataset.i); }); };
+    on('click', function (i) { run(shown[i]); }); on('pointermove', function (i) { if (i !== active) mark(i, false); });
+    dlg.addEventListener('s4-close', function () { input.value = ''; turn++; sources.forEach(stop); });
   }
   /* everything that can be run right now */
   function commands() {
-    var out = S4.commands ? S4.commands.list().filter(function (c) { return c.palette !== false && c.label && S4.commands.enabled(c.id); }).map(function (c) {
+    var out = S4.commands.list().filter(function (c) { return c.palette !== false && c.label && S4.commands.enabled(c.id); }).map(function (c) {
       var label = c.type && c.paletteLabel ? (typeof c.paletteLabel === 'function' ? c.paletteLabel() : c.paletteLabel) : c.label;
       return { id: c.id, label: label, group: c.group || 'Commands', icon: c.icon || '', shortcut: c.shortcut || '', keywords: c.keywords || '', registered: true };
-    }) : [];
+    });
     document.querySelectorAll('[data-command]').forEach(function (el) {
       if (el.disabled || el.closest('.s4-palette')) return;
-      var icon = el.querySelector('.s4-icon[data-icon]');
-      out.push({ label: el.dataset.command || text(el), group: el.dataset.commandGroup || 'Actions', icon: icon ? icon.dataset.icon : '', shortcut: el.dataset.shortcut || '', keywords: el.dataset.commandKeywords || '', el: el });
+      out.push({ label: el.dataset.command || text(el), group: el.dataset.commandGroup || 'Actions', icon: iconOf(el), shortcut: el.dataset.shortcut || '', keywords: el.dataset.commandKeywords || '', el: el });
     });
     var nav = document.querySelector('.s4-app .s4-nav-rail, .s4-app .s4-nav-bar');
     /* one row per thing: a destination that a command already opens ("Settings", mod+comma) is not listed twice */
     var have = {}; out.forEach(function (c) { have[c.label.toLowerCase()] = true; });
     if (nav) nav.querySelectorAll('.s4-nav-item').forEach(function (a) {
-      var icon = a.querySelector('.s4-icon[data-icon]'), label = a.querySelector('.s4-nav-label'), name = label ? label.textContent.trim() : text(a);
+      var label = a.querySelector('.s4-nav-label'), name = label ? label.textContent.trim() : text(a);
       if (have[name.toLowerCase()] || have[('go to ' + name).toLowerCase()]) return;
-      out.push({ label: 'Go to ' + name, group: 'Go To', icon: icon ? icon.dataset.icon : '', el: a });
+      out.push({ label: 'Go to ' + name, group: 'Go To', icon: iconOf(a), el: a });
     });
-    if (S4.palette.theme !== false && S4.theme) {
-      var dark = (S4.theme() || {}).mode === 'dark' || ((S4.theme() || {}).mode !== 'light' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+    if (S4.palette.theme !== false) {
+      var now = (S4.theme() || {}).mode, dark = now === 'dark' || (now !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
       out.push({ label: dark ? 'Switch to Light Mode' : 'Switch to Dark Mode', group: 'Appearance', icon: dark ? 'light-mode' : 'dark-mode', keywords: 'theme appearance', run: function () { S4.theme({ mode: dark ? 'light' : 'dark' }); } });
     }
     return out;
   }
-  function render(q) {
-    var words = String(q || '').toLowerCase().split(/\s+/).filter(Boolean), all = commands();
-    shown = all.filter(function (c) { var hay = (c.label + ' ' + (c.group || '') + ' ' + (c.keywords || '')).toLowerCase(); return words.every(function (w) { return hay.indexOf(w) >= 0; }); });
-    if (words.length) shown.sort(function (a, b) { return (a.label.toLowerCase().indexOf(words[0]) === 0 ? 0 : 1) - (b.label.toLowerCase().indexOf(words[0]) === 0 ? 0 : 1); });
-    var html = '', group = null;
-    shown.forEach(function (c, i) {
-      var g = words.length ? '' : (c.group || '');
-      if (g && g !== group) { html += '<li class="s4-list-subheader" role="presentation">' + esc(g) + '</li>'; group = g; }
-      html += '<li role="none"><div class="s4-list-item" role="option" id="s4-palette-o' + i + '" data-i="' + i + '" aria-selected="false">' +
-        (c.icon ? '<span class="s4-icon" data-icon="' + esc(c.icon) + '"></span>' : '<span class="s4-palette-noicon"></span>') +
-        '<span class="s4-list-content"><span class="s4-list-headline">' + esc(c.label) + '</span></span>' +
-        (c.shortcut ? '<span class="s4-list-trailing"><kbd class="s4-kbd">' + esc(S4.desktop ? S4.desktop.format(c.shortcut) : c.shortcut) + '</kbd></span>' : '') + '</div></li>';
+  function wordsOf(q) { return String(q || '').toLowerCase().split(/\s+/).filter(Boolean); }
+  function matches(c, words) { var hay = [c.label, c.group, c.keywords, c.detail].join(' ').toLowerCase(); return words.every(function (w) { return hay.indexOf(w) >= 0; }); }
+  /* ---------- the app's own results ---------- */
+  function busy() { return sources.some(function (s) { return s.busy; }); }
+  function stop(s) { clearTimeout(s.timer); if (s.ctl) s.ctl.abort(); s.busy = s.late = s.failed = false; s.items = []; }
+  function ask(q) {
+    var t = ++turn, words = wordsOf(q); q = String(q || '').trim();
+    sources.forEach(function (s) {
+      var kept = s.items.filter(function (c) { return words.length && matches(c, words); });
+      stop(s); if (q.length < s.min) return;
+      s.items = kept; s.busy = true;
+      s.timer = setTimeout(function () { s.late = true; render(q, true); }, s.wait + 400);
+      var go = function () { if (t === turn) return s.find(q, (s.ctl = new AbortController()).signal); }, take = function (items) { if (t !== turn) return; stop(s); s.items = (items || []).slice(0, s.limit); };
+      new Promise(function (ok) { if (q && s.wait) setTimeout(ok, s.wait); else ok(); }).then(go).then(take, function (e) { take(); if (t === turn) { s.failed = true; console.error(e); } }).then(function () {
+        if (t !== turn) return; render(q, true);
+        if (shown[0] && !busy()) S4.util.say(shown.length + (shown[1] ? ' results' : ' result'));
+      });
     });
-    list.innerHTML = html; list.hidden = !shown.length; empty.hidden = !!shown.length; input.removeAttribute('aria-invalid');
-    if (S4.init) S4.init(list);
-    mark(shown.length ? 0 : -1, false);
+    render(q);
+  }
+  function render(q, late) {
+    var words = wordsOf(q), first = function (c) { return c.label.toLowerCase().startsWith(words[0]); }, was = late && shown[active] && shown[active].key;
+    shown = commands().filter(function (c) { return matches(c, words); });
+    if (words.length) shown.sort(function (a, b) { return first(b) - first(a); });
+    shown.forEach(function (c) { c.key = 'c' + (c.id || c.group + c.label); c.group = words.length ? '' : c.group; });
+    var slow;
+    sources.forEach(function (s) {
+      s.items.forEach(function (c) { shown.push(Object.assign({}, c, { key: s.id + '\n' + (c.id || c.label), group: s.group, run: function () { (c.run || s.run)(c); } })); });
+      if (s.failed) shown.push({ key: s.id + '\nfailed', group: s.group, label: 'Try Again', detail: 'Couldn’t look in ' + s.group, icon: 'refresh', stay: true });
+      if (s.late) slow = true;
+    });
+    var next = new Map(), at = list.firstChild, group = '', drop = function () { var x = at; at = x.nextSibling; x.remove(); }, put = function (key, html, head) {
+      while (next.has(key)) key += ' ';
+      var li = rowOf.get(key);   /* the same thing reading the same keeps its element: nothing flickers and a click lands on what was under it */
+      if (!li || li._s4html !== html) { li = document.createElement('li'); li.className = head ? 's4-list-subheader' : ''; li.setAttribute('role', 'none'); li.innerHTML = li._s4html = html; }
+      if (li.parentNode) while (at !== li) drop();
+      next.set(key, li); if (li === at) at = at.nextSibling; else list.insertBefore(li, at);
+      return li;
+    };
+    shown.forEach(function (c, i) {
+      if (c.group && c.group !== group) put('g' + c.group, esc(c.group), true);
+      group = c.group;
+      var o = put(c.key, '<div class="s4-list-item" role="option" aria-selected="false">' +
+        (c.icon ? '<span class="s4-icon" data-icon="' + esc(c.icon) + '"></span>' : '<span class="s4-palette-noicon"></span>') +
+        '<span class="s4-list-content"><span class="s4-list-headline">' + esc(c.label) + '</span>' + (c.detail ? '<span class="s4-list-supporting">' + esc(c.detail) + '</span>' : '') + '</span>' +
+        (c.shortcut ? '<span class="s4-list-trailing"><kbd class="s4-kbd">' + esc(S4.desktop.format(c.shortcut)) + '</kbd></span>' : '') + '</div>').firstChild;
+      o.dataset.i = i; if (!o.id) o.id = 's4-palette-o' + n++;
+    });
+    if (slow) put(LOOK, LOOK, true);
+    while (at) drop(); rowOf = next;
+    list.hidden = !next.size; empty.hidden = !!next.size; empty.textContent = busy() ? LOOK : NONE; input.removeAttribute('aria-invalid');
+    S4.init(list);
+    mark(Math.max(0, shown.findIndex(function (c) { return c.key === was; })), false);
   }
   function mark(i, scroll) {
-    active = i;
-    list.querySelectorAll('[data-i]').forEach(function (o) { o.setAttribute('aria-selected', String(+o.dataset.i === i)); });
-    var cur = i >= 0 ? list.querySelector('[data-i="' + i + '"]') : null;
-    if (cur) { input.setAttribute('aria-activedescendant', cur.id); if (scroll !== false) cur.scrollIntoView({ block: 'nearest' }); } else input.removeAttribute('aria-activedescendant');
+    active = i; var cur;
+    list.querySelectorAll('[data-i]').forEach(function (o) { var on = +o.dataset.i === i; if (on) cur = o; if ((o.getAttribute('aria-selected') === 'true') !== on) o.setAttribute('aria-selected', on); });
+    input.setAttribute('aria-activedescendant', cur ? cur.id : ''); if (cur && scroll !== false) cur.scrollIntoView({ block: 'nearest' });
   }
-  function move(d) { if (shown.length) mark((active + d + shown.length) % shown.length); }
+  function move(d) { if (shown[0]) mark((active + d + shown.length) % shown.length); }
   function run(c) {
+    if (c.stay) return ask(input.value);
     close().then(function () {
       if (!c.registered) S4.util.emit(document, 's4-command', { command: c });   /* registered commands announce themselves */
       if (c.registered) S4.commands.run(c.id, { source: 'palette' }); else if (c.run) c.run(); else if (c.el) c.el.click();
@@ -12231,15 +12322,16 @@ S4.register('banner', '.s4-banner [data-dismiss]', function (btn) {
   }
   function open(opts) {
     build(); if (dlg.open) return;
-    render('');
+    ask('');
     /* you opened it by typing, or by pressing its search button: the cursor goes into the box. Still in the click's own
        turn, so a phone brings its keyboard up (it only does for a focus inside the person's gesture) */
     S4.dialog.open(dlg, { from: opts && opts.from, focus: opts && (opts.keyboard || opts.search) && input });
   }
-  function close() { return dlg && dlg.open ? Promise.resolve(S4.dialog.close(dlg, '')) : Promise.resolve(); }
+  function close() { return Promise.resolve(dlg && dlg.open && S4.dialog.close(dlg, '')); }
   S4.palette = {
     open: open, close: close, commands: commands,
-    register: function (cmds) { (cmds || []).forEach(function (c) { if (!c.group) c.group = 'Commands'; }); return S4.commands.add(cmds || []); },
+    register: function (cmds) { return S4.commands.add(cmds || []); },
+    source: function (s) { sources = sources.filter(function (x) { return x.id !== s.id || stop(x); }); if (s.find) sources.push(Object.assign({ min: 1, wait: 120, limit: 8, items: [] }, s)); if (dlg && dlg.open) ask(input.value); },
     clear: function () { S4.commands.list().forEach(function (c) { S4.commands.remove(c.id); }); }
   };
 
