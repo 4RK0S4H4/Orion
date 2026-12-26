@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Known Bad: Words That Wait</title>
+<!-- Known-bad page (round 149, decision 0145), for tests/words.mjs. The old view fades out and only then does the new one come in, as
+     every switch did before 3.0.0: the tap answers at once and the words come 90 ms late. The test must fail it. -->
+<link rel="stylesheet" href="../../components/orion.core.min.css">
+</head>
+<body>
+<div class="s4-app">
+  <nav class="s4-nav-rail" aria-label="Main"><div class="s4-nav-rail-items">
+    <a class="s4-nav-item" href="#home" data-view="home" aria-current="page"><span class="s4-nav-indicator"><span class="s4-icon" data-icon="home"></span></span><span class="s4-nav-label">Home</span></a>
+    <a class="s4-nav-item" href="#list" data-view="list"><span class="s4-nav-indicator"><span class="s4-icon" data-icon="cart"></span></span><span class="s4-nav-label">List</span></a>
+  </div></nav>
+  <div class="s4-app-body">
+    <header class="s4-top-app-bar"><h1 class="s4-app-bar-title">Home</h1></header>
+    <main class="s4-content">
+      <section class="s4-view" data-view="home" data-title="Home"><h2 class="s4-title-large">Today</h2><p>Nothing is due before noon.</p></section>
+      <section class="s4-view" data-view="list" data-title="List" hidden><h2 class="s4-title-large">Groceries</h2><p>Oranges, bread and a bag of rice.</p></section>
+    </main>
+  </div>
+  <nav class="s4-nav-bar" aria-label="Main">
+    <a class="s4-nav-item" href="#home" data-view="home" aria-current="page"><span class="s4-nav-indicator"><span class="s4-icon" data-icon="home"></span></span><span class="s4-nav-label">Home</span></a>
+    <a class="s4-nav-item" href="#list" data-view="list"><span class="s4-nav-indicator"><span class="s4-icon" data-icon="cart"></span></span><span class="s4-nav-label">List</span></a>
+  </nav>
+</div>
+<script src="../../components/assets/icons-app.js"></script>
+<script src="../../components/orion.core.min.js"></script>
+<script>
+  var now = S4.transition.sharedAxis;
+  S4.transition.sharedAxis = function (from, to, dir, state, onSwap, along) {
+    if (!from || from.hidden) return now(from, to, dir, state, onSwap, along);
+    return from.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: 'forwards' }).finished.then(function (a) { a.cancel(); return now(from, to, dir, state, onSwap, along); });
+  };
+</script>
+</body>
+</html>
