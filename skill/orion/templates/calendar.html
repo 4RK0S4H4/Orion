@@ -29,6 +29,7 @@
 
   /* ---------- the month ---------- */
   .mr-month-head { display: flex; align-items: center; gap: var(--s4-space-2); }
+  @container s4-app (width < 360px) { .mr-month-head > .mr-month-name { flex-basis: 100%; } .mr-month-head { flex-wrap: wrap; } }   /* the longest month whole, whatever face the device has */
   .mr-month-head > div { margin-inline-end: auto; min-inline-size: 0; }
   .mr-month-title { margin: 0; font-family: var(--md-sys-typescale-display-small-font); font-size: var(--md-sys-typescale-headline-large-size); line-height: var(--md-sys-typescale-headline-large-line-height); font-weight: var(--md-sys-typescale-emphasized-headline-large-weight); letter-spacing: var(--md-sys-typescale-headline-large-tracking); }
   .mr-grid { inline-size: 100%; border-collapse: separate; border-spacing: var(--s4-space-1); table-layout: fixed; margin-inline: calc(var(--s4-space-1) * -1); inline-size: calc(100% + var(--s4-space-2)); }
@@ -163,7 +164,7 @@
         <div class="s4-split" data-layout="supporting" data-resizable data-resize-key="moorings-split">
           <section class="s4-split-pane s4-stack" aria-label="Month">
             <div class="mr-month-head">
-              <div><p class="mr-kicker" id="mr-count">22 bookings</p><h2 class="mr-month-title" id="mr-title" aria-live="polite">November 2026</h2></div>
+              <div class="mr-month-name"><p class="mr-kicker" id="mr-count">22 bookings</p><h2 class="mr-month-title" id="mr-title" aria-live="polite">November 2026</h2></div>
               <button class="s4-icon-button" type="button" aria-label="Previous Month" data-tooltip="Previous Month" id="mr-prev"><span class="s4-icon" data-icon="chevron-left"></span></button>
               <button class="s4-icon-button" type="button" aria-label="Next Month" data-tooltip="Next Month" id="mr-next"><span class="s4-icon" data-icon="chevron-right"></span></button>
             </div>

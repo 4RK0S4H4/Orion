@@ -686,7 +686,7 @@ async function lookAround(url, browser) {
   const found = new Map();
   for (const [w, view, x] of await widthsAudit(p, async (q) => { const r = Object.assign(await q.evaluate(audit), await q.evaluate(silentAudit)); return [...r.overflow.map((t) => 'sideways scroll: ' + t), ...['broken', 'clipped', 'overfull'].flatMap((k) => (r[k] || []).map((t) => WORDS[k](t)))]; }, views)) {
     const key = (view || '') + '|' + x.replace(/\d+(\.\d+)?px/g, '');
-    if (found.has(key)) found.get(key).widths.push(w); else found.set(key, { widths: [w], view, x });
+    if (found.has(key)) { if (!found.get(key).widths.includes(w)) found.get(key).widths.push(w); } else found.set(key, { widths: [w], view, x });
   }
   for (const f of found.values()) errors.add(`[${f.widths.join(', ')} wide${f.view ? `, view "${f.view}"` : ''}] ${f.x}`);
   const m = await mountAudit(p, browser).catch(() => null);
