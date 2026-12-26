@@ -69,7 +69,7 @@
   .cr-booth { display: grid; gap: var(--s4-space-6); padding: var(--s4-space-6); border-radius: var(--md-sys-shape-corner-extra-large); background: var(--md-sys-color-surface-container); color: var(--md-sys-color-on-surface); }
   @container s4-app (width >= 840px) { .cr-booth { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: center; padding: var(--s4-space-8); gap: var(--s4-space-10); } }
   /* the record slides half out of its sleeve: the disc sits behind, shifted to the end; it does not move */
-  .cr-disc-wrap { position: relative; display: block; inline-size: min(76%, 24rem); }   /* the disc reaches 22% past the sleeve, so the sleeve takes 76% of its column */
+  .cr-disc-wrap { position: relative; display: block; inline-size: min(76%, 24rem); aspect-ratio: 1; }   /* the disc reaches 22% past the sleeve, so the sleeve takes 76% of its column */
   .cr-disc { position: absolute; inset-block: 4%; inset-inline-start: 22%; aspect-ratio: 1; border-radius: var(--md-sys-shape-corner-full); background: var(--md-sys-color-surface-container-lowest); }
   .cr-disc svg { display: block; inline-size: 100%; block-size: 100%; }
   .cr-disc .g { fill: none; stroke: var(--md-sys-color-surface-container-high); stroke-width: 0.6; }
@@ -128,7 +128,7 @@
       <section class="s4-view s4-stack" data-view="stock" data-title="Stock">
         <div class="cr-head">
           <div class="s4-stack" style="--s4-gap: var(--s4-space-1)"><p class="cr-kicker">Stock Room</p><h2 class="cr-title">On the Shelves</h2></div>
-          <dl class="cr-numbers"><div><dt>Records</dt><dd id="cr-n">14</dd></div><div><dt>Shelf Value</dt><dd id="cr-v">£0</dd></div><div><dt>New This Week</dt><dd id="cr-new">4</dd></div></dl>
+          <dl class="cr-numbers"><div><dt>Records</dt><dd id="cr-n">14</dd></div><div><dt>Shelf Value</dt><dd id="cr-v">£431</dd></div><div><dt>New This Week</dt><dd id="cr-new">4</dd></div></dl>
         </div>
 
         <div class="cr-top">
