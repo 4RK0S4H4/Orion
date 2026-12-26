@@ -17,7 +17,7 @@
   S4.register('inline-edit', '.s4-inline-edit', function (el) {
     var input = el.querySelector(':scope > input, :scope > textarea'); if (!input) return;
     var label = el.querySelector(':scope > label');
-    var name = (label ? label.textContent : input.getAttribute('aria-label') || 'Value').trim();
+    var W = S4.util.words(el), name = function () { return (label ? label.textContent : input.getAttribute('aria-label') || W('Value')).trim(); };
     var saved = input.value;
     input.setAttribute('autocomplete', input.getAttribute('autocomplete') || 'off');
     var hint = S4.util.own(document.createElement('span')); hint.className = 's4-icon s4-inline-edit-hint'; hint.setAttribute('aria-hidden', 'true');
@@ -37,13 +37,13 @@
       var v = input.value.trim();
       if (v === saved) { S4.util.put(input, saved); size(); return; }
       if (!input.checkValidity() || (input.required && !v)) {
-        var why = input.dataset.msg || (input.required && !v ? name + ' can’t be empty, so it was kept.' : input.validationMessage);
+        var why = input.dataset.msg || (input.required && !v ? W('{name} can’t be empty, so it was kept.', { name: name() }) : input.validationMessage);
         S4.util.put(input, saved); size(); say(why); return;
       }
       var previous = saved; saved = v; S4.util.put(input, v); size(); say('');
       S4.util.emit(el, 's4-change', { value: v, previous: previous });
       var put = function (to) { return function () { var now = saved; saved = to; S4.util.put(input, to); size(); S4.util.emit(el, 's4-change', { value: to, previous: now, undo: true }); }; };
-      if (S4.snackbar && !el.hasAttribute('data-no-undo')) S4.snackbar({ text: el.dataset.undoText || (name.charAt(0) + name.slice(1).toLowerCase()) + ' changed', action: 'Undo', onAction: put(previous), redo: put(v) });
+      if (S4.snackbar && !el.hasAttribute('data-no-undo')) S4.snackbar({ text: el.dataset.undoText || W('{name} changed', { name: name().charAt(0) + W.low(name().slice(1)) }), action: W('Undo'), onAction: put(previous), redo: put(v) });
     }
     input.addEventListener('keydown', function (e) {
       if (e.key === 'Enter' && input.tagName === 'INPUT') { e.preventDefault(); commit(); done(); }

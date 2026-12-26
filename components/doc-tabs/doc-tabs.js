@@ -24,7 +24,7 @@
    .modified(tab, on), .tabs(bar), .current(bar). */
 (function () {
   var S4 = window.S4, uid = 0, lastBar = null;
-  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  var esc = S4.util.esc;
   function barOf(el) { return el && el.closest ? el.closest('.s4-doc-tabs') : null; }
   function listOf(bar) { return bar.querySelector('.s4-doc-tabs-list'); }
   function tabs(bar) { return Array.prototype.slice.call(listOf(bar).querySelectorAll(':scope > .s4-doc-tab')); }
@@ -48,12 +48,16 @@
       close.innerHTML = '<span class="s4-icon" data-icon="close"></span>';
       tab.appendChild(close);
     }
-    close.setAttribute('aria-label', 'Close ' + textOf(tab) + (tab.hasAttribute('data-modified') ? ' (unsaved changes)' : ''));
+    closes(bar, tab);
     tab.dataset.contextMenu = bar.id + '-tab-menu';
     var p = panelOf(tab);
     if (p) { p.classList.add('s4-doc-tab-panel'); if (!p.getAttribute('role')) p.setAttribute('role', 'tabpanel'); p.setAttribute('aria-labelledby', label.id); if (!p.hasAttribute('tabindex')) p.tabIndex = 0; }
   }
 
+  function closes(bar, tab) {
+    var c = tab.querySelector('.s4-doc-tab-close');
+    if (c) c.setAttribute('aria-label', S4.util.words(bar)(tab.hasAttribute('data-modified') ? 'Close {name} (unsaved changes)' : 'Close {name}', { name: textOf(tab) }));
+  }
   function hide(p, off) { if (!p.hasAttribute('data-pane')) p.hidden = off; }   /* a workspace shows and keeps its own panes (decision 0147) */
   function select(tab, focus) {
     var bar = barOf(tab); if (!bar) return;
@@ -134,8 +138,7 @@
   }
   function modified(tab, on) {
     tab.toggleAttribute('data-modified', !!on);
-    var c = tab.querySelector('.s4-doc-tab-close');
-    if (c) c.setAttribute('aria-label', 'Close ' + textOf(tab) + (on ? ' (unsaved changes)' : ''));
+    closes(barOf(tab), tab);
   }
 
   /* ---------- the All Tabs menu, shown when the tabs no longer fit ---------- */
@@ -163,15 +166,20 @@
     list.setAttribute('role', 'tablist');
     list.setAttribute('data-reorder', 'horizontal');
     /* the right-click menu, one per bar */
+    var W = S4.util.words(bar);
     var menu = document.createElement('div');
-    menu.className = 's4-menu'; menu.id = bar.id + '-tab-menu'; menu.setAttribute('aria-label', 'Tab Actions');
+    menu.className = 's4-menu'; menu.id = bar.id + '-tab-menu';
     var k = function (s) { return S4.desktop ? '<kbd class="s4-kbd">' + S4.desktop.format(s) + '</kbd>' : ''; };
-    menu.innerHTML = '<button class="s4-menu-item" type="button" data-value="close"><span class="s4-menu-item-text">Close</span>' + k('mod+w') + '</button>' +
-      '<button class="s4-menu-item" type="button" data-value="others"><span class="s4-menu-item-text">Close Others</span></button>' +
-      '<button class="s4-menu-item" type="button" data-value="right"><span class="s4-menu-item-text">Close to the Right</span></button>' +
+    var draw = function (W) {
+      W.to(menu, 'aria-label', 'Tab Actions');
+      menu.innerHTML = '<button class="s4-menu-item" type="button" data-value="close"><span class="s4-menu-item-text">' + esc(W('Close')) + '</span>' + k('mod+w') + '</button>' +
+      '<button class="s4-menu-item" type="button" data-value="others"><span class="s4-menu-item-text">' + esc(W('Close Others')) + '</span></button>' +
+      '<button class="s4-menu-item" type="button" data-value="right"><span class="s4-menu-item-text">' + esc(W('Close to the Right')) + '</span></button>' +
       '<hr class="s4-menu-divider">' +
-      '<button class="s4-menu-item" type="button" data-value="left"><span class="s4-menu-item-text">Move Left</span>' + k('mod+shift+pageup') + '</button>' +
-      '<button class="s4-menu-item" type="button" data-value="later"><span class="s4-menu-item-text">Move Right</span>' + k('mod+shift+pagedown') + '</button>';
+      '<button class="s4-menu-item" type="button" data-value="left"><span class="s4-menu-item-text">' + esc(W('Move Left')) + '</span>' + k('mod+shift+pageup') + '</button>' +
+      '<button class="s4-menu-item" type="button" data-value="later"><span class="s4-menu-item-text">' + esc(W('Move Right')) + '</span>' + k('mod+shift+pagedown') + '</button>';
+    };
+    S4.util.words(bar, function (W) { draw(W); tabs(bar).forEach(function (t) { closes(bar, t); }); });
     S4.util.stand(bar, menu);
     menu.addEventListener('s4-context', function () {
       var t = menu.contextTarget, all = tabs(bar), i = all.indexOf(t), set = function (v, off) { var b = menu.querySelector('[data-value="' + v + '"]'); if (off) b.setAttribute('aria-disabled', 'true'); else b.removeAttribute('aria-disabled'); };
@@ -189,11 +197,11 @@
     });
     /* the All Tabs menu button */
     var all = document.createElement('div');
-    all.className = 's4-menu'; all.id = bar.id + '-all'; all.setAttribute('aria-label', 'All Tabs'); all.dataset.align = 'end';
+    all.className = 's4-menu'; all.id = bar.id + '-all'; W.to(all, 'aria-label', 'All Tabs'); all.dataset.align = 'end';
     S4.util.stand(bar, all);
     var more = S4.util.own(document.createElement('button'));
     more.className = 's4-icon-button s4-doc-tabs-all'; more.type = 'button'; more.hidden = true;
-    more.setAttribute('aria-label', 'All Tabs'); more.dataset.tooltip = 'All Tabs'; more.dataset.menu = all.id;
+    W.to(more, 'aria-label', 'All Tabs'); W.to(more, 'data-tooltip', 'All Tabs'); more.dataset.menu = all.id;
     more.innerHTML = '<span class="s4-icon" data-icon="chevron-down"></span>';
     list.insertAdjacentElement('afterend', more);
     more.addEventListener('click', function () { fillAll(bar); }, true);
@@ -211,7 +219,7 @@
     list.addEventListener('auxclick', function (e) { var t = e.target.closest('.s4-doc-tab'); if (t && e.button === 1) { e.preventDefault(); close(t); } });
     list.addEventListener('keydown', function (e) {
       var t = e.target.closest('.s4-doc-tab'); if (!t || !e.target.matches('.s4-doc-tab-label')) return;
-      var all = tabs(bar), i = all.indexOf(t), rtl = getComputedStyle(bar).direction === 'rtl';
+      var all = tabs(bar), i = all.indexOf(t), rtl = S4.util.rtl(bar);
       var next = rtl ? 'ArrowLeft' : 'ArrowRight', prev = rtl ? 'ArrowRight' : 'ArrowLeft', mod = S4.desktop && /mac|ios/.test(S4.desktop.platform) ? e.metaKey : e.ctrlKey, to = null;
       if (mod && e.shiftKey && (e.key === 'PageUp' || e.key === 'PageDown')) { e.preventDefault(); move(t, i + (e.key === 'PageUp' ? -1 : 1)); labelOf(t).focus({ preventScroll: true }); return; }
       if (e.key === next) to = all[(i + 1) % all.length];

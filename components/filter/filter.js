@@ -12,7 +12,7 @@
    linked; S4.pages keeps using the hash. Fires s4-change { state, count, total } on the element. */
 (function () {
   var S4 = window.S4;
-  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  var esc = S4.util.esc;
   function norm(s) { return String(s == null ? '' : s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim(); }
   var nf = function (n) { return Number(n).toLocaleString(document.documentElement.lang || undefined); };
   var uid = 0;

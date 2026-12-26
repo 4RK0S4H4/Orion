@@ -20,7 +20,7 @@
   if (!S4 || S4.copy) return;
   var HOLD = 1800;   /* how long the check stays, as on the code block's Copy */
   var uid = 0;
-  var esc = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var esc = S4.util.esc;
   var icon = function (n) { return '<span class="s4-icon" data-icon="' + n + '" aria-hidden="true"></span>'; };
   var trim = function (t) { return String(t == null ? '' : t).trim(); };
   var real = function (v) { return v != null; };
@@ -363,7 +363,7 @@
       return n;
     }
     table.addEventListener('keydown', function (e) {
-      var a = document.activeElement, k = e.key, rtl = getComputedStyle(table).direction === 'rtl';
+      var a = document.activeElement, k = e.key, rtl = S4.util.rtl(table);
       var fwd = k === (rtl ? 'ArrowLeft' : 'ArrowRight'), back = k === (rtl ? 'ArrowRight' : 'ArrowLeft');
       var stop = function () { e.preventDefault(); e.stopPropagation(); };
       /* from the row itself, the forward arrow goes into its first value cell */

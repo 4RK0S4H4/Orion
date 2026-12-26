@@ -28,7 +28,7 @@
 (function () {
   var S4 = window.S4;
   var slice = function (l) { return Array.prototype.slice.call(l); };
-  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  var esc = S4.util.esc;
   function store(key, val) {
     if (!key) return null;
     try { if (val === undefined) return JSON.parse(localStorage.getItem('s4-table:' + key) || 'null'); localStorage.setItem('s4-table:' + key, JSON.stringify(val)); } catch (e) {}
@@ -40,7 +40,7 @@
     var t = String(text == null ? '' : text).replace(/\s/g, '');
     return /^[+-]?(\d{1,3}(,\d{3})+|\d+)(\.\d+)?$/.test(t) ? parseFloat(t.replace(/,/g, '')) : NaN;
   }
-  var rtl = function (el) { return getComputedStyle(el).direction === 'rtl'; };
+  var rtl = S4.util.rtl;
   /* a table's wrap (the scroller, and the container that stacks rows on a phone) is written by the page (decision 0138: Orion adds no
      parent around what somebody else wrote). A bare table works, but neither scrolls nor stacks, and says so once */
   function wrapOf(table) {
@@ -1417,7 +1417,7 @@ S4.register('table', 'table.s4-table', function (table) {
     table.addEventListener('keydown', function (e) {
       if (table._s4data) return;
       var a = document.activeElement, tr = a && a.closest && a.closest('tbody tr'), i = rows().indexOf(tr); if (i < 0) return;
-      var onRow = a === tr, list = rows(), k = e.key, cs = controls(tr), ci = cs.indexOf(a), dir = getComputedStyle(table).direction === 'rtl' ? -1 : 1;
+      var onRow = a === tr, list = rows(), k = e.key, cs = controls(tr), ci = cs.indexOf(a), dir = S4.util.rtl(table) ? -1 : 1;
       if (k === 'Escape' && !onRow) { e.preventDefault(); e.stopPropagation(); rove(tr, true); return; }
       if ((k !== ' ' || onRow) && sel.keydown(e, i)) return;
       if (e.altKey || e.ctrlKey || e.metaKey) return;

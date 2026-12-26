@@ -33,7 +33,7 @@
     var a = el.getBoundingClientRect(), r = t.getBoundingClientRect(), m = 8, gap = 4, rail = el.closest('.s4-nav-rail'), b, top, left;
     if (rail) {   /* in a rail: beside it, past its edge (the right in ltr, the left in rtl), centred on the item, never over the row above */
       b = rail.getBoundingClientRect(); top = a.top + a.height / 2 - r.height / 2;
-      left = getComputedStyle(rail).direction === 'rtl' ? b.left - gap - r.width : b.right + gap;
+      left = S4.util.rtl(rail) ? b.left - gap - r.width : b.right + gap;
     } else { top = a.top - gap - r.height < m ? a.bottom + gap : a.top - gap - r.height; left = a.left + a.width / 2 - r.width / 2; }
     t.style.top = Math.max(m, Math.min(top, d.clientHeight - m - r.height)) + 'px'; t.style.left = Math.max(m, Math.min(left, d.clientWidth - m - r.width)) + 'px';
     if (!(o && S4.motion.reduced())) S4.transition.emerge(t, { from: el });   /* out of what it names (0091); a word that answers an act comes and goes at once with reduced motion */

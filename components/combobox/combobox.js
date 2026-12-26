@@ -20,7 +20,7 @@
   var S4 = window.S4, uid = 0;
   var norm1 = function (c) { return c.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); };
   var norm = function (s) { return Array.from(String(s == null ? '' : s)).map(norm1).join(''); };
-  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var esc = S4.util.esc;
   function mark(label, q) {
     q = norm(q).trim();
     var n = norm(label), i = q ? n.indexOf(q) : -1;
@@ -86,7 +86,7 @@
       var room = Math.max(96, down ? below : above);
       var h = Math.min(natural, room);
       pop.style.maxHeight = h + 'px';
-      var rtl = getComputedStyle(field).direction === 'rtl';
+      var rtl = S4.util.rtl(field);
       var left = rtl ? b.right - w : b.left;
       left = Math.max(m, Math.min(left, vw - m - w));
       pop.style.left = left + 'px';
@@ -193,7 +193,7 @@
       }
       var t = document.createElement('span'); t.className = 's4-combobox-note-text'; t.textContent = text; note.appendChild(t);
       if (kind === 'error' && retry) {
-        var b = document.createElement('button'); b.type = 'button'; b.className = 's4-button'; b.dataset.variant = 'text'; b.dataset.size = 'xs'; b.textContent = 'Try Again';
+        var b = document.createElement('button'); b.type = 'button'; b.className = 's4-button'; b.dataset.variant = 'text'; b.dataset.size = 'xs'; S4.util.words(field).to(b, '', 'Try Again');
         b.addEventListener('click', function () { retry(); });
         note.appendChild(b);
       }
@@ -276,12 +276,12 @@
     var btn = S4.util.own(document.createElement('button')); btn.type = 'button'; btn.className = 's4-icon-button s4-combobox-toggle';
     btn.innerHTML = '<span class="s4-icon" aria-hidden="true"></span>';
     input.after(btn);
-    var labelText = (f.querySelector(':scope > label') || {}).textContent || input.getAttribute('aria-label') || '';
+    var W = S4.util.words(f), labelText = function () { return ((f.querySelector(':scope > label') || {}).textContent || input.getAttribute('aria-label') || '').trim(); };
     function syncBtn() {
       var has = !!input.value;
       btn.disabled = input.disabled || input.readOnly;
-      if (has) { btn.setAttribute('aria-label', 'Clear ' + labelText.trim()); btn.removeAttribute('aria-expanded'); btn.removeAttribute('aria-controls'); btn.dataset.mode = 'clear'; S4.icon.set(btn.firstChild, 'close'); }
-      else { btn.setAttribute('aria-label', 'Show Options'); btn.setAttribute('aria-expanded', String(lb.isOpen())); btn.setAttribute('aria-controls', lb.list.id); btn.dataset.mode = 'show'; S4.icon.set(btn.firstChild, 'chevron-down'); }
+      if (has) { btn.setAttribute('aria-label', W('Clear {name}', { name: labelText() })); btn.removeAttribute('aria-expanded'); btn.removeAttribute('aria-controls'); btn.dataset.mode = 'clear'; S4.icon.set(btn.firstChild, 'close'); }
+      else { btn.setAttribute('aria-label', W('Show Options')); btn.setAttribute('aria-expanded', String(lb.isOpen())); btn.setAttribute('aria-controls', lb.list.id); btn.dataset.mode = 'show'; S4.icon.set(btn.firstChild, 'chevron-down'); }
       btn.tabIndex = has ? 0 : -1;   /* the chevron is for pointers; the keyboard opens the list with Down */
     }
     f.addEventListener('s4-open', function (e) { if (e.target === f && btn.dataset.mode === 'show') btn.setAttribute('aria-expanded', 'true'); });
@@ -291,14 +291,14 @@
     function validity() {
       if (free) { input.setCustomValidity(''); return; }
       var ok = !input.value.trim() || (current && norm(current.label) === norm(input.value)) || !!matchText();
-      input.setCustomValidity(ok ? '' : (input.dataset.msgOption || f.dataset.msgOption || 'Choose one of the options in the list.'));
+      input.setCustomValidity(ok ? '' : (input.dataset.msgOption || f.dataset.msgOption || W('Choose one of the options in the list.')));
     }
     function isSel(it) { return !!current && it.value === current.value && it.label === current.label; }
     function show(res, q) {
       results = res;
       lb.render(res, q, isSel);
-      if (!res.length) lb.state('empty', (f.dataset.emptyText || 'No matches for “{q}”.').replace('{q}', q));
-      else { lb.state(null); lb.say(res.length === 1 ? '1 result' : res.length + ' results'); }
+      if (!res.length) lb.state('empty', f.dataset.emptyText ? f.dataset.emptyText.replace('{q}', q) : W('No matches for “{q}”.', { q: q }));
+      else { lb.state(null); lb.say(W(['{n} result', '{n} results'], { n: res.length })); }
       lb.open();
     }
     function update(all2, then) {
@@ -306,7 +306,7 @@
       var src = sources.get(f);
       if (!src) { if (!q && !all2) { lb.close(); return; } show(filter(all, q), q); if (then) then(); return; }
       if (q.length < minChars) { if (all2 && minChars === 0) {} else { lb.close(); return; } }
-      lb.render([], q); lb.state('loading', f.dataset.loadingText || 'Searching…'); lb.open();
+      lb.render([], q); lb.state('loading', f.dataset.loadingText || W('Searching…')); lb.open();
       clearTimeout(timer);
       var my = ++seq;
       timer = setTimeout(function () {
@@ -319,7 +319,7 @@
         }, function (err) {
           if (my !== seq || (err && err.name === 'AbortError')) return;
           results = []; lb.render([], q);
-          lb.state('error', f.dataset.errorText || 'Couldn’t load results.', function () { update(all2); });
+          lb.state('error', f.dataset.errorText || W('Couldn’t load results.'), function () { update(all2); });
         });
       }, 220);
     }
@@ -383,6 +383,6 @@
       var o = e.detail ? wasOpen : lb.isOpen(); wasOpen = false;
       if (o) lb.close(); else update(true);
     });
-    syncBtn(); validity();
+    S4.util.words(f, function () { syncBtn(); validity(); });
   });
 })();

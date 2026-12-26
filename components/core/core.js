@@ -180,9 +180,10 @@
   new MutationObserver(modal).observe(root, { attributes: true, subtree: true, attributeFilter: ['open'] });
 
   var layoutFns = [], layoutQueued = false;
-  function layoutChanged() {
+  function layoutChanged(list) {
+    if (list && list.some && list.some(function (r) { return r.attributeName === 'lang'; })) spoken = 1;
     if (layoutQueued) return; layoutQueued = true;
-    requestAnimationFrame(function () { layoutQueued = false; layoutFns.slice().forEach(function (f) { try { f(); } catch (e) { /* one script's failure never stops the rest */ } }); lookNow(); });
+    requestAnimationFrame(function () { layoutQueued = false; if (spoken) speak(); layoutFns.slice().forEach(function (f) { try { f(); } catch (e) { /* one script's failure never stops the rest */ } }); lookNow(); });
   }
   new MutationObserver(layoutChanged).observe(root, { attributes: true, subtree: true, attributeFilter: ['dir', 'lang', 'data-scale', 'data-density', 'data-headings', 'data-corners', 'data-type-display', 'data-type-text', 'data-type-display-weight'] });
   /* and when a face arrives (issue 200): Safari laid a FAB's label out in a narrower face first, measured it there, and
@@ -219,6 +220,58 @@
     return look;
   }
 
+  /* ---------- words and region (decision 0150) ----------
+     Every word Orion writes is asked for by its English: var t = S4.util.words(el); t('Sort Ascending'); t('Remove {name}', { name: x });
+     t(['{n} Row', '{n} Rows'], { n: 3 }). What comes back is, in this order: the app's words for the nearest region, the app's for the
+     page, the language file's, English. Two meanings of one English word are told apart after a ^ ('Open^verb'), which is never shown.
+     t.to(node, attribute or '' for its text, English, values) writes one, and writes it again when the language or the words change.
+     t.low(name) is a name as it stands inside a sentence. S4.util.words(el, fn) runs fn(t) now and at each such change, for as long as el is in the page: for a part that draws itself.
+     S4.words([element,] [language,] { English: 'word' or { one: …, other: … } }) replaces words; a language file calls it too. */
+  var said = new Map(), files = {}, voices = new Set(), worn = new WeakMap(), spoken, made = {}, tag = {};
+  S4.words = function () {
+    var a = [].slice.call(arguments), el = a[0].nodeType ? a.shift() : root, l = a[0].trim ? locale(a.shift()) : '*', to = a[1] ? files : said.get(el) || {};
+    if (!a[1]) said.set(el, to);
+    to[l] = Object.assign(to[l] || {}, a[0]);
+    if (ready) { spoken = 1; layoutChanged(); }
+  };
+  /* one step out: the element a part belongs to when it stands elsewhere in the page (S4.util.stand) */
+  function out(p) { return p._s4of || p.parentElement; }
+  /* the language of el, as Intl takes it: the nearest lang attribute; undefined (the reader's own) when there is none or it is no language */
+  function locale(el) {
+    var l = el && el.trim ? el : '', p = l ? 0 : el;
+    for (; p && !(l = p.lang); p = out(p));
+    if (!((l = l || root.lang) in tag)) try { tag[l] = Intl.getCanonicalLocales(l)[0]; } catch (e) { tag[l] = undefined; }
+    return tag[l];
+  }
+  /* new Intl[kind] in the language of el (or a language itself), made once for each set of options */
+  function intl(el, kind, opts) { var l = locale(el), k = l + kind + JSON.stringify(opts); return made[k] = made[k] || new Intl[kind](l, opts); }
+  function words(el, fn) {
+    var t = function (en, v) {
+      var l = locale(el), tags = [l, l && l.split('-')[0], '*'], k = en.trim ? en : en[1], w, p, by = 'en';
+      var look = function (map) { return map && tags.some(function (x) { if (map[x] && map[x][k] != null) { w = map[x][k]; by = x === '*' ? l : x; return 1; } }); };
+      for (p = said.size && el; p && !look(said.get(p));) p = out(p);
+      if (w == null && !look(said.get(root)) && !look(files)) w = en.trim ? en.split('^')[0] : { one: en[0], other: en[1] };
+      if (!w.trim) w = w[intl(by, 'PluralRules').select(v.n)] || w.other;
+      return v ? w.replace(/\{(\w+)\}/g, function (m, k) {
+        var x = v[k]; if (x == null) return m;
+        if (x.toFixed) x = intl(el, 'NumberFormat').format(x);
+        return /^(ar|fa|he|ur)\b/.test(by) ? '\u2068' + x + '\u2069' : x;   /* a name in another script keeps its own direction and moves nothing around it */
+      }) : w;
+    }, say = function () { fn(t); };
+    t.to = function (node, a, en, v) {
+      var o = worn.get(node) || {}, w = t(en, v); worn.set(node, o); o[a] = [w, function () { t.to(node, a, en, v); }];
+      if (a) node.setAttribute(a, w); else node.textContent = w;
+    };
+    t.low = function (x) { return /^en\b/.test(locale(el) || 'en') ? x.toLowerCase() : x; };   /* a name inside a sentence: small letters are an English habit (German nouns keep theirs) */
+    if (fn) link(el, function () { say(); voices.add(say); return function () { voices.delete(say); }; });
+    return t;
+  }
+  function speak() {
+    spoken = 0;
+    document.querySelectorAll('*').forEach(function (n) { var o = worn.get(n); for (var a in o) if ((a ? n.getAttribute(a) : n.textContent) === o[a][0]) safe(o[a][1]); });   /* not where the app wrote its own since */
+    voices.forEach(safe);
+  }
+
   /* ---------- small utilities ---------- */
   var met = new WeakMap(), follows = new WeakMap();
   function native(el, k) { return Object.getOwnPropertyDescriptor(el.constructor.prototype, k); }
@@ -226,6 +279,9 @@
   document.addEventListener('reset', function (e) { setTimeout(function () { [].forEach.call(e.target.elements || [], followed); }); });
   S4.util = {
     emit: function (el, name, detail) { el.dispatchEvent(new CustomEvent(name, { bubbles: true, detail: detail })); },
+    rtl: function (el) { return getComputedStyle(el).direction === 'rtl'; },
+    /* text put into markup a script writes */
+    esc: function (t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return '&#' + c.charCodeAt() + ';'; }); },
     css: function (name, el) { return getComputedStyle(el || root).getPropertyValue(name).trim(); },
     /* true for anything that brings up a keyboard. Decision 0049: a script never moves focus into one of these;
        only the person does, by tapping it (opening something with a key press is the one exception, see S4.palette) */
@@ -262,7 +318,7 @@
       opts = opts || {};
       var say = function (ok) {
         if (opts.silent || !S4.snackbar) return ok;
-        try { S4.snackbar(ok ? (opts.done || 'Copied') : (opts.fail || 'Couldn\u2019t copy. Select the text and copy it yourself.')); } catch (e) { /* the message is a courtesy */ }
+        try { S4.snackbar(ok ? (opts.done || words()('Copied')) : (opts.fail || words()('Couldn\u2019t copy. Select the text and copy it yourself.'))); } catch (e) { /* the message is a courtesy */ }
         return ok;
       };
       /* a sandboxed frame throws on access; no clipboard, or one without write or writeText, throws on the call: all "false" */
@@ -303,6 +359,9 @@
       var a = s - w, l = rtl ? 0 : a, d = rtl ? -a : a, t = function (n, x, y) { return ';--_w' + n + ':' + x + 'px ' + y + 'px'; };
       return '--_ws:' + s + 'px;--_wh:' + h + 'px;--_wy:' + y + 'px' + t(0, x - l, y + h - s) + t(1, d, 0) + t(2, 0, s - h) + t(3, -d, 0) + t(4, l - x, -y);
     },
+    words: words,
+    locale: locale,
+    intl: intl,
     measure: measure,
     placed: placed,
     tracks: tracks,
@@ -315,7 +374,7 @@
     own: function (node) { node.setAttribute('data-s4-own', ''); owned.add(node); return node; },
     /* a node the component puts elsewhere on the page (its menu, its panel) is there for as long as el is: at the end of the
        body, or where put(node) puts it */
-    stand: function (el, node, put) { S4.util.own(node); link(el, function () { if (put) put(node); else document.body.appendChild(node); return function () { node.remove(); }; }); },
+    stand: function (el, node, put) { S4.util.own(node); node._s4of = el; link(el, function () { if (put) put(node); else document.body.appendChild(node); return function () { node.remove(); }; }); },
     /* a control that draws more than the browser does (a slider's bubble, a date in words) follows its input however it changes:
        fn runs after el.value = x in the app's code (or el[prop] = x: a checkbox's checked) and after the form is reset. What Orion itself writes goes through
        put(el, x): fn does not run for it, and a framework that watches el.value sees a change, as when a person types */
@@ -350,7 +409,7 @@
        and turned crisp once Emerge let go, a late change (round 141) */
     var d = devicePixelRatio || 1, px = function (v) { return Math.round(v * d) / d + 'px'; };
     var put = function (x, y) { popup.style.left = px(Math.max(m, Math.min(x, vw - m - p.width))); popup.style.top = px(Math.max(m, Math.min(y, vh - m - p.height))); };
-    var rtl = getComputedStyle(anchor.nodeType === 1 ? anchor : root).direction === 'rtl';   /* the anchor may be a plain rectangle (date picker) */
+    var rtl = S4.util.rtl(anchor.nodeType === 1 ? anchor : root);   /* the anchor may be a plain rectangle (date picker) */
     if (opts.side) {   /* beside the anchor (a submenu): at its inline end, flipped to the other side when there is no room */
       var pad = opts.inset || 0;
       var x = (rtl ? a.left - gap - p.width >= m : a.right + gap + p.width > vw - m) ? a.left - gap - p.width : a.right + gap;

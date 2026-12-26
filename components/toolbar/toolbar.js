@@ -20,7 +20,7 @@
       var all = items(), i = all.indexOf(document.activeElement);
       if (i < 0) return;
       if (/^(INPUT|SELECT)$/.test(e.target.tagName) && /Arrow(Left|Right)|Home|End/.test(e.key)) return;
-      var rtl = getComputedStyle(bar).direction === 'rtl';
+      var rtl = S4.util.rtl(bar);
       var next = vertical() ? 'ArrowDown' : (rtl ? 'ArrowLeft' : 'ArrowRight');
       var prev = vertical() ? 'ArrowUp' : (rtl ? 'ArrowRight' : 'ArrowLeft');
       var to = null;

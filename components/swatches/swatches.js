@@ -60,7 +60,7 @@
     g.addEventListener('keydown', function (e) {
       var list = enabled(), i = list.indexOf(document.activeElement);
       if (i < 0) return;
-      var rtl = getComputedStyle(g).direction === 'rtl';
+      var rtl = S4.util.rtl(g);
       var d = { ArrowRight: rtl ? -1 : 1, ArrowDown: 1, ArrowLeft: rtl ? 1 : -1, ArrowUp: -1 }[e.key];
       var to = d ? list[(i + d + list.length) % list.length] : e.key === 'Home' ? list[0] : e.key === 'End' ? list[list.length - 1] : null;
       if (!to) return;

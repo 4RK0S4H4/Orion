@@ -83,7 +83,7 @@
     var typed = '', typedAt = 0;
     bar.addEventListener('keydown', function (e) {
       var item = e.target.closest('.s4-menubar-item'); if (!item) return;
-      var list = barItems(bar), i = list.indexOf(item), rtl = getComputedStyle(bar).direction === 'rtl';
+      var list = barItems(bar), i = list.indexOf(item), rtl = S4.util.rtl(bar);
       var next = rtl ? 'ArrowLeft' : 'ArrowRight', prev = rtl ? 'ArrowRight' : 'ArrowLeft', to = null;
       if (e.key === next) to = list[(i + 1) % list.length];
       else if (e.key === prev) to = list[(i - 1 + list.length) % list.length];
@@ -117,7 +117,7 @@
     if (e.defaultPrevented) return;
     var menu = e.target.closest && e.target.closest('.s4-menu'); if (!menu) return;
     var item = rootItem(menu); if (!item) return;
-    var bar = item.closest('.s4-menubar'), rtl = getComputedStyle(bar).direction === 'rtl';
+    var bar = item.closest('.s4-menubar'), rtl = S4.util.rtl(bar);
     var list = barItems(bar), i = list.indexOf(item), d = 0;
     if (e.key === (rtl ? 'ArrowLeft' : 'ArrowRight')) d = 1;
     else if (e.key === (rtl ? 'ArrowRight' : 'ArrowLeft') && !menu._s4parent) d = -1;

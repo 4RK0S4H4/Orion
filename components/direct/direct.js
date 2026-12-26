@@ -14,7 +14,7 @@
       Escape or [data-selection-clear] ends it. Fires s4-selection { items, count }. S4.selection.items(el) / clear(el) / all(el).
    Motion: Morph calm (rows making room and settling); nothing else animates while your finger is down. */
 (function () {
-  var S4 = window.S4;
+  var S4 = window.S4, W = S4.util.words;
   var live;
   function say(text) {
     if (!live) { live = document.createElement('div'); live.className = 's4-visually-hidden'; live.setAttribute('aria-live', 'assertive'); document.body.appendChild(live); }
@@ -116,7 +116,7 @@
       var toList = item.parentElement, to = kids(toList).indexOf(item);
       if (!cancel && (toList !== fromList || to !== fromIndex)) {
         moved(item, fromIndex, to, fromList, toList);
-        say(label(item) + ' moved to position ' + (to + 1) + ' of ' + kids(toList).length);
+        say(W(item)('{name} moved to position {i} of {total}', { name: label(item), i: to + 1, total: kids(toList).length }));
       }
     }
     function up(ev) { if (ev.pointerId === pid) finish(false); }
@@ -142,7 +142,7 @@
   function moved(item, i, to, from, list) {
     var put = function (at, where) { return function () { back = true; try { moveTo(item, at, where); } finally { back = false; } if (item.scrollIntoView) item.scrollIntoView({ block: 'nearest' }); }; };
     var tell = function () { S4.util.emit(list, 's4-reorder', { item: item, from: i, to: to, fromList: from, toList: list, undo: back }); };
-    if (S4.undo) S4.undo.note({ label: label(item) + ' moved', undo: put(i, from), redo: put(to, list), el: list }, tell); else tell();
+    if (S4.undo) S4.undo.note({ label: W(item)('{name} moved', { name: label(item) }), undo: put(i, from), redo: put(to, list), el: list }, tell); else tell();
   }
   S4.reorder = { move: moveTo };
 
@@ -178,24 +178,25 @@
     var held = h.getAttribute('aria-pressed') === 'true';
     if (e.key === ' ' || e.key === 'Enter') {
       e.preventDefault();
-      if (!held) { h.setAttribute('aria-pressed', 'true'); h._s4home = { list: item.parentElement, next: item.nextElementSibling }; say(label(item) + ' picked up. Use the arrow keys to move it, Space to drop it, Escape to cancel.'); }
-      else { h.setAttribute('aria-pressed', 'false'); say(label(item) + ' dropped at position ' + (kids(item.parentElement).indexOf(item) + 1)); }
+      if (!held) { h.setAttribute('aria-pressed', 'true'); h._s4home = { list: item.parentElement, next: item.nextElementSibling }; say(W(item)('{name} picked up. Use the arrow keys to move it, Space to drop it, Escape to cancel.', { name: label(item) })); }
+      else { h.setAttribute('aria-pressed', 'false'); say(W(item)('{name} dropped at position {i}', { name: label(item), i: kids(item.parentElement).indexOf(item) + 1 })); }
       return;
     }
     if (!held) return;
     var cur = item.parentElement, all = kids(cur), i = all.indexOf(item), lists = groupLists(cur), li = lists.indexOf(cur);
-    var horizontal = cur.getAttribute('data-reorder') === 'horizontal', prevKey = horizontal ? 'ArrowLeft' : 'ArrowUp', nextKey = horizontal ? 'ArrowRight' : 'ArrowDown';
-    if (e.key === 'Escape') { e.preventDefault(); h.setAttribute('aria-pressed', 'false'); if (h._s4home) place(item, h._s4home.list, h._s4home.next && h._s4home.next.parentElement === h._s4home.list ? h._s4home.next : null); h.focus(); say('Move cancelled'); return; }
+    var horizontal = cur.getAttribute('data-reorder') === 'horizontal', rtl = S4.util.rtl(cur), left = rtl ? 'ArrowRight' : 'ArrowLeft', right = rtl ? 'ArrowLeft' : 'ArrowRight', prevKey = horizontal ? left : 'ArrowUp', nextKey = horizontal ? right : 'ArrowDown';   /* left and right as the lists are read */
+    if (e.key === 'Escape') { e.preventDefault(); h.setAttribute('aria-pressed', 'false'); if (h._s4home) place(item, h._s4home.list, h._s4home.next && h._s4home.next.parentElement === h._s4home.list ? h._s4home.next : null); h.focus(); say(W(h)('Move cancelled')); return; }
     var to = null, toList = cur;
     if (e.key === prevKey && i > 0) to = i - 1;
     else if (e.key === nextKey && i < all.length - 1) to = i + 1;
-    else if (!horizontal && e.key === 'ArrowLeft' && li > 0) { toList = lists[li - 1]; to = Math.min(i, kids(toList).length); }
-    else if (!horizontal && e.key === 'ArrowRight' && li < lists.length - 1) { toList = lists[li + 1]; to = Math.min(i, kids(toList).length); }
+    else if (!horizontal && e.key === left && li > 0) { toList = lists[li - 1]; to = Math.min(i, kids(toList).length); }
+    else if (!horizontal && e.key === right && li < lists.length - 1) { toList = lists[li + 1]; to = Math.min(i, kids(toList).length); }
     else if (/^Arrow/.test(e.key)) { e.preventDefault(); return; }
     else return;
     e.preventDefault();
     var at = moveTo(item, to, toList); h.focus();
-    say(label(item) + ', position ' + (at + 1) + ' of ' + kids(toList).length + (toList !== cur && toList.getAttribute('aria-label') ? ', ' + toList.getAttribute('aria-label') : ''));
+    var lane = toList !== cur && toList.getAttribute('aria-label');
+    say(W(item)(lane ? '{name}, position {i} of {total}, {lane}' : '{name}, position {i} of {total}', { name: label(item), i: at + 1, total: kids(toList).length, lane: lane }));
   });
 
   /* ---------- 2. swipe ---------- */
@@ -203,7 +204,7 @@
   function swipeParts(row) { return { face: row.querySelector(':scope > .s4-list-item, :scope > [data-swipe-face]'), acts: row.querySelector(':scope > .s4-swipe-actions') }; }
   function swipeSet(row, on) {
     var p = swipeParts(row); if (!p.face || !p.acts) return;
-    var rtl = getComputedStyle(row).direction === 'rtl', w = p.acts.getBoundingClientRect().width, now = new DOMMatrixReadOnly(getComputedStyle(p.face).transform).m41;
+    var rtl = S4.util.rtl(row), w = p.acts.getBoundingClientRect().width, now = new DOMMatrixReadOnly(getComputedStyle(p.face).transform).m41;
     var to = on ? (rtl ? w : -w) : 0;
     p.face.style.transform = to ? 'translateX(' + to + 'px)' : '';
     /* the actions stay uncovered until the row has finished closing over them */
@@ -219,7 +220,7 @@
     if (openRow && openRow !== row) swipeSet(openRow, false);
     if (!row || e.pointerType === 'mouse' || e.target.closest('.s4-swipe-actions, .s4-drag-handle')) return;
     var p = swipeParts(row); if (!p.face || !p.acts) return;
-    var rtl = getComputedStyle(row).direction === 'rtl', sign = rtl ? 1 : -1, w = p.acts.getBoundingClientRect().width, full = row.getBoundingClientRect().width;
+    var rtl = S4.util.rtl(row), sign = rtl ? 1 : -1, w = p.acts.getBoundingClientRect().width, full = row.getBoundingClientRect().width;
     var sx = e.clientX, sy = e.clientY, base = row.hasAttribute('data-swiped') ? sign * w : 0, dx = base, active = false, pid = e.pointerId;
     var primary = p.acts.querySelector('[data-swipe-primary]');
     function move(ev) {
@@ -292,7 +293,7 @@
     el.toggleAttribute('data-selecting', n > 0);
     sItems(el).forEach(function (x) { if (el.hasAttribute('data-selecting')) x.setAttribute('aria-checked', String(x.hasAttribute('data-picked'))); else x.removeAttribute('aria-checked'); });
     if (b) {
-      var c = b.querySelector('[data-selection-count]'); if (c) S4.transition.roll(c, n + ' Selected');
+      var c = b.querySelector('[data-selection-count]'); if (c) S4.transition.roll(c, W(el)('{n} Selected', { n: n }));
       var was = !b.hidden;
       if (!n && was) S4.util.release(b, (function (a) { return a && (a.querySelector('button, a[href], [tabindex]') || a); })(el._s4anchor && el._s4anchor.isConnected ? el._s4anchor : sItems(el)[0]));   /* its action had focus (decision 0076) */
       b.hidden = !n;
@@ -304,6 +305,7 @@
   function model(el) {
     var m = models.get(el); if (m) return m;
     m = S4.util.multiselect({
+      el: el,
       count: function () { return shown(el).length; },
       key: function (i) { return shown(el)[i]; },
       index: function (x) { return shown(el).indexOf(x); },
@@ -362,7 +364,7 @@
     if (el && !e.target.closest('.s4-swipe-actions, .s4-drag-handle, input, textarea, select, [contenteditable]')) {
       var item = itemOf(el, e.target), m = model(el), i = item ? m.index(item) : -1;
       if (i >= 0) {
-        var k = e.key, mod = e.ctrlKey || e.metaKey, cols = columns(el), rtl = getComputedStyle(el).direction === 'rtl';
+        var k = e.key, mod = e.ctrlKey || e.metaKey, cols = columns(el), rtl = S4.util.rtl(el);
         /* a plain Space opens the item until something is selected (it is a button), then adds or removes it */
         if ((k === ' ') && !e.shiftKey && !mod && !el.hasAttribute('data-selecting')) return;
         if (cols > 1 && (k === 'ArrowLeft' || k === 'ArrowRight') && !e.altKey) {

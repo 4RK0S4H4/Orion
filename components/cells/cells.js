@@ -63,7 +63,7 @@
     var edits = function (x) { return x && x.kind === 'field' && x.th.hasAttribute('data-edit'); };
     var key = function (id, x) { return id + '\n' + x.field; };
     var typed = function (id, x) { return bad.get(key(id, x)); };
-    var rtl = function () { return getComputedStyle(t).direction === 'rtl'; };
+    var rtl = function () { return S4.util.rtl(t); };
     /* what takes the focus in a cell: its one control in the select, details and actions columns, else the cell */
     function target(n, v) {
       var tr = d.row(n), td = cellAt(n, v); if (!tr) return null;

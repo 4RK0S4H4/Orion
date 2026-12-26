@@ -76,7 +76,7 @@
     g.addEventListener('pointerdown', function (e) {
       if (e.button) return;
       e.preventDefault(); g.setPointerCapture(e.pointerId); g.setAttribute('data-dragging', '');
-      var rtl = getComputedStyle(split).direction === 'rtl';
+      var rtl = S4.util.rtl(split);
       var move = function (ev) {
         var r = split.getBoundingClientRect(), fromStart = rtl ? r.right - ev.clientX : ev.clientX - r.left;
         resize(split, supporting ? r.width - fromStart : fromStart, true);
@@ -90,7 +90,7 @@
     });
     g.addEventListener('dblclick', function () { collapse(split); });
     g.addEventListener('keydown', function (e) {
-      var rtl = getComputedStyle(split).direction === 'rtl', grow = (supporting ? -1 : 1) * (rtl ? -1 : 1), step = e.shiftKey ? 64 : 16, l = limits(split);
+      var rtl = S4.util.rtl(split), grow = (supporting ? -1 : 1) * (rtl ? -1 : 1), step = e.shiftKey ? 64 : 16, l = limits(split);
       if (e.key === 'ArrowRight') { e.preventDefault(); resize(split, current(split) + grow * step); }
       else if (e.key === 'ArrowLeft') { e.preventDefault(); resize(split, current(split) - grow * step); }
       else if (e.key === 'Home') { e.preventDefault(); resize(split, l.min); }

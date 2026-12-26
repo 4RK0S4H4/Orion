@@ -13,7 +13,7 @@
      focus back to the swatch. Never a text field focused by script (decision 0049). */
 (function () {
   var S4 = window.S4, uid = 0;
-  var ACCENTS = [['Mono', '#000000'], ['Indigo', '#4f46e5'], ['Blue', '#0b57d0'], ['Teal', '#00796b'], ['Green', '#2e7d32'], ['Amber', '#b26a00'], ['Rose', '#c2185b'], ['Purple', '#7b1fa2']];
+  var ACCENTS = /* words */ [['Mono', '#000000'], ['Indigo', '#4f46e5'], ['Blue', '#0b57d0'], ['Teal', '#00796b'], ['Green', '#2e7d32'], ['Amber', '#b26a00'], ['Rose', '#c2185b'], ['Purple', '#7b1fa2']];
   function hex(v) {
     var t = String(v || '').trim().replace(/^#/, '').toLowerCase();
     if (/^[0-9a-f]{3}$/.test(t)) t = t.split('').map(function (c) { return c + c; }).join('');
@@ -35,7 +35,7 @@
 
   S4.register('color-field', '.s4-color-field', function (f) {
     var input = f.querySelector(':scope > input'); if (!input) return;
-    var labelText = ((f.querySelector(':scope > label') || {}).textContent || input.getAttribute('aria-label') || 'Color').trim();
+    var W = S4.util.words(f), label = function () { return ((f.querySelector(':scope > label') || {}).textContent || input.getAttribute('aria-label') || W('Color')).trim(); };
     var inForm = !!f.closest('form.s4-form');
     var theme = f.hasAttribute('data-theme-seed');
     input.setAttribute('autocomplete', 'off'); input.setAttribute('spellcheck', 'false'); input.setAttribute('autocapitalize', 'off');
@@ -55,13 +55,13 @@
 
     /* the panel */
     var panel = document.createElement('div'); panel.className = 's4-color-field-panel s4-glass'; panel.id = id;
-    panel.setAttribute('popover', 'manual'); panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', labelText);
+    panel.setAttribute('popover', 'manual'); panel.setAttribute('role', 'dialog');
     var tpl = f.querySelector(':scope > template');
-    var group = document.createElement('div'); group.className = 's4-swatches'; group.setAttribute('aria-label', 'Accents');
+    var group = document.createElement('div'); group.className = 's4-swatches'; W.to(group, 'aria-label', 'Accents');
     if (tpl) Array.prototype.forEach.call(tpl.content.querySelectorAll('.s4-swatch'), function (b) { group.appendChild(b.cloneNode(true)); });
-    else ACCENTS.forEach(function (a) { var b = document.createElement('button'); b.type = 'button'; b.className = 's4-swatch'; b.dataset.seed = a[1]; b.setAttribute('aria-label', a[0]); group.appendChild(b); });
-    var gl = document.createElement('div'); gl.className = 's4-color-field-heading'; gl.textContent = 'Accents';
-    var hl = document.createElement('label'); hl.className = 's4-color-field-heading'; hl.textContent = 'Hue'; hl.htmlFor = id + '-hue';
+    else ACCENTS.forEach(function (a) { var b = document.createElement('button'); b.type = 'button'; b.className = 's4-swatch'; b.dataset.seed = a[1]; W.to(b, 'aria-label', a[0]); group.appendChild(b); });
+    var gl = document.createElement('div'); gl.className = 's4-color-field-heading'; W.to(gl, '', 'Accents');
+    var hl = document.createElement('label'); hl.className = 's4-color-field-heading'; W.to(hl, '', 'Hue'); hl.htmlFor = id + '-hue';
     var hue = document.createElement('input'); hue.type = 'range'; hue.className = 's4-color-field-hue'; hue.id = id + '-hue'; hue.min = 0; hue.max = 359; hue.step = 1;
     var stops = []; for (var k = 0; k <= 360; k += 30) stops.push('hsl(' + k + ' 75% 48%)');
     hue.style.setProperty('--_hues', 'linear-gradient(to right, ' + stops.join(', ') + ')');   /* the spectrum is the content here, made from data */
@@ -73,17 +73,17 @@
     var value = hex(input.value) || '#000000';
     function paint() {
       sw.style.setProperty('--_color', value);
-      sw.setAttribute('aria-label', 'Choose ' + labelText + ': ' + (nameOf(value) || value.toUpperCase()));
+      sw.setAttribute('aria-label', W('Choose {label}: {color}', { label: label(), color: nameOf(value) || value.toUpperCase() })); panel.setAttribute('aria-label', label());
       Array.prototype.forEach.call(group.querySelectorAll('.s4-swatch'), function (b) { var on = hex(b.dataset.seed) === value; b.setAttribute('aria-pressed', String(on)); });
       var pressed = group.querySelector('.s4-swatch[aria-pressed="true"]') || group.querySelector('.s4-swatch');
       Array.prototype.forEach.call(group.querySelectorAll('.s4-swatch'), function (b) { b.tabIndex = b === pressed ? 0 : -1; });
       var hsl = toHsl(value); if (hsl[1] > 0.02) hue.value = Math.round(hsl[0]);
-      hue.setAttribute('aria-valuetext', Math.round(+hue.value) + ' degrees');
+      hue.setAttribute('aria-valuetext', W(['{n} degree', '{n} degrees'], { n: Math.round(+hue.value) }));
     }
     function nameOf(v) { var b = Array.prototype.find.call(group.querySelectorAll('.s4-swatch'), function (x) { return hex(x.dataset.seed) === v; }); return b ? b.getAttribute('aria-label') : ''; }
     function sync() {
       var ok = !input.value.trim() || !!hex(input.value);
-      input.setCustomValidity(ok ? '' : (input.dataset.msg || 'Enter a color like #4F46E5.'));
+      input.setCustomValidity(ok ? '' : (input.dataset.msg || W('Enter a color like {code}.', { code: '#4F46E5' })));
       if (!inForm && f.hasAttribute('data-error') && input.validity.valid) f.removeAttribute('data-error');
     }
     function set(v, events, fromTheme) {
@@ -98,7 +98,8 @@
       }
     }
     f._s4color = { get: function () { return value; }, set: set };
-    if (hex(input.value)) set(value, false); else paint();   /* a code that is not a color stays as written, with its error */
+    if (hex(input.value)) set(value, false);   /* a code that is not a color stays as written, with its error */
+    S4.util.words(f, function () { paint(); sync(); });
     S4.util.follow(input, function () { if (hex(input.value)) set(input.value, false); else sync(); });
     if (theme) {
       var cur = S4.theme && S4.theme().seed; if (cur) set(cur, false);

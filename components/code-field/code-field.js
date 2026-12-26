@@ -28,7 +28,7 @@
     input.setAttribute('spellcheck', 'false');
     input.setAttribute('autocorrect', 'off');
     if (!input.getAttribute('pattern')) input.setAttribute('pattern', alnum ? '[A-Z0-9]{' + n + '}' : '[0-9]{' + n + '}');
-    if (!input.dataset.msgPattern) input.dataset.msgPattern = 'Enter all ' + n + ' ' + (alnum ? 'characters' : 'digits') + '.';
+    if (!input.dataset.msgPattern) S4.util.words(f).to(input, 'data-msg-pattern', alnum ? 'Enter all {n} characters.' : 'Enter all {n} digits.', { n: n });
     f.style.setProperty('--_n', n);
     f.toggleAttribute('data-many', n > 6);
     /* a group's wider gap is an empty track between boxes, so every box keeps the same width */

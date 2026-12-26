@@ -34,7 +34,7 @@
     /* a plain word is taken whole, so a digit inside a name is never read as a number */
     return (cache[lang] = LANGS[lang].concat([['', '[\\w$]+']]).map(function (r) { return [r[0], new RegExp(r[1], 'y')]; }));
   }
-  function esc(t) { return t.replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }); }
+  var esc = S4.util.esc;
   /* text -> [[role or '', text], …] */
   function tokenize(src, lang) {
     var rules = LANGS[lang] ? compile(lang) : null, out = [], plain = '', i = 0;
@@ -89,24 +89,24 @@
     }).join('');
   }
   function textOf(fig) { return fig._s4src ? fig._s4src.text.replace(/\n$/, '') : (fig.querySelector('pre > code') || fig).textContent; }
-  function button(label, icon, cls) {
+  function button(W, label, icon, cls) {
     var b = document.createElement('button'); b.type = 'button'; b.className = cls;
-    if (icon) { b.dataset.size = 'xs'; b.setAttribute('aria-label', label); b.innerHTML = '<span class="s4-icon" data-icon="' + icon + '"></span>'; }
-    else { b.dataset.variant = 'text'; b.dataset.size = 'xs'; b.textContent = label; }
+    if (icon) { b.dataset.size = 'xs'; W.to(b, 'aria-label', label); b.innerHTML = '<span class="s4-icon" data-icon="' + icon + '"></span>'; }
+    else { b.dataset.variant = 'text'; b.dataset.size = 'xs'; W.to(b, '', label); }
     return b;
   }
   function wire(fig) {
-    var pre = fig.querySelector('pre'); if (!pre) return;
+    var pre = fig.querySelector('pre'), W = S4.util.words(fig); if (!pre) return;
     var head = fig.querySelector(':scope > .s4-code-head'), file = head && head.querySelector('.s4-code-file');
     var lang = (fig.getAttribute('data-lang') || (fig.getAttribute('data-variant') === 'diff' ? 'diff' : '')).toLowerCase();
     if (!pre.hasAttribute('tabindex')) pre.tabIndex = 0;
-    if (!pre.getAttribute('aria-label')) pre.setAttribute('aria-label', (file ? file.textContent.trim() : NAMES[lang] || 'Code') + ' code');
+    if (!pre.getAttribute('aria-label')) { if (file || NAMES[lang]) W.to(pre, 'aria-label', '{name} code', { name: file ? file.textContent.trim() : NAMES[lang] }); else W.to(pre, 'aria-label', 'Code code'); }
     if (head && lang && NAMES[lang] && !head.querySelector('.s4-code-lang')) { var l = document.createElement('span'); l.className = 's4-code-lang'; l.textContent = NAMES[lang]; head.appendChild(l); }
     var bar = fig.querySelector('.s4-code-actions');
     if (!bar && !fig.hasAttribute('data-no-actions')) {
       bar = S4.util.own(document.createElement('div')); bar.className = 's4-code-actions';
-      var wrap = button('Wrap', null, 's4-button'); wrap.setAttribute('aria-pressed', String(fig.hasAttribute('data-wrap')));
-      var copy = button('Copy Code', 'copy', 's4-icon-button');
+      var wrap = button(W, /* words */ 'Wrap', null, 's4-button'); wrap.setAttribute('aria-pressed', String(fig.hasAttribute('data-wrap')));
+      var copy = button(W, /* words */ 'Copy Code', 'copy', 's4-icon-button');
       var said = document.createElement('span'); said.className = 's4-visually-hidden'; said.setAttribute('role', 'status');
       bar.append(wrap, copy, said);
       (head || fig).appendChild(bar);
@@ -114,7 +114,7 @@
       copy.addEventListener('click', function () {
         var t = textOf(fig);
         var done = function (ok) {
-          said.textContent = ok ? 'Copied' : 'Could not copy: select the code instead';
+          said.textContent = W(ok ? 'Copied' : 'Could not copy: select the code instead');
           var ic = copy.firstElementChild; ic.setAttribute('data-s4-pop', ok ? '' : 'back'); S4.icon.set(ic, ok ? 'check' : 'copy');   /* Shrink and Pop (code.css) */
           clearTimeout(copy._s4t); copy._s4t = setTimeout(function () { ic.setAttribute('data-s4-pop', 'back'); S4.icon.set(ic, 'copy'); said.textContent = ''; }, 1800);
           S4.util.emit(fig, 's4-copy', { text: t, ok: ok });

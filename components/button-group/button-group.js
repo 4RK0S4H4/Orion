@@ -68,7 +68,7 @@ S4.buttonGroup = {
     g.addEventListener('keydown', function (e) {
       var list = enabled(), i = list.indexOf(document.activeElement);
       if (i < 0) return;
-      var rtl = getComputedStyle(g).direction === 'rtl';
+      var rtl = S4.util.rtl(g);
       var next = { ArrowRight: rtl ? -1 : 1, ArrowDown: 1, ArrowLeft: rtl ? 1 : -1, ArrowUp: -1 }[e.key];
       var to = null;
       if (next) to = list[(i + next + list.length) % list.length];

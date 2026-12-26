@@ -34,11 +34,11 @@
     var p = String(s).toLowerCase().split('+').map(function (x) { return x.trim(); });
     return { mod: p.indexOf('mod') >= 0, shift: p.indexOf('shift') >= 0, alt: p.indexOf('alt') >= 0, key: p[p.length - 1] };
   }
-  var NAMES = { enter: '↵', escape: 'Esc', backspace: '⌫', delete: 'Del', pageup: 'PgUp', pagedown: 'PgDn', tab: 'Tab', arrowup: '↑', arrowdown: '↓', arrowleft: '←', arrowright: '→', comma: ',', space: 'Space' };
+  var W = S4.util.words(), NAMES = /* words */ { enter: '↵', escape: 'Esc^key', backspace: '⌫', delete: 'Del^key', pageup: 'PgUp^key', pagedown: 'PgDn^key', tab: 'Tab^key', arrowup: '↑', arrowdown: '↓', arrowleft: '←', arrowright: '→', comma: ',', space: 'Space^key' };
   function format(s) {
-    var c = parse(s), key = NAMES[c.key] || (c.key.length === 1 ? c.key.toUpperCase() : c.key.charAt(0).toUpperCase() + c.key.slice(1));
+    var c = parse(s), key = NAMES[c.key] ? W(NAMES[c.key]) : (c.key.length === 1 ? c.key.toUpperCase() : c.key.charAt(0).toUpperCase() + c.key.slice(1));
     if (apple) return (c.alt ? '⌥' : '') + (c.shift ? '⇧' : '') + (c.mod ? '⌘' : '') + key;
-    return (c.mod ? 'Ctrl+' : '') + (c.alt ? 'Alt+' : '') + (c.shift ? 'Shift+' : '') + key;
+    return (c.mod ? W('Ctrl^key') + '+' : '') + (c.alt ? W('Alt^key') + '+' : '') + (c.shift ? W('Shift^key') + '+' : '') + key;
   }
   function matches(e, s) {
     var c = parse(s), mod = apple ? e.metaKey : e.ctrlKey, key = (e.key || '').toLowerCase();
@@ -138,8 +138,8 @@
     document.querySelectorAll('.s4-window-control[data-window-action]').forEach(function (b) {
       var action = b.getAttribute('data-window-action'), icon = b.querySelector(':scope > [data-window-icon]');
       if (action === 'maximize') {
-        if (!b.dataset.labelMaximize) b.dataset.labelMaximize = b.getAttribute('aria-label') || 'Maximize';
-        var want = max ? (b.dataset.labelRestore || 'Restore') : b.dataset.labelMaximize;
+        if (!b.dataset.labelMaximize) b.dataset.labelMaximize = b.getAttribute('aria-label') || W('Maximize');
+        var want = max ? (b.dataset.labelRestore || W('Restore')) : b.dataset.labelMaximize;
         if (b.getAttribute('aria-label') !== want) b.setAttribute('aria-label', want);
         if (max) action = 'restore';
       }
@@ -151,6 +151,7 @@
   }
   new MutationObserver(windowControls).observe(root, { attributes: true, attributeFilter: ['data-window-state'] });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', windowControls); else windowControls();
+  S4.util.words(root, windowControls);
 
   /* ---------- the inspector ---------- */
   function store(key, v) { try { if (v == null) localStorage.removeItem(key); else localStorage.setItem(key, String(v)); } catch (e) {} }
@@ -169,7 +170,7 @@
     var grip = S4.util.own(document.createElement('button'));
     grip.type = 'button'; grip.className = 's4-inspector-grip';
     grip.setAttribute('role', 'separator'); grip.setAttribute('aria-orientation', 'vertical');
-    grip.setAttribute('aria-label', 'Resize ' + (el.getAttribute('aria-label') || 'Inspector'));
+    S4.util.words(el, function (W) { grip.setAttribute('aria-label', W('Resize {name}', { name: el.getAttribute('aria-label') || W('Inspector') })); });
     grip.setAttribute('aria-valuemin', min); grip.setAttribute('aria-valuemax', max);
     el.insertBefore(grip, el.firstChild);
     function size(px) {
@@ -179,7 +180,7 @@
     }
     S4.util.measure(function () { var w = Math.round(el.getBoundingClientRect().width) || 288; return function () { grip.setAttribute('aria-valuenow', w); }; });
     grip.addEventListener('keydown', function (e) {
-      var rtl = getComputedStyle(el).direction === 'rtl', cur = el.getBoundingClientRect().width, grow = rtl ? 'ArrowRight' : 'ArrowLeft', shrink = rtl ? 'ArrowLeft' : 'ArrowRight';
+      var rtl = S4.util.rtl(el), cur = el.getBoundingClientRect().width, grow = rtl ? 'ArrowRight' : 'ArrowLeft', shrink = rtl ? 'ArrowLeft' : 'ArrowRight';
       if (e.key === grow) size(cur + 16); else if (e.key === shrink) size(cur - 16);
       else if (e.key === 'Home') size(min); else if (e.key === 'End') size(max);
       else if (e.key === 'Enter') inspector(el, false);
@@ -189,7 +190,7 @@
     grip.addEventListener('pointerdown', function (e) {
       if (e.button) return;
       e.preventDefault();
-      var x0 = e.clientX, w0 = el.getBoundingClientRect().width, rtl = getComputedStyle(el).direction === 'rtl';
+      var x0 = e.clientX, w0 = el.getBoundingClientRect().width, rtl = S4.util.rtl(el);
       grip.setAttribute('data-dragging', ''); grip.setPointerCapture(e.pointerId);
       function mv(ev) { size(w0 + (rtl ? ev.clientX - x0 : x0 - ev.clientX)); }
       function up() { grip.removeAttribute('data-dragging'); grip.removeEventListener('pointermove', mv); grip.removeEventListener('pointerup', up); grip.removeEventListener('pointercancel', up); }

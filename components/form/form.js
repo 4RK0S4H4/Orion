@@ -24,7 +24,7 @@
     if (v.valid) return '';
     var m = v.valueMissing ? d.msgRequired : v.typeMismatch ? d.msgType : v.patternMismatch ? d.msgPattern
       : (v.rangeUnderflow || v.tooShort) ? (d.msgMin || d.msgLength) : (v.rangeOverflow || v.tooLong) ? (d.msgMax || d.msgLength) : '';
-    return m || d.msg || c.validationMessage || 'Check this field.';
+    return m || d.msg || c.validationMessage || S4.util.words(c)('Check this field.');
   }
   function check(c, show) {
     if (c.disabled || !c.willValidate) return true;
@@ -48,16 +48,16 @@
   }
   function save(form) {
     if (validate(form, false).length) return;
-    var waited = false, finished = false;
-    var done = function (ok) { finished = true; status(form, ok === false ? 'Couldn’t save' : (form.getAttribute('data-saved-text') || 'Saved'), ok !== false); };
-    status(form, form.getAttribute('data-saving-text') || 'Saving…', false);
+    var waited = false, finished = false, W = S4.util.words(form);
+    var done = function (ok) { finished = true; status(form, ok === false ? W('Couldn’t save') : (form.getAttribute('data-saved-text') || W('Saved')), ok !== false); };
+    status(form, form.getAttribute('data-saving-text') || W('Saving…'), false);
     S4.util.emit(form, 's4-save', { values: values(form), done: done, wait: function () { waited = true; } });
     if (!waited && !finished) done(true);
   }
   S4.form = {
     validate: function (form) { return !validate(form, true).length; },
     values: values,
-    saved: function (form, text) { status(form, text || 'Saved', true); }
+    saved: function (form, text) { status(form, text || S4.util.words(form)('Saved'), true); }
   };
 
   S4.register('form', 'form.s4-form', function (form) {

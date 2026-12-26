@@ -119,7 +119,7 @@
     var typed = '', typedAt = 0;
     menu.addEventListener('keydown', function (e) {
       var list = items(menu), i = list.indexOf(document.activeElement);
-      var rtl = getComputedStyle(menu).direction === 'rtl', toward = rtl ? 'ArrowLeft' : 'ArrowRight', back = rtl ? 'ArrowRight' : 'ArrowLeft';
+      var rtl = S4.util.rtl(menu), toward = rtl ? 'ArrowLeft' : 'ArrowRight', back = rtl ? 'ArrowRight' : 'ArrowLeft';
       var cur = document.activeElement;
       if ((e.key === toward || e.key === 'Enter' || e.key === ' ') && cur && cur.dataset && cur.dataset.submenu && menu.contains(cur)) { e.preventDefault(); openSub(cur, true); return; }
       if (e.key === back && menu._s4parent) { e.preventDefault(); close(menu); return; }

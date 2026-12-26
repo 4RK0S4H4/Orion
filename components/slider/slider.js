@@ -68,7 +68,7 @@ S4.register('slider', '.s4-slider', function (s) {
   input.addEventListener('pointermove', function (e) {
     if (!('stops' in s.dataset) || !s.hasAttribute('data-dragging')) return;
     var r = input.getBoundingClientRect(), x = (e.clientX - r.left) / r.width;
-    fin = Math.min(1, Math.max(0, getComputedStyle(s).direction === 'rtl' ? 1 - x : x));
+    fin = Math.min(1, Math.max(0, S4.util.rtl(s) ? 1 - x : x));
     if (chase) return;
     s.setAttribute('data-s4-following', ''); css('--_vis', fv);
     (chase = S4.transition.chase({ from: fv, n: steps, write: function (x, end) { css('--_vis', x); if (end && !s.hasAttribute('data-dragging')) { void s.offsetWidth; s.removeAttribute('data-s4-following'); s.style.removeProperty('--_vis'); chase = null; } }, at: function () { return s.hasAttribute('data-dragging') ? fin : null; } })).to(fv);

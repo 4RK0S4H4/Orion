@@ -44,7 +44,7 @@
       if (focus) tab.focus({ preventScroll: list.hasAttribute('data-scrollable') });
       if (old === tab) return;
       var dir = all.indexOf(tab) >= all.indexOf(old) ? 1 : -1;
-      if (getComputedStyle(list).direction === 'rtl') dir = -dir;
+      if (S4.util.rtl(list)) dir = -dir;
       all.forEach(function (t) {
         var on = t === tab;
         t.setAttribute('aria-selected', on ? 'true' : 'false');
@@ -91,7 +91,7 @@
     list.addEventListener('keydown', function (e) {
       var t = e.target.closest('.s4-tab'); if (!t) return;
       var enabled = tabs().filter(function (x) { return !x.matches(':disabled, [aria-disabled="true"]'); });
-      var i = enabled.indexOf(t), rtl = getComputedStyle(list).direction === 'rtl', next = null;
+      var i = enabled.indexOf(t), rtl = S4.util.rtl(list), next = null;
       var fwd = rtl ? 'ArrowLeft' : 'ArrowRight', back = rtl ? 'ArrowRight' : 'ArrowLeft';
       if (e.key === fwd) next = enabled[(i + 1) % enabled.length];
       else if (e.key === back) next = enabled[(i - 1 + enabled.length) % enabled.length];

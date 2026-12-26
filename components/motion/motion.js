@@ -217,7 +217,7 @@
   function enter(el, dir, opts) {
     var now = begin(el), l = now ? 0 : lead(el);
     var dist = !dir ? 0 : travel(el, (opts && opts.distance) || parseFloat(M.token('--s4-motion-pattern-shared-axis-distance')) || 30);
-    var d = dist * (dir < 0 ? -1 : 1) * (getComputedStyle(el).direction === 'rtl' ? -1 : 1);
+    var d = dist * (dir < 0 ? -1 : 1) * (S4.util.rtl(el) ? -1 : 1);
     var t = track(el, el.animate([{ transform: now ? now.transform : 'translateX(' + d + 'px)' }, { transform: 'none' }], timing(el, 'switch', { delay: l })));   /* Switch rides the ink spring (0091) */
     var o = track(el, el.animate([{ opacity: now ? now.opacity : 0 }, { opacity: 1 }], timing(el, 'switch-fade', { delay: l })));
     clip(el, !!d);

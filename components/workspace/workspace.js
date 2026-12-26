@@ -102,7 +102,7 @@
       var box = { d: d, c: before ? [leaf, n] : [n, leaf], s: n.s, w: n.w, b: !all && n.b }; if (up) up.c[up.c.indexOf(n)] = box; else w.root = box;
       n.s = n.w = 0; n.b = false;
     },
-    rtl: function () { return getComputedStyle(this.el).direction === 'rtl'; },
+    rtl: function () { return S4.util.rtl(this.el); },
     /* ---------- what fits: a copy of the tree, in which the least important become tabs of their neighbour ---------- */
     min: function (n) {
       var w = this, k = n.d === 'row' ? 0 : 1, m;

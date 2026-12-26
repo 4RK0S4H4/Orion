@@ -153,7 +153,7 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
   }
   S4.util.measure(function () { var w = now(); return function () { grip.setAttribute('aria-valuenow', w); }; });
   grip.addEventListener('keydown', function (e) {
-    var rtl = getComputedStyle(rail).direction === 'rtl', grow = rtl ? 'ArrowLeft' : 'ArrowRight', shrink = rtl ? 'ArrowRight' : 'ArrowLeft';
+    var rtl = S4.util.rtl(rail), grow = rtl ? 'ArrowLeft' : 'ArrowRight', shrink = rtl ? 'ArrowRight' : 'ArrowLeft';
     if (e.key === 'Enter') setOpen(!rail.hasAttribute('data-expanded'));
     else if (!rail.hasAttribute('data-expanded')) { if (e.key === grow) setOpen(true); else return; }
     else if (e.key === grow) size(now() + 16);
@@ -165,7 +165,7 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
   grip.addEventListener('pointerdown', function (e) {
     if (e.button) return;
     e.preventDefault();
-    var x0 = e.clientX, w0 = now(), rtl = getComputedStyle(rail).direction === 'rtl';
+    var x0 = e.clientX, w0 = now(), rtl = S4.util.rtl(rail);
     rail.setAttribute('data-resizing', ''); grip.setAttribute('data-dragging', ''); grip.setPointerCapture(e.pointerId);
     function mv(ev) {
       var w = w0 + (rtl ? x0 - ev.clientX : ev.clientX - x0);

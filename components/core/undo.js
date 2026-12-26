@@ -19,7 +19,7 @@
   if (!S4 || S4.undo) return;
   function drop(list, x) { var i = list.indexOf(x); if (i >= 0) list.splice(i, 1); return i >= 0; }
   function words(list) { var s = list[list.length - 1]; return s ? s.label : ''; }
-  var was = '';
+  var was = '', W = S4.util.words();
   function tell(type, step) {
     S4.util.emit(document, 's4-undo', { type: type, step: step });
     var now = !done.length + '|' + !undone.length;
@@ -28,12 +28,12 @@
   function act(back, step) {
     if (busy) { busy.then(function () { act(back, step); }); return true; }
     var from = back ? done : undone, to = back ? undone : done, s = step || from[from.length - 1];
-    if (!s || !drop(from, s)) { S4.util.say(back ? 'Nothing to undo' : 'Nothing to redo'); return false; }
+    if (!s || !drop(from, s)) { S4.util.say(W(back ? 'Nothing to undo' : 'Nothing to redo')); return false; }
     var ok = function () {
       busy = null;
       if (s.redo) to.push(s); else undone.length = 0;
-      S4.util.say((back ? 'Undone: ' : 'Done again: ') + s.label); tell(back ? 'undo' : 'redo', s);
-    }, no = function (e) { busy = null; from.push(s); console.error(e); S4.snackbar((back ? 'Couldn’t undo: ' : 'Couldn’t redo: ') + s.label); };
+      S4.util.say(W(back ? 'Undone: {name}' : 'Done again: {name}', { name: s.label })); tell(back ? 'undo' : 'redo', s);
+    }, no = function (e) { busy = null; from.push(s); console.error(e); S4.snackbar(W(back ? 'Couldn’t undo: {name}' : 'Couldn’t redo: {name}', { name: s.label })); };
     acting = true;   /* what a step's own undo() sets off (a move, an edit, a snackbar) is not a new step */
     try { var r = (back ? s.undo : s.redo)(); acting = false; if (r && r.then) busy = r.then(ok, no); else ok(); } catch (e) { acting = false; no(e); }
     return true;
@@ -43,7 +43,7 @@
   undo.add = function (s) {
     if (acting) return s;
     on = true; done.push(s); undone.length = 0; if (done.length > MAX) done.shift();
-    if (!s.label) s.label = 'Change';
+    if (!s.label) s.label = W('Change');
     tell('add', s); return s;
   };
   /* Orion's own parts: written only while the page keeps a history, and told inside it: a snackbar the app makes when it hears of the

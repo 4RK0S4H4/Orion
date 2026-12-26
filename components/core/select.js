@@ -12,6 +12,12 @@
     clearTimeout(liveT); live.textContent = ''; liveT = setTimeout(function () { live.textContent = text; }, 60);
   };
 
+  /* the day a week starts on where el's language is spoken: 0 is Sunday, 1 Monday, 6 Saturday (decision 0150) */
+  S4.util.weekStart = function (el) {
+    var l = S4.util.intl(el, 'DateTimeFormat').resolvedOptions().locale, i;
+    try { l = new Intl.Locale(l); i = l.getWeekInfo ? l.getWeekInfo() : l.weekInfo; return i.firstDay % 7; } catch (e) { return /^(en(?!-(GB|AU|NZ|IE))|ar|bn|ja|hi|he|ko|pt|th|zh)/.test(l) ? 0 : 1; }
+  };
+
   /* ---------- selecting several (decision 0078) ----------
      One selection model for every collection that selects several: data tables, static tables with a select column,
      multi-select listboxes and trees, and select-several lists. The collection keeps its own markup, focus and drawing;
@@ -51,7 +57,7 @@
       if (this.o.changed) this.o.changed({ why: why, added: added, removed: removed });
       return true;
     },
-    say: function (extra) { var n = this.selected.size; S4.util.say((extra ? extra + ' ' : '') + (n ? n.toLocaleString() + ' selected' : 'Nothing selected')); },
+    say: function (extra) { var n = this.selected.size; S4.util.say((extra ? extra + ' ' : '') + S4.util.words(this.o.el)(n ? '{n} selected' : 'Nothing selected', { n: n })); },
     between: function (a, b) { var out = []; for (var i = Math.max(0, Math.min(a, b)), z = Math.min(this.n() - 1, Math.max(a, b)); i <= z; i++) if (this.ok(i)) out.push(this.o.key(i)); return out; },
     setAnchor: function (i) { this.anchor = this.ok(i) ? this.o.key(i) : this.anchor; },
     only: function (i, why) { this.sync(); if (!this.ok(i)) return false; this.anchor = this.o.key(i); this.base = new Set(); return this.commit(new Set([this.anchor]), why || 'click'); },

@@ -34,11 +34,9 @@
   function today() { return toIso(new Date()); }
 
   /* ---------- locale: names, first day of the week ---------- */
-  var L = null;
-  function locale() {
-    if (L) return L;
-    var fmt = function (o) { try { return new Intl.DateTimeFormat(undefined, o); } catch (e) { return new Intl.DateTimeFormat('en', o); } };
-    L = {
+  function locale(el) {
+    var fmt = function (o) { o.calendar = 'gregory'; return S4.util.intl(el, 'DateTimeFormat', o); };   /* the months and days it steps through */
+    return {
       full: fmt({ weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }),
       value: fmt({ year: 'numeric', month: 'short', day: 'numeric' }),
       short: fmt({ month: 'short', day: 'numeric' }),
@@ -48,20 +46,16 @@
       monthLong: fmt({ month: 'long', year: 'numeric' }),
       weekday: fmt({ weekday: 'short' }),
       weekdayLong: fmt({ weekday: 'long' }),
-      weekStart: 0
+      narrow: fmt({ weekday: 'narrow' }),
+      number: S4.util.intl(el, 'NumberFormat', { useGrouping: false }),
+      weekStart: S4.util.weekStart(el)
     };
-    try {
-      var loc = new Intl.Locale(L.value.resolvedOptions().locale);
-      var info = loc.getWeekInfo ? loc.getWeekInfo() : loc.weekInfo;
-      if (info && info.firstDay) L.weekStart = info.firstDay % 7;   /* 1 = Monday ... 7 = Sunday */
-    } catch (e) {}
-    return L;
   }
 
   function isOpen(p) { return !!p.popup && (p.popup.matches(':popover-open') || p.popup.hasAttribute('data-open')); }
 
   function setup(input) {
-    var field = input.parentElement, label = field.querySelector(':scope > label'), F = locale();
+    var field = input.parentElement, label = field.querySelector(':scope > label'), W = S4.util.words(input), F;
     var endInput = input.dataset.rangeEnd ? document.getElementById(input.dataset.rangeEnd) : null;
     var range = !!endInput;
     var p = { input: input, field: field, popup: null, closing: false };
@@ -107,7 +101,7 @@
       if (range && a && b) out = (a.slice(0, 4) === b.slice(0, 4) ? show(a, F.short) : show(a)) + ' – ' + show(b);
       else if (range && (a || b)) out = a ? show(a) + ' –' : '– ' + show(b);
       else if (a) out = show(a);
-      var hint = input.dataset.placeholder || (range ? 'Select Dates' : 'Select Date');
+      var hint = input.dataset.placeholder || W(range ? 'Select Dates' : 'Select Date');
       text.textContent = out || hint;
       if (out) btn.removeAttribute('data-empty'); else btn.setAttribute('data-empty', '');
       btn.setAttribute('aria-label', (label ? label.textContent.trim() + ': ' : '') + (out || hint));
@@ -144,7 +138,7 @@
     }
 
     function build() {
-      popup = p.popup = el('div', 's4-date-picker s4-glass', { popover: 'manual', role: 'dialog', 'aria-modal': 'true', 'aria-label': range ? 'Choose dates' : 'Choose date', 'data-view': 'days' });
+      popup = p.popup = el('div', 's4-date-picker s4-glass', { popover: 'manual', role: 'dialog', 'aria-modal': 'true', 'data-view': 'days' });
       popup.id = btn.id.replace(/-button$/, '') + '-picker';
       btn.setAttribute('aria-controls', popup.id);
 
@@ -158,13 +152,9 @@
       body = el('div', 's4-date-picker-body');
       var days = el('div', 's4-date-picker-days');
       grid = el('div', 's4-date-picker-grid', { role: 'grid', 'aria-labelledby': titleText.id });
-      var head = el('div', 's4-date-picker-row', { role: 'row' }), ws = +input.dataset.weekStart;
-      p.weekStart = ws >= 0 && ws <= 6 && input.dataset.weekStart !== '' ? ws : F.weekStart;
+      var head = el('div', 's4-date-picker-row', { role: 'row' });
       for (var w = 0; w < 7; w++) {
-        var day = make(2023, 0, 1 + p.weekStart + w);   /* 2023-01-01 is a Sunday */
-        var h = el('span', 's4-date-picker-weekday', { role: 'columnheader', 'aria-label': F.weekdayLong.format(day) });
-        h.textContent = F.weekday.format(day).slice(0, 2);
-        head.appendChild(h);
+        head.appendChild(el('span', 's4-date-picker-weekday', { role: 'columnheader' }));
       }
       grid.appendChild(head);
       for (var r = 0; r < 6; r++) {
@@ -179,17 +169,19 @@
       months = el('div', 's4-date-picker-months', { role: 'group' });
       for (var m = 0; m < 12; m++) {
         var mb = el('button', 's4-date-picker-month', { tabindex: '-1' });
-        mb.textContent = F.month.format(make(2023, m, 1)); mb.dataset.month = m;
+        mb.dataset.month = m;
         months.appendChild(mb); monthBtns.push(mb);
       }
       body.appendChild(days); body.appendChild(months);
 
       var footer = el('div', 's4-date-picker-footer');
-      var clear = el('button', 's4-button', { 'data-variant': 'text' }); clear.textContent = 'Clear';
-      todayBtn = el('button', 's4-button', { 'data-variant': 'text' }); todayBtn.textContent = 'Today';
+      var clear = el('button', 's4-button', { 'data-variant': 'text' });
+      todayBtn = el('button', 's4-button', { 'data-variant': 'text' }); W.to(clear, '', 'Clear'); W.to(todayBtn, '', 'Today');
       footer.appendChild(clear); footer.appendChild(todayBtn);
 
       popup.appendChild(header); popup.appendChild(body); popup.appendChild(footer);
+      W.to(popup, 'aria-label', range ? 'Choose dates' : 'Choose date');
+      names();
       S4.util.stand(input, popup);
       S4.util.live(input, function () { return function () { close(false); p.closing = false; }; });
 
@@ -218,7 +210,7 @@
 
       /* ----- keyboard ----- */
       grid.addEventListener('keydown', function (e) {
-        var rtl = getComputedStyle(grid).direction === 'rtl' ? -1 : 1, to = null;
+        var rtl = S4.util.rtl(grid) ? -1 : 1, to = null;
         var col = (parse(focus).getDay() - p.weekStart + 7) % 7;
         if (e.key === 'ArrowLeft') to = addDays(focus, -rtl);
         else if (e.key === 'ArrowRight') to = addDays(focus, rtl);
@@ -234,7 +226,7 @@
         moveTo(clamp(to), true);
       });
       months.addEventListener('keydown', function (e) {
-        var i = monthBtns.indexOf(document.activeElement), rtl = getComputedStyle(months).direction === 'rtl' ? -1 : 1, to = null;
+        var i = monthBtns.indexOf(document.activeElement), rtl = S4.util.rtl(months) ? -1 : 1, to = null;
         if (i < 0) return;
         if (e.key === 'ArrowLeft') to = i - rtl; else if (e.key === 'ArrowRight') to = i + rtl;
         else if (e.key === 'ArrowUp') to = i - 3; else if (e.key === 'ArrowDown') to = i + 3;
@@ -259,6 +251,18 @@
       });
     }
 
+    /* the words that stand still: the days of the week in this language's order, the months */
+    function names() {
+      var ws = +input.dataset.weekStart;
+      p.weekStart = ws >= 0 && ws <= 6 && input.dataset.weekStart !== '' ? ws : F.weekStart;
+      grid.querySelectorAll('.s4-date-picker-weekday').forEach(function (h, w) {
+        var day = make(2023, 0, 1 + p.weekStart + w), s = F.weekday.format(day);   /* 2023-01-01 is a Sunday */
+        h.setAttribute('aria-label', F.weekdayLong.format(day));
+        h.textContent = /^[a-z\u00c0-\u024f]/i.test(s) ? s.slice(0, 2) : F.narrow.format(day);   /* two letters are a Latin habit: two of an Arabic day are the article */
+      });
+      monthBtns.forEach(function (b, m) { b.textContent = F.month.format(make(2023, m, 1)); });
+    }
+
     /* ---------- drawing ---------- */
     function setDisabled(b, off) { if (off) b.setAttribute('aria-disabled', 'true'); else b.removeAttribute('aria-disabled'); }
     function render() {
@@ -266,9 +270,9 @@
       popup.setAttribute('data-view', mode);
       title.setAttribute('aria-expanded', String(mode === 'months'));
       S4.transition.swap(titleText, (mode === 'months' ? F.year : F.title).format(first));
-      title.setAttribute('aria-label', mode === 'months' ? 'Choose Day, ' + F.year.format(first) : 'Choose Month and Year, ' + F.title.format(first));
-      prev.setAttribute('aria-label', mode === 'months' ? 'Previous Year' : 'Previous Month');
-      next.setAttribute('aria-label', mode === 'months' ? 'Next Year' : 'Next Month');
+      title.setAttribute('aria-label', mode === 'months' ? W('Choose Day, {year}', { year: F.year.format(first) }) : W('Choose Month and Year, {month}', { month: F.title.format(first) }));
+      prev.setAttribute('aria-label', W(mode === 'months' ? 'Previous Year' : 'Previous Month'));
+      next.setAttribute('aria-label', W(mode === 'months' ? 'Next Year' : 'Next Month'));
       if (mode === 'months') {
         setDisabled(prev, view.y <= 1 || (min && toIso(make(view.y - 1, 11, 31)) < min));
         setDisabled(next, view.y >= 9999 || (max && toIso(make(view.y + 1, 0, 1)) > max));
@@ -282,7 +286,7 @@
       cells.forEach(function (cell) {
         var s = toIso(d), usable = inYears(d);
         cell.dataset.date = s;
-        cell.firstChild.textContent = d.getDate();
+        cell.firstChild.textContent = F.number.format(d.getDate());
         cell.setAttribute('aria-label', F.full.format(d));
         if (d.getMonth() !== view.m) cell.setAttribute('data-outside', ''); else cell.removeAttribute('data-outside');
         if (s === t) cell.setAttribute('aria-current', 'date'); else cell.removeAttribute('aria-current');
@@ -418,7 +422,8 @@
     if (range) S4.util.live(input, function (signal) { endInput.addEventListener('change', sync, { signal: signal }); });
     S4.util.follow(input, sync); if (range) S4.util.follow(endInput, sync);
     new MutationObserver(sync).observe(input, { attributes: true, attributeFilter: ['disabled', 'value', 'data-placeholder'] });
-    limits(); sync();
+    limits();
+    S4.util.words(input, function () { F = locale(input); if (popup) { names(); render(); } sync(); });
   }
 
   S4.datePicker = {
