@@ -3,7 +3,7 @@
 
    Cover    one picture, edge to edge, with the words where the picture is calm
      <header class="s4-site-header" data-over>…</header>                 the header lies on the picture, then is glass
-     <section class="s4-cover" data-place="end | start | spread" [data-shade="low | medium | high"] [data-wide="beside"]>
+     <section class="s4-cover" data-place="end | start | spread" [data-shade="low | medium | high"] [data-layout="beside"]>
        <picture class="s4-cover-picture"><source media="(width >= 840px)" srcset="wide.webp"><img src="tall.webp" alt="…"></picture>
        <div class="s4-cover-words">
          <div class="s4-cover-head"><h1 class="s4-cover-title" style="--s4-fit: 3.4">…</h1><p class="s4-site-lead">…</p></div>
@@ -28,6 +28,18 @@
   .s4-site-header[data-over]:not([data-scrolled]) { background: transparent; }
   /* small words on a picture take the full text color, never the quieter one */
   .s4-site-header[data-over]:not([data-scrolled]) .s4-button[data-variant="text"]:not([aria-current]) { --_fg: var(--md-sys-color-on-surface); }
+  .s4-site-header[data-over]:not([data-scrolled]) .s4-icon-button:not([data-variant]) { --_fg: var(--md-sys-color-on-surface); }
+  /* the cover's own button is the action while it can be seen: the bar's copy ([data-keep]) comes once it has scrolled away.
+     scene.js says when ([data-lead]); before it has run the page is at rest on its cover, so the copy waits */
+  .s4-site-header[data-over] .s4-site-actions > .s4-button[data-keep] {
+    transition:
+      border-radius var(--s4-motion-morph),
+      background-color var(--s4-motion-state),
+      color var(--s4-motion-state),
+      box-shadow var(--s4-motion-state),
+      opacity var(--s4-motion-state);
+  }
+  .s4-site-header[data-over]:is([data-lead], :not([data-scrolled])) .s4-site-actions > .s4-button[data-keep]:not(:focus-visible) { opacity: 0; pointer-events: none; }
   /* the cover says the name itself: the bar's own waits until it is needed (data-over="name" shows it from the start) */
   .s4-site-header[data-over=""]:not([data-scrolled]) .s4-site-logo { visibility: hidden; }
 
@@ -58,7 +70,7 @@
   }
   .s4-cover[data-place="start"] > .s4-cover-words { align-content: start; }
   .s4-cover[data-place="spread"] > .s4-cover-words { align-content: space-between; }
-  .s4-cover-head { container-type: inline-size; display: grid; gap: var(--s4-space-6); }
+  .s4-cover-head { container-type: inline-size; display: grid; gap: var(--s4-space-4); }
   .s4-cover-head > * { margin: 0; }
   .s4-cover-head > .s4-site-lead { color: inherit; }
   .s4-cover-foot { display: grid; justify-items: start; gap: var(--s4-space-4); }
@@ -71,6 +83,7 @@
     letter-spacing: var(--s4-site-hero-tracking);
     font-weight: var(--s4-site-hero-weight);
     font-stretch: var(--s4-cover-title-stretch, normal);
+    padding-block-end: var(--s4-cover-title-tail, 0.1em);   /* room for the tails of g, p and y, which such tight lines let out of the box: each character carries its face's own */
   }
   .s4-cover-title > span { display: block; white-space: nowrap; }
   /* from 840 the picture is a wide one with its subject on the end side, and the words are a column on the other */
@@ -78,12 +91,23 @@
     .s4-cover-words { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-content: center; gap: var(--s4-space-8); }
     .s4-cover-words > * { grid-column: 1; }
     .s4-cover[data-place="spread"] > .s4-cover-words { padding-block-end: var(--s4-space-12); }
-    /* no wide picture: the tall one stands on the end side, still to the edges, and the words are on the page beside it */
-    .s4-cover[data-wide="beside"] { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-    .s4-cover[data-wide="beside"] > .s4-cover-picture { position: relative; inset: auto; grid-area: 1 / 2; block-size: 100%; min-block-size: 0; }
-    .s4-cover[data-wide="beside"] > .s4-cover-picture > :is(img, video) { position: absolute; inset: 0; }
-    .s4-cover[data-wide="beside"] > .s4-cover-words { grid-area: 1 / 1; grid-template-columns: minmax(0, 1fr); padding-inline: max(var(--s4-site-margin), (100vi - var(--s4-site-width)) / 2) var(--s4-space-12); }
-    .s4-cover[data-wide="beside"][data-shade] > .s4-cover-picture::after { content: none; }
+  }
+  /* data-layout="beside": the words stand on the page, never on the picture, so any picture will do and the page's own light or
+     dark carries them. The picture still reaches the edges: on top of the words on a phone, beside them from 840 */
+  .s4-cover[data-layout="beside"] { grid-template-rows: auto 1fr; }
+  .s4-cover[data-layout="beside"] > .s4-cover-picture { position: relative; inset: auto; block-size: 62svh; }
+  .s4-cover[data-layout="beside"] > .s4-cover-picture > :is(img, video) { position: absolute; inset: 0; }
+  .s4-cover[data-layout="beside"] > .s4-cover-words { padding-block-start: var(--s4-space-8); }
+  @media (width < 480px) { .s4-cover[data-layout="beside"] { min-block-size: 100svh; } }
+  @media (width >= 840px) {
+    .s4-cover[data-layout="beside"] { grid-template: minmax(100svh, auto) / minmax(0, 1fr) minmax(0, 1fr); }
+    .s4-cover[data-layout="beside"] > .s4-cover-picture { grid-area: 1 / 2; block-size: 100%; }
+    .s4-cover[data-layout="beside"] > .s4-cover-words {
+      grid-area: 1 / 1;
+      grid-template-columns: minmax(0, 1fr);
+      padding-block-start: calc(var(--s4-size-top-app-bar) + env(safe-area-inset-top, 0px) + var(--s4-space-4));
+      padding-inline: max(var(--s4-site-margin), (100vi - var(--s4-site-width)) / 2) var(--s4-space-12);
+    }
   }
 
   /* ================= edge to edge ================= */
@@ -101,9 +125,13 @@
     background: var(--md-sys-color-primary);
     color: var(--md-sys-color-on-primary);
   }
+  [data-ground] { background: var(--md-sys-color-surface); color: var(--md-sys-color-on-surface); }   /* a character's other flat colors (data-ground="second") */
   .s4-bleed { margin: 0; overflow: clip; aspect-ratio: var(--s4-bleed-ratio, 4 / 5); background: var(--md-sys-color-surface-container); }
   .s4-bleed > img { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; object-position: var(--s4-bleed-at, 50% 50%); }
   @media (width >= 600px) { .s4-bleed { aspect-ratio: var(--s4-bleed-ratio-wide, 16 / 9); max-block-size: 100svh; inline-size: 100%; } }
+  /* a plain section beside something that reaches the edges keeps the whole of the page's rhythm on that side, not its half */
+  .s4-site-section:not([data-edge]):has(+ :is(.s4-bleed, .s4-edge-pair, .s4-story, [data-edge="full"])) { padding-block-end: var(--s4-site-section-space); }
+  :is(.s4-cover, .s4-bleed, .s4-edge-pair, .s4-story, [data-edge="full"]) + .s4-site-section:not([data-edge]) { padding-block-start: var(--s4-site-section-space); }
   .s4-edge-pair { display: grid; }
   .s4-edge-pair > .s4-site-section { display: grid; align-content: center; }
   @media (width >= 840px) {
@@ -123,7 +151,7 @@
   .s4-story-step > * { margin: 0; }
   @media (width >= 840px) {
     .s4-story { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-    .s4-story-steps { padding-inline: var(--s4-space-16) var(--s4-site-margin); }
+    .s4-story-steps { padding-inline: var(--s4-space-16) var(--s4-site-margin); --_far: 20svh; }
   }
 
   /* ================= moved by the scroll ================= */
@@ -131,7 +159,7 @@
     @supports (animation-timeline: view()) {
       :root:not([data-motion="reduced"]) .s4-story { view-timeline: --s4-story block; }
       :root:not([data-motion="reduced"]) .s4-story-picture { position: sticky; inset-block-start: 0; align-self: start; block-size: 100svh; min-block-size: 0; }
-      :root:not([data-motion="reduced"]) .s4-story-steps { padding-block: 34svh 44svh; gap: 44svh; }
+      :root:not([data-motion="reduced"]) .s4-story-steps { padding-block: 34svh 44svh; gap: var(--_far, 44svh); }
       :root:not([data-motion="reduced"]) .s4-story-picture[data-long] > img { inset-block-end: auto; block-size: auto; min-block-size: 100%; animation: s4-story-travel linear both; animation-timeline: --s4-story; animation-range: contain; }
       /* whole once the whole of it is on the screen, so nothing at the foot of a page is left half there */
       :root:not([data-motion="reduced"]) [data-arrive] { animation: s4-scene-arrive linear both; animation-timeline: view(); animation-range: entry; }
@@ -139,7 +167,7 @@
     }
   }
   @keyframes s4-story-travel { to { transform: translateY(min(0px, calc(-100% + 100svh))); } }
-  @keyframes s4-scene-arrive { from { opacity: 0; transform: translateY(var(--s4-space-6)); } }
+  @keyframes s4-scene-arrive { from { opacity: 0; transform: translateY(var(--s4-space-5)); } }
   @keyframes s4-scene-drift { from { transform: scale(1.08); } }
   @media print {
     .s4-cover { min-block-size: 0; }

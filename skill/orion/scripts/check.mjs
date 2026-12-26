@@ -71,6 +71,7 @@ import { pieceAudit } from './pieces.mjs';
 import { nativeAudit } from './native.mjs';
 import { tokenProblems, privateProblems, fontProblems, declared, splitCss, handAudit, faceAudit } from './lessons.mjs';
 import { quiet, arm } from './quiet.mjs';
+import { sceneAudit } from './scene.mjs';
 import { pictureAudit, widthsAudit, loadAudit, mountAudit } from './sight.mjs';
 import { needsOf, linkedPacks, iconsOf, script } from './packs.mjs';
 import { markupAudit } from './markup.mjs';
@@ -610,6 +611,7 @@ async function lookClosely(v, url, label, lean, browser, barsBrowser) {
   const audited = async () => Object.assign(await p.evaluate(audit), await silent(), { sections: await sectionAudit(p) }, { dials: await p.evaluate(() => (window.S4 && S4.theme && S4.theme.audit ? S4.theme.audit() : [])), windows: await p.evaluate(windowAudit), edge: await p.evaluate(edgeAudit), hand: await handAudit(p), face: await faceAudit(p) });
   const pictures = async (where) => { (await pictureAudit(p)).forEach((x) => errors.add(`[${v.name}${where ? ', ' + where : ''}] low contrast ${x}`)); };
   await pictures();
+  (await sceneAudit(p)).forEach((x) => (x.kind === 'error' ? errors : warnings).add(`[${v.name}] ${x.text} (decision 0148)`));
   report(await audited());
   /* a focused table row's ring shows on all four sides, over pinned cells and the scroll-edge cue (issue 113) */
   if (!v.isMobile) { await p.keyboard.press('Shift'); (await p.evaluate(ringAudit)).forEach((x) => errors.add(`[${v.name}] ${x}`)); }

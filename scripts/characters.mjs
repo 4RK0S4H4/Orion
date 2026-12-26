@@ -74,6 +74,7 @@ export function prove(spec) {
   if (spec.typeface && !(spec.typeface.file && spec.typeface.license && spec.typeface.family)) bad.push('typeface: family, file and license (the license text sits beside the file)');
   const t = spec.titles || {};
   if (t.line != null && (t.line < 0.75 || t.line > 1.2)) bad.push(`titles.line ${t.line}: 0.75 to 1.2`);
+  if (spec.typeface && t.tail == null) bad.push('titles.tail: how far the tails of g, p and y stand below a title\'s line, in em (tests/scene.mjs measures it and says the number)');
   if (t.grow != null && (t.grow < 1 || t.grow > 1.3)) bad.push(`titles.grow ${t.grow}: 1 to 1.3`);
   for (const mode of ['light', 'dark']) for (const hc of [false, true]) {
     const parts = [['page', spec[mode]], ...Object.entries(spec.grounds || {}).map(([n, g]) => [n, g[mode]])];
@@ -115,7 +116,7 @@ export function characterCss(spec) {
   if (bad.length) throw new Error(`The character "${spec.name}" is not proven, so its file is not written:\n  x ${bad.join('\n  x ')}`);
   const R = `:root[data-character="${spec.name}"]`, W = (s) => `:where(${s})`, f = spec.typeface, t = spec.titles || {}, out = [];
   if (f) out.push(`@font-face{font-family:"${f.family}";src:url("${f.file}") format("woff2");font-weight:${f.weights || '400'};${f.stretch ? `font-stretch:${f.stretch};` : ''}font-display:swap}`);
-  const face = f && `"${f.family}",${f.fallback || 'sans-serif'}`, title = [];
+  const face = f && `"${f.family}",${f.fallback || 'sans-serif'}`, title = [`--s4-character:"${spec.name}"`];   /* the page checker reads it */
   if (face) title.push(`--md-ref-typeface-brand:${face}`);
   const roles = ['display-large', 'display-medium', 'display-small', 'headline-large', 'headline-medium', 'headline-small', 'title-large'];
   for (const r of roles) { if (t.weight) title.push(`--md-sys-typescale-${r}-weight:${t.weight}`); if (face) title.push(`--md-sys-typescale-${r}-tracking:0px`); }
@@ -123,6 +124,7 @@ export function characterCss(spec) {
   if (t.weight) title.push(`--s4-site-hero-weight:${t.weight}`, `--s4-site-title-weight:${t.weight}`);
   if (t.tracking) title.push(`--s4-site-hero-tracking:${t.tracking}`, `--s4-site-title-tracking:${t.tracking}`);
   if (t.line) title.push(`--s4-cover-title-line:${t.line}`);
+  if (t.tail) title.push(`--s4-cover-title-tail:${t.tail}em`);
   if (t.stretch) title.push(`--s4-cover-title-stretch:${t.stretch}`);
   /* a face drawn small on its body (blackletter, some serifs) is set a little larger at the site's two fluid sizes */
   const g = t.grow || 1, k = (n) => TOKENS[n].value.replace(/([\d.]+)(px|vw)/g, (m, v, u) => +(v * g).toFixed(3) + u);
@@ -135,6 +137,7 @@ export function characterCss(spec) {
     const [l, lh] = S(L, 'light'), [d, dh] = S(D, 'dark'), dl = decl(l), dd = decl(d), hl = decl(lh), hd = decl(dh);
     if (!dl && !dd) return;
     const P = (q) => W(`${R}${q}${sub}`);
+    if (sub) out.push(`${P('')}{--s4-glass-tint-float:var(--md-sys-color-surface-container);--s4-glass-tint-fill:var(--md-sys-color-surface-container-highest)}`);
     out.push(`${P('')}{${dl}}`, `@media screen and (prefers-color-scheme: dark){${P(':not([data-theme="light"])')}{${dd}}}`, `@media screen{${P('[data-theme="dark"]')}{${dd}}}`,
       `@media (prefers-contrast: more){${P(':not([data-contrast])')}{${hl}}}`, `${P('[data-contrast="high"]')}{${hl}}`,
       `@media screen and (prefers-color-scheme: dark) and (prefers-contrast: more){${P(':not([data-theme="light"]):not([data-contrast])')}{${hd}}}`,

@@ -2,7 +2,7 @@
   "name": "poster",
   "says": "Loud and flat: a festival, a match day, a sale, a launch. Very wide, very heavy letters on a page that is one color, with two more colors to stand beside it.",
   "typeface": { "family": "Anybody", "file": "poster.woff2", "license": "poster-OFL.txt", "weights": "100 900", "stretch": "50% 150%", "fallback": "Impact, sans-serif" },
-  "titles": { "weight": 900, "tracking": "-0.03em", "line": 0.78, "stretch": "110%" },
+  "titles": { "weight": 900, "tracking": "-0.03em", "line": 0.78, "tail": 0.17, "stretch": "110%" },
   "corners": "round",
   "light": { "ground": "#b69cff", "ink": "#170b36" },
   "dark": { "ground": "#160b33", "ink": "#efe8ff", "accent": "#ffcf33" },
