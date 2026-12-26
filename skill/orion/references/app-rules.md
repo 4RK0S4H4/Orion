@@ -105,6 +105,22 @@ Orion is a language, not a kit of parts: design the app from what it does, then 
 - Window buttons: on a Mac and in an installed web app the system draws them. Only a frameless Windows or Linux shell draws `.s4-window-controls` (Minimize, Maximize, Close as `.s4-window-control[data-window-action]`, empty buttons with an `aria-label`): full cells to the window's top and end edges so the corner hits Close (decision 0072); never restyle them smaller or pad them away from the edge.
 - Settings is a view with categories, search and instant changes with Undo (mod+comma), never a dialog. Standard keys: mod+N/O/S/W/Z, mod+Shift+Z, mod+F, mod+comma, F2 (Enter on a Mac) to rename, Shift+F10 for the context menu. Put `data-density` on `<html>` so menus and panels follow it.
 
+## An assistant in a tool (decision 0149; start from `assistant.html`)
+
+**It belongs** where people ask in their own words about data the tool already holds, or would have it do several steps of one job (find the late ones, write to each). **It does not** where one tap, a
+filter or a search does it, where the answer is one number (show the number), where being nearly right is wrong and nobody can check it, or as the only way to anything: every row can be read, found and
+changed without it. Never add one because tools have them; if the owner did not ask for one, offer it in a sentence and build the tool.
+
+- **Use the pack**, `.s4-assistant` and `S4.assistant(el, { ask })` (`components.md`, "Assistant"); never write a streaming thread, a Markdown reader or a Stop button yourself, and never put a model's text
+  in the page as HTML. Orion has no service in it: the page's `ask` calls the app's own server, and a key never stands in the page. With no service yet, answer from the page's own rows and say so to the owner.
+- **Beside its data, not over it:** the supporting pane of a `.s4-split` (`data-sticky="fill"`; on a phone its own pane, one button away), a workspace's pane, a small `.s4-side-sheet[data-modeless]`
+  for a tool where it is rare, or a page of its own when the conversation is the work.
+- **Show what it rests on:** a step for what it read, a source for each fact, and a mark that shows the row itself (`s4-source`). What it does shows in the tool: the table changes, the thread says so.
+- **Ask before anything that sends, pays, deletes, publishes or shares:** `answer.approve` in the thread, never a dialog, with the whole message or the consequence, who and how much, and two answers named by
+  what they do ("Pay £1,354.10", "Do Not Pay"). Reading and drafting need no question. The checker fails OK, Yes, Allow and Approve.
+- **Say it in words:** no sparkle, glow, gradient or second accent for it, and no name or face it does not need. Its first words say what it can see and that it asks before it acts, with two to four starting questions.
+- **Leave the thread's `aria-live` alone:** the pack says whole sentences by itself.
+
 ## Color modes, corners and places
 
 **Two color modes** (decision 0052): neutral (default: white or near-black surfaces, the seed is an accent) and tinted (`S4.theme({ seed, surfaces: 'tinted' })`: every surface takes the color). Use tinted when the user asks for a color-themed app or the app already is one; never mix. **Nested corners are concentric:** something rounded sitting tight in a rounded container's corner has radius = outer radius minus the gap (`calc(var(--s4-shape-dialog) - var(--s4-space-2))`), or is a pill. **Glass is only for what floats over content;** a toolbar in the page flow is a solid joined button group.

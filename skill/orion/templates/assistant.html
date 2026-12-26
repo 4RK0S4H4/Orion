@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en-GB" data-gray="warm" data-corners="soft" data-energy="calm" data-density="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="orion" content="2.3.0">
+<title>Sorrel · Supplier Invoices</title>
+<!-- Orion template, lean bundle (decision 0069). Copy next to it from the skill's assets/: orion.core.min.css, orion.data.min.css, orion.assistant.min.css, icons-app.js, orion.core.min.js, orion.data.min.js, orion.assistant.min.js; and icons-solar.js and m3color.js beside them (fetched on demand); and brand/assistant.css from templates/brand/. The same list for every way of loading Orion: references/setup.md, "Which files to copy". Add a pack only when the page uses it: node scripts/packs.mjs page.html. a Tool with an Assistant, as a product (decision 0149). Sorrel keeps the supplier invoices of three cafés in
+     Leeds. The invoices are the page; the assistant stands beside them (on a phone it is a pane of its own, one tap away) and
+     works on the same rows: a number in its answer shows the row it came from, and what it does shows in the table.
+     For any tool with data people ask about. Nothing here needs the assistant: every invoice can be read, found and paid
+     without it. It asks before it pays or sends, in the thread, with what exactly will happen, and the answer stays there.
+     Orion knows no service: SERVICE below is made up and answers from this page's own rows. Put yours in its place: anything
+     that hands back text as it comes (a response's body, an async generator, or answer.write).
+     Brand through the dials: a sorrel red-brown, warm grays, soft corners, calm motion. -->
+<script>(function (k) { try { var t = JSON.parse(localStorage.getItem(k) || 'null'); if (t && t.mode && t.mode !== 'system') document.documentElement.dataset.theme = t.mode; } catch (e) {} })('orion-template-theme');</script>
+<link rel="stylesheet" href="orion.core.min.css">
+<link rel="stylesheet" href="orion.data.min.css">
+<link rel="stylesheet" href="orion.assistant.min.css">
+<link rel="stylesheet" href="brand/assistant.css?v=b65d325">
+<style>
+  /* Sorrel's own layout: tokens only; nothing here restyles an Orion component */
+  .sr-split { --s4-split-list: calc(100% - var(--s4-layout-inspector-width) - var(--s4-layout-pane-gap)); }   /* the invoices are the wide pane, the assistant the narrow one */
+  .sr-facts { display: flex; flex-wrap: wrap; gap: var(--s4-space-3) var(--s4-space-8); margin: 0; }
+  .sr-facts dt { color: var(--md-sys-color-on-surface-variant); font-size: var(--md-sys-typescale-label-large-size); line-height: var(--md-sys-typescale-label-large-line-height); }
+  .sr-facts dd { margin: 0; font-size: var(--md-sys-typescale-headline-small-size); line-height: var(--md-sys-typescale-headline-small-line-height); font-weight: var(--md-sys-typescale-emphasized-headline-small-weight); font-variant-numeric: tabular-nums; }
+  .sr-room > .s4-split-pane { padding-block-start: var(--s4-space-4); }
+  /* the row a number in the answer stands for: inverted, as the open row of a list is (0143); a status keeps its own fill and words */
+  .sr-table tr[data-shown] { background-color: var(--md-sys-color-inverse-surface); }
+  .sr-table tr[data-shown] > *, .sr-table tr[data-shown] > *::before { color: var(--md-sys-color-inverse-on-surface); }
+  .sr-hello p { margin: 0; color: var(--md-sys-color-on-surface-variant); }
+  @container s4-app (width >= 840px) { .sr-ask { display: none; } }   /* beside the table it is there already */
+</style>
+</head>
+<body>
+<div class="s4-app">
+  <div class="s4-app-body">
+    <header class="s4-top-app-bar">
+      <div class="s4-app-bar-title-group"><h1 class="s4-app-bar-title">Sorrel</h1><p class="s4-app-bar-subtitle">Supplier Invoices</p></div>
+    </header>
+    <main class="s4-content" data-width="wide">
+      <div class="s4-split sr-split sr-room" id="room" data-detail-title="Assistant">
+        <section class="s4-split-pane s4-stack" aria-label="Invoices">
+          <div class="s4-row">
+            <dl class="sr-facts">
+              <div><dt>To Pay</dt><dd id="sum-open"></dd></div>
+              <div><dt>Overdue</dt><dd id="sum-late"></dd></div>
+              <div><dt>Paid in December</dt><dd id="sum-paid"></dd></div>
+            </dl>
+            <button class="s4-button sr-ask" type="button" data-split-open><span class="s4-icon" data-icon="chat"></span>Ask About These</button>
+          </div>
+          <div class="s4-table-wrap"><table class="s4-table sr-table" id="invoices">
+            <caption class="s4-visually-hidden">Supplier invoices, soonest due first</caption>
+            <thead><tr><th scope="col">Supplier</th><th scope="col">Invoice</th><th scope="col">Café</th><th scope="col">Due</th><th scope="col" class="s4-num">Amount</th><th scope="col">Status</th></tr></thead>
+            <tbody></tbody>
+          </table></div>
+        </section>
+        <aside class="s4-split-pane" data-sticky="fill" aria-label="Assistant">
+          <section class="s4-assistant" id="helper" aria-label="Assistant">
+            <div class="s4-assistant-start sr-hello">
+              <p>Ask about the invoices beside this. It reads what you can see here, and asks before it pays or sends.</p>
+              <button class="s4-chip" type="button" data-ask>Which are overdue?</button>
+              <button class="s4-chip" type="button" data-ask>Where did December’s money go?</button>
+              <button class="s4-chip" type="button" data-ask="Pay what is due this week">Pay This Week’s Bills</button>
+              <button class="s4-chip" type="button" data-ask="Send Ouseburn a question about 2291">Write to Ouseburn About 2291</button>
+            </div>
+            <ol class="s4-thread" aria-label="Conversation"></ol>
+            <div class="s4-assistant-foot">
+              <form class="s4-composer s4-glass">
+                <div class="s4-text-field"><textarea rows="1" aria-label="Question" placeholder="Ask about the invoices"></textarea></div>
+                <button class="s4-icon-button" data-variant="filled" type="submit" aria-label="Send"><span class="s4-icon" data-icon="send"></span></button>
+              </form>
+            </div>
+          </section>
+        </aside>
+      </div>
+    </main>
+  </div>
+</div>
+<script src="icons-app.js"></script>
+<script src="orion.core.min.js"></script>
+<script src="orion.data.min.js"></script>
+<script src="orion.assistant.min.js"></script>
+<script>
+/* Sorrel's brand over the dials set on <html>. The light/dark choice follows the templates hub. */
+S4.theme.restore('orion-template-theme', { mode: 'system', seed: '#8f4a32', variant: 'fidelity' }, { only: ['mode'] });   /* the brand is fixed; only the visitor's light or dark choice is kept (a key the templates share) */
+
+/* ---------- the tool: its rows and its table ---------- */
+var $ = function (id) { return document.getElementById(id); }, TODAY = '2026-12-16';
+var ROWS = [
+  { no: '2274', who: 'Hallam Dairy', where: 'Kirkgate', due: '2026-12-09', sum: 412.6, kind: 'Milk and cheese' },
+  { no: '0871', who: 'Pennine Laundry', where: 'All Three', due: '2026-12-11', sum: 186, kind: 'Linen' },
+  { no: '2291', who: 'Ouseburn Coffee', where: 'Headingley', due: '2026-12-14', sum: 1284.5, kind: 'Coffee' },
+  { no: '1140', who: 'Greaves Bakery', where: 'Kirkgate', due: '2026-12-17', sum: 638.2, kind: 'Bread and pastry' },
+  { no: '5502', who: 'Aire Valley Eggs', where: 'Chapel Allerton', due: '2026-12-18', sum: 144, kind: 'Eggs' },
+  { no: '1146', who: 'Greaves Bakery', where: 'Headingley', due: '2026-12-19', sum: 571.9, kind: 'Bread and pastry' },
+  { no: '3307', who: 'Lister & Sons', where: 'Kirkgate', due: '2026-12-23', sum: 920, kind: 'Grinder repair' },
+  { no: '2298', who: 'Hallam Dairy', where: 'Chapel Allerton', due: '2026-12-29', sum: 356.4, kind: 'Milk and cheese' },
+  { no: '0444', who: 'Roundhay Greens', where: 'Headingley', due: '2027-01-04', sum: 268.75, kind: 'Vegetables' },
+  { no: '2260', who: 'Ouseburn Coffee', where: 'Kirkgate', due: '2026-12-02', sum: 1196, kind: 'Coffee', paid: true },
+  { no: '1131', who: 'Greaves Bakery', where: 'Chapel Allerton', due: '2026-12-04', sum: 602.1, kind: 'Bread and pastry', paid: true },
+  { no: '0438', who: 'Roundhay Greens', where: 'Kirkgate', due: '2026-12-07', sum: 241.3, kind: 'Vegetables', paid: true }
+];
+var money = new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP' }), day = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' });
+function when(r) { return day.format(new Date(r.due)); }
+function late(r) { return !r.paid && r.due < TODAY; }
+function total(list) { return list.reduce(function (n, r) { return n + r.sum; }, 0); }
+function cell(row, tag, text, name, num) { var c = document.createElement(tag); if (tag === 'th') { c.scope = 'row'; c.dataset.primary = ''; } c.dataset.label = name; if (num) c.className = 's4-num'; c.append(text); row.append(c); return c; }
+function draw() {
+  $('invoices').tBodies[0].replaceChildren.apply($('invoices').tBodies[0], ROWS.map(function (r) {
+    var tr = document.createElement('tr'), s = document.createElement('span'); tr.id = 'inv-' + r.no; tr.tabIndex = -1;
+    s.className = 's4-status'; s.textContent = r.paid ? 'Paid' : late(r) ? 'Overdue' : 'To Pay'; if (r.paid) s.dataset.tone = 'success'; else if (late(r)) s.dataset.tone = 'error';
+    cell(tr, 'th', r.who, 'Supplier'); cell(tr, 'td', r.no, 'Invoice'); cell(tr, 'td', r.where, 'Café'); cell(tr, 'td', when(r), 'Due'); cell(tr, 'td', money.format(r.sum), 'Amount', true); cell(tr, 'td', s, 'Status'); return tr;
+  }));
+  $('sum-open').textContent = money.format(total(ROWS.filter(function (r) { return !r.paid; }))); $('sum-late').textContent = money.format(total(ROWS.filter(late))); $('sum-paid').textContent = money.format(total(ROWS.filter(function (r) { return r.paid; })));
+}
+draw();
+function show(no) {   /* the row an answer speaks of: in view and marked, on a phone back in the table */
+  var row = $('inv-' + no); if (!row) return; document.querySelectorAll('[data-shown]').forEach(function (r) { r.removeAttribute('data-shown'); });
+  row.setAttribute('data-shown', ''); S4.split.open($('room'), false); requestAnimationFrame(function () { row.scrollIntoView({ block: 'center', behavior: S4.motion.reduced() ? 'auto' : 'smooth' }); row.focus({ preventScroll: true }); });
+}
+
+/* ---------- SERVICE: made up. It reads ROWS and writes in small pieces, as a real one does ---------- */
+function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+async function* slowly(text) { var parts = text.match(/\S+\s*/g); for (var i = 0; i < parts.length; i++) { yield parts[i]; await wait(35); } }
+function cite(answer, r) { return '[' + answer.source({ title: r.who + ' ' + r.no, note: when(r), row: r.no }) + ']'; }
+async function service(question, answer) {
+  var step = answer.step('Reading ' + ROWS.length + ' invoices'), q = question.toLowerCase(), list, text; await wait(700); step.done('Read ' + ROWS.length + ' invoices', 'December 2026, all three cafés');
+  if (/overdue|late/.test(q)) {
+    list = ROWS.filter(late); if (!list.length) return answer.from(slowly('Nothing is overdue. The next one is due on ' + when(ROWS.filter(function (r) { return !r.paid; })[0]) + '.'));
+    return answer.from(slowly('**' + list.length + ' invoices are overdue**, ' + money.format(total(list)) + ' in all:\n\n' + list.map(function (r) { return '- **' + r.who + '**, ' + money.format(r.sum) + ', was due on ' + when(r) + ' ' + cite(answer, r); }).join('\n') + '\n\nOuseburn is the one to look at first: it is the largest, and they deliver on Thursdays.'));
+  }
+  if (/pay/.test(q)) {
+    list = ROWS.filter(function (r) { return !r.paid && r.due >= TODAY && r.due <= '2026-12-20'; });
+    if (!list.length) return answer.from(slowly('There is nothing left to pay this week.'));
+    await answer.from(slowly(list.length + ' invoices fall due by Sunday ' + list.map(function (r) { return cite(answer, r); }).join('') + '. I left the overdue ones out, since you asked for this week.'));
+    var yes = await answer.approve({ title: 'Pay ' + list.length + ' invoices today?', text: money.format(total(list)) + ' leaves the business account today. A payment cannot be taken back.', facts: list.map(function (r) { return [r.who + ' ' + r.no, money.format(r.sum)]; }), yes: 'Pay ' + money.format(total(list)), no: 'Do Not Pay' });
+    if (answer.signal.aborted) return;
+    if (!yes) return answer.from(slowly('Nothing was paid. They are still in the list as To Pay.'));
+    step = answer.step('Paying'); await wait(900); list.forEach(function (r) { r.paid = true; }); draw(); step.done('Paid ' + list.length + ' invoices', list.map(function (r) { return r.who + ' ' + r.no; }).join(', '));
+    return answer.from(slowly('Paid. The table shows them as Paid, and the bank lists them by this evening.'));
+  }
+  if (/send|ouseburn|question/.test(q)) {
+    var r = ROWS[2]; await answer.from(slowly('Invoice 2291 is ' + money.format(88.5) + ' more than their last one ' + cite(answer, r) + cite(answer, ROWS[9]) + '. This would ask them why:'));
+    yes = await answer.approve({ title: 'Send this email to Ouseburn Coffee?', text: 'Hello,\n\nInvoice 2291 for Headingley comes to £1,284.50, and the one before it was £1,196.00 for the same order. Could you tell us what changed?\n\nThank you,\nSorrel Cafés', facts: { To: 'accounts@ouseburn.example', From: 'office@sorrel.example' }, yes: 'Send Email', no: 'Do Not Send' });
+    if (answer.signal.aborted) return;
+    return answer.from(slowly(yes ? 'Sent. I will put their reply here when it comes.' : 'Not sent.'));
+  }
+  if (/where|spen|money|december/.test(q)) {
+    var by = {}; ROWS.forEach(function (r) { by[r.kind] = (by[r.kind] || 0) + r.sum; }); list = Object.keys(by).sort(function (a, b) { return by[b] - by[a]; });
+    text = '## December, by kind\n\n**' + list[0] + ' is the largest**, about ' + Math.round(by[list[0]] / total(ROWS) * 100) + '% of everything ' + ROWS.filter(function (r) { return r.kind === list[0]; }).map(function (r) { return cite(answer, r); }).join('') + '.\n\n| Kind | Amount |\n|:--|--:|\n' + list.slice(0, 5).map(function (k) { return '| ' + k + ' | ' + money.format(by[k]) + ' |'; }).join('\n') + '\n\nThe grinder repair is a single bill. Without it December is close to November.';
+    return answer.from(slowly(text));
+  }
+  return answer.from(slowly('I can only answer from the ' + ROWS.length + ' invoices beside this: what is overdue, what is due, and where the money went. I can also pay them or write to a supplier, and I ask you first.'));
+}
+
+/* ---------- the assistant beside it ---------- */
+var chat = S4.assistant('#helper', { ask: service });
+$('helper').addEventListener('s4-source', function (e) { show(e.detail.source.row); });
+</script>
+</body>
+</html>

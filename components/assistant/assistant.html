@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Assistant · Orion</title>
+<link rel="preload" href="../assets/inter-variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../orion.min.css">
+<link rel="stylesheet" href="../_example/example.css">
+<style>.as-page { min-block-size: calc(100dvh - 12rem); display: flex; }</style>
+</head>
+<body>
+<header class="ex-bar"><h1><a href="../">Components</a> / Assistant</h1></header>
+<main class="ex-main">
+  <p>A chat whose answers are written while you read. Ask anything: the answers here are made up by this page. Beside a tool: <a href="../../templates/assistant.html">assistant template</a>.</p>
+  <div class="s4-chip-set">
+    <button class="s4-chip" type="button" data-ask="How did the kitchen refit go over budget?">A Long Answer</button>
+    <button class="s4-chip" type="button" data-ask="Send the reminder to Hallam Tiles.">Something to Approve</button>
+    <button class="s4-chip" type="button" data-ask="Check the bank feed.">One That Fails</button>
+  </div>
+  <div class="as-page">
+    <section class="s4-assistant" id="chat" aria-label="Assistant">
+      <ol class="s4-thread" aria-label="Conversation"></ol>
+      <div class="s4-assistant-foot">
+        <form class="s4-composer s4-glass">
+          <div class="s4-text-field"><textarea rows="1" aria-label="Question" placeholder="Ask about this project"></textarea></div>
+          <button class="s4-icon-button" data-variant="filled" type="submit" aria-label="Send"><span class="s4-icon" data-icon="send"></span></button>
+        </form>
+      </div>
+    </section>
+  </div>
+</main>
+<script src="../assets/icons.js"></script>
+<script src="../orion.min.js"></script>
+<script src="../_example/example.js"></script>
+<script>
+(function () {
+  /* what a service would send, in small pieces */
+  var LONG = '## Where the money went\n\nThe refit is **£2,140 over** its £18,500 budget [1]. Two things explain almost all of it, and neither was in the first quote.\n\n' +
+    '1. **The floor.** The boards under the old units were rotten, so the joiner replaced four square metres [2].\n2. **The worktop.** You moved from laminate to oak on 3 October.\n   - The oak itself was £890 more.\n   - Cutting it took another half day.\n\n### By trade\n\n' +
+    '| Trade | Budget | Spent | Difference |\n|:--|--:|--:|--:|\n| Joinery | £6,200 | £7,340 | +£1,140 |\n| Worktops | £2,100 | £2,990 | +£890 |\n| Tiling | £1,800 | £1,910 | +£110 |\n| Electrics | £2,400 | £2,400 | £0 |\n\n' +
+    '> The tiler has not sent a last invoice, so his line may still move.\n\nTo see it yourself, filter the ledger by this project and sort by difference:\n\n```sql\nselect trade, budget, spent, spent - budget as difference\nfrom ledger\nwhere project = \'kitchen\'\norder by difference desc;\n```\n\nIf the last invoice matches the quote, the project ends at about **£20,640**. Shall I draft a note to the client that says why?';
+  function words(answer, text, ms) {
+    var parts = text.match(/\S+\s*|\s+/g), i = 0;
+    return new Promise(function (done) { var t = setInterval(function () { if (answer.signal.aborted) { clearInterval(t); return done(); } answer.write(parts[i++]); if (i >= parts.length) { clearInterval(t); done(); } }, ms || 30); });
+  }
+  var wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+  var chat = S4.assistant('#chat', { ask: async function (q, answer) {
+    if (/reminder/i.test(q)) {
+      var s = answer.step('Finding the invoice'); await wait(700); s.done('Found invoice 0412', 'Hallam Tiles, £1,910, due 12 December');
+      await words(answer, 'The invoice is 14 days late. This is the reminder I would send:');
+      var yes = await answer.approve({ title: 'Send this reminder to Hallam Tiles?', text: '“Hello Rana, invoice 0412 for £1,910 was due on 12 December. Could you tell me when to expect it?”', facts: { To: 'accounts@hallamtiles.example', From: 'You', Invoice: '0412, £1,910' }, yes: 'Send Reminder', no: 'Keep as Draft' });
+      if (answer.signal.aborted) return;
+      return words(answer, yes ? 'Sent. I will put their reply on the project when it comes.' : 'Kept as a draft in the project. Nothing was sent.');
+    }
+    if (/bank/i.test(q)) {
+      var b = answer.step('Reading the bank feed'); await wait(900); b.fail('Could not read the bank feed', 'The bank asked for a new sign-in on 24 December.');
+      await words(answer, 'I could read the ledger up to 23 December, and '); answer.fail('The bank feed is signed out. Sign in again under Accounts, then try again.'); return;
+    }
+    var one = answer.step('Reading the ledger'); await wait(600); one.done('Read 214 ledger lines'); var two = answer.step('Comparing with the quote'); await wait(600); two.done('Compared with the quote of 2 September');
+    answer.source({ title: 'Kitchen Refit budget', note: 'Projects', href: 'https://example.com/budget' }); answer.source({ title: 'Joiner’s invoice 0398', note: '9 October' });
+    return words(answer, LONG);
+  } });
+  document.querySelectorAll('[data-ask]').forEach(function (b) { b.addEventListener('click', function () { chat.ask(b.dataset.ask); }); });
+  window.chat = chat;
+})();
+</script>
+</body>
+</html>

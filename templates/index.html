@@ -7,7 +7,7 @@
 
 <script>(function (k) { try { var t = JSON.parse(localStorage.getItem(k) || 'null'); if (t && t.mode && t.mode !== 'system') document.documentElement.dataset.theme = t.mode; } catch (e) {} })('orion-template-theme');</script>
 <link rel="preload" href="../components/assets/inter-variable.woff2?v=2edaa7b" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../components/orion.css?v=72005a9">
+<link rel="stylesheet" href="../components/orion.css?v=894697a">
 <style>
   .tg-frame { position: relative; aspect-ratio: 390 / 720; overflow: hidden; border-radius: var(--md-sys-shape-corner-large); background: var(--md-sys-color-surface); }
   .tg-frame iframe { position: absolute; inset: 0 auto auto 0; inline-size: 390px; block-size: 720px; border: 0; transform-origin: 0 0; transform: scale(var(--k, 0.5)); pointer-events: none; }
@@ -69,6 +69,15 @@
             <p class="s4-card-supporting">Several panes in one window that people split, move and save by name. What does not fit becomes a tab, a console sits under everything, and a phone shows one pane at a time.</p>
           </div>
           <div class="s4-card-actions"><a class="s4-button" data-variant="tonal" href="workspace.html">Open</a><a class="s4-button" data-variant="text" href="https://github.com/4RK0S4H4/Orion/blob/main/templates/workspace.html">Source</a></div>
+        </article>
+        <article class="s4-card tg-card">
+          <div class="tg-frame"><iframe src="assistant.html" title="Assistant preview" loading="lazy" tabindex="-1" aria-hidden="true"></iframe></div>
+          <div class="s4-card-body">
+            <h2 class="s4-card-title"><span class="s4-icon" data-icon="chat"></span> Tool with an Assistant: Sorrel</h2>
+            <p class="s4-card-subhead">Supplier invoices of three cafés; any tool with data people ask about</p>
+            <p class="s4-card-supporting">Answers written as you read them, with what they rest on: a number shows its row in the table. It asks in the thread before it pays or sends, and the answer stays there.</p>
+          </div>
+          <div class="s4-card-actions"><a class="s4-button" data-variant="tonal" href="assistant.html">Open</a><a class="s4-button" data-variant="text" href="https://github.com/4RK0S4H4/Orion/blob/main/templates/assistant.html">Source</a></div>
         </article>
         <article class="s4-card tg-card">
           <div class="tg-frame"><iframe src="settings.html" title="Settings preview" loading="lazy" tabindex="-1" aria-hidden="true"></iframe></div>
@@ -237,8 +246,8 @@
     </main>
   </div>
 </div>
-<script src="../components/assets/icons.js?v=a884423"></script>
-<script src="../components/orion.js?v=d326937"></script>
+<script src="../components/assets/icons.js?v=60a34d7"></script>
+<script src="../components/orion.js?v=912801e"></script>
 <script>S4.theme.restore('orion-template-theme', { mode: 'system' });
 /* scale each live preview to its frame */
 var ro = new ResizeObserver(function (es) { es.forEach(function (e) { e.target.style.setProperty('--k', e.contentRect.width / 390); }); });

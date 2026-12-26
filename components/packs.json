@@ -12,6 +12,10 @@
   ]
  },
  "shared": {
+  "s4-jump-pill": [
+   "inputs",
+   "assistant"
+  ],
   "s4-selection-bar": [
    "data",
    "direct"
@@ -273,7 +277,6 @@
     "s4-inline-edit",
     "s4-inline-edit-hint",
     "s4-inline-edit-message",
-    "s4-jump-pill",
     "s4-media-overlay",
     "s4-media-time",
     "s4-number-field",
@@ -480,6 +483,34 @@
    "names": [
     "workspace",
     "workspace.menu"
+   ]
+  },
+  "assistant": {
+   "classes": [
+    "s4-assistant",
+    "s4-assistant-acts",
+    "s4-assistant-ask",
+    "s4-assistant-cite",
+    "s4-assistant-edit",
+    "s4-assistant-end",
+    "s4-assistant-foot",
+    "s4-assistant-fork",
+    "s4-assistant-mark",
+    "s4-assistant-now",
+    "s4-assistant-source",
+    "s4-assistant-sources",
+    "s4-assistant-start",
+    "s4-assistant-steps",
+    "s4-assistant-table",
+    "s4-assistant-text",
+    "s4-assistant-wait",
+    "s4-assistant-what"
+   ],
+   "attrs": [],
+   "names": [
+    "assistant",
+    "assistant.format",
+    "assistant.words"
    ]
   },
   "copy": {

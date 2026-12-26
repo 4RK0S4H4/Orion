@@ -1210,11 +1210,14 @@ async function copyAudit(page, add) {
   for (let i = 0; i < names; i++) {
     const l = page.locator(`[data-qa-copy="${i}"]`); if (!(await l.count())) continue;
     const name = await l.evaluate((e) => (e.getAttribute('aria-label') || e.textContent).trim().slice(0, 30));
-    const tries = (await page.evaluate(() => window.__copyTries || 0));
+    const tries = (await page.evaluate(() => {   /* all that is said from the press on: a snackbar stays four seconds, and a slow machine may look later than that */
+      window.__said = []; if (!window.__hears) (window.__hears = new MutationObserver((l) => l.forEach((m) => { const box = m.target.nodeType === 1 && m.target.closest('.s4-snackbar, [role="status"], [role="alert"]'); if (box) m.addedNodes.forEach((n) => window.__said.push(n.textContent.trim())); }))).observe(document.body, { childList: true, subtree: true });
+      return window.__copyTries || 0;
+    }));
     try { await l.scrollIntoViewIfNeeded({ timeout: 2000 }); await l.click({ timeout: 2500 }); } catch (e) { continue; }
     await quiet(page);
     if (!(await page.evaluate((t) => (window.__copyTries || 0) > t, tries))) continue;   /* a demo button called Share that copies nothing is not a copy button */
-    const said = await page.evaluate(() => [...document.querySelectorAll('.s4-snackbar, [role="status"], [role="alert"]')].map((e) => e.textContent.trim()).filter(Boolean).join(' | '));
+    const said = await page.evaluate(() => [...document.querySelectorAll('.s4-snackbar, [role="status"], [role="alert"]')].map((e) => e.textContent.trim()).concat(window.__said).filter(Boolean).join(' | '));
     if (!/could ?n.t|could not|can.t|unable|copy it yourself|select/i.test(said)) add(`"${name}" with the clipboard refusing says ${said ? `"${said.slice(0, 50)}"` : 'nothing'} (it must say it could not copy; S4.util.copy, decision 0073)`);
     await page.keyboard.press('Escape'); await quiet(page);
   }

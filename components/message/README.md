@@ -28,7 +28,7 @@ floats at the bottom over the thread, so it is glass.
 | `.s4-composer` | sticks to the bottom above the nav bar; add `s4-glass` | surface-container |
 
 **Do**
-- Put assistant answers with headings or lists in a `.s4-prose` inside the bubble, or full width without a bubble.
+- An assistant whose answers are written while people read, that can be stopped and that asks before it acts, is the [assistant](../assistant/) around this thread.
 - Keep the composer's text field label-less with an `aria-label`; the send button is the one filled control.
 - The composer is the field: it carries the one focus mark (the ring from the keyboard, a quiet hairline after a tap); the text field inside shows none.
 

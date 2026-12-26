@@ -145,3 +145,11 @@ against the code. The parts that need neither the DevTools protocol nor touch ru
 **`npm run test:workspace`** (`tests/workspace.mjs`, decision 0147): the workspace in thirteen parts: the squeezed pane it answers, folding at 38 widths and back, every command and where the focus is
 after it, what a pane holds through every move, drags with a mouse and a finger, dividers (a drag is held to the layouts of the two panes beside it), the bottom pane, arrangements good and
 broken, F6 and the window's tones, a phone, right-to-left, forced colors, motion, zoom and paper, panes that come and go, and what does not ask. `--browser=`, `--only=` and `--shots=` as above.
+
+**`npm run test:assistant`** (`tests/assistant.mjs`, decision 0149): the assistant in fourteen parts: words that arrive, following and letting go, the formatter with a text cut at every letter,
+hostile text (tags, scripts, links that are not, text that reads backwards), Stop, errors and another try, steps and sources, approval (early presses, double taps, the keyboard, left unanswered), what a
+screen reader is told and when, the keyboard, right-to-left, forced colors, motion and a phone with its keyboard open, a page, a pane and a panel, 500 messages held by counts, a plain chat with the
+pack loaded, streams and data. `--browser=`, `--only=` and `--shots=` as above.
+
+**`npm run test:minify`** (`tests/minify.mjs`, decision 0149): the .min files write each rule's declarations in one order. Known-bad swaps are refused, every rule of the stylesheet has the same winners
+before and after, the families of properties are checked against what the browser says each property sets, and values written shorter compute to the same. `--browser=` asks another browser.

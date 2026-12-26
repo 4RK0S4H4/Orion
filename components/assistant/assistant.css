@@ -1,0 +1,85 @@
+/* Assistant (decision 0149): a conversation whose answers are written while they are read. See README. The thread, the bubbles and the
+   composer are the chat's own (message.css); here is what an answer adds. Nothing in it says "AI": no glow, no sparkle, the state is words. */
+@layer s4.components {
+  .s4-assistant { flex: 999 1 auto; display: flex; flex-direction: column; min-inline-size: 0; padding-block-end: var(--s4-space-2); }
+  .s4-assistant > .s4-thread { gap: var(--s4-space-5); overflow-anchor: none; overflow-wrap: anywhere; }
+  .s4-assistant > :is(.s4-thread, .s4-assistant-foot) { inline-size: 100%; max-inline-size: var(--s4-layout-content-reading); margin-inline: auto; }
+  /* the question is a quiet bubble: the one accent is Send's, or an approval's while one waits */
+  .s4-assistant .s4-message[data-from="me"] { --_bg: var(--md-sys-color-surface-container-high); --_fg: var(--md-sys-color-on-surface); position: relative; white-space: pre-wrap; }
+  .s4-message[data-from="me"] > .s4-icon-button[data-s4-act] { position: absolute; inset-block-end: var(--s4-space-1); inset-inline-end: calc(100% + var(--s4-space-1)); }
+  .s4-message[data-editing] { align-self: stretch; max-inline-size: none; padding: var(--s4-space-2); border-radius: var(--s4-shape-card); }
+  .s4-assistant-edit { display: grid; gap: var(--s4-space-2); }
+  .s4-assistant-edit > .s4-card-actions { padding: 0; }
+  .s4-message[data-kind="answer"] { align-self: stretch; max-inline-size: none; gap: var(--s4-space-3); padding: 0; border-radius: 0; background: none; }
+  .s4-assistant :is(.s4-message, .s4-assistant-ask):focus-visible { outline-offset: var(--s4-space-2); border-radius: var(--md-sys-shape-corner-small); }
+
+  /* text still arriving: a heading is not re-balanced and a table's columns not measured again at every word */
+  .s4-assistant-text { max-inline-size: none; }
+  .s4-assistant-text > :first-child { margin-block-start: 0; }
+  .s4-assistant-text :is(h3, h4, h5, h6) { text-wrap: wrap; }
+  .s4-assistant-text > h3 { font-size: var(--md-sys-typescale-title-medium-size); line-height: var(--md-sys-typescale-title-medium-line-height); }
+  .s4-assistant-text :is(h5, h6) { font-size: inherit; line-height: inherit; }
+  .s4-assistant-text ul { list-style-type: disc; }
+  .s4-assistant-text :is(ul, ol, li > pre) { margin-block: var(--s4-space-2) 0; }
+  .s4-assistant-text blockquote > p { margin-block: 0 var(--s4-space-2); }
+  .s4-assistant-text blockquote > p:last-child { margin: 0; }
+  .s4-assistant-text .s4-code { margin-block-start: var(--s4-space-4); }
+  .s4-assistant-text .s4-code pre { padding-inline: 0; background: none; }
+  .s4-assistant-text .s4-code[data-s4-skip] pre { padding-inline: var(--s4-space-4); }
+  .s4-assistant-table { overflow-x: auto; }
+  .s4-assistant-table > table { table-layout: fixed; inline-size: 100%; min-inline-size: calc(var(--_cols) * 7rem); border-collapse: collapse; font-size: var(--md-sys-typescale-body-medium-size); line-height: var(--md-sys-typescale-body-medium-line-height); font-variant-numeric: tabular-nums; }
+  .s4-assistant-table :is(th, td) { padding: var(--s4-space-2) var(--s4-space-3) var(--s4-space-2) 0; border-block-end: var(--s4-size-divider) solid var(--md-sys-color-outline-variant); text-align: start; vertical-align: top; }
+  .s4-assistant-table [data-align="end"] { text-align: end; }
+  .s4-assistant-table [data-align="center"] { text-align: center; }
+
+  /* at work, in words */
+  .s4-assistant-wait, .s4-assistant-now, .s4-assistant-end, .s4-assistant-acts, .s4-assistant-fork { display: flex; align-items: center; gap: var(--s4-space-2); margin: 0; color: var(--md-sys-color-on-surface-variant); font-family: inherit; font-size: var(--md-sys-typescale-body-medium-size); line-height: var(--md-sys-typescale-body-medium-line-height); }
+  .s4-assistant :is(.s4-assistant-wait, .s4-assistant-mark) > .s4-progress { flex: none; inline-size: var(--s4-space-5); block-size: var(--s4-space-5); --md-sys-color-primary: currentColor; }
+  .s4-assistant-now { inline-size: fit-content; max-inline-size: 100%; min-block-size: var(--s4-size-button-small); margin-inline: calc(-1 * var(--s4-space-2)); padding: var(--s4-space-1) var(--s4-space-2); border: 0; border-radius: var(--s4-shape-control); background: none; text-align: start; }
+  .s4-assistant button { cursor: pointer; }
+  .s4-assistant-now > .s4-icon { transition: transform var(--s4-motion-morph); }
+  .s4-assistant-now[aria-expanded="true"] > .s4-icon { transform: rotate(180deg); }
+  .s4-assistant-mark { flex: none; display: grid; }
+  :is(.s4-assistant-steps > li[data-state="failed"] > span + span, [data-state="failed"] > .s4-assistant-now > .s4-assistant-mark, [data-state="failed"] > .s4-assistant-acts > .s4-assistant-end > .s4-icon) { color: var(--md-sys-color-error); }
+  .s4-assistant-steps { display: grid; gap: var(--s4-space-3); margin: var(--s4-space-1) 0 0; padding: var(--s4-space-3) var(--s4-space-4); border-radius: var(--md-sys-shape-corner-large); background: var(--md-sys-color-surface-container-low); list-style: none; font-size: var(--md-sys-typescale-body-medium-size); line-height: var(--md-sys-typescale-body-medium-line-height); }
+  .s4-assistant [hidden] { display: none; }
+  .s4-assistant-start { display: grid; justify-items: start; gap: var(--s4-space-3); }
+  .s4-assistant-steps > li { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--s4-space-4); }
+  .s4-assistant-steps > li > p { grid-column: 1 / -1; margin: 0; }
+
+  /* sources: a number in the text, and the list under it */
+  .s4-assistant-cite { position: relative; display: inline-block; min-inline-size: var(--s4-space-5); margin-inline: var(--s4-size-divider); padding: 0 var(--s4-space-1); border: 0; border-radius: var(--s4-shape-control); background: var(--md-sys-color-surface-container-highest); color: var(--md-sys-color-on-surface); font-family: inherit; font-size: var(--md-sys-typescale-label-small-size); line-height: var(--s4-space-5); font-variant-numeric: tabular-nums; text-align: center; text-decoration: none; vertical-align: text-bottom; }
+  .s4-assistant-cite::after { content: ""; position: absolute; inset: calc(-1 * var(--s4-space-1)); }
+  .s4-assistant-sources { display: grid; gap: var(--s4-space-1); font-size: var(--md-sys-typescale-body-medium-size); line-height: var(--md-sys-typescale-body-medium-line-height); }
+  .s4-assistant-sources > p { margin: 0; }
+  .s4-assistant-sources > ol { display: grid; margin: 0; padding: 0; list-style: none; }
+  .s4-assistant-source { display: grid; grid-template-columns: var(--s4-space-5) auto minmax(0, 1fr); align-items: baseline; gap: var(--s4-space-2); inline-size: calc(100% + var(--s4-space-4)); margin-inline: calc(-1 * var(--s4-space-2)); padding: var(--s4-space-2); border: 0; border-radius: var(--md-sys-shape-corner-small); background: none; color: var(--md-sys-color-on-surface); font: inherit; text-align: start; text-decoration: none; }
+  .s4-assistant-source > span { font-variant-numeric: tabular-nums; }
+  .s4-assistant-steps > li > :is(p, span + span), .s4-assistant-sources > p, .s4-assistant-source > span:not(:nth-child(2)) { color: var(--md-sys-color-on-surface-variant); }
+
+  .s4-assistant-now, .s4-assistant-end { --s4-icon-size: var(--s4-size-icon-small); }
+  .s4-assistant-acts { flex-wrap: wrap; }
+  .s4-assistant-acts > .s4-icon-button:first-child { margin-inline-start: calc(-1 * var(--s4-space-1)); }
+  [data-state="failed"] > .s4-assistant-acts > .s4-assistant-end { flex: 1 1 100%; color: var(--md-sys-color-on-surface); }
+  .s4-assistant-fork { gap: 0; margin-block-end: calc(-1 * var(--s4-space-4)); font-variant-numeric: tabular-nums; }
+  .s4-assistant-fork[data-from="me"] { align-self: flex-end; }
+
+  /* a question before something that cannot be taken back */
+  .s4-assistant-ask { --_elevation: none; }
+  .s4-assistant-what { font-size: var(--md-sys-typescale-body-large-size); line-height: var(--md-sys-typescale-body-large-line-height); letter-spacing: var(--md-sys-typescale-body-large-tracking); white-space: pre-wrap; }   /* what will happen, in full, before the answers */
+  .s4-assistant-ask .s4-dl { margin-block-start: var(--s4-space-2); }
+  .s4-assistant-ask > .s4-assistant-end { min-block-size: calc(var(--s4-size-button) + var(--_pad)); justify-content: flex-start; color: var(--md-sys-color-on-surface); }
+
+  /* the foot: the way back down and the composer, over the end of the thread */
+  .s4-assistant-foot { position: sticky; inset-block-end: calc(var(--s4-app-inset-bottom, 0px) + var(--s4-space-2)); z-index: var(--s4-z-sticky); display: grid; gap: var(--s4-space-2); margin-block-start: auto; padding-block-start: var(--s4-space-6); pointer-events: none; }
+  .s4-assistant-foot > * { pointer-events: auto; }
+  .s4-assistant-foot > .s4-composer { margin: 0; }
+  .s4-assistant[data-running] .s4-composer > [type="submit"] { --_bg: var(--md-sys-color-surface-container-highest); --_fg: var(--md-sys-color-on-surface); }   /* Stop: the accent is free for an approval */
+  .s4-assistant-foot > .s4-jump-pill { position: absolute; inset-block-end: calc(100% - var(--s4-space-4)); }
+
+  @media (forced-colors: active) {
+    .s4-message[data-kind="answer"] { border: 0; }
+    .s4-assistant-cite { outline: 1px solid; }
+    .s4-assistant-steps { border: 1px solid CanvasText; }
+  }
+}

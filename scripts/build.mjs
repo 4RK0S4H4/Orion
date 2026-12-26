@@ -130,6 +130,7 @@ const PACKS = {
   sitekit: ['site'],
   cells: ['cells'],   /* decision 0146: a data table worked in cell by cell (data-cells): the keyboard, values parsed or refused, paste, fill */
   workspace: ['workspace'],   /* decision 0147: several panes in one window, in rows and columns, folding into tabs */
+  assistant: ['assistant'],   /* decision 0149: a chat whose answers are written while they are read: live formatted text, Stop, steps, sources, approval in the thread */
   copy: ['copy'],   /* decision 0099: copy boxes, a field's Copy, Copy All, batches, generated text, tables that copy */
   fit: ['fit'],   /* decision 0109: pieces laid out by their box (data-adapt cards and description lists, data-wide-only) */
   imagecolor: ['image-color'],   /* decision 0108: color from a picture (S4.theme.fromImage, .s4-image-color) */
@@ -140,7 +141,7 @@ const PACKS = {
 };
 /* a file two packs both need ships in each of them (decision 0140: the selection bar of a table and of a list): the same
    rules in the same layer, so a page that links both reads them twice to no effect, and its script marks each bar it has; a class of it asks for a pack only when neither is there */
-const PACK_SHARED = { 'direct/selection-bar.css': ['data', 'direct'], 'direct/selection-bar.js': ['data', 'direct'] };
+const PACK_SHARED = { 'jump-pill/jump-pill.css': ['inputs', 'assistant'], 'direct/selection-bar.css': ['data', 'direct'], 'direct/selection-bar.js': ['data', 'direct'] };
 const PACK_NEEDS = { desktop: ['commands'], cells: ['data'], workspace: ['commands', 'desktop'] };   /* a pack whose script calls another pack's: a page that links it links that one too */
 /* the attributes that switch a pack's behaviour on (a page that writes one needs the pack); the build fails if a pack no longer knows one */
 const PACK_ATTRS = {
@@ -152,6 +153,7 @@ const PACK_ATTRS = {
   sitekit: ['data-site-panel'],
   cells: ['data-cells', 'data-dense-rows', 'data-fit-columns'],
   workspace: ['data-arrange'],
+  assistant: [],
   copy: ['data-copy', 'data-copy-all', 'data-copy-cells', 'data-copy-range', 'data-copy-rows', 'data-copy-selection', 'data-copy-new', 'data-generate'],
   fit: ['data-adapt', 'data-wide-only'],
   imagecolor: ['data-image-pick'],
@@ -202,7 +204,7 @@ const packFiles = {};   /* name -> { css, js } as written */
     nam[pk] = words(jsx, /\bS4\.[A-Za-z]+(?:\.[A-Za-z]+)?(?= *=[^=])/g).map((x) => x.slice(3));   /* S4.table, and one level down for a name a pack adds to core's (S4.theme.fromImage, decision 0108) */
   }
   for (const [pk, list] of Object.entries(PACK_ATTRS)) for (const a of list) if (!att[pk].includes(a)) problems.push(`packs: ${pk} no longer knows ${a} (update PACK_ATTRS in scripts/build.mjs)`);
-  const shared = Object.fromEntries(Object.entries(PACK_SHARED).flatMap(([f, pks]) => words(readFileSync(join(comp, f), 'utf8'), /(?<=\.)s4-selection-[a-z-]+/g).map((c) => [c, pks])));
+  const shared = Object.fromEntries(Object.entries(PACK_SHARED).flatMap(([f, pks]) => words(readFileSync(join(comp, f), 'utf8'), /(?<=\.)s4-(?:selection-[a-z-]+|jump-pill)(?![\w-])/g).map((c) => [c, pks])));
   const index = { needs: PACK_NEEDS, shared, packs: {} };
   /* a class belongs to the component whose name it starts with (longest match: s4-code-field is the code field's, not code's); a
      class that carries no component name belongs to a pack when only that pack styles it */
@@ -483,7 +485,7 @@ const GROUPS = [
   ['Actions', ['button', 'icon-button', 'button-group', 'fab']],
   ['Navigation and Shell', ['app', 'layout', 'page', 'top-app-bar', 'nav-bar', 'nav-rail', 'tabs', 'toolbar', 'search', 'desktop', 'menubar', 'doc-tabs', 'workspace', 'statusbar', 'commands', 'breadcrumbs', 'pagination', 'stepper']],
   ['Containment and Data', ['card', 'pane', 'fit', 'list', 'table', 'cells', 'stat', 'amount', 'meter', 'board', 'description-list', 'divider', 'avatar', 'picture', 'accordion', 'expand', 'empty-state', 'states', 'direct', 'filter', 'tree', 'chart', 'spark', 'ring', 'milestones', 'timeline', 'month']],
-  ['Content', ['prose', 'message', 'code', 'copy']],
+  ['Content', ['prose', 'message', 'assistant', 'code', 'copy']],
   ['Websites', ['site', 'scene', 'characters']],
   ['Inputs', ['form', 'text-field', 'combobox', 'tag-input', 'number-field', 'code-field', 'upload', 'time-field', 'rating', 'date-picker', 'chip', 'switch', 'checkbox', 'radio', 'slider', 'swatches', 'image-color', 'color-field', 'password', 'inline-edit']],
   ['Feedback', ['badge', 'status', 'progress', 'banner', 'skeleton', 'reward', 'snackbar', 'tooltip']],

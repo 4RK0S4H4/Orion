@@ -8,6 +8,20 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 
 ## [Unreleased]
 
+### An assistant in a tool (round 155, decision 0149)
+
+- **`.s4-assistant`, a new component and pack**: a chat whose answers are written while people read. The page follows while they are at the end, lets go when they scroll up, and has one way back. Headings, lists, tables and code are formatted as they arrive.
+- **Stop stands where Send was.** A stopped or failed answer keeps its words. Try Again and Edit Question keep the earlier try.
+- **What it did** opens step by step, and **sources** are numbered in the text and listed. A source of the app's own can show its row.
+- **It asks in the thread before it sends, pays, deletes or publishes**, says exactly what will happen, and the answer stays as a record. A tap that came too early does not count, and says so.
+- **Text from a model is never put in the page as HTML.** Orion knows no service: the app hands in text, steps and sources, or a stream.
+- **A screen reader hears whole sentences**, a few seconds apart, and the end once.
+- **A new template, `assistant.html`**: the supplier invoices of three cafés. The skill says when an assistant belongs in a tool and when not.
+- **The page checker** fails an assistant read aloud as it is written, an approval answered OK, Yes or Approve, and one that cannot be stopped.
+- **A new icon name**, `stop`.
+- **Fixed:** in compact, the Send button of every message field stood 12 px too low in its line.
+- **The .min files write each rule's declarations in one order**, which made room for the pack's styles. The build refuses to move a line past one it could override.
+
 ### A room of panes (round 157, decision 0147)
 
 - **`.s4-workspace`, a new component and pack**: several panes in one window, in rows and columns, that people split, move, resize and close. What no longer fits becomes a tab of its neighbour, never a sliver, and comes back when there is room.
