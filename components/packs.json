@@ -454,6 +454,7 @@
     "cells",
     "cells.parse",
     "tableFit",
+    "tableFit.more",
     "tableFit.share",
     "undo.on"
    ]

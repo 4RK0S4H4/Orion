@@ -5575,7 +5575,7 @@ S4.register('accordion', '.s4-accordion', function (acc) {
       if (!table) {
         /* stacked rows (a phone) show every field: nothing is folded */
         if (this.cols.some(function (c) { return c.folded; })) { this.cols.forEach(function (c) { c.folded = false; c.th.hidden = c.hidden; c.th.removeAttribute('data-s4-folded'); }); t.removeAttribute('data-s4-folding'); if (this.onChange) this.onChange('fold'); }
-        t.removeAttribute('data-fixed'); return;
+        t.removeAttribute('data-fixed'); if (this.more) this.more(); return;
       }
       if (!room) return;   /* not on screen (a view not shown yet): measure when it shows (the wrap's ResizeObserver) */
       if (t._s4data && !t._s4data.sized) return;   /* a data table takes its first widths from its data */
@@ -5597,7 +5597,7 @@ S4.register('accordion', '.s4-accordion', function (acc) {
         t.style.setProperty('--_table-w', (total + extra) + 'px');
         t.setAttribute('data-fixed', '');
       }
-      this.pins();
+      this.pins(); if (this.more) this.more();
       if (this.onLayout) this.onLayout();
     },
     /* pinned offsets from the widths just given (a fixed table keeps them, so nothing is read back) */
@@ -6056,16 +6056,23 @@ S4.register('accordion', '.s4-accordion', function (acc) {
       return tr;
     },
     /* decision 0099: a row's values as plain text, one per column shown (null for the select, details and actions columns),
-       as its cells read; the copy pack copies rows and ranges from it, drawn or not */
-    plain: function (row) {
+       as its cells read; the copy pack copies rows and ranges from it, drawn or not. whole: with the columns folded to fit
+       too (a copied row is the whole row, however narrow the window) */
+    plain: function (row, whole) {
       var self = this, d = document.createElement('div');
-      return this.c.visible().map(function (c) {
+      return (whole ? this.c.cols.filter(function (c) { return !c.hidden; }) : this.c.visible()).map(function (c) {
         if (c.kind !== 'field') return null;
         var v = row[c.field], custom = self.opts.cell && self.opts.cell[c.field];
         if (!custom) return formatter(c.th.getAttribute('data-format'))(v);
         var h = custom(v, row); if (typeof h === 'string') d.innerHTML = h; else { d.textContent = ''; if (h) d.appendChild(h); }
         return d.textContent.trim();
       });
+    },
+    /* what a copy leaves out, in words: the hidden columns between the shown ones a and b, or those of whole rows */
+    missed: function (a, b) {
+      var v = this.c.visible(), all = this.c.cols, whole = a == null;
+      var n = (whole ? all : all.slice(all.indexOf(v[a]), all.indexOf(v[b]) + 1)).filter(function (c) { return c.kind === 'field' && (c.hidden || (!whole && c.folded)); }).length;
+      return n ? ', ' + n + ' hidden column' + (n > 1 ? 's' : '') + ' left out' : '';
     },
     name: function (row) {
       var p = this.c.cols.filter(function (c) { return c.th.hasAttribute('data-primary'); })[0] || this.fields()[0];
@@ -6462,15 +6469,17 @@ S4.register('accordion', '.s4-accordion', function (acc) {
     /* the grid's header keys are not on screen anywhere, so they are said: aria-description on the table for a screen reader,
        and a short line under the wrap that fades in while the keyboard is inside the table (decision 0067). data-hint="off"
        on the table leaves the visible line out (the description stays). */
+    /* the line of its own a table has under its wrap already, or null */
+    under: function (sel) { for (var n = this.wrap.nextElementSibling; n && n.matches('.s4-table-hint, .s4-table-more'); n = n.nextElementSibling) if (n.matches(sel)) return n; return null; },
     hint: function () {
       var t = this.table;
       var many = this.multi();
       if (!t.hasAttribute('aria-description')) t.setAttribute('aria-description', 'Arrow keys move between rows and cells. ' + (many ? 'Space selects a row; Shift with Up, Down, Home, End or a click selects a range; Ctrl with a click adds or removes one, with the arrows moves without selecting; Ctrl+A selects every row shown; Escape clears. ' : '') + 'Up from the first row reaches the column headers: Left and Right move between each column\'s sort, options and resize controls, and Down returns to the rows.');
-      if (t.getAttribute('data-hint') === 'off' || !this.wrap || (this.wrap.nextElementSibling && this.wrap.nextElementSibling.classList.contains('s4-table-hint'))) return;
+      if (t.getAttribute('data-hint') === 'off' || !this.wrap || this.under('.s4-table-hint')) return;
       var h = document.createElement('p'); h.className = 's4-table-hint'; h.setAttribute('aria-hidden', 'true');
       h.textContent = (many ? 'Shift with the arrows or a click selects a range, Ctrl adds one, Ctrl+A selects all. ' : '') + 'Up from the first row reaches the column headers: Left and Right choose sort, options or resize, Down comes back.';
-      var wrap = this.wrap;
-      S4.util.stand(wrap, h, function () { wrap.parentNode.insertBefore(h, wrap.nextSibling); }); ringOf(wrap);
+      var wrap = this.wrap, self = this;
+      S4.util.stand(wrap, h, function () { (self.under('.s4-table-more') || wrap).after(h); }); ringOf(wrap);
       /* a touch screen with a keyboard (decision 0069): the line stays out of the way until a navigation key is pressed inside
          the table, whatever the pointer, then it shows like anywhere else (data-keys, table.css) */
       wrap.addEventListener('keydown', function onKey(e) {
@@ -6513,6 +6522,7 @@ S4.register('accordion', '.s4-accordion', function (acc) {
     /* ---------- menus: a column's own menu, and the Columns menu (show, hide, order) ---------- */
     columnMenus: function () {
       var self = this, t = this.table;
+      if (S4.tableFit && t.hasAttribute('data-fit-columns')) S4.tableFit.more(this);   /* the button that says how many columns are hidden, and opens their menu */
       var colsMenu = document.querySelector('.s4-menu[data-table-columns="#' + t.id + '"]');
       if (colsMenu) {
         this.colsMenu = colsMenu;
@@ -7144,13 +7154,14 @@ S4.register('table', 'table.s4-table', function (table) {
     };
     d.copy = function (asRows) {   /* true: the rows picked, whatever the block (the selection bar's Copy) */
       var b = box(), pick = (asRows === true || !from) && d.selected.size, x = vis(), n, rows, what;
-      if (pick) { rows = d.selection().map(function (id) { return d.plain(d.rows[d.index[id]]).filter(function (v) { return v !== null; }); }); what = many(rows.length, 'row'); }
+      if (pick) { rows = d.selection().map(function (id) { return d.plain(d.rows[d.index[id]], true).filter(function (v) { return v !== null; }); }); what = many(rows.length, 'row'); }
       else { rows = rowsIn(b[0], b[1]).map(function (m) { return d.plain(d.rows[item(m).i]).slice(b[2], b[3] + 1).filter(function (v, i) { return x[b[2] + i].kind === 'field'; }); }); n = rows.length * (rows[0] || []).length; what = many(n, 'cell'); }
+      var lost = pick ? d.missed() : d.missed(b[2], b[3]), up = function (q) { return q.toUpperCase(); };   /* a copied row has its folded columns; what is left out is said */
       if (!rows.length || n === 0) return Promise.resolve(false);
       var text = toTSV(rows), td = cellAt(d.current, at());
       return Promise.resolve(S4.copy && S4.copy.write ? S4.copy.write(text, { rows: rows }) : S4.util.copy(text, { silent: true })).then(function (ok) {
-        S4.util.say(ok === false ? 'Couldn’t copy' : what + ' copied');
-        if (ok !== false) { if (td && S4.tooltip.show) S4.tooltip.show(td, 'Copied ' + what.replace(/ ./, function (q) { return q.toUpperCase(); }), { icon: 'check' }); t.setAttribute('data-s4-copied', ''); setTimeout(function () { t.removeAttribute('data-s4-copied'); }, 1500); }
+        S4.util.say(ok === false ? 'Couldn’t copy' : what + ' copied' + lost);
+        if (ok !== false) { if (td && S4.tooltip.show) S4.tooltip.show(td, 'Copied ' + what.replace(/ ./, up) + lost.replace(/ ./g, up), { icon: 'check' }); t.setAttribute('data-s4-copied', ''); setTimeout(function () { t.removeAttribute('data-s4-copied'); }, 1500); }
         S4.util.emit(t, 's4-copy', { text: text, ok: ok !== false, kind: pick ? 'rows' : n > 1 ? 'range' : 'cell' });
         return ok !== false;
       });
@@ -7241,8 +7252,9 @@ S4.register('table', 'table.s4-table', function (table) {
     /* ---------- the rows are drawn again (sorted, filtered, new data): the place, the block and what is being typed stay ---------- */
     function around(fn, args) {
       if (busy) return fn.apply(d, args);
+      var due = d.due; d.due = false;   /* what is read here is the drawing on screen, not the one that waits (asking for that would come back here) */
       var a = document.activeElement, had = d.body.contains(a), typing = ed && a === ed.input, sel = typing && [ed.input.selectionStart, ed.input.selectionEnd], ends = from && [idOf(from.n), idOf(d._current), Math.abs(from.n - d._current)];
-      busy++; try { fn.apply(d, args); } finally { busy--; }
+      d.due = due; busy++; try { fn.apply(d, args); } finally { busy--; }
       if (from) { var f = d.find('r' + ends[0]), z = d.find('r' + ends[1]); if (f < 0 || z < 0 || Math.abs(f - z) !== ends[2]) from = null; else from.n = f; }
       if (ed) {
         var n = d.find('r' + ed.id), v = vis().indexOf(ed.c), td = n >= 0 && v >= 0 && (cellAt(n, v) || (busy++, d.reveal(n), busy--, cellAt(n, v)));
@@ -7358,8 +7370,8 @@ S4.register('table', 'table.s4-table', function (table) {
     d.hint = function () {
       var many = d.multi();
       if (!t.hasAttribute('aria-description')) t.setAttribute('aria-description', 'Arrow keys move between cells. In a cell that edits, type, or press Enter or F2: Enter saves and moves down, Tab moves on, Escape puts it back. Shift with the arrows selects cells; Ctrl+C copies, Ctrl+V pastes, Ctrl+D fills down, Delete empties, Ctrl+Z undoes. ' + (many ? 'Shift+Space selects the row, Ctrl+A every row shown. ' : '') + 'Up from the first row reaches the column headers, Down returns.');
-      var had = wrap.nextElementSibling; P.hint.call(d);
-      var h = wrap.nextElementSibling; if (h && h !== had && h.matches('.s4-table-hint')) h.textContent = 'Type to edit, Enter saves and moves down. Shift with the arrows selects cells, Ctrl+D fills down, Ctrl+Z undoes. ' + (many ? 'Shift+Space selects the row. ' : '') + 'Up from the first row reaches the column headers.';
+      var had = d.under('.s4-table-hint'); P.hint.call(d);
+      var h = d.under('.s4-table-hint'); if (h && h !== had) h.textContent = 'Type to edit, Enter saves and moves down. Shift with the arrows selects cells, Ctrl+D fills down, Ctrl+Z undoes. ' + (many ? 'Shift+Space selects the row. ' : '') + 'Up from the first row reaches the column headers.';
     };
   };
   S4.cells.parse = fromTSV;
@@ -7383,6 +7395,24 @@ S4.register('table', 'table.s4-table', function (table) {
     var need = 0; cols.cols.forEach(function (c) { c.least = c.word ? Math.min(c.word, c.width) : c.width; if (!c.hidden && !(c.prio && !c.keep)) need += c.least; });
     var first = cols.cols.filter(function (c) { return c.kind === 'field' && !c.hidden; })[0], hold = need > room + 1 && first && first.th.hasAttribute('data-primary');
     if (first && (hold ? !first.pin : first.held)) { first.held = hold; first.pin = hold ? 'start' : ''; cols.pinSort(); cols.headerOrder(); if (cols.onChange) cols.onChange('fold'); }
+  };
+  /* columns that are not on screen are never a secret: "2 Columns Hidden" stands under the table and opens the Columns menu (the app's
+     own for this table, or one made here), where each can be shown again. It is a button in the Tab order after the table */
+  S4.tableFit.more = function (d) {
+    var t = d.table; if (!d.wrap || d.under('.s4-table-more')) return;
+    if (!t.id) t.id = 's4t' + Math.random().toString(36).slice(2, 8);
+    var menu = document.querySelector('.s4-menu[data-table-columns="#' + t.id + '"]'), b = document.createElement('button');
+    if (!menu) { menu = document.createElement('div'); menu.className = 's4-menu'; menu.setAttribute('data-table-columns', '#' + t.id); menu.setAttribute('aria-label', 'Columns'); S4.util.stand(t, menu); }
+    if (!menu.id) menu.id = t.id + '-columns';
+    b.type = 'button'; b.className = 's4-button s4-table-more'; b.dataset.variant = 'text'; b.dataset.size = 'xs'; b.dataset.color = 'neutral'; b.setAttribute('data-menu', menu.id); b.hidden = true;
+    if (d.wrap.dataset.when) b.dataset.when = d.wrap.dataset.when;
+    b.innerHTML = '<span class="s4-button-label"></span><span class="s4-icon" data-icon="chevron-down"></span>';
+    S4.util.stand(d.wrap, b, function () { d.wrap.after(b); S4.init(b.parentNode); });
+    d.c.more = function () {
+      var n = d.fields().filter(function (c) { return c.hidden || c.folded; }).length, words = n + (n === 1 ? ' Column Hidden' : ' Columns Hidden');
+      if (b.hidden !== !n) { if (!n) S4.util.release(b, t); b.hidden = !n; }
+      if (n && b.firstChild.textContent !== words) b.firstChild.textContent = words;
+    };
   };
   /* the room, shared: each column gives up the same part of what it can spare */
   S4.tableFit.share = function (vis, room) {
@@ -8621,7 +8651,7 @@ S4.register('table', 'table.s4-table', function (table) {
     /* the selected rows, in the table's order, as plain text (the columns that hold values) */
     function selectedRows() {
       var d = data();
-      if (d) return d.selection().map(function (id) { var r = d.rows[d.index[id]]; return r ? d.plain(r).filter(real) : null; }).filter(Boolean);
+      if (d) return d.selection().map(function (id) { var r = d.rows[d.index[id]]; return r ? d.plain(r, true).filter(real) : null; }).filter(Boolean);
       return bodyRows().filter(function (tr) { var b = tr.querySelector('[data-check] input[type="checkbox"]'); return b && b.checked; }).map(function (tr) { return rowText(bodyRows().indexOf(tr), 0, tr.cells.length - 1); });
     }
     /* a cell, a range or rows: copy, then fill what went and the pill says it (words); the live region says "<what> copied" */
@@ -8632,12 +8662,14 @@ S4.register('table', 'table.s4-table', function (table) {
     function headerOf(td) { var h = table.tHead; h = h && h.rows[h.rows.length - 1]; h = h && h.cells[td.cellIndex]; return h ? trim(h.textContent) : ''; }
     function copyRange() {
       var rows = rangeRows(), n = rows.length * (rows[0] ? rows[0].length : 0);
-      return done(table, rows, 'td[data-s4-in-range]', 'range', many(n, 'cell'), 'Copied ' + many(n, 'Cell'));   /* more than one cell (key, below) */
+      var q = box(), lost = data() ? data().missed(q[2], q[3]) : '';
+      return done(table, rows, 'td[data-s4-in-range]', 'range', many(n, 'cell') + lost, 'Copied ' + many(n, 'Cell') + lost);   /* more than one cell (key, below) */
     }
     function copyRows(el) {
       var rows = selectedRows(), n = rows.length; if (!n) { say('No rows selected'); return Promise.resolve(false); }
+      var lost = data() ? data().missed() : '';   /* a copied row has the columns folded to fit; what the person hid is said */
       /* the picked rows that are drawn fill, as one shape where they touch */
-      return done(el || table, rows, '[aria-selected="true"] > td, :has(> [data-check] :checked) > td', 'rows', many(n, 'row'), 'Copied ' + many(n, 'Row'), el && el !== table);
+      return done(el || table, rows, '[aria-selected="true"] > td, :has(> [data-check] :checked) > td', 'rows', many(n, 'row') + lost, 'Copied ' + many(n, 'Row') + lost, el && el !== table);
     }
     /* a Copy action outside a selection bar shows only while rows are picked (a bar shows and hides itself) */
     var actions = [].filter.call(document.querySelectorAll('[data-copy-selection]'), function (b) { var v = b.getAttribute('data-copy-selection'); return v && !b.closest('.s4-selection-bar') && document.querySelector(v) === table; });

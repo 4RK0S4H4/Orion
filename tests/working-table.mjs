@@ -402,7 +402,23 @@ if (want(12)) {
     if (width === 760) { await p.evaluate(() => t.reveal(733)); await Q.quiet(p); same(await split(p), [], '  and the longest word of all, far down, is whole too'); }
     await p.context().close();
   }
-  p = await page('data-fit-columns', 640); await p.setViewportSize({ width: 1600, height: 800 }); await Q.quiet(p); r = await look(p); same([r.shown.split(',').length, r.pin, r.is.note === plain.note], [7, '', true], 'with room again every column is back at its own width, and nothing is pinned'); await p.context().close();
+  /* what is not on screen is said, reached and copied (the coordinator's fit-640.png: two columns gone with no sign of it) */
+  for (const attrs of ['data-fit-columns data-cells', 'data-fit-columns data-copy-rows data-copy-range']) {
+    const own = attrs.includes('cells'); p = await page(attrs, 640); const more = p.locator('.s4-table-more'), words = () => p.evaluate(() => { const b = document.querySelector('.s4-table-more'); return b && b.checkVisibility() ? b.textContent : null; });
+    same(await words(), '2 Columns Hidden', `${own ? 'cells' : 'a table that copies'}: a button under the table says how many columns are not on screen`); if (args.shots && own) await p.screenshot({ path: join(args.shots, 'fit-640.png') });
+    await p.evaluate(() => { window.got = null; navigator.clipboard.writeText = (x) => { got = x; return Promise.resolve(); }; navigator.clipboard.write = async (l) => { got = await (await l[0].getType('text/plain')).text(); }; t.select(['1']); }); await Q.quiet(p);
+    if (own) await p.evaluate(() => t.copy(true)); else await p.evaluate(() => S4.copy.rows(document.getElementById('t'))); await Q.quiet(p);
+    same(await p.evaluate(() => got.trim().split('\t')), ['Borage 1', 'Keep dry and turn the sacks once a month', 'North shed, shelf 1', 'In store', '7', '$1.31'], '  a copied row has every column, the folded ones too');
+    await p.evaluate(() => t.clear()); await p.locator('#t tbody tr[data-n="1"] td').nth(1).click(); await Q.quiet(p); await p.locator('#t tbody tr[data-n="1"] td').nth(4).click({ modifiers: ['Shift'] }); const e0 = errs.length; await p.keyboard.press('Control+c'); await p.waitForTimeout(80); const told = await p.evaluate(() => [...document.querySelectorAll('[aria-live], [role="status"], .s4-tooltip')].map((e) => e.textContent).join(' | '));
+    expect(/4 cells(?: copied)?, 2 hidden columns left out/i.test(told), '  a copied block says what is hidden inside it', told);
+    await p.evaluate(() => { t.sort('grams', 'descending'); t.sort(null); }); await Q.quiet(p); expect(errs.length === e0, '  a sort while a block is picked draws once, not for ever');
+    await more.focus(); expect(await p.evaluate(() => document.activeElement.tabIndex === 0), '  the button is a Tab stop'); await p.keyboard.press('Enter'); await p.waitForFunction(() => document.activeElement.matches('.s4-menu-item')); if (args.shots && own) { await p.waitForTimeout(300); await p.screenshot({ path: join(args.shots, 'fit-640-menu.png') }); }
+    same(await p.evaluate(() => [...document.querySelectorAll('.s4-menu[data-table-columns] [aria-checked="false"]')].map((x) => x.textContent)), ['Storage PlaceFolded to Fit', 'StateFolded to Fit'], '  it opens the Columns menu, which says which');
+    for (let i = 0; i < 9 && !(await p.evaluate(() => document.activeElement.value === 'state')); i++) await p.keyboard.press('ArrowDown'); await p.keyboard.press('Enter'); await Q.quiet(p); r = await look(p);
+    expect(r.shown.split(',').includes('state') && (r.over <= 1 || r.pin === 'start'), '  a column ticked there comes back, with the naming column in view', r); await p.keyboard.press('Escape'); await Q.quiet(p); expect(await p.evaluate(() => !!document.activeElement.closest('.s4-table-more, #t')), '  and Escape goes back to the button', await p.evaluate(() => document.activeElement.outerHTML.slice(0, 80)));
+    await p.setViewportSize({ width: 1500, height: 800 }); await Q.quiet(p); same(await words(), null, '  with room for all it is gone'); await p.context().close();
+  }
+  p = await page('data-fit-columns', 640); await p.setViewportSize({ width: 1600, height: 800 }); await p.waitForFunction(() => t.c.visible().length === 7).catch(() => {}); await Q.quiet(p); r = await look(p); same([r.shown.split(',').length, r.pin, r.is.note === plain.note], [7, '', true], 'with room again every column is back at its own width, and nothing is pinned'); await p.context().close();
 }
 
 if (errs.length) { expect(false, 'no errors on the pages', errs.slice(0, 4)); }

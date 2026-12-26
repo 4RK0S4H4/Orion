@@ -41,6 +41,8 @@
   .s4-table[data-cells]:not([data-fixed]) td[tabindex]:not([aria-readonly]) { min-block-size: var(--s4-size-touch-target); align-items: center; }
   .s4-table[data-cells]:not([data-fixed]) .s4-cell-input { inset-inline-start: auto; inline-size: 60%; }   /* stacked on a phone: beside its label */
 
+  .s4-table-more { margin-block-start: var(--s4-space-1); align-self: start; }
+
   /* columns that fit (data-fit-columns): words on two or three lines keep clear of the rows above and below */
   .s4-table[data-fit-columns] tbody td { padding-block: var(--s4-space-1); }
 

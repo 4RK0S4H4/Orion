@@ -277,7 +277,7 @@
     /* the selected rows, in the table's order, as plain text (the columns that hold values) */
     function selectedRows() {
       var d = data();
-      if (d) return d.selection().map(function (id) { var r = d.rows[d.index[id]]; return r ? d.plain(r).filter(real) : null; }).filter(Boolean);
+      if (d) return d.selection().map(function (id) { var r = d.rows[d.index[id]]; return r ? d.plain(r, true).filter(real) : null; }).filter(Boolean);
       return bodyRows().filter(function (tr) { var b = tr.querySelector('[data-check] input[type="checkbox"]'); return b && b.checked; }).map(function (tr) { return rowText(bodyRows().indexOf(tr), 0, tr.cells.length - 1); });
     }
     /* a cell, a range or rows: copy, then fill what went and the pill says it (words); the live region says "<what> copied" */
@@ -288,12 +288,14 @@
     function headerOf(td) { var h = table.tHead; h = h && h.rows[h.rows.length - 1]; h = h && h.cells[td.cellIndex]; return h ? trim(h.textContent) : ''; }
     function copyRange() {
       var rows = rangeRows(), n = rows.length * (rows[0] ? rows[0].length : 0);
-      return done(table, rows, 'td[data-s4-in-range]', 'range', many(n, 'cell'), 'Copied ' + many(n, 'Cell'));   /* more than one cell (key, below) */
+      var q = box(), lost = data() ? data().missed(q[2], q[3]) : '';
+      return done(table, rows, 'td[data-s4-in-range]', 'range', many(n, 'cell') + lost, 'Copied ' + many(n, 'Cell') + lost);   /* more than one cell (key, below) */
     }
     function copyRows(el) {
       var rows = selectedRows(), n = rows.length; if (!n) { say('No rows selected'); return Promise.resolve(false); }
+      var lost = data() ? data().missed() : '';   /* a copied row has the columns folded to fit; what the person hid is said */
       /* the picked rows that are drawn fill, as one shape where they touch */
-      return done(el || table, rows, '[aria-selected="true"] > td, :has(> [data-check] :checked) > td', 'rows', many(n, 'row'), 'Copied ' + many(n, 'Row'), el && el !== table);
+      return done(el || table, rows, '[aria-selected="true"] > td, :has(> [data-check] :checked) > td', 'rows', many(n, 'row') + lost, 'Copied ' + many(n, 'Row') + lost, el && el !== table);
     }
     /* a Copy action outside a selection bar shows only while rows are picked (a bar shows and hides itself) */
     var actions = [].filter.call(document.querySelectorAll('[data-copy-selection]'), function (b) { var v = b.getAttribute('data-copy-selection'); return v && !b.closest('.s4-selection-bar') && document.querySelector(v) === table; });

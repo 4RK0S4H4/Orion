@@ -235,7 +235,7 @@
       if (!table) {
         /* stacked rows (a phone) show every field: nothing is folded */
         if (this.cols.some(function (c) { return c.folded; })) { this.cols.forEach(function (c) { c.folded = false; c.th.hidden = c.hidden; c.th.removeAttribute('data-s4-folded'); }); t.removeAttribute('data-s4-folding'); if (this.onChange) this.onChange('fold'); }
-        t.removeAttribute('data-fixed'); return;
+        t.removeAttribute('data-fixed'); if (this.more) this.more(); return;
       }
       if (!room) return;   /* not on screen (a view not shown yet): measure when it shows (the wrap's ResizeObserver) */
       if (t._s4data && !t._s4data.sized) return;   /* a data table takes its first widths from its data */
@@ -257,7 +257,7 @@
         t.style.setProperty('--_table-w', (total + extra) + 'px');
         t.setAttribute('data-fixed', '');
       }
-      this.pins();
+      this.pins(); if (this.more) this.more();
       if (this.onLayout) this.onLayout();
     },
     /* pinned offsets from the widths just given (a fixed table keeps them, so nothing is read back) */
@@ -716,16 +716,23 @@
       return tr;
     },
     /* decision 0099: a row's values as plain text, one per column shown (null for the select, details and actions columns),
-       as its cells read; the copy pack copies rows and ranges from it, drawn or not */
-    plain: function (row) {
+       as its cells read; the copy pack copies rows and ranges from it, drawn or not. whole: with the columns folded to fit
+       too (a copied row is the whole row, however narrow the window) */
+    plain: function (row, whole) {
       var self = this, d = document.createElement('div');
-      return this.c.visible().map(function (c) {
+      return (whole ? this.c.cols.filter(function (c) { return !c.hidden; }) : this.c.visible()).map(function (c) {
         if (c.kind !== 'field') return null;
         var v = row[c.field], custom = self.opts.cell && self.opts.cell[c.field];
         if (!custom) return formatter(c.th.getAttribute('data-format'))(v);
         var h = custom(v, row); if (typeof h === 'string') d.innerHTML = h; else { d.textContent = ''; if (h) d.appendChild(h); }
         return d.textContent.trim();
       });
+    },
+    /* what a copy leaves out, in words: the hidden columns between the shown ones a and b, or those of whole rows */
+    missed: function (a, b) {
+      var v = this.c.visible(), all = this.c.cols, whole = a == null;
+      var n = (whole ? all : all.slice(all.indexOf(v[a]), all.indexOf(v[b]) + 1)).filter(function (c) { return c.kind === 'field' && (c.hidden || (!whole && c.folded)); }).length;
+      return n ? ', ' + n + ' hidden column' + (n > 1 ? 's' : '') + ' left out' : '';
     },
     name: function (row) {
       var p = this.c.cols.filter(function (c) { return c.th.hasAttribute('data-primary'); })[0] || this.fields()[0];
@@ -1122,15 +1129,17 @@
     /* the grid's header keys are not on screen anywhere, so they are said: aria-description on the table for a screen reader,
        and a short line under the wrap that fades in while the keyboard is inside the table (decision 0067). data-hint="off"
        on the table leaves the visible line out (the description stays). */
+    /* the line of its own a table has under its wrap already, or null */
+    under: function (sel) { for (var n = this.wrap.nextElementSibling; n && n.matches('.s4-table-hint, .s4-table-more'); n = n.nextElementSibling) if (n.matches(sel)) return n; return null; },
     hint: function () {
       var t = this.table;
       var many = this.multi();
       if (!t.hasAttribute('aria-description')) t.setAttribute('aria-description', 'Arrow keys move between rows and cells. ' + (many ? 'Space selects a row; Shift with Up, Down, Home, End or a click selects a range; Ctrl with a click adds or removes one, with the arrows moves without selecting; Ctrl+A selects every row shown; Escape clears. ' : '') + 'Up from the first row reaches the column headers: Left and Right move between each column\'s sort, options and resize controls, and Down returns to the rows.');
-      if (t.getAttribute('data-hint') === 'off' || !this.wrap || (this.wrap.nextElementSibling && this.wrap.nextElementSibling.classList.contains('s4-table-hint'))) return;
+      if (t.getAttribute('data-hint') === 'off' || !this.wrap || this.under('.s4-table-hint')) return;
       var h = document.createElement('p'); h.className = 's4-table-hint'; h.setAttribute('aria-hidden', 'true');
       h.textContent = (many ? 'Shift with the arrows or a click selects a range, Ctrl adds one, Ctrl+A selects all. ' : '') + 'Up from the first row reaches the column headers: Left and Right choose sort, options or resize, Down comes back.';
-      var wrap = this.wrap;
-      S4.util.stand(wrap, h, function () { wrap.parentNode.insertBefore(h, wrap.nextSibling); }); ringOf(wrap);
+      var wrap = this.wrap, self = this;
+      S4.util.stand(wrap, h, function () { (self.under('.s4-table-more') || wrap).after(h); }); ringOf(wrap);
       /* a touch screen with a keyboard (decision 0069): the line stays out of the way until a navigation key is pressed inside
          the table, whatever the pointer, then it shows like anywhere else (data-keys, table.css) */
       wrap.addEventListener('keydown', function onKey(e) {
@@ -1173,6 +1182,7 @@
     /* ---------- menus: a column's own menu, and the Columns menu (show, hide, order) ---------- */
     columnMenus: function () {
       var self = this, t = this.table;
+      if (S4.tableFit && t.hasAttribute('data-fit-columns')) S4.tableFit.more(this);   /* the button that says how many columns are hidden, and opens their menu */
       var colsMenu = document.querySelector('.s4-menu[data-table-columns="#' + t.id + '"]');
       if (colsMenu) {
         this.colsMenu = colsMenu;
