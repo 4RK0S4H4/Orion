@@ -115,7 +115,7 @@
       Promise.resolve(settled).then(function () { lists.forEach(function (l) { l.removeAttribute('data-reordering'); }); }, function () { lists.forEach(function (l) { l.removeAttribute('data-reordering'); }); });
       var toList = item.parentElement, to = kids(toList).indexOf(item);
       if (!cancel && (toList !== fromList || to !== fromIndex)) {
-        S4.util.emit(toList, 's4-reorder', { item: item, from: fromIndex, to: to, fromList: fromList, toList: toList });
+        moved(item, fromIndex, to, fromList, toList);
         say(label(item) + ' moved to position ' + (to + 1) + ' of ' + kids(toList).length);
       }
     }
@@ -134,8 +134,15 @@
     /* moving an element drops its focus: give it back before anyone hears s4-reorder (a snackbar made there remembers where focus was; decision 0076) */
     if (had && document.activeElement !== had) had.focus({ preventScroll: true });
     var to = kids(list).indexOf(item);
-    if (list !== from || to !== fromIndex) S4.util.emit(list, 's4-reorder', { item: item, from: fromIndex, to: to, fromList: from, toList: list });
+    if (list !== from || to !== fromIndex) moved(item, fromIndex, to, from, list);
     return to;
+  }
+  /* the app hears it, and the page's history has it (S4.undo, decision 0146): taking it back is a move too, so the app hears that */
+  var back = false;
+  function moved(item, i, to, from, list) {
+    var put = function (at, where) { return function () { back = true; try { moveTo(item, at, where); } finally { back = false; } if (item.scrollIntoView) item.scrollIntoView({ block: 'nearest' }); }; };
+    var tell = function () { S4.util.emit(list, 's4-reorder', { item: item, from: i, to: to, fromList: from, toList: list, undo: back }); };
+    if (S4.undo) S4.undo.note({ label: label(item) + ' moved', undo: put(i, from), redo: put(to, list), el: list }, tell); else tell();
   }
   S4.reorder = { move: moveTo };
 

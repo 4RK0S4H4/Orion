@@ -42,7 +42,8 @@
       }
       var previous = saved; saved = v; S4.util.put(input, v); size(); say('');
       S4.util.emit(el, 's4-change', { value: v, previous: previous });
-      if (S4.snackbar && !el.hasAttribute('data-no-undo')) S4.snackbar({ text: el.dataset.undoText || (name.charAt(0) + name.slice(1).toLowerCase()) + ' changed', action: 'Undo', onAction: function () { var now = saved; saved = previous; S4.util.put(input, previous); size(); S4.util.emit(el, 's4-change', { value: previous, previous: now }); } });
+      var put = function (to) { return function () { var now = saved; saved = to; S4.util.put(input, to); size(); S4.util.emit(el, 's4-change', { value: to, previous: now, undo: true }); }; };
+      if (S4.snackbar && !el.hasAttribute('data-no-undo')) S4.snackbar({ text: el.dataset.undoText || (name.charAt(0) + name.slice(1).toLowerCase()) + ' changed', action: 'Undo', onAction: put(previous), redo: put(v) });
     }
     input.addEventListener('keydown', function (e) {
       if (e.key === 'Enter' && input.tagName === 'INPUT') { e.preventDefault(); commit(); done(); }

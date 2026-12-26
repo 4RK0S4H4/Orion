@@ -52,7 +52,8 @@ const PROBE = () => {
   const sample = (el) => {
     const out = [], walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), r = document.createRange();
     for (let n = walk.nextNode(), i = 0; n && i < 400; n = walk.nextNode(), i++) {
-      if (!n.nodeValue.trim() || !n.parentElement || n.parentElement.closest('[aria-hidden="true"], [data-s4-skip], script, style, option')) continue;
+      if (!n.nodeValue.trim() || !n.parentElement) continue;
+      const no = n.parentElement.closest('[aria-hidden="true"], [data-s4-skip], script, style, option'); if (no && el.contains(no)) continue;
       if (!n.parentElement.checkVisibility({ visibilityProperty: true })) continue;
       r.selectNodeContents(n); const b = r.getBoundingClientRect();
       if (b.width < 4 || b.height < 6 || b.bottom < 0 || b.top > innerHeight || b.right < 0 || b.left > innerWidth) continue;
@@ -105,6 +106,15 @@ const NAV = '.s4-nav-bar .s4-nav-item[data-view], .s4-nav-rail .s4-nav-item[data
 const go = (view) => (p) => p.evaluate((v) => { S4.app.go(document.querySelector('.s4-app'), v); }, view).then(() => sleep(800));
 const esc = (p) => p.keyboard.press('Escape').then(() => sleep(700));
 const DEMO = 'demo/index.html', DESK = 'templates/desktop-app.html', DASH = 'templates/dashboard.html';
+/* in the page: a table too narrow for its columns (under 600 it is cards, with none hidden); the table makes the button that says how many are hidden, and its menu (decision 0146) */
+const narrow = () => {
+  const box = document.createElement('div'), names = { name: 'Name', place: 'Place', packed: 'Packed On', state: 'State', grams: 'Grams', price: 'Price' };
+  box.id = 'words-fit-box'; box.style.inlineSize = '610px';
+  box.innerHTML = '<div class="s4-table-wrap" data-sticky><table class="s4-table" id="words-fit" data-fit-columns aria-label="Stock"><thead><tr>' +
+    Object.keys(names).map((x, i) => `<th scope="col" data-field="${x}"${i ? ` data-priority="${i}"` : ' data-primary'}>${names[x]}</th>`).join('') + '</tr></thead></table></div>';
+  document.querySelector('main').prepend(box); S4.init(box);
+  S4.table(document.getElementById('words-fit'), {}).setRows([1, 2, 3].map((i) => ({ id: i, name: 'Borage ' + i, place: 'Northernmost-shed-shelf-' + i, packed: '2025-03-04-morning-' + i, state: 'Awaiting-inspection', grams: i * 40, price: '$' + i + '.31' })));
+};
 const ACTIONS = [
   { id: 'view, Showcase', page: DEMO, target: (p, i) => find(p, NAV, [1, 2, 3, 4, 0][i % 5]), words: (a) => `.s4-view[data-view="${a.view}"]` },
   { id: 'view, dashboard', page: DASH, target: (p, i) => find(p, NAV, [1, 2, 0][i % 3]), words: (a) => `.s4-view[data-view="${a.view}"]` },
@@ -115,6 +125,9 @@ const ACTIONS = [
   { id: 'menu', page: DEMO, setup: go('forms'), target: (p) => find(p, HERE + 'button.s4-button[data-menu="more-menu"]'), words: () => '#more-menu', after: esc },
   { id: 'panel', page: DEMO, setup: go('forms'), target: (p) => find(p, HERE + 'button[data-sheet="share-note"]'), words: () => '#share-note', after: esc },
   { id: 'question', page: DEMO, setup: go('forms'), target: (p) => find(p, HERE + 'button[data-dialog="confirm-delete"]'), words: () => '#confirm-delete', after: esc },
+  { id: 'snackbar', page: DEMO, setup: go('forms'), target: (p) => find(p, '#snack-btn'), words: () => '.s4-snackbar', after: (p) => p.evaluate(() => { S4.snackbar({ text: 'Gone', duration: 1 }); }).then(() => sleep(900)) },
+  { id: 'question, a paste', page: 'components/cells/cells.html', target: (p) => find(p, '#paste'), words: () => 'dialog.s4-cell-paste[open]', after: esc },
+  { id: 'menu, hidden columns', page: 'components/table/table.html', setup: (p) => p.evaluate(narrow).then(() => sleep(600)), target: (p) => find(p, '#words-fit-box .s4-table-more'), words: () => '.s4-menu[data-table-columns="#words-fit"]', after: esc },
   { id: 'palette', page: DESK, key: 'ControlOrMeta+k', words: () => 'dialog.s4-palette[open]', after: esc },
   { id: 'known bad: words that wait', page: 'tests/fixtures/bad-late-words.html', bad: true, target: (p) => find(p, NAV, 1), words: (a) => `.s4-view[data-view="${a.view}"]`, after: go('home') },
 ].filter((x) => !ONLY || x.bad || ONLY.split(',').some((o) => x.id.includes(o)));
@@ -130,7 +143,7 @@ for (const motion of MOTION) for (const c of CONDITIONS) {
   await ctx.addInitScript(PROBE);
   let p, cdp, page;
   for (const x of ACTIONS) {
-    if (x.bad && (motion === 'reduced' || !existsSync(join(root, x.page)))) continue;
+    if ((x.bad && motion === 'reduced') || !existsSync(join(root, x.page))) continue;   /* an older checkout has fewer pages */
     const runs = [];
     if (page !== x.page) { if (p) await p.close(); p = await ctx.newPage(); p.on('pageerror', (e) => problems.push(`${x.id}: ${e.message}`)); cdp = await ctx.newCDPSession(p); await p.goto(ORIGIN + '/' + x.page); await sleep(1200); page = x.page; }
     if (x.setup) await x.setup(p);

@@ -48,6 +48,25 @@
     }
   }
 
+  /* ---------- a view that fills the window (data-fill-view, decision 0146) ----------
+     <section class="s4-view" data-fill-view> a toolbar, then what takes the rest: <div class="s4-table-wrap" data-fill-view> </section>
+     The page itself does not scroll: each part with data-fill-view takes what is left and scrolls by itself; one that holds others only
+     shares its room (a .s4-split's panes stand side by side and scroll each on their own). On a phone, and in a window lower than
+     480, the page scrolls as ever: a list in a box of 200 is no place to read. */
+  @media (height >= 480px) {
+    @container s4-app (width >= 600px) {
+      .s4-app-body:has(> .s4-content > [data-fill-view]:not([hidden])) { block-size: calc(100dvh - var(--s4-app-inset-bottom, 0px)); overflow: hidden; }
+      .s4-app[data-window] > .s4-app-body:has(> .s4-content > [data-fill-view]:not([hidden])) { block-size: auto; overflow: hidden; }
+      .s4-content:has(> [data-fill-view]:not([hidden])) { --_bar-end: var(--s4-space-4); flex: 1 1 0; min-block-size: 0; padding-block-end: var(--s4-space-4); }
+      .s4-content > [data-fill-view] { block-size: 100%; }
+      .s4-content > [data-fill-view], .s4-content > [data-fill-view] [data-fill-view]:has(> [data-fill-view]) { display: flex; flex-direction: column; gap: var(--s4-space-3); }
+      .s4-content > [data-fill-view] > * { flex: none; }
+      .s4-content > [data-fill-view] [data-fill-view] { flex: 1 1 0; min-block-size: 0; overflow: auto; overscroll-behavior: contain; --s4-table-max-height: none; }
+      .s4-content > [data-fill-view] .s4-split[data-fill-view] { display: grid; grid-template-rows: minmax(0, 1fr); align-items: stretch; overflow: visible; }
+      .s4-split[data-fill-view] > .s4-split-pane { min-block-size: 0; max-block-size: none; overflow: auto; overscroll-behavior: contain; }
+    }
+  }
+
   /* ---------- canonical layouts ---------- */
   .s4-split {
     display: grid;

@@ -182,10 +182,10 @@
     fold: function (room) {
       if (!this.table._s4data || !this.wrap) return false;
       var shown = this.cols.filter(function (c) { return !c.hidden; });
-      var total = shown.reduce(function (a, c) { return a + (c.width || 0); }, 0), out = new Set();
+      var need = function (c) { return c.least || c.width || 0; }, total = shown.reduce(function (a, c) { return a + need(c); }, 0), out = new Set();   /* least: what a column that may be squeezed needs (data-fit-columns) */
       shown.filter(function (c) { return c.prio && !c.pin && !c.keep && c.width; })
         .sort(function (a, b) { return b.prio - a.prio || b.index - a.index; })
-        .forEach(function (c) { if (total > room + 1) { out.add(c); total -= c.width; } });
+        .forEach(function (c) { if (total > room + 1) { out.add(c); total -= need(c); } });
       var changed = false;
       this.cols.forEach(function (c) {
         var f = out.has(c); if (c.folded !== f) changed = true;
@@ -216,10 +216,12 @@
     save: function () {
       if (!this.key) return;
       var o = { widths: {}, order: this.cols.map(function (c) { return c.field; }), hidden: [], pins: {}, keep: [] };
-      this.cols.forEach(function (c) { if (c.width) o.widths[c.field] = Math.round(c.width); if (c.hidden) o.hidden.push(c.field); if (c.keep) o.keep.push(c.field); if (c.kind === 'field') o.pins[c.field] = c.pin; });
+      this.cols.forEach(function (c) { if (c.width) o.widths[c.field] = Math.round(c.width); if (c.hidden) o.hidden.push(c.field); if (c.keep) o.keep.push(c.field); if (c.kind === 'field') o.pins[c.field] = c.held ? '' : c.pin; });
       store(this.key, o);
     },
-    min: function (c) { return c.kind === 'field' ? Math.max(64, textWidth([c.label], c.th) * 0.5 + 48) : 0; },
+    /* dense rows for a mouse (data-dense-rows, decision 0146): 8 to each side of a cell instead of 16 */
+    slim: function () { return this.table.hasAttribute('data-dense-rows') && window.matchMedia && matchMedia('(pointer: fine)').matches ? 16 : 0; },
+    min: function (c) { return c.kind === 'field' ? Math.max(64, textWidth([c.label], c.th) * 0.5 + 48) - this.slim() : 0; },
     layout: function () { this.look()(); },
     /* measure the widths the browser chose once, then hold them: table-layout fixed from here on. Reads first, returns the
        writes (S4.util.measure) */
@@ -233,7 +235,7 @@
       if (!table) {
         /* stacked rows (a phone) show every field: nothing is folded */
         if (this.cols.some(function (c) { return c.folded; })) { this.cols.forEach(function (c) { c.folded = false; c.th.hidden = c.hidden; c.th.removeAttribute('data-s4-folded'); }); t.removeAttribute('data-s4-folding'); if (this.onChange) this.onChange('fold'); }
-        t.removeAttribute('data-fixed'); return;
+        t.removeAttribute('data-fixed'); if (this.more) this.more(); return;
       }
       if (!room) return;   /* not on screen (a view not shown yet): measure when it shows (the wrap's ResizeObserver) */
       if (t._s4data && !t._s4data.sized) return;   /* a data table takes its first widths from its data */
@@ -242,18 +244,20 @@
         vis.forEach(function (c, i) { c.width = Math.max(self.min(c), Math.ceil(w[i]));   /* never round a column below its text: the last letter would wrap */ });
         this.measured = true;
       }
+      if (S4.tableFit && t.hasAttribute('data-fit-columns')) S4.tableFit(this, room);
       if (this.fold(room)) { vis = this.visible(); if (this.onChange) this.onChange('fold'); }
       /* the fill column takes what is left when the columns are narrower than the table */
       var fill = vis.filter(function (c) { return c.th.hasAttribute('data-fill'); })[0] || vis.filter(function (c) { return c.th.hasAttribute('data-primary'); })[0] || vis.filter(function (c) { return c.kind === 'field' && !c.pin; })[0];
       var total = vis.reduce(function (a, c) { return a + c.width; }, 0);
-      var extra = Math.max(0, room - total);
-      var html = vis.map(function (c) { c.is = c.width + (c === fill ? extra : 0); return '<col style="width:' + c.is + 'px">'; }).join('') + '<!--' + (total + extra) + '-->';
+      var extra = Math.max(0, room - total), tight = total > room && S4.tableFit && vis[0].least && S4.tableFit.share(vis, room);
+      if (tight) total = vis.reduce(function (a, c, i) { return a + tight[i]; }, 0);
+      var html = vis.map(function (c, i) { c.is = tight ? tight[i] : c.width + (c === fill ? extra : 0); return '<col style="width:' + c.is + 'px">'; }).join('') + '<!--' + (total + extra) + '-->';
       if (this.html !== html || !t.hasAttribute('data-fixed')) {   /* the same widths: nothing to write, nothing to lay out */
         this.colgroup.innerHTML = this.html = html;
         t.style.setProperty('--_table-w', (total + extra) + 'px');
         t.setAttribute('data-fixed', '');
       }
-      this.pins();
+      this.pins(); if (this.more) this.more();
       if (this.onLayout) this.onLayout();
     },
     /* pinned offsets from the widths just given (a fixed table keeps them, so nothing is read back) */
@@ -337,7 +341,7 @@
       var c = this.col(field); if (!c) return;
       var html = this.texts ? this.shown(field) : slice(this.table.querySelectorAll('tbody tr')).map(function (tr) { var x = tr.cells[c.th.cellIndex]; return x && x.innerHTML; }), texts = html ? [] : this.texts(field);
       var body = this.table.querySelector('tbody td') || c.th;
-      var w = Math.max(textWidth(texts, body), textWidth([c.label], c.th) + (c.th.hasAttribute('aria-sort') ? 24 : 0)) + 32 + 16;
+      var w = Math.max(textWidth(texts, body), textWidth([c.label], c.th) + (c.th.hasAttribute('aria-sort') ? 24 : 0)) + 32 + 16 - this.slim();
       this.width(field, html ? Math.max(w, drawnWidth(this.table, c.th, html)) : w);
     },
     hide: function (field, hidden) {
@@ -420,7 +424,7 @@
     if (table._s4mo) table._s4mo.disconnect();
     this.c = S4.tableColumns(table);
     this.c.texts = function (field) { var col = self.c.col(field), f = formatter(col.th.getAttribute('data-format')); return self.view.map(function (i) { return f(self.rows[i][field]); }); };
-    this.c.shown = function (field) { var c = self.c.col(field), f = self.opts.cell && self.opts.cell[field]; return f && !c.th.hasAttribute('data-edit') ? self.view.map(function (i) { return f(self.rows[i][field], self.rows[i]); }) : null; };
+    this.c.shown = function (field) { var c = self.c.col(field), f = self.opts.cell && self.opts.cell[field]; return f && !self.input(c) ? self.view.map(function (i) { return f(self.rows[i][field], self.rows[i]); }) : null; };
     this.c.onChange = function () { self.known = {}; self.sure = false; self.ask(true); };
     this.c.onLayout = function () { if (self.edgeKey !== self.c.edgeKey) { self.edgeKey = self.c.edgeKey; if (self.loaded) self.ask(true); } self.schedule(); };
     this.idKey = this.opts.id || 'id';
@@ -450,6 +454,7 @@
     this.bar = table.getAttribute('data-selection-bar') && document.querySelector(table.getAttribute('data-selection-bar'));
     if (!table.hasAttribute('role')) table.setAttribute('role', 'grid');   /* the grid pattern (decision 0065): one Tab stop, arrows move */
     if (this.multi()) { table.setAttribute('aria-multiselectable', 'true'); table.setAttribute('data-s4-multiselect', ''); }
+    if (table.hasAttribute('data-cells')) { if (S4.cells) S4.cells(this); else console.warn('Orion: data-cells needs the cells pack (orion.cells.min.js) before the table is made'); }   /* decision 0146 */
     this.wire();
     this.columnMenus();
     this.headKeys();
@@ -461,18 +466,20 @@
   Data.prototype = {
     spacer: function () { var tr = document.createElement('tr'); tr.className = 's4-table-spacer'; tr.setAttribute('aria-hidden', 'true'); tr.innerHTML = '<td colspan="99"></td>'; return tr; },
     id: function (row, i) { return row[this.idKey] != null ? String(row[this.idKey]) : String(i); },
+    input: function (c) { return c.th.hasAttribute('data-edit') && !this.cellAttrs; },   /* its cells are real inputs, not what cell() draws */
     fields: function () { return this.c.cols.filter(function (c) { return c.kind === 'field'; }); },
     /* first widths from the data itself (a sample of it), never from whichever rows happen to be drawn */
     size: function () {
       var self = this, sample = this.rows.length > 400 ? this.rows.filter(function (r, i) { return i % Math.ceil(self.rows.length / 400) === 0; }) : this.rows;
-      var body = this.table.tHead.rows[0].cells[0], pad = 36;
+      var pad = 36 - this.c.slim();
       this.c.cols.forEach(function (c) {
         if (c.width) return;
-        if (c.kind !== 'field') { c.width = 52; return; }
-        var f = formatter(c.th.getAttribute('data-format')), edit = c.th.hasAttribute('data-edit'), custom = !edit && self.opts.cell && self.opts.cell[c.field];
+        if (c.kind !== 'field') { c.width = 52 - self.c.slim() / 2; return; }
+        var f = formatter(c.th.getAttribute('data-format')), edit = self.input(c), custom = !edit && self.opts.cell && self.opts.cell[c.field];
         var data = custom ? drawnWidth(self.table, c.th, sample.map(function (r) { return custom(r[c.field], r); })) - pad : textWidth(sample.map(function (r) { return f(r[c.field]); }), self.table) + (edit ? 16 : 0);
         var touch = window.matchMedia && matchMedia('(hover: none)').matches;
         var head = textWidth([c.label], c.th) + (c.th.hasAttribute('aria-sort') ? 24 : 0) + (touch && self.table.hasAttribute('data-column-menu') ? 36 : 0);
+        var agg = c.th.getAttribute('data-total'); if (agg && AGG[agg]) head = Math.max(head, textWidth([formatter(agg === 'count' ? 'integer' : c.th.getAttribute('data-format'))(AGG[agg](self.rows.map(function (r) { return r[c.field]; }))).replace(/\d/g, '0')], c.th));   /* the total (tabular figures, all as wide as a 0) is the widest figure of its column (it was cut: “$672,4…”) */
         c.width = Math.round(Math.min(320, Math.max(self.c.min(c), data, head) + pad));
       });
       this.c.measured = true; this.sized = true;
@@ -482,7 +489,7 @@
     setRows: function (rows) {
       /* the current row's key is read from the rows it was an index into, before they are replaced (a shorter list used to throw) */
       this.keepKey = this.keepKey !== undefined ? this.keepKey : this.curKey();
-      this.rows = (rows || []).slice(); this.loaded = true; this.known = {}; this.sure = false;
+      this.rows = (rows || []).slice(); this.loaded = true; this.known = {}; this.sure = false; this.c.worded = false;
       this.index = {}; for (var i = 0; i < this.rows.length; i++) this.index[this.id(this.rows[i], i)] = i;
       var ids = this.index; this.selected.forEach(function (id) { if (!(id in ids)) this.selected.delete(id); }, this);
       if (this.rows.length && !this.sized) this.size();
@@ -702,23 +709,30 @@
       if (this.multi()) tr.setAttribute('aria-selected', String(this.selected.has(id)));
       var name = this.name(row), cells = [];
       for (var k = 0; k < vis.length; k++) cells.push(this.cell(vis[k], row, id, name));
-      tr.innerHTML = cells.join('');
+      tr.innerHTML = cells.join(''); tr._s4c = cells;
       if (this.opts.row) this.opts.row(tr, row);
       /* one Tab stop for the whole table (the current row): what is inside a row is reached with the arrow keys */
       tr.querySelectorAll('a[href], button, input, select, textarea, [tabindex]:not([tabindex="-1"])').forEach(function (x) { x.tabIndex = -1; });
       return tr;
     },
     /* decision 0099: a row's values as plain text, one per column shown (null for the select, details and actions columns),
-       as its cells read; the copy pack copies rows and ranges from it, drawn or not */
-    plain: function (row) {
+       as its cells read; the copy pack copies rows and ranges from it, drawn or not. whole: with the columns folded to fit
+       too (a copied row is the whole row, however narrow the window) */
+    plain: function (row, whole) {
       var self = this, d = document.createElement('div');
-      return this.c.visible().map(function (c) {
+      return (whole ? this.c.cols.filter(function (c) { return !c.hidden; }) : this.c.visible()).map(function (c) {
         if (c.kind !== 'field') return null;
         var v = row[c.field], custom = self.opts.cell && self.opts.cell[c.field];
         if (!custom) return formatter(c.th.getAttribute('data-format'))(v);
         var h = custom(v, row); if (typeof h === 'string') d.innerHTML = h; else { d.textContent = ''; if (h) d.appendChild(h); }
         return d.textContent.trim();
       });
+    },
+    /* what a copy leaves out, in words: the hidden columns between the shown ones a and b, or those of whole rows */
+    missed: function (a, b) {
+      var v = this.c.visible(), all = this.c.cols, whole = a == null;
+      var n = (whole ? all : all.slice(all.indexOf(v[a]), all.indexOf(v[b]) + 1)).filter(function (c) { return c.kind === 'field' && (c.hidden || (!whole && c.folded)); }).length;
+      return n ? ', ' + n + ' hidden column' + (n > 1 ? 's' : '') + ' left out' : '';
     },
     name: function (row) {
       var p = this.c.cols.filter(function (c) { return c.th.hasAttribute('data-primary'); })[0] || this.fields()[0];
@@ -731,9 +745,9 @@
       if (c.kind === 'expand') { var open = this.expanded.has(id); return '<td data-row-expand data-label=""' + pin + '><button type="button" class="s4-icon-button s4-table-expand" data-size="xs" tabindex="-1" aria-expanded="' + open + '" aria-controls="' + this.detailId(id) + '" aria-label="Details for ' + esc(name) + '">' + icon('chevron-down') + '</button></td>'; }
       if (c.kind === 'actions') return '<td data-row-actions data-label=""' + pin + '><button type="button" class="s4-icon-button s4-table-row-menu" data-size="xs" tabindex="-1" aria-haspopup="menu" aria-expanded="false"' + (this.menu ? ' aria-controls="' + this.menu.id + '"' : '') + ' aria-label="Actions for ' + esc(name) + '">' + icon('more-vert') + '</button></td>';
       var v = row[c.field], th = c.th, cls = isNum(th) ? ' class="s4-num"' : '';
-      var attrs = cls + pin + ' data-label="' + esc(c.label) + '"' + (th.hasAttribute('data-primary') ? ' data-primary' : '') + (th.hasAttribute('data-wrap') ? ' data-wrap' : '');
+      var attrs = cls + pin + ' data-label="' + esc(c.label) + '"' + (th.hasAttribute('data-primary') ? ' data-primary' : '') + (th.hasAttribute('data-wrap') ? ' data-wrap' : '') + (this.cellAttrs ? this.cellAttrs(c) : '');
       var edit = th.getAttribute('data-edit');
-      if (edit != null) {
+      if (edit != null && !this.cellAttrs) {
         var shown = edit === 'number' ? (v == null ? '' : String(v)) : (v == null ? '' : String(v));
         return '<td' + attrs + ' data-edit tabindex="-1"><input class="s4-table-input" tabindex="-1" autocomplete="off"' + (edit === 'number' ? ' inputmode="decimal"' : '') + ' aria-label="' + esc(c.label + ', ' + name) + '" value="' + esc(shown) + '"></td>';
       }
@@ -950,28 +964,37 @@
       var tr = this.items.length ? (this.reveal(n), this.row(n)) : null;
       if (tr) { this.current = n; this.roving(); tr.focus({ preventScroll: true }); } else if (this.wrap && !this.wrap.contains(document.activeElement)) { S4.util.land(); }
     },
+    /* what was typed or pasted, as a value: { value }, or { refuse: 'the words that say why' }. The app's own reader for a column
+       (options.parse[field](text, row) -> a value, or { refuse: 'Needs a time, like 07:42' }) comes first */
+    read: function (c, raw, row) {
+      var own = this.opts.parse && this.opts.parse[c.field], th = c.th, no = function (why) { return { refuse: c.label + ' ' + why }; };
+      if (raw === '' && th.hasAttribute('data-required')) return no('can’t be empty');
+      if (own) { var v = own(raw, row); return v && v.refuse ? v : { value: v }; }
+      if (th.getAttribute('data-edit') !== 'number') return { value: raw };
+      if (raw === '') return { value: null };
+      var n = parseNumber(raw), min = th.getAttribute('data-min'), max = th.getAttribute('data-max');
+      if (isNaN(n)) return no('needs a number');
+      if (th.getAttribute('data-format') === 'integer' && n % 1) return no('needs a whole number');
+      if (min !== null && n < +min) return no('can’t be less than ' + min);
+      if (max !== null && n > +max) return no('can’t be more than ' + max);
+      return { value: n };
+    },
     commit: function (input) {
       var td = input.closest('td'), tr = td.closest('tr'), it = this.items[+tr.dataset.n]; if (!it) return;
       var c = this.c.visible()[td.cellIndex], row = this.rows[it.i], id = this.id(row, it.i), before = row[c.field];
-      var raw = input.value.trim(), num = c.th.getAttribute('data-edit') === 'number', val = raw;
-      if (num) {
-        var n = parseNumber(raw), min = c.th.getAttribute('data-min'), max = c.th.getAttribute('data-max'), why =
-          isNaN(n) ? (raw ? 'needs a number' : 'can’t be empty') : c.th.getAttribute('data-format') === 'integer' && n % 1 ? 'needs a whole number' :
-          min !== null && n < +min ? 'can’t be less than ' + min : max !== null && n > +max ? 'can’t be more than ' + max : '';
-        if (raw === '' && !c.th.hasAttribute('data-required')) val = null;
-        else if (why) {
-          /* a refusal is shown (decision 0076): the field says so to a screen reader, the old value comes back, a message says why */
-          input.value = before == null ? '' : String(before); input.setAttribute('aria-invalid', 'true');
-          S4.snackbar(c.label + ' ' + why + (raw ? '. “' + raw + '” was not saved.' : '.'));
-          return;
-        } else val = n;
+      var raw = input.value.trim(); if (raw === String(before == null ? '' : before).trim()) return;
+      var got = this.read(c, raw, row), val = got.value;
+      if (got.refuse) {
+        /* a refusal is shown (decision 0076): the field says so to a screen reader, the old value comes back, a message says why */
+        input.value = before == null ? '' : String(before); input.setAttribute('aria-invalid', 'true');
+        S4.snackbar(got.refuse + (raw ? '. “' + raw + '” was not saved.' : /[.!?]$/.test(got.refuse) ? '' : '.'));
+        return;
       }
       if (String(val == null ? '' : val) === String(before == null ? '' : before)) return;
-      if (!num && !raw && c.th.hasAttribute('data-required')) { input.value = before; S4.snackbar(c.label + ' can’t be empty'); return; }
       var self = this, patch = {}; patch[c.field] = val;
-      this.update(id, patch);
-      S4.util.emit(this.table, 's4-change', { type: 'edit', id: id, field: c.field, value: val, previous: before, row: row });
-      S4.snackbar({ text: c.label + ' changed', action: 'Undo', onAction: function () { var p = {}; p[c.field] = before; self.update(id, p); S4.util.emit(self.table, 's4-change', { type: 'edit', id: id, field: c.field, value: before, previous: val, row: row, undo: true }); } });
+      var put = function (to, was, undo) { return function () { patch[c.field] = to; self.update(id, patch); S4.util.emit(self.table, 's4-change', { type: 'edit', id: id, field: c.field, value: to, previous: was, row: row, undo: undo }); }; };
+      put(val, before)();
+      S4.snackbar({ text: c.label + ' changed', action: 'Undo', onAction: put(before, val, true), redo: put(val, before) });
     },
     /* ---------- events ---------- */
     wire: function () {
@@ -1106,15 +1129,17 @@
     /* the grid's header keys are not on screen anywhere, so they are said: aria-description on the table for a screen reader,
        and a short line under the wrap that fades in while the keyboard is inside the table (decision 0067). data-hint="off"
        on the table leaves the visible line out (the description stays). */
+    /* the line of its own a table has under its wrap already, or null */
+    under: function (sel) { for (var n = this.wrap.nextElementSibling; n && n.matches('.s4-table-hint, .s4-table-more'); n = n.nextElementSibling) if (n.matches(sel)) return n; return null; },
     hint: function () {
       var t = this.table;
       var many = this.multi();
       if (!t.hasAttribute('aria-description')) t.setAttribute('aria-description', 'Arrow keys move between rows and cells. ' + (many ? 'Space selects a row; Shift with Up, Down, Home, End or a click selects a range; Ctrl with a click adds or removes one, with the arrows moves without selecting; Ctrl+A selects every row shown; Escape clears. ' : '') + 'Up from the first row reaches the column headers: Left and Right move between each column\'s sort, options and resize controls, and Down returns to the rows.');
-      if (t.getAttribute('data-hint') === 'off' || !this.wrap || (this.wrap.nextElementSibling && this.wrap.nextElementSibling.classList.contains('s4-table-hint'))) return;
+      if (t.getAttribute('data-hint') === 'off' || !this.wrap || this.under('.s4-table-hint')) return;
       var h = document.createElement('p'); h.className = 's4-table-hint'; h.setAttribute('aria-hidden', 'true');
       h.textContent = (many ? 'Shift with the arrows or a click selects a range, Ctrl adds one, Ctrl+A selects all. ' : '') + 'Up from the first row reaches the column headers: Left and Right choose sort, options or resize, Down comes back.';
-      var wrap = this.wrap;
-      S4.util.stand(wrap, h, function () { wrap.parentNode.insertBefore(h, wrap.nextSibling); }); ringOf(wrap);
+      var wrap = this.wrap, self = this;
+      S4.util.stand(wrap, h, function () { (self.under('.s4-table-more') || wrap).after(h); }); ringOf(wrap);
       /* a touch screen with a keyboard (decision 0069): the line stays out of the way until a navigation key is pressed inside
          the table, whatever the pointer, then it shows like anywhere else (data-keys, table.css) */
       wrap.addEventListener('keydown', function onKey(e) {
@@ -1157,6 +1182,7 @@
     /* ---------- menus: a column's own menu, and the Columns menu (show, hide, order) ---------- */
     columnMenus: function () {
       var self = this, t = this.table;
+      if (S4.tableFit && t.hasAttribute('data-fit-columns')) S4.tableFit.more(this);   /* the button that says how many columns are hidden, and opens their menu */
       var colsMenu = document.querySelector('.s4-menu[data-table-columns="#' + t.id + '"]');
       if (colsMenu) {
         this.colsMenu = colsMenu;
@@ -1361,6 +1387,7 @@ S4.register('table', 'table.s4-table', function (table) {
     table.setAttribute('role', 'grid'); table.setAttribute('aria-multiselectable', 'true'); table.setAttribute('data-s4-multiselect', '');
     if (!table.hasAttribute('aria-description')) table.setAttribute('aria-description', 'Up and Down move between rows, Right reaches a row\'s controls. Space selects a row; Shift with Up, Down, Home, End or a click selects a range; Ctrl with a click adds or removes one; Ctrl+A selects every row; Escape clears.');
     var setup = function () {
+      if (table._s4data) return;   /* a data table made before this ran keeps its own Tab stop */
       var list = rows(), cur = list.filter(function (r) { return r.tabIndex === 0 && r.hasAttribute('data-s4-rove'); })[0] || list[0];
       list.forEach(function (r) { r.setAttribute('data-s4-rove', ''); paint(r); controls(r).forEach(function (x) { x.tabIndex = -1; }); });
       if (cur) rove(cur);
@@ -1386,7 +1413,7 @@ S4.register('table', 'table.s4-table', function (table) {
       var tr = e.target.closest('tbody tr[tabindex]'); if (table._s4data || !tr || rows().indexOf(tr) < 0 || e.target.closest(INTERACTIVE)) return;
       activate(tr, e);
     });
-    table.addEventListener('focusin', function (e) { var tr = e.target.closest && e.target.closest('tbody tr'); if (tr && rows().indexOf(tr) >= 0) rove(tr); });
+    table.addEventListener('focusin', function (e) { var tr = e.target.closest && e.target.closest('tbody tr'); if (tr && !table._s4data && rows().indexOf(tr) >= 0) rove(tr); });
     table.addEventListener('keydown', function (e) {
       if (table._s4data) return;
       var a = document.activeElement, tr = a && a.closest && a.closest('tbody tr'), i = rows().indexOf(tr); if (i < 0) return;

@@ -91,6 +91,8 @@
      bad-group-label-copy.html  a button group whose labels' copies in the ink drift off their options mid-slide (decision 0112)
      bad-chip-selected.html  a selected chip under 3:1 from an unselected one (decision 0105, 2026-12-16)
      bad-row-tint.html  a list row, tree row and checked table row selected in the old soft accent tint (decision 0124)
+     bad-cells-faint.html  a table worked in cell by cell whose block of picked cells is a pale gray, 1.3:1 from its row (decision 0146)
+     bad-fill-view.html  a view that fills the window with a long list no part of it scrolls (decision 0146)
      bad-menu-instant.html  a menu whose radio items change their fill at once, with no State (decisions 0124, 0093)
      bad-glass-pick-thin.html  a menu radio picked on glass in the see-through thin tint of round 127 (decision 0125)
      bad-glass-pick-faint.html  a menu radio picked on glass in the tab's strong neutral made solid, which the glass reaches (decision 0125)
@@ -250,6 +252,8 @@ const CASES = [
   ['bad-nav-faint.html', /the selected destination "Bills" is only [\d.]+:1 from its bar \(at least 3:1[^\n]*decision 0113/, 'a nav highlight that barely stands from its bar (decision 0113)'],
   ['bad-nav-faint.html', /the selected tab "Due" is only [\d.]+:1 from its page \(at least 1\.8:1[^\n]*decision 0113/, 'a tab indicator that barely stands from its page (decision 0113)'],
   ['bad-all-chip.html', /a pressed "Everything" chip in [^\n]*no chip for everything \(decision 0070\)/, 'a pressed chip for everything'],
+  ['bad-cells-faint.html', /the selected cell of a block "[^"]*" is only 1\.\d+:1 from what it sits on/, 'a block of picked cells in a pale gray (decision 0146)'],
+  ['bad-fill-view.html', /a view that fills the window hides its end: \d+px of "Seed Lots"/, 'a view that fills the window and cannot be scrolled (decision 0146)'],
   ['bad-row-tint.html', /the selected list row "Iron Mountain" is tinted with the accent[^\n]*decision 0124|the selected list row "Iron Mountain" is tinted with the accent/, 'a list row selected in the soft accent tint (decision 0124)'],
   ['bad-row-tint.html', /the selected tree row "October" is (tinted with the accent|only [\d.]+:1 from what it sits on)/, 'a tree row selected in the soft accent tint (decision 0124)'],
   ['bad-row-tint.html', /the selected table row "[^"]*" is (tinted with the accent|only [\d.]+:1 from what it sits on)/, 'a checked table row in the soft accent tint (decision 0124)'],

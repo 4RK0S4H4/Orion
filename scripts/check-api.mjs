@@ -8,12 +8,13 @@
       tokens, data attributes and their values, S4.* functions, events, icon names, shipped files, packs, the skill's name)
       that this build no longer answers to (scripts/api.mjs present()) must be renamed or removed by a migration entry
       after that release; and every rename's new name must exist (or be renamed or removed in turn by a later migration).
+   4. The table's one list of methods, options and events (components/table/README.md) and the code agree, both ways.
    Options (for the proofs in tests/upgrade.mjs): --base <api.json> compares with that snapshot instead of the last
    release, --migrations <dir> reads migrations from there. Exit 1 with one line per problem. No dependencies. */
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { join, resolve } from 'node:path';
-import { root, present, treeReader, KINDS, KIND_OF } from './api.mjs';
+import { root, present, treeReader, tableProblems, KINDS, KIND_OF } from './api.mjs';
 
 const arg = (k) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : null; };
 const problems = [];
@@ -49,6 +50,9 @@ for (const f of existsSync(migDir) ? readdirSync(migDir).filter((f) => f.endsWit
 for (const v of released.slice(1)) if (!migs[v]) problems.push(`release ${v} has no migrations/${v}.json`);
 const last = released.filter((v) => cmp(v, version) < 0).pop();
 if (last && cmp(version, last) > 0 && !migs[version]) problems.push(`package.json is ${version}, past release ${last}: write migrations/${version}.json (empty lists are fine when nothing public changed)`);
+
+/* 2b. the table's one list of methods, options and events says what the code has, and all of it (decision 0146) */
+problems.push(...tableProblems(treeReader()));
 
 /* 3. nothing public disappears without an entry. The entries of a version not released yet count (a major's rounds land one by one
    before package.json takes its number, and each brings its own) */

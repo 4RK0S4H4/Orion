@@ -74,7 +74,7 @@ as a rare opt-in (decision 0099).
 ## Tables
 
 All opt-in: a table without these attributes behaves exactly as before (decision 0099). Headers never change and never
-copy. Works on static tables and data tables (`S4.table`); a data table copies from its data, so a range or a selection
+copy. A copied row has the columns folded to fit too; a range or a row with hidden columns says how many it leaves out (decision 0146). Works on static tables and data tables (`S4.table`); a data table copies from its data, so a range or a selection
 that runs past the drawn rows copies in full.
 
 | Gesture | `data-copy-cells` | adds with `data-copy-range` |

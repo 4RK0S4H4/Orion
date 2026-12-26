@@ -44,7 +44,11 @@
     var on = question(d) && shown(d._s4anchor) && !narrow() && S4.position;
     d.toggleAttribute('data-s4-anchored', !!on);
     d.style.left = d.style.top = ''; d._s4pin = 0;
-    if (on) S4.position(d, d._s4anchor, { gap: 8 });
+    if (on) {
+      /* around: what the question is about (a pasted block): below it, above it, or beside it when neither has room, so it stays in view */
+      var w = d._s4around, r = w && w(), b = d.getBoundingClientRect(), H = innerHeight - 16, W = innerWidth - 16;
+      S4.position(d, w ? { getBoundingClientRect: w } : d._s4anchor, { gap: 8, side: !!r && r.bottom + b.height > H && r.top - b.height < 16 && (W - r.right >= b.width || r.left - 16 >= b.width) });
+    }
     return on;
   }
   /* what it comes out of (0091): its button when anchored; the bottom edge for the bottom card; a panel out of its button,
@@ -64,7 +68,7 @@
     var ev = window.event, a = opts.anchor || opts.from || (ev && ev.isTrusted && ev.type === 'click' && ev.target.closest && ev.target.closest('button, a[href], [role="button"], [role="menuitem"]'));
     for (var i = 0, m; a && i < 4 && (m = a.closest('.s4-menu')) && m._s4anchor; i++) a = m._s4anchor;
     var from = opts.from || a || null;
-    d._s4anchor = a || null;
+    d._s4anchor = a || null; d._s4around = opts.around;
     d._s4from = from; d.style.visibility = '';
     d._s4prev = document.activeElement && document.activeElement !== document.body ? document.activeElement : null;   /* what had focus, for the way back */
     d._s4modeless = modeless(d);

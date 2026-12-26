@@ -52,6 +52,7 @@
     "release": "node scripts/release.mjs",
     "test:upgrade": "node tests/upgrade.mjs",
     "test:copy": "node tests/copy.mjs",
+    "test:table": "node tests/working-table.mjs",
     "test:chip": "node tests/chip-scroll.mjs",
     "test:group": "node tests/group-labels.mjs",
     "test:navlabels": "node tests/nav-labels.mjs",

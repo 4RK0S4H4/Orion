@@ -52,6 +52,8 @@
     var typing = e.target && e.target.matches && e.target.matches('input, textarea, select, [contenteditable=""], [contenteditable="true"]');
     var mod = apple ? e.metaKey : e.ctrlKey, key = (e.key || '').toLowerCase();
     if (key === ',') key = 'comma'; if (key === ' ') key = 'space';
+    /* a text field someone is typing in keeps its own undo (decision 0146); one whose undo is the app's says data-undo="app" */
+    if (typing && mod && (key === 'z' || key === 'y') && !e.target.closest('[data-undo="app"]')) return;
     var els = document.querySelectorAll('[data-shortcut]');
     for (var i = 0; i < els.length; i++) {
       var el = els[i], c = parse(el.dataset.shortcut);
@@ -125,7 +127,7 @@
     if (set.length) root.dataset.windowState = set.join(' '); else delete root.dataset.windowState;
   }
   document.addEventListener('fullscreenchange', function () { state('fullscreen', !!document.fullscreenElement); });
-  if (window.matchMedia) { var fs = matchMedia('(display-mode: fullscreen)'); state('fullscreen', fs.matches || !!document.fullscreenElement); if (fs.addEventListener) fs.addEventListener('change', function () { state('fullscreen', fs.matches); }); }
+  { var fs = matchMedia('(display-mode: fullscreen)'); state('fullscreen', fs.matches || !!document.fullscreenElement); fs.addEventListener('change', function () { state('fullscreen', fs.matches); }); }
   var wco = navigator.windowControlsOverlay;
   if (wco) { state('overlay', wco.visible); wco.addEventListener('geometrychange', function (e) { state('overlay', e.visible); }); }
   /* window controls (decision 0072): while the window is maximized, Maximize is Restore. Each control holds one icon from
@@ -147,7 +149,7 @@
       if (icon.getAttribute('data-icon') !== name) { if (S4.icon) S4.icon.set(icon, name); else icon.setAttribute('data-icon', name); }
     });
   }
-  if (window.MutationObserver) new MutationObserver(windowControls).observe(root, { attributes: true, attributeFilter: ['data-window-state'] });
+  new MutationObserver(windowControls).observe(root, { attributes: true, attributeFilter: ['data-window-state'] });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', windowControls); else windowControls();
 
   /* ---------- the inspector ---------- */

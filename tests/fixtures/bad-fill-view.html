@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Known Bad: A View That Fills the Window and Hides Its End</title>
+<!-- Known-bad fixture (decision 0146). tests/checker.mjs expects the page checker to FAIL this page: the view fills the window
+     (data-fill-view), so the page does not scroll, and no part of it scrolls either: the end of the list cannot be reached. The
+     list's box needs data-fill-view too. Never "fix" it. -->
+<link rel="stylesheet" href="../../components/orion.css">
+</head>
+<body>
+<div class="s4-app">
+  <div class="s4-app-body">
+    <header class="s4-top-app-bar"><div class="s4-app-bar-title-group"><h1 class="s4-app-bar-title">Seed Lots</h1></div></header>
+    <main class="s4-content">
+      <section class="s4-view" data-view="lots" data-title="Seed Lots" aria-label="Seed Lots" data-fill-view>
+        <ul class="s4-list" id="lots"></ul>
+      </section>
+    </main>
+  </div>
+</div>
+<script src="../../components/assets/icons.js"></script>
+<script src="../../components/orion.js"></script>
+<script>
+  document.getElementById('lots').innerHTML = Array.from({ length: 40 }, (x, i) => '<li><div class="s4-list-item"><span class="s4-list-content"><span class="s4-list-headline">Lot ' + (i + 1) + '</span></span></div></li>').join('');
+</script>
+</body>
+</html>

@@ -1,0 +1,64 @@
+/* Orion cells (decision 0146): what a data table with data-cells draws on top of the table's own look: the current cell, a block of cells
+   as one rounded shape, the field a cell is typed in, a refused cell and the fill handle. cells.js writes the data-s4-* marks. */
+@layer s4.components {
+  .s4-table[data-cells] tbody td { cursor: default; user-select: none; outline: none; }
+  .s4-table[data-cells] tbody td[tabindex]:not([data-pin]) { position: relative; }   /* the field and the handle sit in the cell */
+  /* the current cell and a block: the strong neutral of a picked row (decision 0124: 2:1 from the row), solid over the row's own color, so
+     a pinned cell matches. In a picked row a smaller step on top of it. No line runs through a block */
+  .s4-table[data-cells] tbody td:is(:focus, [data-s4-in]) {
+    --_n: light-dark(color-mix(in srgb, var(--md-sys-color-on-surface) 34%, var(--_row-bg)), color-mix(in srgb, var(--md-sys-color-on-surface) 24.5%, var(--_row-bg)));
+    background-color: var(--_n); color: var(--md-sys-color-on-surface); --md-sys-color-on-surface-variant: var(--md-sys-color-on-surface); --s4-focus-ring-color: var(--md-sys-color-on-surface);
+    border-block-start-color: transparent;
+    border-radius: var(--md-sys-shape-corner-small);
+  }
+  .s4-table[data-cells] td[data-s4-in]:not([data-s4-in~="t"][data-s4-in~="s"]) { border-start-start-radius: 0; }
+  .s4-table[data-cells] td[data-s4-in]:not([data-s4-in~="t"][data-s4-in~="e"]) { border-start-end-radius: 0; }
+  .s4-table[data-cells] td[data-s4-in]:not([data-s4-in~="b"][data-s4-in~="s"]) { border-end-start-radius: 0; }
+  .s4-table[data-cells] td[data-s4-in]:not([data-s4-in~="b"][data-s4-in~="e"]) { border-end-end-radius: 0; }
+  .s4-table[data-cells] tbody [data-picked] > td:is(:focus, [data-s4-in]) { --_n: color-mix(in srgb, var(--md-sys-color-on-surface) 18%, var(--_row-bg)); }
+  .s4-table[data-cells][data-s4-copied] tbody td[data-s4-in] { background-color: color-mix(in srgb, var(--md-sys-color-on-surface) 12%, var(--_n)); }   /* copied: a step stronger, as the copy pack's (0099) */
+  .s4-table[data-cells] tbody td:focus-visible::after { content: ""; position: absolute; inset: 0; outline: var(--s4-focus-ring-width) solid var(--s4-focus-ring-color); outline-offset: calc(var(--s4-focus-ring-width) * -1); border-radius: var(--md-sys-shape-corner-small); pointer-events: none; animation: s4-focus-in var(--_fi); }   /* rounded wherever in the block it is */
+
+  /* typed in: the field covers its cell, its words where the cell's were */
+  .s4-cell-input {
+    position: absolute; inset: 0; z-index: 1; inline-size: 100%; margin: 0; padding: 0 var(--s4-space-4); border: 0;
+    border-radius: var(--md-sys-shape-corner-small); background: var(--md-sys-color-surface-container-highest); color: var(--md-sys-color-on-surface);
+    font: inherit; letter-spacing: inherit; text-align: inherit; user-select: text;
+    outline: var(--s4-focus-ring-width) solid var(--s4-focus-ring-color); outline-offset: calc(var(--s4-focus-ring-width) * -1);
+  }
+  /* refused: what was typed stays, and so do the words that say why (s4-cell-note, the tooltip's glass) */
+  .s4-table[data-cells] tbody td:is([aria-invalid], [data-s4-refused]), .s4-cell-input[aria-invalid] { background: var(--md-sys-color-error-container); color: var(--md-sys-color-on-error-container); --s4-focus-ring-color: currentColor; }
+  .s4-cell-note { inset: auto; margin: 0; border: 0; overflow: visible; }
+  .s4-cell-note .s4-icon { color: var(--md-sys-color-error); }
+  .s4-cell-paste dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s4-space-1) var(--s4-space-4); margin: 0; }
+  .s4-cell-paste dt { color: var(--md-sys-color-on-surface); font-weight: var(--md-sys-typescale-title-small-weight); }
+  .s4-cell-paste dd { margin: 0; overflow-wrap: anywhere; }
+
+  /* the fill handle: a dot in the block's last corner, its target the corner of the cell */
+  .s4-cell-handle { position: absolute; inset-block-end: 0; inset-inline-end: 0; z-index: 1; inline-size: var(--s4-space-6); block-size: var(--s4-space-6); cursor: crosshair; touch-action: none; }
+  .s4-cell-handle::after { content: ""; position: absolute; inset-block-end: var(--s4-space-1); inset-inline-end: var(--s4-space-1); inline-size: var(--s4-space-2); block-size: var(--s4-space-2); border-radius: var(--md-sys-shape-corner-full); background: var(--md-sys-color-on-surface); }
+
+  .s4-table[data-cells]:not([data-fixed]) td[tabindex]:not([aria-readonly]) { min-block-size: var(--s4-size-touch-target); align-items: center; }
+  .s4-table[data-cells]:not([data-fixed]) .s4-cell-input { inset-inline-start: auto; inline-size: 60%; }   /* stacked on a phone: beside its label */
+
+  .s4-table-more { margin-block-start: var(--s4-space-1); align-self: start; }
+
+  /* columns that fit (data-fit-columns): words on two or three lines keep clear of the rows above and below */
+  .s4-table[data-fit-columns] tbody td { padding-block: var(--s4-space-1); }
+
+  /* ---------- dense rows for a mouse (data-dense-rows): 28 high, 8 to each side. A finger keeps the tall ones ---------- */
+  @media (pointer: fine) {
+    .s4-table[data-dense-rows] { --s4-size-table-row: calc(var(--s4-space-6) + var(--s4-space-1)); --s4-size-table-header: var(--s4-space-8); --s4-size-icon-button: var(--s4-space-6); --s4-size-touch-target: var(--s4-space-6); --s4-size-button-small: var(--s4-space-6); }
+    .s4-table:where([data-dense-rows]) :is(th, td) { padding-inline: var(--s4-space-2); }
+    .s4-table[data-dense-rows] .s4-table-input { min-block-size: var(--s4-space-6); border-radius: var(--md-sys-shape-corner-small); }
+    .s4-table[data-dense-rows] .s4-cell-input { padding-inline: var(--s4-space-2); }
+    .s4-table[data-dense-rows] .s4-table-grip { inline-size: var(--s4-space-2); }
+    .s4-table[data-dense-rows] .s4-table-grip::before { inset-block: var(--s4-space-2); }
+  }
+
+  @media (forced-colors: active) {
+    .s4-table[data-cells] tbody td:is(:focus, [data-s4-in]) { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+    .s4-table[data-cells] tbody td[aria-invalid] { outline: var(--s4-focus-ring-width) dashed CanvasText; outline-offset: calc(var(--s4-focus-ring-width) * -1); }
+  }
+  @media print { .s4-cell-handle, .s4-cell-note { display: none; } }
+}

@@ -136,3 +136,8 @@ ceiling that only goes down. `--only=<component>` and `SPEED_ROOT` as above. CI 
 It also goes to a view and opens a page in the showcase: one layout each, for the scroll position.
 
 When a component gains a new kind of interaction, teach `use()` in `suite.mjs` to exercise it.
+
+**`npm run test:table`** (`tests/working-table.mjs`, decision 0146): the working table in fourteen parts: moving, editing, refusals, undo, a block copied, pasted and
+filled, a block's contrast in every scheme and where its question stands, everything the plain table does with every opt-in on, 5,000 rows held by a count of nodes and
+layouts, a table that does not ask, the shared undo, the palette's sources, the view that fills the window, dense and fitting columns, and the table's one list of methods
+against the code. The parts that need neither the DevTools protocol nor touch run in Firefox and WebKit too (`--browser=`). `--only=5,12` runs parts, `--shots=dir` keeps pictures.

@@ -17,9 +17,9 @@ import { dirname, join } from 'node:path';
 import vm from 'node:vm';
 
 export const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-export const KINDS = ['classes', 'tokens', 'attrs', 'values', 'api', 'events', 'icons', 'files', 'packs', 'skill'];
+export const KINDS = ['classes', 'tokens', 'attrs', 'values', 'api', 'events', 'icons', 'files', 'packs', 'skill', 'table'];
 /* the migration entry kind that covers each snapshot list */
-export const KIND_OF = { classes: 'class', tokens: 'token', attrs: 'attr', values: 'value', api: 'api', events: 'event', icons: 'icon', files: 'file', packs: 'pack', skill: 'skill' };
+export const KIND_OF = { classes: 'class', tokens: 'token', attrs: 'attr', values: 'value', api: 'api', events: 'event', icons: 'icon', files: 'file', packs: 'pack', skill: 'skill', table: 'api' };
 
 export const treeReader = (dir = root) => ({
   read: (p) => (existsSync(join(dir, p)) ? readFileSync(join(dir, p), 'utf8') : null),
@@ -119,8 +119,48 @@ export function snapshot(reader) {
   try { const I = JSON.parse(s.icons); icons = Object.keys(I.sets[I.set].names).sort(); } catch (e) { /* none */ }
   let packs = [];
   try { packs = ['core', ...Object.keys(JSON.parse(s.packs).packs)].sort(); } catch (e) { /* before decision 0069 */ }
+  const table = tableDocs(reader.read('components/table/README.md')).map((n) => 'table.' + n);
   const version = ((s.js.match(/^\/\* (?:S4 )?Orion (\d+\.\d+\.\d+) runtime/) || [])[1]) || null;
-  return { version, skill: s.skill ? [s.skill] : [], classes, tokens, attrs, values, api, events, icons, files: uniq(s.assets), packs };
+  return { version, skill: s.skill ? [s.skill] : [], classes, tokens, attrs, values, api, events, icons, files: uniq(s.assets), packs, table };
+}
+
+/* A table's methods, options, events and columns: the one list in components/table/README.md, and what the code has (round 157).
+   A method is named name(), an option name:, an event s4-change:type or s4-select, a property .name, a column's method columns.name().
+   INTERNAL is every other member of the controller: a new one is documented or put here, never forgotten */
+const INTERNAL = `spacer id input fields size ask compute draw curKey keyOf find estimate announce skeletons schedule offsets at paint look heightsNow learn put
+  spacers renumber make missed name detailId cell hasTotals totals roving row go targets activate multi selectModel pageSize paintPick pick hiddenPicks syncAll
+  selectionChanged focusSpot focusBack focusedRow keepPlace read commit wire hear keys scrollCell headTargets under hint headRove headTo headKeys columnMenus fillColMenu say
+  cellAttrs columns.visible columns.fold columns.folded columns.pinSort columns.headerOrder columns.save columns.slim columns.min columns.layout columns.look columns.lay columns.pins columns.edges
+  columns.style columns.grips columns.say columns.syncGrips columns.col columns.changed`.split(/\s+/).map((n) => n + '()');
+export function tableDocs(readme) {
+  const sec = ((readme || '').split('### Every method, option and event')[1] || '').split('\n### ')[0], out = [];
+  for (const block of sec.split('\n\n')) {
+    const col = /^\| Column/.test(block);
+    for (const line of block.split('\n').slice(2)) {
+      const cell = (line.split('|')[1] || ''), ev = cell.match(/`(s4-[a-z-]+)`(?: `([a-z]+)`)?/);
+      if (ev) out.push(ev[2] ? ev[1] + ':' + ev[2] : ev[1]);
+      else for (const [, dot, name, end] of cell.matchAll(/`(\.?)([a-zA-Z]+)([(:]?)[^`]*`/g)) if (dot || end) out.push(dot ? dot + name : end === '(' ? (col ? 'columns.' : '') + name + '()' : name + ':');
+    }
+  }
+  return uniq(out);
+}
+export function tableCode({ read }) {
+  const strip = (t) => (t || '').replace(/\/\*[\s\S]*?\*\//g, ''), t = strip(read('components/table/table.js')), c = strip(read('components/cells/cells.js')), out = [];
+  const part = (name) => { const a = t.indexOf(`  ${name}.prototype = {`); return a < 0 ? '' : t.slice(a, t.indexOf('\n  };', a)); };
+  for (const [, n] of part('Data').matchAll(/^ {4}([a-zA-Z]+): function/gm)) out.push(n + '()');
+  for (const [, n] of part('Columns').matchAll(/^ {4}([a-zA-Z]+): function/gm)) out.push('columns.' + n + '()');
+  for (const [, n] of c.matchAll(/^ {4}d\.([a-zA-Z]+) = function/gm)) out.push(n + '()');
+  for (const [, n] of c.matchAll(/defineProperty\(d, '([a-z]+)'/g)) out.push('.' + n);
+  for (const n of ['rows', 'view', 'selected', 'current']) if (t.includes(`this.${n}`)) out.push('.' + n);
+  for (const [, n] of (t + c).matchAll(/\b(?:this|self|d)\.opts\.([a-zA-Z]+)/g)) out.push(n + ':');
+  for (const m of (t + c).matchAll(/emit\([^,]+, '(s4-(?:change|select|toggle|row-action))'(?:, (?:Object\.assign\()?\{ type: (?:'([a-z]+)')?)?/g)) if (m[1] !== 's4-change') out.push(m[1]); else if (m[2]) out.push(m[1] + ':' + m[2]);
+  for (const [, n] of part('Columns').matchAll(/this\.changed\('([a-z]+)'\)/g)) out.push('s4-change:' + n);
+  return uniq(out);
+}
+export function tableProblems(reader) {
+  const docs = tableDocs(reader.read('components/table/README.md')), code = tableCode(reader), internal = new Set(INTERNAL);
+  return docs.filter((n) => !code.includes(n)).map((n) => `components/table/README.md lists ${n}, which the table does not have`)
+    .concat(code.filter((n) => !docs.includes(n) && !internal.has(n)).map((n) => `the table has ${n}, which the list "Every method, option and event" in components/table/README.md does not (write it there, or name it in INTERNAL in scripts/api.mjs)`));
 }
 
 /* what the code still answers to: every name above without the "documented" filter, aliases and old values included */
@@ -133,6 +173,7 @@ export function present(reader) {
   out.attrs = uniq(words(s.css + s.js, /\b(data-[a-z0-9-]+)/g).concat(words(s.js, /\bdataset\.([a-zA-Z]+)/g).map((x) => 'data-' + kebab(x))));
   out.values = uniq(cssValues(s.css).concat(Object.entries(D).flatMap(([a, vs]) => vs.map((v) => `${a}=${v}`)), words(s.readmes, /\b(data-[a-z0-9-]+="[^"]*")/g).map((p) => p.replace('="', '=').slice(0, -1))));
   out.api = uniq(docNames(s.js + '\n' + s.readmes + '\n' + s.framework, s.js).filter((n) => defines(s.js, n)));
+  out.table = tableCode(reader).map((n) => 'table.' + n);
   out.events = uniq(words(s.js, /['"](s4-[a-z-]+)['"]/g));
   return out;
 }

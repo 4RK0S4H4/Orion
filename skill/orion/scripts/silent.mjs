@@ -21,6 +21,7 @@
                       data-selectable) that Orion's selection model does not drive (no data-s4-multiselect, which only the
                       model writes): Shift+click, Shift with the arrows, Ctrl+A and Escape do nothing there (decision 0078).
                       A combobox's popup listbox is not one: focus stays in its field, typing and Enter pick
+       unreached      a view that fills the window with more in it than fits, and no part that scrolls (decision 0146)
      edgeAudit()      glass whose edge is not one even line (decision 0088): floating glass with a rim, a glow, a shade or a
                       line on only some sides; a docked bar with more than its one line on the content-facing edge
        icons          an icon at 24px or under that draws a piece of its one shape in the half tone (decision 0128), and a badge whose
@@ -43,7 +44,12 @@ export async function knownClasses() {
 }
 
 export function silentAudit() {
-  const out = { unknown: [], broken: [], clipped: [], container: [], loud: [], nav: [], overfull: [], reach: [], select: [], copy: [], sharp: [], shape: [], chip: [], rows: [], icons: [] };
+  const out = { unknown: [], broken: [], clipped: [], container: [], loud: [], nav: [], overfull: [], reach: [], select: [], copy: [], sharp: [], shape: [], chip: [], rows: [], icons: [], unreached: [] };
+  /* a view that fills the window (data-fill-view, decision 0146) does not scroll as a page: what is taller than it cannot be reached */
+  document.querySelectorAll('.s4-content > [data-fill-view]').forEach((v) => {
+    const body = v.closest('.s4-app-body'); if (!body || !v.getClientRects().length || getComputedStyle(body).overflowY !== 'hidden') return;
+    const past = v.scrollHeight - v.clientHeight; if (past > 1) out.unreached.push(`${past}px of ${v.getAttribute('aria-label') ? `"${v.getAttribute('aria-label')}"` : 'the view'} are below the window and nothing scrolls to them`);
+  });
   const TRUNCATES = '.s4-timeline-label, .s4-app-bar-title, .s4-app-bar-collapsed-title, .s4-titlebar-title, .s4-date-picker-value';   /* the five places of decision 0058 (a doc tab's label, the sixth, 0062, ends in an ellipsis on one line and is never split) */
   const known = new Set(window.__s4known || []);
   const skip = (e) => !!e.closest('[data-s4-skip], iframe, template, pre, code, .s4-code, svg, [hidden], [inert], [aria-hidden="true"], .s4-visually-hidden');
@@ -490,7 +496,8 @@ export function silentAudit() {
      mark of its own (the open item under 840, decision 0085) and is left alone. */
   const ROWS = ['.s4-list-item:is([aria-selected="true"], [aria-current]:not([aria-current="false"]))', '.s4-list > li:is([aria-selected="true"], [aria-current]:not([aria-current="false"])) > .s4-list-item',
     '[data-selectable] > [data-picked] > .s4-list-item', ':root:not([data-window-blurred]) .s4-tree-item[aria-selected="true"] > .s4-tree-row', '.s4-menu-item[aria-checked="true"]:not([data-check])',
-    '.s4-combobox-option[aria-selected="true"]', 'tbody tr:has(> [data-check] input:checked)', 'tr[data-picked]'].join(', ');
+    '.s4-combobox-option[aria-selected="true"]', 'tbody tr:has(> [data-check] input:checked)', 'tr[data-picked]',
+    '.s4-table[data-cells] td[data-s4-in]'].join(', ');   /* a block of picked cells (decision 0146): from the row it is in */
   const seenRow = new Set();
   for (const row of document.querySelectorAll(ROWS)) {
     if (skip(row) || !shown(row) || row.matches('.s4-nav-item')) continue;
@@ -503,7 +510,7 @@ export function silentAudit() {
       if (gl && q < 1.5) out.rows.push(`the disabled, selected ${row.matches('.s4-menu-item') ? 'menu item' : 'row'} "${(wd.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 30)}" has its words only ${q.toFixed(2)}:1 on its solid pick on glass, dark on dark: a disabled pick keeps the pick's own word color, dimmed (inverse-on-surface at the disabled opacity, at least 1.5:1; decision 0127) in ${path(row)}`);
       continue;
     }
-    const under = ground(row.parentElement), seen = over(fill, under), kind = row.matches('tr') ? 'table row' : row.matches('.s4-menu-item') ? 'menu item' : row.matches('.s4-tree-row') ? 'tree row' : 'list row';
+    const under = ground(row.parentElement), seen = over(fill, under), kind = row.matches('tr') ? 'table row' : row.matches('td') ? 'cell of a block' : row.matches('.s4-menu-item') ? 'menu item' : row.matches('.s4-tree-row') ? 'tree row' : 'list row';
     const words = row.querySelector('.s4-list-headline, .s4-tree-label, .s4-menu-item-text') || row, fg = rgba(getComputedStyle(words).color);
     const name = (words.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 30), key = kind + name; if (seenRow.has(key)) continue; seenRow.add(key);
     /* on glass a row you pick is solid, the inverted neutral (decision 0125, amending 0124's tint): judged against the glass
@@ -535,7 +542,7 @@ export function silentAudit() {
     }
     const text = rgba(getComputedStyle(row.parentElement).color);   /* the text color around the row (on a tinted surface or a warm or cool gray, on-surface carries a little hue) */
     const hued = okChroma(under) > 0.003 || (text && okChroma(text) > 0.003);
-    const b = glassy ? 21 : ratio(seen, under), w = !fg || glassy ? 21 : ratio(over(fg, seen), seen), wf = hued || row.closest('.s4-card, .s4-dialog, .s4-sheet, .s4-bottom-sheet, .s4-side-sheet, .s4-nav-rail') ? 4.5 : 7;
+    const b = glassy ? 21 : ratio(seen, under), w = !fg || glassy ? 21 : ratio(over(fg, seen), seen), wf = hued || row.closest('td, .s4-card, .s4-dialog, .s4-sheet, .s4-bottom-sheet, .s4-side-sheet, .s4-nav-rail') ? 4.5 : 7;
     if (okChroma(seen) > Math.max(okChroma(under), text ? okChroma(text) : 0) + 0.012) out.rows.push(`the selected ${kind} "${name}" is tinted with the accent (${getComputedStyle(row).backgroundColor}): a row you pick wears the strong neutral of a selected tab (on-surface at 34% light, 25% dark), the navigation keeps the one accent selection in ${path(row)}`);
     else if (b < 1.8) out.rows.push(`the selected ${kind} "${name}" is only ${b.toFixed(2)}:1 from what it sits on (at least 1.8:1; the strong neutral is 2:1) in ${path(row)}`);
     if (w < wf) out.rows.push(`the selected ${kind} "${name}" has its words only ${w.toFixed(2)}:1 on its fill (at least ${wf}:1) in ${path(row)}`);

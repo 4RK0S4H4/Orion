@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-density="auto" data-corners="firm" data-type-display="system" data-type-text="system" data-energy="calm" data-buttons="tonal">
+<html lang="en" data-undo data-density="auto" data-corners="firm" data-type-display="system" data-type-text="system" data-energy="calm" data-buttons="tonal">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -587,7 +587,8 @@ S4.commands.add([
   { id: 'file.export', label: 'Export XLIFF…', group: 'File', icon: 'export', run: function () { S4.snackbar({ text: 'Exported saltreach-' + langOf(lang).tag + '.xliff' }); } },
   { id: 'file.close', label: 'Close File', group: 'File', icon: 'close', shortcut: 'mod+w', enabled: function () { return S4.docTabs.tabs(tabs).length > 1; }, run: function () { var t = S4.docTabs.current(tabs); if (t) S4.docTabs.close(t); } },
   { id: 'app.settings', label: 'Settings', group: 'Parley', icon: 'settings', shortcut: 'mod+comma', run: function () { S4.app.go(app, 'settings'); } },
-  { id: 'edit.undo', label: 'Undo', group: 'Edit', icon: 'undo', shortcut: 'mod+z', palette: false, run: function () { document.execCommand && document.execCommand('undo'); } },
+  { id: 'edit.undo', label: 'Undo', group: 'Edit', icon: 'undo', shortcut: 'mod+z', palette: false, enabled: function () { return !!S4.undo.can; }, run: function () { S4.undo(); } },
+  { id: 'edit.redo', label: 'Redo', group: 'Edit', icon: 'redo', shortcut: 'mod+shift+z', palette: false, enabled: function () { return !!S4.undo.canRedo; }, run: function () { S4.undo.redo(); } },
   { id: 'edit.find', label: 'Find in File', group: 'Edit', icon: 'search', shortcut: 'mod+f', run: function () { S4.app.go(app, 'strings'); var i = document.querySelector('.pl-filters .s4-search-input'); i.scrollIntoView({ block: 'nearest' }); i.focus(); } },
   { id: 'view.sidebar', label: 'Show Sidebar', group: 'View', type: 'check', shortcut: 'mod+b', checked: sidebar.on, run: function () { lent = false; sidebar.flip(); } },
   { id: 'view.inspector', label: 'Show Inspector', group: 'View', type: 'check', shortcut: 'mod+alt+i', checked: function () { return inspectorOn; }, enabled: function () { return window.innerWidth >= 960; }, run: function () { showInspector(!inspectorOn); } },
@@ -619,7 +620,7 @@ function setZoom(z) { zoom = z; $('detail').style.fontSize = z + '%'; }
 /* the menu bar (Windows, Linux, the web); a Mac shell builds its native menu from the same structure */
 S4.commands.menu('parley', [
   { label: 'File', items: ['file.open', { label: 'Open Recent', icon: 'history', items: ['recent.journal', 'recent.menus'] }, '-', 'file.save', 'file.export', '-', 'file.close', '-', 'app.settings'] },
-  { label: 'Edit', items: ['edit.undo', '-', 'edit.find', '-', { label: 'Insert Placeholder', items: ['ph.player', 'ph.count', 'ph.place'] }] },
+  { label: 'Edit', items: ['edit.undo', 'edit.redo', '-', 'edit.find', '-', { label: 'Insert Placeholder', items: ['ph.player', 'ph.count', 'ph.place'] }] },
   { label: 'View', items: ['view.sidebar', 'view.inspector', 'view.status', '-', { heading: 'Zoom' }, 'zoom.90', 'zoom.100', 'zoom.115', '-', 'view.dark'] },
   { label: 'Line', items: ['string.approve', 'string.review', '-', 'string.copySource', 'string.copyKey', '-', 'string.next', 'string.prev'] },
   { label: 'Language', items: LANGS.map(function (L) { return 'lang.' + L.code; }) },
