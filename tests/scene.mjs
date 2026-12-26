@@ -1,0 +1,147 @@
+#!/usr/bin/env node
+/* Sites with a scene (decision 0148), in a real browser: npm run test:scene [-- --browser=webkit|firefox]
+     characters   a set that does not read is refused, with the reason; every proven set gives room for its face's tails
+     cover        words and icons on the picture read at every width, at rest and while the header turns to glass over it, light and dark
+     header       the cover's own button is the action while it can be seen; the bar's copy comes after it, and can always be reached by key
+     story        the picture holds while the steps pass, the wheel moves the page as far as anywhere else, nothing is left half there
+     still        with less motion, and in a browser without scroll timelines, every word shows and the picture fills the story
+     pages        from page to page the header stays still and the page changes softly; plain when asked, and with less motion
+     before       a site without the pack is byte for byte as it was (the bundles it links name nothing of the scene)
+   What an engine lacks is said, not failed. */
+import { createServer } from 'node:http';
+import { readFileSync, existsSync, statSync, readdirSync } from 'node:fs';
+import { join, extname, resolve, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { createRequire } from 'node:module';
+import { pictureAudit } from '../skill/orion/scripts/sight.mjs';
+import { sceneAudit } from '../skill/orion/scripts/scene.mjs';
+import { prove, characterCss } from '../scripts/characters.mjs';
+
+const name = (process.argv.find((a) => a.startsWith('--browser=')) || '--browser=chromium').split('=')[1];
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..'), at = (p) => readFileSync(join(root, p), 'utf8');
+let pw; try { pw = await import('playwright'); } catch { try { pw = createRequire(resolve('x.js'))('playwright'); } catch { pw = createRequire(import.meta.url)('playwright'); } }
+let bad = 0; const ok = (c, m) => { if (!c) { bad++; console.log('  x ' + m); } }, said = [];
+
+/* ---------- characters ---------- */
+const faint = JSON.parse(at('tests/fixtures/bad-character.json')), why = prove(faint).bad.join('\n');
+for (const [re, what] of [[/words on surface-container-highest is [\d.]+:1/, 'pale words'], [/corners: round, soft or firm, not sharp/, 'sharp corners']]) ok(re.test(why), `the known-bad character is not refused for ${what}`);
+ok(/dark has no color of its own/.test(prove({ name: 'x', light: { seed: '#224488' }, dark: {} }).bad.join()), 'a dark scheme with no color of its own is not refused');
+let written = true; try { characterCss(faint); } catch { written = false; } ok(!written, 'the known-bad character was written');
+/* the site bundle is what it was: nothing of the scene in it, or in the full one */
+for (const f of ['components/orion.site.min.css', 'components/orion.min.css', 'components/index.css']) ok(!/s4-cover-|s4-story|s4-bleed|data-character|scene/.test(at(f)), `${f} carries the scene`);
+
+const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.woff2': 'font/woff2', '.webp': 'image/webp', '.svg': 'image/svg+xml' };
+const server = createServer((req, res) => { const f = join(root, decodeURIComponent(new URL(req.url, 'http://x').pathname)); if (!f.startsWith(root) || !existsSync(f) || statSync(f).isDirectory()) { res.writeHead(404); return res.end(); } res.writeHead(200, { 'content-type': MIME[extname(f)] || 'application/octet-stream' }); res.end(readFileSync(f)); });
+await new Promise((r) => server.listen(0, '127.0.0.1', r));
+const BASE = `http://127.0.0.1:${server.address().port}/`, browser = await pw[name].launch();
+const PAGES = ['templates/restaurant.html', 'templates/product.html', 'components/scene/scene.html', 'components/characters/poster.html'];
+async function open(path, o = {}) {
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, colorScheme: 'light', ...o }), p = await ctx.newPage();
+  p.on('pageerror', (e) => ok(false, `${path}: ${e.message}`)); await p.goto(BASE + path); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(250); return p;
+}
+const to = (p, y) => p.evaluate((y) => new Promise((r) => { scrollTo({ top: y, behavior: 'instant' }); requestAnimationFrame(() => requestAnimationFrame(r)); }), y);
+const tl = await open('components/scene/scene.html'), T = await tl.evaluate(() => ({ view: CSS.supports('animation-timeline: view()'), change: 'onpagereveal' in window })); await tl.context().close();
+if (!T.view) said.push('no scroll timelines here: the still page is what was looked at'); if (!T.change) said.push('no page to page transitions here');
+
+/* tails: how far g, p and y stand below the line box of a title, in each character's own face */
+{ const p = await (await browser.newContext()).newPage(); await p.goto(BASE + 'components/scene/README.md').catch(() => null);
+  for (const f of readdirSync(join(root, 'components/characters')).filter((x) => x.endsWith('.json'))) {
+    const c = JSON.parse(at('components/characters/' + f)), url = BASE + (c.typeface ? 'components/characters/' + c.typeface.file : 'components/assets/inter-site.woff2');
+    const need = await p.evaluate(async ({ url, t, stretch }) => {
+      const face = new FontFace('T', `url(${url})`, { weight: '100 900', stretch: stretch || 'normal' }); await face.load(); document.fonts.add(face);
+      const x = document.createElement('canvas').getContext('2d'); x.font = `${t.weight} 1000px T`; const e = document.createElement('div'); e.style.cssText = `font:${t.weight} 1000px/${t.line} T;position:absolute`; e.innerHTML = 'p<span style="display:inline-block"></span>'; document.body.append(e);
+      const under = e.getBoundingClientRect().bottom - e.lastChild.getBoundingClientRect().bottom, d = x.measureText('gjpqy').actualBoundingBoxDescent; e.remove(); return (d - under) / 1000;
+    }, { url, t: c.titles, stretch: c.typeface && c.typeface.stretch });
+    ok(c.titles.tail >= need, `${c.name}: the tails of g, p and y stand ${need.toFixed(3)}em below a title, titles.tail gives ${c.titles.tail}`);
+  }
+  await p.context().close(); }
+
+/* the cover, at every width the checker looks at, light and dark; and the bar while the page moves under it */
+if (name === 'chromium') for (const path of PAGES) for (const colorScheme of ['light', 'dark']) {
+  const p = await open(path, { colorScheme });
+  for (const [width, height] of [[320, 568], [390, 844], [600, 900], [768, 1024], [839, 900], [840, 900], [1024, 768], [1280, 720], [1440, 900], [1920, 1080], [2560, 1300]]) {
+    await p.setViewportSize({ width, height }); await to(p, 0); await p.waitForTimeout(120);
+    const tag = `${path} ${colorScheme} ${width}x${height}`;
+    ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${tag}: the page scrolls sideways`);
+    for (const x of await pictureAudit(p, 3)) ok(false, `${tag}: ${x}`);
+    for (const x of (await sceneAudit(p)).filter((x) => x.kind === 'error' || /title/.test(x.text))) ok(false, `${tag}: ${x.text}`);
+  }
+  /* the picture going by under the bar: from its first pixels to the end of the cover */
+  for (const [width, height] of [[390, 844], [1280, 900]]) {
+    await p.setViewportSize({ width, height });
+    for (const y of [1, 40, 120, 240, 400, 600, 800]) {
+      await to(p, y); await p.waitForTimeout(y === 1 ? 450 : 60);
+      const r = await p.evaluate(() => { const h = document.querySelector('.s4-site-header'), s = getComputedStyle(h); return { glass: (s.backdropFilter || s.webkitBackdropFilter || 'none') !== 'none', over: h.hasAttribute('data-scrolled'), words: [...h.querySelectorAll('a, button')].filter((e) => e.getClientRects().length && +getComputedStyle(e).opacity > 0.9 && getComputedStyle(e).visibility === 'visible').map((e) => { const b = e.getBoundingClientRect(); return { n: (e.innerText || e.getAttribute('aria-label')).trim(), x: b.x, y: b.y, w: b.width, h: b.height, own: getComputedStyle(e).backgroundColor }; }) }; });
+      ok(r.over && r.glass, `${path} ${colorScheme} ${width} at ${y}: the bar over the moving picture is not glass`);
+      /* the pixels round each word: its lightest and darkest, the word itself among them */
+      for (const w of r.words) { const low = await contrast(p, w); ok(low >= 4.5 || (low >= 3 && w.n === 'Menu'), `${path} ${colorScheme} ${width} at ${y}: "${w.n}" in the bar is ${low.toFixed(2)}:1 on what passes under it`); }
+    }
+  }
+  await p.context().close();
+}
+/* the word's own color against the pixels under it, the word taken away for the picture */
+async function contrast(p, w) {
+  const { png } = await import('../skill/orion/scripts/midmotion.mjs');
+  const fg = await p.evaluate((w) => { const e = [...document.querySelectorAll('.s4-site-header a, .s4-site-header button')].find((x) => (x.innerText || x.getAttribute('aria-label')).trim() === w.n && x.getClientRects().length); const s = getComputedStyle(e.querySelector('.s4-icon') || e).color; e.setAttribute('data-t', ''); const c = document.createElement('canvas').getContext('2d'); c.fillStyle = s; c.fillRect(0, 0, 1, 1); return [...c.getImageData(0, 0, 1, 1).data].slice(0, 3); }, w);
+  const hide = await p.addStyleTag({ content: '[data-t], [data-t] * { color: transparent !important; transition: none !important; }' });
+  const P = png(await p.screenshot({ scale: 'css', clip: { x: Math.max(0, w.x), y: Math.max(0, w.y), width: w.w, height: w.h } })); await hide.evaluate((n) => { n.remove(); document.querySelectorAll('[data-t]').forEach((e) => e.removeAttribute('data-t')); });
+  const lin = (v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }, L = (r, g, b) => 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b), t = L(...fg), all = [];
+  for (let y = Math.floor(P.h * 0.25); y < P.h * 0.75; y += 2) for (let x = Math.floor(P.w * 0.2); x < P.w * 0.8; x += 2) { const o = (y * P.w + x) * P.bpp, b = L(P.px[o], P.px[o + 1], P.px[o + 2]); all.push((Math.max(b, t) + 0.05) / (Math.min(b, t) + 0.05)); }
+  return all.sort((a, b) => a - b)[Math.floor(all.length / 20)];
+}
+
+/* the bar's copy of the cover's button */
+{ const p = await open('templates/restaurant.html'), copy = () => p.evaluate(() => +getComputedStyle(document.querySelector('.s4-site-header [data-keep]')).opacity);
+  ok(await copy() === 0, 'the bar repeats the cover\'s button while it can be seen'); await to(p, 60); await p.waitForTimeout(400); ok(await copy() === 0, 'the bar repeats the cover\'s button after a small scroll');
+  await to(p, 900); await p.waitForTimeout(500); ok(await copy() === 1, `the bar's button does not come once the cover's has gone (opacity ${await copy()})`);
+  await to(p, 0); await p.waitForTimeout(500); await p.evaluate(() => document.querySelector('.s4-site-nav li:last-child a').focus()); if (name !== 'webkit') { await p.keyboard.press('Tab'); await p.waitForTimeout(300); ok(await copy() === 1 && await p.evaluate(() => document.activeElement.hasAttribute('data-keep')), 'the bar\'s button cannot be seen when a key lands on it'); }
+  await p.context().close(); }
+
+/* the story */
+{ const p = await open('components/scene/scene.html'), S = await p.evaluate(() => { const r = document.querySelector('.s4-story').getBoundingClientRect(); return { top: r.top + scrollY, h: r.height }; });
+  const pic = () => p.evaluate(() => { const b = document.querySelector('.s4-story-picture'), i = b.firstElementChild.getBoundingClientRect(); return { box: b.getBoundingClientRect().top, img: i.top, end: i.bottom, h: innerHeight }; });
+  if (T.view) {
+    await to(p, S.top + 300); const a = await pic(); await to(p, S.top + 900); const b = await pic();
+    ok(Math.abs(a.box) < 1 && Math.abs(b.box) < 1, `the picture does not hold (${a.box}, ${b.box})`); ok(b.img < a.img - 50, `the tall picture does not travel (${a.img} to ${b.img})`);
+    await to(p, S.top + S.h - 900); const z = await pic(); ok(Math.abs(z.end - z.h) < 3, `the tall picture's foot is ${Math.round(z.end - z.h)}px from the screen's at the last step`);
+    /* what arrives is whole as soon as all of it is on the screen */
+    await to(p, 1e6); ok(await p.evaluate(() => [...document.querySelectorAll('[data-arrive]')].every((e) => getComputedStyle(e).opacity > 0.98)), 'words are left half there at the foot of the page');
+  }
+  if (name !== 'webkit') { await to(p, S.top + 200); await p.mouse.move(600, 400); const y0 = await p.evaluate(() => scrollY); await p.mouse.wheel(0, 300); await p.waitForTimeout(900); const d = await p.evaluate(() => scrollY) - y0; ok(Math.abs(d - 300) < 4, `the wheel moved the page ${d}px of 300 inside the story`); }
+  await p.context().close(); }
+
+/* a phone, a step with its own picture: it stands under the bar while its words pass, and no word is seen in part at its edge */
+if (T.view) { const p = await open('templates/product.html', { viewport: { width: 390, height: 844 } });
+  const top = await p.evaluate(() => document.querySelector('.s4-story').getBoundingClientRect().top + scrollY); let held = 0, cut = [];
+  for (let y = top - 400; y < top + 2600; y += 23) { await to(p, y); const r = await p.evaluate(() => { const bar = document.querySelector('.s4-site-header').getBoundingClientRect().bottom, out = { held: 0, cut: [] }; for (const s of document.querySelectorAll('.s4-story-shot')) { const b = s.getBoundingClientRect(); if (Math.abs(b.top - bar) < 1.5) { out.held++; for (const e of s.nextElementSibling.children) { const t = e.getBoundingClientRect(); if (t.top < b.bottom - 1 && t.bottom > b.bottom && +getComputedStyle(e).opacity > 0.02) out.cut.push(`${e.textContent.slice(0, 20)} at ${getComputedStyle(e).opacity}`); } } } return out; }); held += r.held; cut.push(...r.cut); }
+  ok(held > 20, `the step's own picture does not hold under the bar (${held})`); ok(!cut.length, `words are cut by the picture's edge: ${cut.slice(0, 3).join('; ')}`); await p.context().close(); }
+
+/* still: less motion, and an engine without timelines (the @supports block taken out of the stylesheet) */
+for (const how of ['less motion', 'no scroll timelines']) {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: how === 'less motion' ? 'reduce' : 'no-preference' }), p = await ctx.newPage();
+  if (how !== 'less motion') await p.route('**/orion.scene.min.css*', async (r) => { const css = at('components/orion.scene.min.css'), without = css.replace(/@supports \(animation-timeline:\s*view\(\)\)/, '@supports (display: nothing)'); ok(without !== css, 'the timelines are not inside @supports'); await r.fulfill({ contentType: 'text/css', body: without }); });
+  for (const path of ['components/scene/scene.html', 'templates/restaurant.html']) {
+    await p.goto(BASE + path); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(200);
+    const r = await p.evaluate(() => { const s = document.querySelector('.s4-story'), b = s.querySelector('.s4-story-picture').getBoundingClientRect(), i = s.querySelector('.s4-story-picture > img').getBoundingClientRect(), t = s.getBoundingClientRect(); return { words: [...document.querySelectorAll('[data-arrive]')].every((e) => getComputedStyle(e).opacity === '1' && getComputedStyle(e).transform === 'none'), fills: Math.abs(b.height - t.height) < 1.5 && Math.abs(i.height - t.height) < 1.5, moving: document.getAnimations().length }; });
+    ok(r.words && r.fills && !r.moving, `${path}, ${how}: ${JSON.stringify(r)}`);
+  }
+  await ctx.close();
+}
+
+/* from page to page */
+if (T.change) for (const [how, want] of [['', true], ['plain', false], ['less', false]]) {
+  const p = await open('templates/product.html', { reducedMotion: how === 'less' ? 'reduce' : 'no-preference' });
+  await p.context().addInitScript((plain) => {
+    if (plain) new MutationObserver((l, o) => { if (document.documentElement) { document.documentElement.dataset.pageChange = 'plain'; o.disconnect(); } }).observe(document, { childList: true });
+    window.addEventListener('pagereveal', (e) => { window.__soft = !!e.viewTransition; if (e.viewTransition) e.viewTransition.ready.then(() => { window.__names = document.getAnimations().map((a) => a.effect && a.effect.pseudoElement).filter(Boolean); }, (x) => { window.__soft = 'skipped: ' + x; }); });
+  }, how === 'plain');
+  if (how === 'plain') await p.reload();
+  await to(p, 0); await p.locator('.s4-site-nav a[href="product-features.html"]').click(); await p.waitForURL('**/product-features.html'); await p.waitForTimeout(700);
+  const r = await p.evaluate(() => ({ soft: window.__soft, names: window.__names || [] }));
+  if (want) { ok(r.soft === true, `the page did not change softly (${r.soft})`); ok(r.names.some((n) => /new\(root\)/.test(n)) && !r.names.some((n) => /s4-site-header/.test(n)), `the header moves with the page, or the page does not (${r.names.join(', ')})`); }
+  else ok(r.soft !== true || !r.names.length, `${how}: the page still moves (${r.names.join(', ')})`);
+  await p.context().close();
+}
+await browser.close(); server.close();
+console.log(`scene (${name}): ${bad ? bad + ' failed' : 'characters, cover, header, story, still, pages: all pass'}${said.length ? ' (' + said.join('; ') + ')' : ''}`);
+process.exit(bad ? 1 : 0);

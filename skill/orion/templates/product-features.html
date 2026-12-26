@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="orion" content="2.3.0">
+<title>Features · Tally</title>
+<!-- Product template: features. Real screens edge to edge beside the words (s4-edge-pair), sides alternating. -->
+<meta name="description" content="Every part of Tally: cash, invoices, accounts and tax.">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e0e0e" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Tally">
+<meta property="og:title" content="Features · Tally">
+<meta property="og:description" content="Every part of Tally: cash, invoices, accounts and tax.">
+<link rel="preload" href="inter-site.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="orion.site.min.css">
+<link rel="stylesheet" href="orion.scene.min.css">
+<link rel="stylesheet" href="brand/product.css?v=b862add">   <!-- Tally's color, written by scripts/brand.mjs: { seed: '#1d6b52', variant: 'tonal' } -->
+<style>
+  .ty-steps { display: grid; gap: var(--s4-space-8) var(--s4-space-12); margin: 0; }
+  .ty-steps dt { font-size: var(--md-sys-typescale-title-large-size); line-height: var(--md-sys-typescale-title-large-line-height); font-weight: var(--md-ref-typeface-weight-medium); }
+  .ty-steps dd { margin: var(--s4-space-1) 0 0; color: var(--md-sys-color-on-surface-variant); }
+  .ty-stack { display: grid; align-content: center; gap: var(--s4-space-4); }
+  .ty-stack > * { margin: 0; }
+  /* a screen is read from its top start corner, so that is what stays when it is cropped */
+  .s4-bleed { --s4-bleed-at: 0 0; --s4-bleed-ratio: 1; }
+  @media (width >= 840px) { .ty-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+</style>
+</head>
+<body class="s4-site">
+<a class="s4-skip-link" href="#main">Skip to Content</a>
+
+<header class="s4-site-header">
+  <div class="s4-site-bar">
+    <a class="s4-site-logo" href="product.html">Tally</a>
+    <nav class="s4-site-nav" aria-label="Main"><ul><li><a class="s4-button" data-variant="text" href="product-features.html" aria-current="page">Features</a></li><li><a class="s4-button" data-variant="text" href="product-pricing.html">Pricing</a></li></ul></nav>
+    <div class="s4-site-actions">
+      <a class="s4-button" data-variant="text" href="product-sign-in.html">Sign In</a>
+      <a class="s4-button" data-variant="tonal" href="product-pricing.html" data-keep>Start Free</a>
+      <button class="s4-icon-button s4-site-menu-button" type="button" aria-label="Menu"><span class="s4-icon" data-icon="menu"></span></button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <section class="s4-site-section" id="top" aria-labelledby="name">
+    <h1 class="s4-hero-title" id="name">Three Screens, and Nothing Else to Learn</h1>
+  </section>
+  <div class="s4-edge-pair">
+    <section class="s4-site-section" data-tone="low" data-edge="full" aria-labelledby="f1"><div class="ty-stack"><h2 class="s4-site-title" id="f1">Overview</h2><p class="s4-site-lead">What you have, how long it lasts and what is owed. It is the first thing you see, and most days the only one.</p></div></section>
+    <figure class="s4-bleed"><picture><source media="(prefers-color-scheme: dark)" srcset="pictures/screen-overview-dark.webp"><img src="pictures/screen-overview.webp" width="1120" height="1120" alt="The overview: cash on hand and the four numbers of the month" loading="lazy"></picture></figure>
+  </div>
+  <div class="s4-edge-pair">
+    <figure class="s4-bleed"><picture><source media="(prefers-color-scheme: dark)" srcset="pictures/screen-invoices-dark.webp"><img src="pictures/screen-invoices.webp" width="1120" height="1120" alt="Six invoices with their status, from 34 days late to paid" loading="lazy"></picture></figure>
+    <section class="s4-site-section" data-tone="low" data-edge="full" aria-labelledby="f2"><div class="ty-stack"><h2 class="s4-site-title" id="f2">Invoices</h2><p class="s4-site-lead">Every invoice with one word for where it stands. Late ones come first and say by how many days.</p></div></section>
+  </div>
+  <div class="s4-edge-pair">
+    <section class="s4-site-section" data-tone="low" data-edge="full" aria-labelledby="f3"><div class="ty-stack"><h2 class="s4-site-title" id="f3">Accounts</h2><p class="s4-site-lead">Your bank, your savings and the tax you have set aside, each with its last movements. Tally reads them and never moves money.</p></div></section>
+    <figure class="s4-bleed"><picture><source media="(prefers-color-scheme: dark)" srcset="pictures/screen-accounts-dark.webp"><img src="pictures/screen-accounts.webp" width="1120" height="1120" alt="The accounts: balances and the last movements" loading="lazy"></picture></figure>
+  </div>
+  <section class="s4-site-section" aria-labelledby="also">
+    <div class="s4-site-section-head"><h2 class="s4-site-title" id="also" data-arrive>And Under the Floor</h2></div>
+    <dl class="ty-steps">
+      <div><dt>Works Without a Line</dt><dd>On a train, the last numbers stay and say how old they are.</dd></div>
+      <div><dt>Yours to Take</dt><dd>One button gives you everything as spreadsheets, any day.</dd></div>
+      <div><dt>For Your Accountant</dt><dd>A seat that can read and not change, free on every plan.</dd></div>
+    </dl>
+  </section>
+</main>
+
+<footer class="s4-site-footer">
+  <div class="s4-site-footer-top">
+    <div class="s4-site-footer-brand"><a class="s4-site-logo" href="product.html">Tally</a><p>Cash and invoices for studios of one to twenty.</p></div>
+    <nav class="s4-site-footer-links" aria-label="Footer">
+      <div><h2>Product</h2><ul><li><a href="product-features.html">Features</a></li><li><a href="product-pricing.html">Pricing</a></li></ul></div>
+      <div><h2>Account</h2><ul><li><a href="product-sign-in.html">Sign In</a></li><li><a href="product-pricing.html#questions">Questions</a></li></ul></div>
+    </nav>
+  </div>
+  <div class="s4-site-footer-base"><p>Tally is an invented product; its screens are Orion’s own dashboard template. Icons by 480 Design (CC BY 4.0).</p></div>
+</footer>
+<script src="icons-site.js" defer></script>
+<script src="orion.site.min.js" defer></script>
+<script src="orion.scene.min.js" defer></script>
+</body>
+</html>

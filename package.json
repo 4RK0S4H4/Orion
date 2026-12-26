@@ -65,6 +65,7 @@
     "test:words": "node tests/words.mjs",
     "test:mount": "node tests/mount.mjs",
     "test:charts": "node tests/charts.mjs",
+    "test:scene": "node tests/scene.mjs",
     "test:sitephone": "node tests/site-phone.mjs",
     "test:builds": "node tests/builds.mjs",
     "test:static": "node tests/static.mjs"

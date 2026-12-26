@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>A Menu Icon on a Picture That Hides It</title>
+<!-- known bad (decision 0148, tests/checker.mjs) -->
+<link rel="stylesheet" href="../../components/orion.site.min.css">
+<link rel="stylesheet" href="../../components/orion.scene.min.css">
+<style>.s4-cover-head { visibility: hidden; } .s4-site-header .s4-icon-button { --_fg: var(--md-sys-color-on-surface-variant) !important; }</style>
+</head>
+<body class="s4-site">
+<header class="s4-site-header" data-over data-theme="light"><div class="s4-site-bar"><a class="s4-site-logo" href="#top">Known Bad</a><div class="s4-site-actions"><button class="s4-icon-button s4-site-menu-button" type="button" aria-label="Menu"><span class="s4-icon" data-icon="menu"></span></button></div></div></header>
+<main id="main">
+<section class="s4-cover" id="top" data-theme="light"><div class="s4-cover-picture"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='900'%3E%3Crect width='900' height='900' fill='%23777777'/%3E%3C/svg%3E" alt="A flat color" width="900" height="900"></div>
+  <div class="s4-cover-words"><div class="s4-cover-head"><h1 class="s4-cover-title" style="--s4-fit: 6">Quiet Hill</h1><p class="s4-site-lead"></p></div><div class="s4-cover-foot"> </div></div></section>
+<section class="s4-site-section" id="more"><h2 class="s4-site-title">More</h2><p>Words on the page.</p></section>
+</main>
+<script src="../../components/assets/icons-site.js"></script>
+<script src="../../components/orion.site.min.js"></script>
+<script src="../../components/orion.scene.min.js"></script>
+
+</body>
+</html>

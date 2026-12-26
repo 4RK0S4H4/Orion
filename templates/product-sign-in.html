@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="orion" content="2.3.0">
+<title>Sign In · Tally</title>
+<!-- Product template: signing in. A form on the page, beside a screen of what is behind it. -->
+<meta name="description" content="Sign in to Tally.">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e0e0e" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Tally">
+<meta property="og:title" content="Sign In · Tally">
+<meta property="og:description" content="Sign in to Tally.">
+<link rel="preload" href="../components/assets/inter-site.woff2?v=0c4bcb2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../components/orion.site.min.css?v=c081e2c">
+<link rel="stylesheet" href="../components/orion.scene.min.css?v=2014e22">
+<link rel="stylesheet" href="brand/product.css?v=b862add">   <!-- Tally's color, written by scripts/brand.mjs: { seed: '#1d6b52', variant: 'tonal' } -->
+<style>
+  .ty-in { display: grid; gap: var(--s4-space-6); max-inline-size: calc(var(--s4-space-16) * 6); }
+  .ty-in > * { margin: 0; }
+  .ty-behind { --s4-bleed-at: 0 0; }
+  @media (width < 840px) { .ty-behind { display: none; } }
+  @media (width >= 840px) { .s4-edge-pair { min-block-size: calc(100svh - var(--s4-size-top-app-bar)); } }
+</style>
+</head>
+<body class="s4-site">
+<a class="s4-skip-link" href="#main">Skip to Content</a>
+
+<header class="s4-site-header">
+  <div class="s4-site-bar">
+    <a class="s4-site-logo" href="product.html">Tally</a>
+    <nav class="s4-site-nav" aria-label="Main"><ul><li><a class="s4-button" data-variant="text" href="product-features.html">Features</a></li><li><a class="s4-button" data-variant="text" href="product-pricing.html">Pricing</a></li></ul></nav>
+    <div class="s4-site-actions">
+      <a class="s4-button" data-variant="text" href="product-sign-in.html" aria-current="page">Sign In</a>
+      <button class="s4-icon-button s4-site-menu-button" type="button" aria-label="Menu"><span class="s4-icon" data-icon="menu"></span></button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <div class="s4-edge-pair">
+    <section class="s4-site-section" aria-labelledby="name"><div class="ty-in">
+      <h1 class="s4-site-title" id="name">Sign In</h1>
+      <form class="s4-form s4-stack" action="product.html" novalidate>
+        <div class="s4-text-field"><input id="em" name="email" type="email" autocomplete="email" required data-msg-required="Enter the email you joined with." data-msg-type="That does not look like an email. Check for the @."><label for="em">Email</label></div>
+        <div class="s4-text-field"><input id="pw" name="password" type="password" autocomplete="current-password" required data-msg-required="Enter your password."><label for="pw">Password</label></div>
+        <div><button class="s4-button" data-variant="filled" data-size="m" type="submit">Sign In</button></div>
+      </form>
+      <p>New here? <a href="product-pricing.html">Start free</a>.</p>
+    </div></section>
+    <figure class="s4-bleed ty-behind"><picture><source media="(prefers-color-scheme: dark)" srcset="pictures/screen-overview-dark.webp"><img src="pictures/screen-overview.webp" width="1120" height="1120" alt="The overview: cash on hand and the four numbers of the month" loading="lazy"></picture></figure>
+  </div>
+</main>
+
+<footer class="s4-site-footer">
+  <div class="s4-site-footer-top">
+    <div class="s4-site-footer-brand"><a class="s4-site-logo" href="product.html">Tally</a><p>Cash and invoices for studios of one to twenty.</p></div>
+    <nav class="s4-site-footer-links" aria-label="Footer">
+      <div><h2>Product</h2><ul><li><a href="product-features.html">Features</a></li><li><a href="product-pricing.html">Pricing</a></li></ul></div>
+      <div><h2>Account</h2><ul><li><a href="product-sign-in.html">Sign In</a></li><li><a href="product-pricing.html#questions">Questions</a></li></ul></div>
+    </nav>
+  </div>
+  <div class="s4-site-footer-base"><p>Tally is an invented product; its screens are Orion’s own dashboard template. Icons by 480 Design (CC BY 4.0).</p></div>
+</footer>
+<script src="../components/assets/icons-site.js?v=f437f6e" defer></script>
+<script src="../components/orion.site.min.js?v=80d03d8" defer></script>
+<script src="../components/orion.scene.min.js?v=c947b9c" defer></script>
+</body>
+</html>

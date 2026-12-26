@@ -27,6 +27,8 @@
      bad-fab-rest.html  an extended FAB whose label wraps at rest, "New / Note" beside its icon (issue 200)
      bad-leave-glass.html  a menu whose glass shrinks and fades while its words still show (issue 202)
      bad-tap-ring.html  a menu item that draws a ring when a tap opened its menu (issue 201)
+     bad-cover-words / -icon / -gradient / -fit.html, bad-character.html, bad-scroll-taken / -snap.html, bad-still-words.html  a site's scene: words or a
+                        menu icon its picture hides, a gradient as shade, a title that is cut, a character that is not loaded, a page that takes the scroll, words that wait for a motion that never comes (decision 0148)
      bad-bend-flat.html  (check:motion) a chevron that flips over flat with rotateX (issue 191)
      bad-swap.html      a toggle whose label changes with nothing moving (decision 0093)
     ok-swap-slow.html  known-good: the same toggle with a real cross-fade, on a page stalled past the end of it (round 146)
@@ -323,6 +325,14 @@ const CASES = [
   ['bad-pick-child.html', /"Ctrl H" \(\.s4-kbd\) in the selected list row "Harbor Electric" is only [\d.]+:1 on what it is drawn on[^\n]*decision 0141/, 'quiet words too faint on a picked row off glass (decision 0141)'],
   ['bad-glass-pick-disabled.html', /the disabled, selected row "Joint Checking" has its words only [\d.]+:1 on its solid pick on glass, dark on dark/, 'a disabled pick on glass with dark words on its dark fill (decision 0127, GitHub #40)'],
   ['bad-lean-date.html', /lean bundle: the page uses <input type="date"> in a text field \(the date picker\) but does not link orion\.inputs\.min\.css/, 'a date field on the lean core without the inputs pack (round 138)'],
+  ['bad-cover-words.html', /low contrast "A line of words[^\n]*picture contrast\); data-shade="(low|medium|high)" on \.s4-cover is the least that passes/, 'words on a cover its picture hides, with the shade that would do (0148)'],
+  ['bad-cover-icon.html', /low contrast "the Menu icon"[^\n]*needs 3\)/, 'a menu icon on a picture that hides it (0148)'],
+  ['bad-cover-gradient.html', /a gradient lies on the cover[^\n]*one even tone/, 'a gradient as a cover\'s shade (0148)'],
+  ['bad-cover-fit.html', /the cover's title "Quiet Hill" is \d+px wider than its column and is cut: --s4-fit: [\d.]+/, 'a cover title wider than its column (0148)'],
+  ['bad-character.html', /data-character="nobody"[^\n]*no character of that name is loaded/, 'a character named but not loaded (0148)'],
+  ['bad-scroll-taken.html', /takes the scroll away from the person \(something cancels the wheel/, 'a site that steers the scroll (0148)'],
+  ['bad-scroll-snap.html', /snaps to its sections \(scroll-snap-type: mandatory\)/, 'a site that snaps to its sections (0148)'],
+  ['bad-still-words.html', /"More words\." cannot be read with less motion/, 'words that never come with less motion (0148)'],
   ['bad-site-gap.html', /unknown class \.s4-rating on [^\n]*nothing in Orion or the page defines it/, 'a site part the site bundle lacks (round 138)'],
 ];
 const ran = {};

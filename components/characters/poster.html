@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en" data-character="poster">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Poster · Orion</title>
+<!-- Reference page of the "poster" character (decision 0148): a page in one flat color with two more beside it (data-ground), very wide letters, and a dark mode of its own. -->
+<meta name="theme-color" content="#b69cff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#160b33" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="../orion.site.min.css?v=0">
+<link rel="stylesheet" href="../orion.scene.min.css?v=0">
+<link rel="stylesheet" href="../characters/poster.css?v=0">
+<style>
+  .bl-open { position: relative; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; min-block-size: 100svh; padding: calc(var(--s4-size-top-app-bar) + env(safe-area-inset-top, 0px) + var(--s4-space-4)) var(--_wrap) var(--s4-space-8); overflow: clip; }
+  .bl-open > h1 { margin: 0; }
+  .bl-open > .s4-cover-head { position: relative; }
+  .bl-horns { margin: 0; min-block-size: 0; display: grid; place-items: center; }
+  .bl-horns > img { inline-size: 116%; max-inline-size: none; block-size: 100%; min-block-size: 0; object-fit: contain; }
+  .bl-when { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--s4-space-4); }
+  .bl-when > * { margin: 0; }
+  .bl-day { container-type: normal; }
+  .bl-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 var(--s4-space-4); margin-block-end: var(--s4-space-6); font-size: var(--s4-site-lead-size); }
+  .bl-head > * { margin: 0; font: inherit; font-weight: var(--md-ref-typeface-weight-medium); }
+  .bl-bands { container-type: inline-size; display: grid; gap: var(--s4-space-3); margin: 0; padding: 0; list-style: none; font-family: var(--s4-site-hero-font); font-weight: var(--s4-site-hero-weight); font-stretch: 110%; letter-spacing: var(--s4-site-hero-tracking); line-height: 0.95; }
+  .bl-bands > li { font-size: min(calc(100cqi / var(--s4-fit)), 11rem); white-space: nowrap; }
+  .bl-solo { display: grid; place-items: center; overflow: clip; }
+  .bl-solo > img { inline-size: min(100%, calc(var(--s4-space-16) * 14)); block-size: auto; }
+  @media (width >= 840px) {
+    .bl-open { grid-template: auto 1fr / minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--s4-space-8); }
+    .bl-horns { grid-area: 1 / 2 / 3 / 3; }
+    .bl-horns > img { inline-size: 130%; }
+    .bl-when { align-content: end; align-items: center; }
+  }
+</style>
+</head>
+<body class="s4-site">
+<a class="s4-skip-link" href="#main">Skip to Content</a>
+<header class="s4-site-header" data-over><div class="s4-site-bar"><a class="s4-site-logo" href="#top">Blow In</a>
+  <nav class="s4-site-nav" aria-label="Main"><ul><li><a class="s4-button" data-variant="text" href="#friday">Friday</a></li><li><a class="s4-button" data-variant="text" href="#saturday">Saturday</a></li><li><a class="s4-button" data-variant="text" href="#sunday">Sunday</a></li></ul></nav>
+  <div class="s4-site-actions"><button class="s4-icon-button s4-site-menu-button" type="button" aria-label="Menu"><span class="s4-icon" data-icon="menu"></span></button></div></div></header>
+<main id="main">
+  <section class="bl-open" id="top" aria-labelledby="name">
+    <div class="s4-cover-head"><h1 class="s4-cover-title" id="name" aria-label="Blow In" style="--s4-fit: 3.26"><span>Blow</span><span>In</span></h1></div>
+    <figure class="bl-horns"><img src="../../templates/pictures/horns.webp" width="1080" height="1080" alt="Seven brass horn bells"></figure>
+    <div class="bl-when"><p class="s4-site-lead">Three days of brass.<br>June 5 to 7, Skelly Harbour.</p><a class="s4-button" data-size="m" href="#sunday">Get Tickets</a></div>
+  </section>
+  <section class="s4-site-section bl-day" data-ground="second" data-edge="full" data-tone="page" aria-labelledby="friday">
+    <div class="bl-head"><h2 id="friday">Friday</h2><p>From 5 pm</p></div>
+    <ul class="bl-bands"><li data-arrive style="--s4-fit: 7.5">Tin Regatta</li><li data-arrive style="--s4-fit: 6.1">Low Road</li><li data-arrive style="--s4-fit: 8.4">Nine Cousins</li><li data-arrive style="--s4-fit: 5.8">Big Quiet</li></ul>
+  </section>
+  <figure class="s4-bleed bl-solo" data-ground="second" data-drift><img src="../../templates/pictures/horn.webp" width="1080" height="1080" alt="A coiled brass horn" loading="lazy"></figure>
+  <section class="s4-site-section bl-day" data-ground="third" data-edge="full" data-tone="page" aria-labelledby="saturday">
+    <div class="bl-head"><h2 id="saturday">Saturday</h2><p>From noon</p></div>
+    <ul class="bl-bands"><li data-arrive style="--s4-fit: 8.95">Hotel Fanfare</li><li data-arrive style="--s4-fit: 7.75">Salt &amp; Valve</li><li data-arrive style="--s4-fit: 4.6">Oompa</li><li data-arrive style="--s4-fit: 8.95">The Tide Band</li></ul>
+  </section>
+  <section class="s4-site-section bl-day" data-edge="full" data-tone="page" aria-labelledby="sunday">
+    <div class="bl-head"><h2 id="sunday">Sunday</h2><p>The parade, 11 am</p></div>
+    <ul class="bl-bands"><li data-arrive style="--s4-fit: 6.2">Everyone</li></ul>
+    <div class="bl-when" style="margin-block-start:var(--s4-space-8)"><p class="s4-site-lead">Bring anything you can blow into. We start at the lighthouse and stop when the wall runs out.</p><button class="s4-button" data-variant="tonal" data-color="neutral" data-size="m" type="button">48 for All Three Days</button></div>
+  </section>
+</main>
+<footer class="s4-site-footer"><div class="s4-site-footer-base"><p>Blow In is an invented festival. Anybody, SIL Open Font License. Reference page of the <a href="README.md">characters</a>.</p></div></footer>
+<script src="../assets/icons-site.js?v=0" defer></script>
+<script src="../orion.site.min.js?v=0" defer></script>
+<script src="../orion.scene.min.js?v=0" defer></script>
+</body>
+</html>

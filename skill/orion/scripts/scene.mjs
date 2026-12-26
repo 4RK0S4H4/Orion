@@ -37,7 +37,7 @@ function look() {
     const t = cover.querySelector('.s4-cover-title'); if (!t) continue;
     const r = document.createRange(), size = parseFloat(getComputedStyle(t).fontSize); r.selectNodeContents(t);
     const lines = [...r.getClientRects()], wide = Math.max(...lines.map((x) => x.right)) - Math.min(...lines.map((x) => x.left)), room = t.parentElement.clientWidth, em = wide / size;
-    const cap = parseFloat(getComputedStyle(t).getPropertyValue('--s4-cover-title-max')) * 16 || 288, say = (Math.ceil(em * 1.015 * 100) / 100).toFixed(2);
+    const cap = parseFloat(getComputedStyle(t).getPropertyValue('--s4-cover-title-max')) * 16 || 384, say = (Math.ceil(em * 1.015 * 100) / 100).toFixed(2);
     if (wide > room + 1) bad(`the cover's title "${t.textContent.trim().slice(0, 30)}" is ${Math.round(wide - room)}px wider than its column and is cut: --s4-fit: ${say} (its longest line in em)`);
     else if (wide < room * 0.88 && size < cap - 1 && lines.length === new Set(lines.map((x) => Math.round(x.top))).size) hint(`the cover's title "${t.textContent.trim().slice(0, 30)}" fills ${Math.round((wide / room) * 100)}% of its column: --s4-fit: ${say} fills it`);
   }

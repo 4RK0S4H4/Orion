@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>A Page That Steers the Scroll</title>
+<!-- known bad (decision 0148, tests/checker.mjs) -->
+<link rel="stylesheet" href="../../components/orion.site.min.css">
+<link rel="stylesheet" href="../../components/orion.scene.min.css">
+
+</head>
+<body class="s4-site">
+<header class="s4-site-header"><div class="s4-site-bar"><a class="s4-site-logo" href="#top">Known Bad</a><div class="s4-site-actions"><button class="s4-icon-button s4-site-menu-button" type="button" aria-label="Menu"><span class="s4-icon" data-icon="menu"></span></button></div></div></header>
+<main id="main">
+<section class="s4-site-section"><h2 class="s4-site-title">Part One</h2><p>Words on the page, enough of them to scroll through.</p><p>More words.</p><p>And more.</p><p>And the last of them.</p></section><section class="s4-site-section"><h2 class="s4-site-title">Part Two</h2><p>Words on the page, enough of them to scroll through.</p><p>More words.</p><p>And more.</p><p>And the last of them.</p></section><section class="s4-site-section"><h2 class="s4-site-title">Part Three</h2><p>Words on the page, enough of them to scroll through.</p><p>More words.</p><p>And more.</p><p>And the last of them.</p></section><section class="s4-site-section"><h2 class="s4-site-title">Part Four</h2><p>Words on the page, enough of them to scroll through.</p><p>More words.</p><p>And more.</p><p>And the last of them.</p></section><section class="s4-site-section"><h2 class="s4-site-title">Part Five</h2><p>Words on the page, enough of them to scroll through.</p><p>More words.</p><p>And more.</p><p>And the last of them.</p></section><section class="s4-site-section"><h2 class="s4-site-title">Part Six</h2><p>Words on the page, enough of them to scroll through.</p><p>More words.</p><p>And more.</p><p>And the last of them.</p></section><section class="s4-site-section"><h2 class="s4-site-title">Part Seven</h2><p>Words on the page, enough of them to scroll through.</p><p>More words.</p><p>And more.</p><p>And the last of them.</p></section>
+</main>
+<script src="../../components/assets/icons-site.js"></script>
+<script src="../../components/orion.site.min.js"></script>
+<script src="../../components/orion.scene.min.js"></script>
+<script>addEventListener('wheel', function (e) { e.preventDefault(); scrollBy(0, Math.sign(e.deltaY) * innerHeight); }, { passive: false });</script>
+</body>
+</html>

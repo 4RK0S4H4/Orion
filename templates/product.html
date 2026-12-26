@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="orion" content="2.3.0">
+<title>Tally · Know What You Can Spend</title>
+<!-- Template: Product site, in plain Orion. A site for a tool: the cover shows the tool itself at a size that can be read (data-layout="screen"), then its
+     whole overview goes by beside the words that explain it (a story with a long picture), then the invoices from edge to edge. The scene pack beside
+     the site bundle (decision 0148), no character: Inter and one seed, the app's own. On the cover the screen is in the other mode than the
+     page (dark on the light page, light on the dark one), so it stands clearly off it without a shadow or a line. On a phone each step of the story
+     brings its own closer part of the screen. The pictures are real screens, taken of
+     templates/dashboard.html in light and dark; take your own app's the same way. More pages: product-features.html, product-pricing.html, product-sign-in.html -->
+<meta name="description" content="Cash, invoices and tax for small studios, on one screen. Free for one person.">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e0e0e" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Tally">
+<meta property="og:title" content="Tally · Know What You Can Spend">
+<meta property="og:description" content="Cash, invoices and tax for small studios, on one screen. Free for one person.">
+<link rel="preload" href="../components/assets/inter-site.woff2?v=0c4bcb2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../components/orion.site.min.css?v=c081e2c">
+<link rel="stylesheet" href="../components/orion.scene.min.css?v=2014e22">
+<link rel="stylesheet" href="brand/product.css?v=b862add">   <!-- Tally's color, written by scripts/brand.mjs: { seed: '#1d6b52', variant: 'tonal' } -->
+<style>
+  /* Tally's own pieces: the statement and the three steps */
+  .ty-say { max-inline-size: 24ch; margin: 0; font-size: var(--s4-site-title-size); line-height: 1.1; font-weight: var(--s4-site-title-weight); letter-spacing: var(--s4-site-title-tracking); text-wrap: balance; }
+  .ty-steps { display: grid; gap: var(--s4-space-8) var(--s4-space-12); margin: 0; }
+  .ty-steps dt { font-size: var(--md-sys-typescale-title-large-size); line-height: var(--md-sys-typescale-title-large-line-height); font-weight: var(--md-ref-typeface-weight-medium); }
+  .ty-steps dd { margin: var(--s4-space-1) 0 0; color: var(--md-sys-color-on-surface-variant); }
+  .ty-stack { display: grid; justify-items: start; gap: var(--s4-space-6); }
+  .ty-stack > * { margin: 0; }
+  @media (width >= 840px) { .ty-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+</style>
+</head>
+<body class="s4-site">
+<a class="s4-skip-link" href="#main">Skip to Content</a>
+
+<header class="s4-site-header" data-over="name">
+  <div class="s4-site-bar">
+    <a class="s4-site-logo" href="product.html">Tally</a>
+    <nav class="s4-site-nav" aria-label="Main"><ul><li><a class="s4-button" data-variant="text" href="product-features.html">Features</a></li><li><a class="s4-button" data-variant="text" href="product-pricing.html">Pricing</a></li></ul></nav>
+    <div class="s4-site-actions">
+      <a class="s4-button" data-variant="text" href="product-sign-in.html">Sign In</a>
+      <a class="s4-button" data-variant="tonal" href="product-pricing.html" data-keep>Start Free</a>
+      <button class="s4-icon-button s4-site-menu-button" type="button" aria-label="Menu"><span class="s4-icon" data-icon="menu"></span></button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <section class="s4-cover" data-layout="screen" id="top" aria-labelledby="name">
+    <picture class="s4-cover-picture">
+      <source media="(width >= 600px) and (prefers-color-scheme: dark)" srcset="pictures/screen-wide.webp" width="1920" height="1290">
+      <source media="(width >= 600px)" srcset="pictures/screen-wide-dark.webp" width="1920" height="1290">
+      <source media="(prefers-color-scheme: dark)" srcset="pictures/screen-phone.webp">
+      <img src="pictures/screen-phone-dark.webp" width="780" height="1100" alt="Tally’s overview: $84,320 on hand, enough for 7.2 months, and a chart of money in and out" fetchpriority="high">
+    </picture>
+    <div class="s4-cover-words">
+      <div class="s4-cover-head">
+        <h1 class="s4-hero-title" id="name">Know What You Can Spend</h1>
+        <p class="s4-site-lead">Tally puts a studio’s cash, invoices and tax on one screen, and tells you how many months you have.</p>
+      </div>
+      <div class="s4-cover-foot"><a class="s4-button" data-size="m" href="product-pricing.html">Start Free</a></div>
+    </div>
+  </section>
+
+  <section class="s4-site-section" aria-label="In Short"><p class="ty-say" data-arrive>Most money apps are made for accountants. This one answers the question you have on a Tuesday.</p></section>
+
+  <!-- the whole overview goes by while the steps say what each part is for -->
+  <section class="s4-story" aria-label="The Overview, Top to Bottom">
+    <div class="s4-story-picture" data-long><picture><source media="(prefers-color-scheme: dark)" srcset="pictures/screen-long-dark.webp"><img src="pictures/screen-long.webp" width="1360" height="5016" alt="The whole overview: cash on hand, money in and out, late invoices, accounts and what is coming up" loading="lazy"></picture></div>
+    <div class="s4-story-steps">
+      <div class="s4-story-step">
+        <picture class="s4-story-shot"><source media="(prefers-color-scheme: dark)" srcset="pictures/screen-step1-dark.webp"><img src="pictures/screen-step1.webp" width="780" height="880" alt="$84,320 on hand, which lasts 7.2 months" loading="lazy"></picture>
+        <div data-arrive><h2 class="s4-site-title">Months, Not Just Money</h2><p class="s4-site-lead">$84,320 means little alone. 7.2 months at last month’s spend is something you can plan with.</p></div>
+      </div>
+      <div class="s4-story-step">
+        <picture class="s4-story-shot"><source media="(prefers-color-scheme: dark)" srcset="pictures/screen-step2-dark.webp"><img src="pictures/screen-step2.webp" width="780" height="880" alt="Twelve months of money in and money out" loading="lazy"></picture>
+        <div data-arrive><h2 class="s4-site-title">In Beside Out</h2><p class="s4-site-lead">Twelve months side by side, so a good November cannot hide a slow spring.</p></div>
+      </div>
+      <div class="s4-story-step">
+        <picture class="s4-story-shot"><source media="(prefers-color-scheme: dark)" srcset="pictures/screen-step3-dark.webp"><img src="pictures/screen-step3.webp" width="780" height="880" alt="Three late invoices and a button that reminds all three" loading="lazy"></picture>
+        <div data-arrive><h2 class="s4-site-title">Who to Nudge</h2><p class="s4-site-lead">Late invoices, oldest first. One button writes the reminder, in your words.</p></div>
+      </div>
+      <div class="s4-story-step">
+        <picture class="s4-story-shot"><source media="(prefers-color-scheme: dark)" srcset="pictures/screen-step4-dark.webp"><img src="pictures/screen-step4.webp" width="780" height="880" alt="The next thirty days: payroll, rent, a deposit" loading="lazy"></picture>
+        <div data-arrive><h2 class="s4-site-title">What Is Coming</h2><p class="s4-site-lead">Payroll, rent and tax for the next thirty days, already taken off what you can spend.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="s4-site-section" aria-labelledby="works">
+    <div class="s4-site-section-head"><h2 class="s4-site-title" id="works" data-arrive>Set Up in an Afternoon</h2></div>
+    <dl class="ty-steps">
+      <div data-arrive><dt>Connect Your Bank</dt><dd>Read only. Tally can look, and never move a cent.</dd></div>
+      <div data-arrive><dt>Bring Your Invoices</dt><dd>From a spreadsheet or from the app you use now.</dd></div>
+      <div data-arrive><dt>Set Your Safe Line</dt><dd>How many months let you sleep. Tally says when you come near it.</dd></div>
+    </dl>
+  </section>
+
+  <section class="s4-site-section" data-tone="strong" data-edge="full" aria-labelledby="start">
+    <div class="ty-stack"><h2 class="s4-site-title" id="start">Free for One Person, for Good</h2><p class="s4-site-lead">A studio is $12 a month, however many of you there are.</p><a class="s4-button" data-variant="tonal" data-color="neutral" data-size="m" href="product-pricing.html">See Pricing</a></div>
+  </section>
+</main>
+
+<footer class="s4-site-footer">
+  <div class="s4-site-footer-top">
+    <div class="s4-site-footer-brand"><a class="s4-site-logo" href="product.html">Tally</a><p>Cash and invoices for studios of one to twenty.</p></div>
+    <nav class="s4-site-footer-links" aria-label="Footer">
+      <div><h2>Product</h2><ul><li><a href="product-features.html">Features</a></li><li><a href="product-pricing.html">Pricing</a></li></ul></div>
+      <div><h2>Account</h2><ul><li><a href="product-sign-in.html">Sign In</a></li><li><a href="product-pricing.html#questions">Questions</a></li></ul></div>
+    </nav>
+  </div>
+  <div class="s4-site-footer-base"><p>Tally is an invented product; its screens are Orion’s own dashboard template. Icons by 480 Design (CC BY 4.0).</p></div>
+</footer>
+<script src="../components/assets/icons-site.js?v=f437f6e" defer></script>
+<script src="../components/orion.site.min.js?v=80d03d8" defer></script>
+<script src="../components/orion.scene.min.js?v=c947b9c" defer></script>
+</body>
+</html>

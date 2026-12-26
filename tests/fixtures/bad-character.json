@@ -1,0 +1,8 @@
+{
+  "name": "faint",
+  "says": "Known bad (decision 0148): pale words on a pale ground, and a dark scheme that borrows the light one's color.",
+  "titles": { "weight": 600, "line": 0.9 },
+  "corners": "sharp",
+  "light": { "ground": "#ffd9a0", "ink": "#b0762a" },
+  "dark": { "ground": "#2a1c08", "ink": "#ffe9c9" }
+}
