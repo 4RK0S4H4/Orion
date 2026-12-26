@@ -30,22 +30,31 @@ const server = createServer((req, res) => { const f = join(root, decodeURICompon
 await new Promise((r) => server.listen(0, '127.0.0.1', r));
 const browser = await pw[name].launch(now.launchOptions(name));
 
-async function run(check) {
+/* where a slow machine can lose the time: once after the click, inside the click before the page's own work, inside it after, or in every frame */
+const SLOW = ['after the click', 'before the page hears the click', 'as the page has heard it', 'in every frame'];
+async function run(check, slow) {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, colorScheme: 'light' }), p = await ctx.newPage(); await arm(p);
   await p.goto(`http://127.0.0.1:${server.address().port}/templates/desktop-app.html`); await ready(p);
-  await p.evaluate((emulate) => {
-    const c = new MessageChannel(); c.port1.onmessage = () => { for (const t = performance.now(); performance.now() - t < 200;) { /* a slow machine */ } };
+  await p.evaluate(({ emulate, slow }) => {
+    const work = (ms) => { for (const t = performance.now(); performance.now() - t < ms;) { /* a slow machine */ } };
+    const c = new MessageChannel(); c.port1.onmessage = () => work(200);
     window.addEventListener('click', () => {
-      /* Chromium starts a fade with the first frame it draws: what nobody holds is put where WebKit has it by then */
+      if (slow === 1) work(200);
+      if (slow === 3) { let n = 8; const f = () => { work(120); if (--n) requestAnimationFrame(f); }; requestAnimationFrame(f); }
+    }, true);
+    window.addEventListener('click', () => {
+      /* Chromium starts a fade with the first frame it draws: what nobody holds is put where a late first frame has it by then */
       if (emulate) for (const a of document.getAnimations()) if (a.playState === 'running' && a.pending) a.currentTime = Math.min(200, a.effect.getComputedTiming().endTime);
-      c.port2.postMessage(0);
+      if (slow === 0) c.port2.postMessage(0);
+      if (slow === 2) { document.getAnimations(); work(200); }
     });
-  }, name === 'chromium');
+  }, { emulate: name === 'chromium', slow });
   await p.mouse.move(1, 1); const out = await check.midMotion(p, { moves: check.MOVES.filter((m) => m.kind === 'rail') });
   await ctx.close(); return out.map((x) => x.slice(0, 330));
 }
 const list = (x) => x.map((l) => '\n   ' + l).join('') || ' nothing';
-const held = await run(now), bareSays = await run(without);
+const held = [], bareSays = [];
+for (let i = 0; i < SLOW.length; i++) { held.push(...(await run(now, i)).map((x) => `${SLOW[i]}: ${x}`)); bareSays.push(...(await run(without, i)).map((x) => `${SLOW[i]}: ${x}`)); }
 await browser.close(); server.close();
 const snaps = bareSays.some((x) => /rail moving back, 0%.*\(snap\).*s4-tree/.test(x)), bad = held.length || (!snaps && name !== 'firefox');
 console.log(`held (${name}): ${bad ? 'FAIL' : 'pass'}\n  held at the press:${list(held)}\n  without it:${list(bareSays)}`);
