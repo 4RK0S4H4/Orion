@@ -565,5 +565,21 @@ window.S4_REVIEW_DEMOS = [
       { id: 'window', label: 'Desktop windows', help: 'How the content meets the bars around it.',
         options: [{ v: 'A', label: 'A Sheet in a Frame' }, { v: 'B', label: 'Square to the Edge, as Today' }] }
     ]
+  },
+  {
+    id: 'sites-3', title: 'Sites That Can Be Anything', href: 'explore/sites-3.html',
+    answersIntro: 'Pick one option per question. Your answers save in this browser as you go. Copy them here and paste them to Claude.',
+    questions: [
+      { id: 'open', label: 'How a site opens', help: 'The first screen a new site starts from.',
+        options: [{ v: 'A', label: 'One Picture, Edge to Edge' }, { v: 'B', label: 'Giant Words' }, { v: 'C', label: 'Words, Then a Framed Picture, as Today' }] },
+      { id: 'edge', label: 'What may touch the edge of the screen', help: 'Big pictures and blocks of color, further down the page.',
+        options: [{ v: 'A', label: 'Edge to Edge' }, { v: 'B', label: 'Layered' }, { v: 'C', label: 'Rounded Frames, as Today' }] },
+      { id: 'follow', label: 'What moves as you scroll', help: 'You always scroll at your own speed.',
+        options: [{ v: 'A', label: 'The Picture Holds' }, { v: 'B', label: 'Things Arrive' }, { v: 'C', label: 'Still, as Today' }] },
+      { id: 'change', label: 'From page to page', help: 'What happens when you tap a link.',
+        options: [{ v: 'A', label: 'A Soft Change' }, { v: 'B', label: 'The Picture Comes Along' }, { v: 'C', label: 'A Plain Load, as Today' }] },
+      { id: 'reach', label: 'How far a brand may go', help: 'Typeface, color, corners and page.',
+        options: [{ v: 'A', label: 'A Whole Character' }, { v: 'B', label: 'Its Own Typeface and Color' }, { v: 'C', label: 'One Color on Orion, as Today' }] }
+    ]
   }
 ];
