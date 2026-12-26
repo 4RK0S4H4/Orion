@@ -6,7 +6,7 @@ Every component has a live reference page at https://4rk0s4h4.github.io/Orion/co
 ## Contents
 
 - **Actions:** [button](#button), [icon-button](#icon-button), [button-group](#button-group), [fab](#fab)
-- **Navigation and Shell:** [app](#app), [layout](#layout), [page](#page), [top-app-bar](#top-app-bar), [nav-bar](#nav-bar), [nav-rail](#nav-rail), [tabs](#tabs), [toolbar](#toolbar), [search](#search), [desktop](#desktop), [menubar](#menubar), [doc-tabs](#doc-tabs), [statusbar](#statusbar), [commands](#commands), [breadcrumbs](#breadcrumbs), [pagination](#pagination), [stepper](#stepper)
+- **Navigation and Shell:** [app](#app), [layout](#layout), [page](#page), [top-app-bar](#top-app-bar), [nav-bar](#nav-bar), [nav-rail](#nav-rail), [tabs](#tabs), [toolbar](#toolbar), [search](#search), [desktop](#desktop), [menubar](#menubar), [doc-tabs](#doc-tabs), [workspace](#workspace), [statusbar](#statusbar), [commands](#commands), [breadcrumbs](#breadcrumbs), [pagination](#pagination), [stepper](#stepper)
 - **Containment and Data:** [card](#card), [pane](#pane), [fit](#fit), [list](#list), [table](#table), [cells](#cells), [stat](#stat), [amount](#amount), [meter](#meter), [board](#board), [description-list](#description-list), [divider](#divider), [avatar](#avatar), [picture](#picture), [accordion](#accordion), [expand](#expand), [empty-state](#empty-state), [states](#states), [direct](#direct), [filter](#filter), [tree](#tree), [chart](#chart), [spark](#spark), [ring](#ring), [milestones](#milestones), [timeline](#timeline), [month](#month)
 - **Content:** [prose](#prose), [message](#message), [code](#code), [copy](#copy)
 - **Websites:** [site](#site)
@@ -1185,6 +1185,12 @@ button's name says "unsaved changes" when the dot shows; forced colors give ever
 
 **Tokens:** `--s4-size-doc-tab`, `--s4-shape-control`, `--md-sys-color-surface-container-lowest` and in the dark `-surface-dim` (current tab, the sheet's color),
 `--md-sys-color-surface-container` (the row, the window's frame), label-large type.
+
+---
+
+<a id="workspace"></a>
+
+## Workspace
 
 ---
 

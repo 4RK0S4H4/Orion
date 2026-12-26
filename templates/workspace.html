@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en" data-density="auto" data-gray="cool" data-type-display="mono" data-energy="calm">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="orion" content="2.3.0">
+<title>Perigee · Night Desk</title>
+<!-- Template: Workspace, as a product (decision 0147). Perigee is the night desk of a small observatory: one person runs
+     the telescope from dusk to dawn and needs the plan, the last frame, the sky, the notes and the console in view at once.
+     For any tool whose window is a room of panes rather than a list and a page: control rooms, trading and dispatch desks,
+     editors, monitoring. The whole window is one workspace (.s4-workspace): panes in rows and columns that the person splits,
+     moves, resizes, closes and saves by name; what no longer fits becomes a tab of its neighbour and comes back with the
+     room; a console under everything; on a phone one pane at a time and its tabs. No rail: there is one screen, so the panes
+     are the navigation. The Panes menu, the palette and the keys all come from the workspace's own commands.
+     Monochrome, Orion's default: color is kept for what the sky is doing. Its own element: the frame, a drawn star field. -->
+<script>(function (k) { try { var t = JSON.parse(localStorage.getItem(k) || 'null'); if (t && t.mode && t.mode !== 'system') document.documentElement.dataset.theme = t.mode; } catch (e) {} })('orion-template-theme');</script>
+<link rel="stylesheet" href="../components/orion.core.min.css">
+<link rel="stylesheet" href="../components/orion.commands.min.css">
+<link rel="stylesheet" href="../components/orion.desktop.min.css">
+<link rel="stylesheet" href="../components/orion.workspace.min.css">
+<link rel="stylesheet" href="../components/orion.spark.min.css">
+<style>
+  /* Perigee's own elements: tokens only; nothing here restyles an Orion component */
+  .pg-time { color: var(--md-sys-color-on-surface-variant); font-variant-numeric: tabular-nums; }
+  .pg-plan { margin: calc(var(--s4-space-2) * -1); }
+  .pg-frame { display: flex; flex-direction: column; gap: var(--s4-space-3); min-block-size: 100%; }
+  .pg-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s4-space-2) var(--s4-space-4); }
+  .pg-head h2 { margin: 0; }
+  .pg-head p { margin: 0; color: var(--md-sys-color-on-surface-variant); }
+  /* the frame is a photograph of the sky: dark in light mode too */
+  .pg-sky { flex: 1 1 0; min-block-size: calc(var(--s4-space-16) * 2); inline-size: 100%; border-radius: var(--md-sys-shape-corner-medium); background: var(--md-sys-color-surface-container-lowest); color: var(--md-sys-color-on-surface); }
+  .pg-sky .dust { opacity: 0.16; }
+  .pg-sky .mark { fill: none; stroke: currentColor; stroke-width: 1; opacity: 0.6; vector-effect: non-scaling-stroke; }
+  .pg-read { display: grid; grid-template-columns: repeat(auto-fit, minmax(calc(var(--s4-space-16) * 1.25), 1fr)); gap: var(--s4-space-2) var(--s4-space-4); margin: 0; }
+  .pg-read dt { color: var(--md-sys-color-on-surface-variant); font-size: var(--md-sys-typescale-label-medium-size); line-height: var(--md-sys-typescale-label-medium-line-height); }
+  .pg-read dd { margin: 0; font-variant-numeric: tabular-nums; }
+  .pg-sheet { display: flex; flex-direction: column; gap: var(--s4-space-4); }
+  .pg-log { margin: 0; font-family: var(--md-ref-typeface-mono); font-size: var(--md-sys-typescale-body-small-size); line-height: var(--md-sys-typescale-body-medium-line-height); overflow-wrap: anywhere; }
+  .pg-log div { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s4-space-4); }
+  .pg-log time { color: var(--md-sys-color-on-surface-variant); }
+  @container s4-app (width >= 600px) { .pg-phone { display: none; } }
+</style>
+</head>
+<body>
+<div class="s4-app" data-window>
+  <header class="s4-titlebar" data-variant="unified">
+    <div class="s4-menubar" aria-label="Application" data-menus="perigee"></div>
+    <span class="s4-titlebar-title">Perigee <span class="s4-on-surface-variant">· Night of 14 November</span></span>
+    <span class="s4-titlebar-spacer"></span>
+    <button class="s4-button" data-size="s" type="button" data-cmd="scope.expose">Expose</button>
+    <button class="s4-icon-button" type="button" aria-label="Search and Commands" data-tooltip="Search and Commands" data-palette><span class="s4-icon" data-icon="search"></span></button>
+  </header>
+  <div class="s4-app-body">
+    <header class="s4-top-app-bar pg-phone">
+      <div class="s4-app-bar-title-group"><span class="s4-app-bar-title">Perigee</span></div>
+      <div class="s4-app-bar-actions">
+        <button class="s4-icon-button" type="button" aria-label="Expose" data-tooltip="Expose" data-cmd="scope.expose"><span class="s4-icon" data-icon="camera"></span></button>
+        <button class="s4-icon-button" type="button" aria-label="Search and Commands" data-tooltip="Search and Commands" data-palette><span class="s4-icon" data-icon="search"></span></button>
+      </div>
+    </header>
+    <main class="s4-content" data-width="full">
+      <h1 class="s4-visually-hidden">Night Desk</h1>
+      <div class="s4-workspace" id="desk" data-workspace-key="perigee" data-arrange='{ "column": [{ "row": ["plan", "frame", { "column": ["sky", "notes"], "size": 320 }] }, "console"] }'>
+        <section class="s4-workspace-pane" data-pane="plan" aria-label="Plan" data-tab-icon="list-numbered" data-priority="2" data-min="240 200" data-size="300">
+          <ul class="s4-list pg-plan" id="plan" role="listbox" aria-label="Tonight’s Targets"></ul>
+        </section>
+        <section class="s4-workspace-pane" data-pane="frame" aria-label="Last Frame" data-tab-icon="image" data-priority="1" data-min="360 280" data-closable="false"><div class="pg-frame" data-frame></div></section>
+        <section class="s4-workspace-pane" data-pane="sky" aria-label="Sky" data-tab-icon="cloud" data-priority="4" data-min="220 160">
+          <div class="pg-sheet">
+            <div class="s4-stat"><span class="s4-stat-label">Seeing</span><span class="s4-stat-value"><span id="seeing">1.4</span>″</span><span class="s4-stat-meta"><span class="s4-spark" id="seeing-line" data-values="2.1,1.9,1.9,1.7,1.6,1.7,1.5,1.4" aria-label="Seeing, last eight frames"></span></span></div>
+            <dl class="pg-read"><div><dt>Cloud</dt><dd>8%</dd></div><div><dt>Wind</dt><dd>11 km/h W</dd></div><div><dt>Humidity</dt><dd>62%</dd></div><div><dt>Mirror</dt><dd>4.2°</dd></div><div><dt>Moon</dt><dd>Sets 23:48</dd></div><div><dt>Dawn</dt><dd>05:51</dd></div></dl>
+          </div>
+        </section>
+        <section class="s4-workspace-pane" data-pane="notes" aria-label="Notes" data-tab-icon="edit" data-priority="3" data-min="240 160">
+          <div class="s4-text-field"><textarea id="notes" rows="4"></textarea><label for="notes" id="notes-label">Notes</label></div>
+        </section>
+        <section class="s4-workspace-pane" data-pane="console" aria-label="Console" data-tab-icon="code" data-priority="5" data-min="280 96" data-place="bottom" data-size="176"><div class="pg-log" id="log" role="log" aria-label="Console"></div></section>
+      </div>
+    </main>
+  </div>
+  <footer class="s4-statusbar" aria-label="Status">
+    <span class="s4-statusbar-item"><span class="s4-statusbar-dot" data-tone="success"></span>Tracking</span>
+    <span class="s4-statusbar-item" role="status" id="sb-target"></span>
+    <span class="s4-statusbar-spacer"></span>
+    <span class="s4-statusbar-item">Dome open</span>
+    <span class="s4-statusbar-item">Camera −15°</span>
+  </footer>
+</div>
+<script src="../components/assets/icons-app.js"></script>
+<script src="../components/orion.core.min.js"></script>
+<script src="../components/orion.commands.min.js"></script>
+<script src="../components/orion.desktop.min.js"></script>
+<script src="../components/orion.workspace.min.js"></script>
+<script src="../components/orion.spark.min.js"></script>
+<script>
+S4.theme.restore('orion-template-theme', { mode: 'system' }, { only: ['mode'] });   /* only the visitor's light or dark choice is kept (a key the templates share) */
+var $ = function (id) { return document.getElementById(id); }, esc = S4.commands._esc;
+
+/* ---------- the night (a real desk reads these from the telescope) ---------- */
+var PLAN = [
+  { id: 'pinwheel', name: 'Pinwheel Galaxy', at: '20:40', alt: 41, exp: 180, done: 12, of: 12, kind: 'spiral', note: 'Good. The third frame has a satellite through the lower arm.' },
+  { id: 'comet', name: 'Comet Ilves-Tarn', at: '21:35', alt: 28, exp: 60, done: 20, of: 20, kind: 'comet', note: 'Tail is longer than on the 12th. Guide on the head, not the stars.' },
+  { id: 'cluster', name: 'Double Cluster', at: '22:10', alt: 63, exp: 90, done: 7, of: 15, kind: 'cluster', note: '' },
+  { id: 'ring', name: 'Ring Nebula', at: '23:05', alt: 37, exp: 240, done: 0, of: 8, kind: 'ring', note: 'Wait for the moon to set.' },
+  { id: 'field9', name: 'Survey Field 9', at: '00:20', alt: 55, exp: 300, done: 0, of: 10, kind: 'field', note: '' },
+  { id: 'field10', name: 'Survey Field 10', at: '01:15', alt: 58, exp: 300, done: 0, of: 10, kind: 'field', note: '' },
+  { id: 'dwarf', name: 'Dwarf Nova, Watch', at: '02:10', alt: 44, exp: 30, done: 0, of: 40, kind: 'field', note: 'Call Imre if it is brighter than 14.' },
+  { id: 'flats', name: 'Dawn Flats', at: '05:20', alt: 90, exp: 2, done: 0, of: 30, kind: 'flat', note: '' }];
+var LOG = [['22:04', 'Slew to Double Cluster, 31 s'], ['22:06', 'Focus 4.812, star width 1.6″'], ['22:07', 'Guiding on, 0.4″ rms'], ['22:10', 'Frame 1 of 15, 90 s'], ['22:12', 'Frame 2 of 15, 90 s'], ['22:14', 'Frame 3 of 15, 90 s'], ['22:16', 'Frame 4 of 15, 90 s'], ['22:18', 'Cloud 8%, thinning from the west'], ['22:19', 'Frame 5 of 15, 90 s'], ['22:21', 'Frame 6 of 15, 90 s'], ['22:23', 'Frame 7 of 15, 90 s, star width 1.4″']];
+var now = PLAN[2];
+
+/* the frame: a star field drawn from the target's name, so it is the same one every time */
+function sky(t) {
+  var n = 0, i, out = '', s = t.id.split('').reduce(function (a, c) { return (a * 31 + c.charCodeAt(0)) >>> 0; }, 7), r = function () { s = (s * 1103515245 + 12345) % 2147483648; return s / 2147483648; };
+  var dot = function (x, y, size, o) { out += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + size.toFixed(2) + '" opacity="' + o.toFixed(2) + '"/>'; };
+  for (i = 0; i < 130; i++) dot(r() * 400, r() * 240, 0.3 + r() * r() * 1.5, 0.3 + r() * 0.7);
+  if (t.kind === 'cluster') [[150, 120], [250, 112]].forEach(function (c) { for (n = 0; n < 60; n++) { var a = r() * 6.283, d = r() * r() * 46; dot(c[0] + Math.cos(a) * d, c[1] + Math.sin(a) * d, 0.5 + r() * 1.6, 0.5 + r() * 0.5); } });
+  if (t.kind === 'spiral') for (n = 0; n < 420; n++) { var k = r() * 9, arm = n % 2 * 3.1416, w = (r() - 0.5) * 9; dot(200 + Math.cos(k + arm) * (k * 9 + w), 120 + Math.sin(k + arm) * (k * 6 + w), 0.4 + r() * 0.7, 0.25 + r() * 0.5); }
+  if (t.kind === 'ring') out += '<ellipse cx="200" cy="120" rx="34" ry="26" fill="none" stroke="currentColor" stroke-width="13" opacity=".34"/><ellipse cx="200" cy="120" rx="34" ry="26" fill="none" stroke="currentColor" stroke-width="5" opacity=".5"/>';
+  if (t.kind === 'comet') { for (n = 0; n < 9; n++) out += '<path class="dust" d="M196 126 L' + (70 + n * 7) + ' ' + (30 + n * 3) + ' L' + (90 + n * 7) + ' ' + (18 + n * 3) + ' Z"/>'; dot(196, 126, 6, 0.95); dot(196, 126, 11, 0.3); }
+  return '<svg class="pg-sky" data-theme="dark" viewBox="0 0 400 240" preserveAspectRatio="xMidYMid slice" role="img" aria-label="' + esc(t.name) + ', the last frame" fill="currentColor">' + out + '<path class="mark" d="M20 222 h60 M20 218 v8 M80 218 v8"/></svg>';
+}
+function frame(box, t) {
+  box.innerHTML = '<div class="pg-head"><h2 class="s4-title-large">' + esc(t.name) + '</h2><p>' + (t.done ? 'Frame ' + t.done + ' of ' + t.of : 'Starts at ' + t.at) + '</p></div>' + sky(t) +
+    '<dl class="pg-read"><div><dt>Exposure</dt><dd>' + t.exp + ' s</dd></div><div><dt>Altitude</dt><dd>' + t.alt + '°</dd></div><div><dt>Star Width</dt><dd>1.4″</dd></div><div><dt>Guiding</dt><dd>0.4″ rms</dd></div></dl>';
+}
+function show(t) {
+  now = t; document.querySelectorAll('[data-frame]').forEach(function (b) { if (!b.dataset.frame) frame(b, t); });
+  $('plan').querySelectorAll('.s4-list-item').forEach(function (r) { r.setAttribute('aria-selected', String(r.dataset.value === t.id)); });
+  $('notes-label').textContent = 'Notes on ' + t.name; $('notes').value = t.note; $('sb-target').textContent = t.name + ', ' + t.done + ' of ' + t.of; S4.commands.refresh();
+}
+function count(t) { return t.done === t.of ? 'Done' : t.done ? t.done + ' of ' + t.of : t.of + ' frames'; }
+$('plan').innerHTML = PLAN.map(function (t) { return '<li role="presentation"><div class="s4-list-item" role="option" tabindex="-1" data-value="' + t.id + '"><span class="s4-list-content"><span class="s4-list-headline">' + esc(t.name) + '</span><span class="s4-list-supporting"><span class="pg-time">' + t.at + '</span> · <span data-count>' + count(t) + '</span></span></span></div></li>'; }).join('');
+$('plan').addEventListener('s4-change', function () { var r = $('plan').querySelector('[aria-selected="true"]'); if (r) show(PLAN.filter(function (t) { return t.id === r.dataset.value; })[0]); });
+$('notes').addEventListener('input', function () { now.note = this.value; });
+function log(at, text) { var d = document.createElement('div'), end = $('log').closest('.s4-workspace-pane'), low = end.scrollHeight - end.scrollTop - end.clientHeight < 32; d.innerHTML = '<time>' + at + '</time><span>' + esc(text) + '</span>'; $('log').append(d); if (low) end.scrollTop = end.scrollHeight; }
+LOG.forEach(function (l) { log(l[0], l[1]); });
+
+/* ---------- commands: the desk's own; the panes bring theirs ---------- */
+var minute = 25;
+S4.commands.add([
+  { id: 'scope.expose', label: 'Expose', group: 'Telescope', icon: 'camera', shortcut: 'mod+e', enabled: function () { return now.done < now.of; }, run: function () { now.done++; log('22:' + minute, 'Frame ' + now.done + ' of ' + now.of + ', ' + now.exp + ' s'); minute = Math.min(59, minute + 2); $('plan').querySelector('[data-value="' + now.id + '"] [data-count]').textContent = count(now); show(now); S4.util.say('Frame ' + now.done + ' of ' + now.of); } },
+  { id: 'scope.next', label: 'Next Target', group: 'Telescope', shortcut: 'mod+shift+n', run: function () { show(PLAN[(PLAN.indexOf(now) + 1) % PLAN.length]); } },
+  { id: 'log.clear', label: 'Clear Console', group: 'Telescope', run: function () { $('log').replaceChildren(); } },
+  { id: 'view.dark', label: 'Dark Mode', group: 'View', type: 'check', checked: function () { return document.documentElement.dataset.theme === 'dark' || (!document.documentElement.dataset.theme && matchMedia('(prefers-color-scheme: dark)').matches); }, run: function () { S4.theme({ mode: this.checked() ? 'light' : 'dark' }); } }]);
+S4.commands.menu('perigee', [{ label: 'Telescope', items: ['scope.expose', 'scope.next', '-', 'log.clear'] }, { label: 'Panes', items: S4.workspace.menu }, { label: 'View', items: ['view.dark'] }]);
+
+/* Split Right on the frame puts a second one beside it, which keeps its target: compare tonight's with another */
+var pinned = 0;
+S4.workspace($('desk'), {
+  split: function (name) {
+    if (!/^frame/.test(name)) return null;
+    var p = document.createElement('section'), t = now; p.dataset.pane = 'frame-' + (++pinned); p.dataset.priority = 2; p.dataset.min = '320 240'; p.dataset.tabIcon = 'pin'; p.setAttribute('aria-label', t.name); p.innerHTML = '<div class="pg-frame" data-frame="kept"></div>'; frame(p.firstChild, t); return p;
+  },
+  arrangements: {
+    'Framing': { column: [{ row: ['plan', 'frame'] }, 'console'], closed: ['sky', 'notes'] },
+    'Watching the Sky': { row: [{ column: ['frame', 'console'] }, { tabs: ['sky'], size: 380 }], closed: ['plan', 'notes'] }
+  }
+});
+show(now);
+addEventListener('load', function () { var c = $('log').closest('.s4-workspace-pane'); c.scrollTop = c.scrollHeight; });   /* a console opens at its end */
+</script>
+</body>
+</html>

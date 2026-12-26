@@ -1867,6 +1867,8 @@
   "orion.spark.min.css",
   "orion.spark.min.js",
   "orion.tokens.min.css",
+  "orion.workspace.min.css",
+  "orion.workspace.min.js",
   "packs.json"
  ],
  "packs": [
@@ -1884,7 +1886,8 @@
   "imagecolor",
   "inputs",
   "sitekit",
-  "spark"
+  "spark",
+  "workspace"
  ],
  "table": [
   "table..current",

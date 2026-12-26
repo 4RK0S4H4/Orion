@@ -54,6 +54,7 @@
     if (p) { p.classList.add('s4-doc-tab-panel'); if (!p.getAttribute('role')) p.setAttribute('role', 'tabpanel'); p.setAttribute('aria-labelledby', label.id); if (!p.hasAttribute('tabindex')) p.tabIndex = 0; }
   }
 
+  function hide(p, off) { if (!p.hasAttribute('data-pane')) p.hidden = off; }   /* a workspace shows and keeps its own panes (decision 0147) */
   function select(tab, focus) {
     var bar = barOf(tab); if (!bar) return;
     var old = current(bar);
@@ -61,9 +62,9 @@
     tabs(bar).forEach(function (t) {
       var on = t === tab, l = labelOf(t), p = panelOf(t);
       l.setAttribute('aria-selected', String(on)); l.tabIndex = on ? 0 : -1;
-      if (p && p !== mine) p.hidden = true;
+      if (p && p !== mine) hide(p, true);
     });
-    if (mine) mine.hidden = false;   /* tabs may share one panel (a list that shows the chosen file) */
+    if (mine) hide(mine, false);   /* tabs may share one panel (a list that shows the chosen file) */
     if (focus) labelOf(tab).focus({ preventScroll: true });
     reveal(tab);
     lastBar = bar;
