@@ -21,7 +21,7 @@ permissions:
 #   site-pages, site-checker, site-misc    test:pages, layout and lean; test:checker and test:builds; then back, regress, upgrade, network
 #   suite-webkit (1..4), suite-firefox     the production suite and the reach passes, a quarter each (round 0120: four, and
 #                                          WebKit's dial presets shared out among its four; slider and motion frames in its 4th)
-#   speed (phone, desktop, grown app)      test:speed and test:desktop
+#   speed (phone, desktop, grown app, words)   test:speed, test:desktop, test:words and test:mount
 #   labs                                   the quick path's own checks (changed lab pages and the lab answers)
 #   pages, browsers (webkit), browsers (firefox)   aggregates: one name each for branch protection; they pass only when
 #                                          everything behind them passed (or, on the quick path, was skipped on purpose);
@@ -267,7 +267,7 @@ jobs:
   # wide with a 4x and a 6x slower CPU and at 1280; the tables are in the log. It fails an interaction over its budget
   # (BUDGETS in tests/speed.mjs, decision 0116) and fails if the known-bad thrash page passes. Chromium only (DevTools protocol).
   # Three side by side since round 152: a phone (both throttles together, its budgets need both), a desktop window with the
-  # scrollbar's cost, and a grown app. As one job it was the longest of the run.
+  # scrollbar's cost, and a grown app; a fourth sees when words can be read and what a part costs as it is put in. As one job it was the longest of the run.
   speed:
     needs: plan
     if: needs.plan.outputs.full == 'true'
@@ -281,6 +281,7 @@ jobs:
           - { name: phone, run: 'npm run test:speed -- --conditions=390x4,390x6' }
           - { name: desktop, run: 'npm run test:speed -- --conditions=1280' }
           - { name: grown app, run: 'npm run test:desktop -- --repeats=3' }   # by counts (decision 0138)
+          - { name: words, run: 'npm run test:words -- --repeats=3 && npm run test:mount' }   # by frames and counts (decision 0145)
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/playwright

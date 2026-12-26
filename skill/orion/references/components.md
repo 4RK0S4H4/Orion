@@ -310,11 +310,11 @@ bar sticky at the bottom. Sticky keeps the nav bar in the page flow, so it never
 needs bottom padding. Size classes are container queries on `.s4-app`, so the shell also works inside a frame.
 
 **Behaviour (`app.js`):** the nav bar and rail of one app stay in sync (same index). With views, a destination change
-runs the shared axis transition (old view slides 30px toward where you came from and fades; new one slides in from the
-side you're heading, spatial spring for movement, effects for fades), scrolls to the top and fires
-`s4-change { view, previous }` on `.s4-app`. Every other component's `s4-change` (a button group, a list, a tag input)
+runs Switch: the new view takes the old one's place at once and slides in from the side you're heading (decision 0145; on a
+touch screen the pressed item is drawn first and the view comes in the frame after). It scrolls to the top and fires
+`s4-change { view, previous }` on `.s4-app` just before the view shows, so what your handler fills in is drawn with it. Every other component's `s4-change` (a button group, a list, a tag input)
 bubbles up to the same `.s4-app`, so a listener there reads only events that carry a view:
-`app.addEventListener('s4-change', (e) => { if (e.target === app && e.detail.view) show(e.detail.view); })`. `S4.app.go(app, 'bills')` switches from code and moves focus to the new view (a region named by its `data-title`, never a field); the last call wins (decision 0141), also with `S4.pages.open` right after it, so a shortcut such as mod+comma lands you there; a switch from the navigation keeps focus on the navigation item (decision 0065).
+`app.addEventListener('s4-change', (e) => { if (e.target === app && e.detail.view) show(e.detail.view); })`. `S4.app.go(app, 'bills')` switches from code and moves focus to the new view (a region named by its `data-title`, never a field); the last call wins (decision 0141), also with `S4.pages.open` right after it, so a shortcut such as mod+comma lands you there. It returns a promise: `true` once the view can be used, `false` when it will not come (a later call took over, a handler refused, no such view): `if (await S4.app.go(app, 'bills')) flash(row)` (decision 0145). A switch from the navigation keeps focus on the navigation item (decision 0065).
 
 **Do**
 - Use the same destinations, in the same order, in the nav bar and the rail.
@@ -463,7 +463,8 @@ an order, a profile, a document, a step-by-step task.
 | `data-detail-title` | `.s4-split` | the bar title when the split shows its detail on a phone (it goes one level in the same way). It is read once, as the split opens: set it before (a listbox's own `s4-change` runs before the split's click opens it, so set it there, or set it and then call `S4.split.open(split, true)`). Changing it while the detail shows does not change the bar |
 
 Script: `S4.pages.open(app, name, { id, title })`, `S4.pages.back(app)`, `S4.pages.home(app)` (all the way out),
-`S4.pages.current(app)` gives `{ name, id }` or `null`. The page fires `s4-open { id, from }` just before it shows:
+`S4.pages.current(app)` gives `{ name, id }` or `null`. The first three return a promise: `true` once the screen they lead to can be used, `false` when it will not come
+(a later call took over, the page refused, nothing to go back to; decision 0145), so never write `if (S4.pages.open(…))` without `await`. The page fires `s4-open { id, from }` just before it shows:
 fill it from your data there. If the id is not there, call `event.preventDefault()`: the page does not open and the URL keeps
 the view's address (decision 0076; a deep link to a missing id otherwise shows another item under the wrong URL). It fires `s4-close` when left.
 

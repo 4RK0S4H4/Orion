@@ -41,7 +41,7 @@ export const PATTERNS = {
   'switch-fade': ['opacity'],
 };
 /* tokens in motion.css that are not a pattern: Loop's easing and the hover delay (GitHub #16), each read by its owner */
-const NOT_PATTERNS = { loop: null, 'hover-delay': 'components/tooltip/tooltip.js', 'emerge-delay': 'components/motion/motion.js', linger: 'components/app/app.js' };
+const NOT_PATTERNS = { loop: null, 'hover-delay': 'components/tooltip/tooltip.js', 'emerge-delay': 'components/motion/motion.js', lead: 'components/motion/motion.js', linger: 'components/app/app.js' };
 const LOOP_EASING = ['linear', 'ease-in-out', 'var(--s4-motion-loop)'];
 const problems = [];
 /* the containers that hold much: the page, the shell's parts, and the collections */
@@ -207,10 +207,10 @@ const overshoot = (name) => { const m = (T[name]?.description || '').match(/over
 let energySprings = 0;
 for (const m of tokenCss.matchAll(/:where\(\[data-energy="(\w+)"\][^)]*\)\s*\{([^}]*)\}/g)) {
   const [, level, body] = m;
-  for (const d of body.matchAll(/--s4-motion-([a-z-]+):\s*var\((--[\w-]+)-duration\) var\((--[\w-]+)\)/g)) {
+  for (const d of body.matchAll(/--(?:s4-motion-|_)([a-z-]+):\s*var\((--[\w-]+)-duration\) var\((--[\w-]+)\)/g)) {
     const [, pat, durOf, spring] = d;
-    if (!['ink', 'emerge', 'switch', 'morph', 'bend'].includes(pat)) bad('components/motion/motion.css', 1, `energy ${level} may not change --s4-motion-${pat} (only ink, emerge, switch, morph, bend)`);
-    if (durOf !== spring) bad('components/motion/motion.css', 1, `energy ${level}: --s4-motion-${pat} mixes ${durOf} with ${spring}`);
+    if (!['liquid', 'morph'].includes(pat)) bad('components/motion/motion.css', 1, `energy ${level} may not change ${pat} (only --_liquid, the spring of ink, emerge, switch and bend, and --_morph)`);
+    if (durOf !== spring) bad('components/motion/motion.css', 1, `energy ${level}: ${pat} mixes ${durOf} with ${spring}`);
     const o = overshoot(spring);
     if (o === null) { bad('components/motion/motion.css', 1, `energy ${level}: ${spring} is not a spring token`); continue; }
     energySprings++;

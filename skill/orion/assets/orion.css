@@ -13996,25 +13996,19 @@
   :where(:root) {
     /* State: a control answers in place. Color, opacity and shadow only. */
     --s4-motion-state: var(--md-sys-motion-spring-fast-effects-duration) var(--md-sys-motion-spring-fast-effects);
-    /* Ink: a state fill moves or grows (indicator pills, handles, marks, the row lean). A subtle liquid overshoot. */
-    --s4-motion-ink: var(--s4-motion-spring-ink-duration) var(--s4-motion-spring-ink);
     /* Ink that must land exactly (progress fills, ink leaving). */
     --s4-motion-ink-calm: var(--s4-motion-spring-fast-spatial-calm-duration) var(--s4-motion-spring-fast-spatial-calm);
-    /* Morph: a control changes its own shape or size (press to square, a segment widening, the FAB's label). */
-    --s4-motion-morph: var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial);
     /* Morph that must land exactly (the rail's edge, rows moving to a new order). */
     --s4-motion-morph-calm: var(--s4-motion-spring-settle-duration) var(--s4-motion-spring-settle);
-    /* Bend: an icon turns into its next state (chevrons, sort arrows). Its arms swing at their hinge on the ink spring
-       (issue 191), so a chevron lands with ink's small overshoot, in step with the panel it opens. */
-    --s4-motion-bend: var(--s4-motion-spring-ink-duration) var(--s4-motion-spring-ink);
     /* Emerge (decision 0091): glass comes out of its cause. The glass layer grows on the ink spring (ink's own small
        overshoot), shrinks back on the calm one, and its content fades in behind it. S4.transition.emerge reads them. */
-    --s4-motion-emerge: var(--s4-motion-spring-ink-duration) var(--s4-motion-spring-ink);
     --s4-motion-emerge-calm: var(--s4-motion-spring-fast-spatial-calm-duration) var(--s4-motion-spring-fast-spatial-calm);
     --s4-motion-emerge-content: var(--md-sys-motion-spring-effects-duration) var(--md-sys-motion-spring-effects);
-    --s4-motion-emerge-delay: 80ms;   /* how long the content waits for the glass (not a pattern: a delay) */
+    /* How far in what brings words starts (decision 0145): two frames, so the first one drawn already has the words. Not a
+       pattern: a delay below zero. emerge-delay is the same for the content of a surface that emerges. */
+    --s4-motion-lead: -32ms;
+    --s4-motion-emerge-delay: var(--s4-motion-lead);
     /* Switch: sibling views. The views move on the ink spring and fade in on switch-fade (out on state). */
-    --s4-motion-switch: var(--s4-motion-spring-ink-duration) var(--s4-motion-spring-ink);
     --s4-motion-switch-fade: var(--md-sys-motion-spring-effects-duration) var(--md-sys-motion-spring-effects);
     /* How long a pointer rests on something before its tooltip shows; app-made hover hints wait the same (GitHub #16). */
     --s4-motion-hover-delay: 350ms;
@@ -14030,7 +14024,7 @@
     --s4-loop-cycle: 1600ms;
   }
 
-  /* Travel (GitHub #3, #14): how far the patterns move, for an app that draws them in its own CSS without orion.js.
+  /* The patterns whose spring follows the energy, and travel (GitHub #3, #14): how far the patterns move, for an app that draws them in its own CSS without orion.js.
      --_travel is the energy's amount (calm .6, lively 1.25) and turns 0 under reduced motion (the system setting or
      data-motion="reduced" on <html>), so every travel below becomes "no movement" there and only the fades remain.
        --s4-travel-emerge          the scale Emerge's glass layer starts at along the axis it grows on (1 = none)
@@ -14044,38 +14038,37 @@
   :where(:root[data-motion="reduced"]) { --_travel-on: 0; }
   :where(:root, [data-energy]) {
     --_travel: 1;
+    --_liquid: var(--s4-motion-spring-ink-duration) var(--s4-motion-spring-ink);   /* one spring for Ink, Bend, Emerge and Switch (0091) */
+    --_morph: var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial);
+    /* Ink: a state fill moves or grows (indicator pills, handles, marks, the row lean). A subtle liquid overshoot. */
+    --s4-motion-ink: var(--_liquid);
+    /* Morph: a control changes its own shape or size (press to square, a segment widening, the FAB's label). */
+    --s4-motion-morph: var(--_morph);
+    /* Bend: an icon turns into its next state (chevrons, sort arrows). Its arms swing at their hinge on the ink spring
+       (issue 191), so a chevron lands with ink's small overshoot, in step with the panel it opens. */
+    --s4-motion-bend: var(--_liquid);
+    /* Emerge's glass growing and Switch's views sliding (described above). */
+    --s4-motion-emerge: var(--_liquid);
+    --s4-motion-switch: var(--_liquid);
     --s4-travel-emerge: calc(1 - 0.14 * var(--_travel) * var(--_travel-on));
     --s4-travel-emerge-cross: calc(1 - 0.07 * var(--_travel) * var(--_travel-on));
     --s4-travel-emerge-content: calc(4px * var(--_travel) * var(--_travel-on));
     --s4-travel-switch: calc(var(--s4-motion-pattern-shared-axis-distance, 30px) * var(--_travel) * var(--_travel-on));
   }
-  :where([data-energy="calm"]) { --_travel: 0.6; }
-  :where([data-energy="lively"]) { --_travel: 1.25; }
 
   /* Motion energy: data-energy="calm | standard | lively" on <html> or any container (or S4.theme({ energy })).
      The same patterns, only their amounts change. Calm: no overshoot, a little quicker, shorter travel. Lively: a little
      more overshoot on Ink, Emerge, Morph and Bend (and Switch with Ink; travel is --_travel above). Reduced motion still wins: these springs
      take 0ms under it like every other spatial spring. State, Reveal, Loop and the -calm patterns never change. */
   :where([data-energy="calm"]) {
-    --s4-motion-ink: var(--s4-motion-spring-fast-spatial-calm-duration) var(--s4-motion-spring-fast-spatial-calm);
-    --s4-motion-switch: var(--s4-motion-spring-fast-spatial-calm-duration) var(--s4-motion-spring-fast-spatial-calm);
-    --s4-motion-emerge: var(--s4-motion-spring-fast-spatial-calm-duration) var(--s4-motion-spring-fast-spatial-calm);
-    --s4-motion-morph: var(--s4-motion-spring-fast-spatial-calm-duration) var(--s4-motion-spring-fast-spatial-calm);
-    --s4-motion-bend: var(--s4-motion-spring-fast-spatial-calm-duration) var(--s4-motion-spring-fast-spatial-calm);
+    --_travel: 0.6;
+    --_liquid: var(--s4-motion-spring-fast-spatial-calm-duration) var(--s4-motion-spring-fast-spatial-calm);
+    --_morph: var(--s4-motion-spring-fast-spatial-calm-duration) var(--s4-motion-spring-fast-spatial-calm);
   }
   :where([data-energy="lively"]) {
-    --s4-motion-ink: var(--s4-motion-spring-ink-lively-duration) var(--s4-motion-spring-ink-lively);
-    --s4-motion-switch: var(--s4-motion-spring-ink-lively-duration) var(--s4-motion-spring-ink-lively);
-    --s4-motion-emerge: var(--s4-motion-spring-ink-lively-duration) var(--s4-motion-spring-ink-lively);
-    --s4-motion-morph: var(--s4-motion-spring-fast-spatial-lively-duration) var(--s4-motion-spring-fast-spatial-lively);
-    --s4-motion-bend: var(--s4-motion-spring-ink-lively-duration) var(--s4-motion-spring-ink-lively);
-  }
-  :where([data-energy="standard"]:not(:root)) {
-    --s4-motion-ink: var(--s4-motion-spring-ink-duration) var(--s4-motion-spring-ink);
-    --s4-motion-switch: var(--s4-motion-spring-ink-duration) var(--s4-motion-spring-ink);
-    --s4-motion-emerge: var(--s4-motion-spring-ink-duration) var(--s4-motion-spring-ink);
-    --s4-motion-morph: var(--md-sys-motion-spring-fast-spatial-duration) var(--md-sys-motion-spring-fast-spatial);
-    --s4-motion-bend: var(--s4-motion-spring-ink-duration) var(--s4-motion-spring-ink);
+    --_travel: 1.25;
+    --_liquid: var(--s4-motion-spring-ink-lively-duration) var(--s4-motion-spring-ink-lively);
+    --_morph: var(--s4-motion-spring-fast-spatial-lively-duration) var(--s4-motion-spring-fast-spatial-lively);
   }
 
   /* Emerge's glass layer (decision 0091). While S4.transition.emerge runs, the surface hands its glass (tint, blur, the

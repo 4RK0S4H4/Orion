@@ -404,7 +404,8 @@ async function collect(frames = 20) {
    there, and then put where it was asked: a real change, which the picture follows. */
 async function seek(t) {
   const mid = window.__s4mid || [];
-  const put = () => { for (const a of mid) { try { a.currentTime = Math.min(t, a.effect.getComputedTiming().endTime); } catch (e) { /* gone */ } } };
+  /* 0% is where each one begins: a fade that starts two frames in (a delay below zero, decision 0145) begins there, not at 0 */
+  const put = () => { for (const a of mid) { try { const T = a.effect.getComputedTiming(); a.currentTime = t ? Math.min(t, T.endTime) : Math.min(0, T.delay || 0); } catch (e) { /* gone */ } } };
   const frames = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
   put();
   const pending = mid.filter((a) => a.pending);

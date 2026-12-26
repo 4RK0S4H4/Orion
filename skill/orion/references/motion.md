@@ -19,7 +19,10 @@ rejects it. Live, with the scrubber: [motion page](https://4rk0s4h4.github.io/Or
    for it and pushes its neighbors away (reveal) before anything is allowed to float over the page.
 5. **One pattern per situation, the same everywhere.** If two things do the same job, they move the same way. A new
    component picks a pattern from the table; it never invents one.
-6. **Sturdy.** One transition per element at a time (a new one starts from where the old one was). Nothing is cloned.
+6. **Words first.** Motion never keeps anyone waiting for what they asked for (decision
+   [0145](https://github.com/4RK0S4H4/Orion/blob/main/docs/decisions/0145-words-at-once.md)). The first frame after a tap has the new words in it, on their way, and they can be
+   read within 100 ms on a desktop. Nothing waits for something else to leave.
+7. **Sturdy.** One transition per element at a time (a new one starts from where the old one was). Nothing is cloned.
    Under reduced motion everything that moves takes 0ms and only fades remain.
 
 ## The patterns
@@ -31,8 +34,8 @@ rejects it. Live, with the scrubber: [motion page](https://4rk0s4h4.github.io/Or
 | | **Morph** | A control changes its own shape or size: press to square, a segment widening, the FAB's label, the rail's edge | Corner, padding, width. 220ms, a small overshoot | `--s4-motion-morph`; `--s4-motion-morph-calm` when it must land exactly (the rail, rows after a sort: `S4.transition.move(el, dx, dy)`) |
 | | **Bend** | An icon turns into its next state: chevrons, sort arrows | A chevron is two arms hinged at their joint: each swings in the plane about it (the joint lifts as they swing), the arms pass through a straight line halfway and land exactly on the opposite chevron, strokes the same width throughout; set `--s4-bend: 1` on the icon or its row. Another two-stroke icon turns in the plane. Never `rotateX`, `rotateY`, a perspective or an upside-down scale (`check:motion` fails them, issue 191). On the ink spring | `--s4-motion-bend` |
 | **Appear** | **Reveal** | Content opens in the page, where you asked for it: accordion, inline expand, a composer under a message, a row's details | The box grows on a calm 300ms spring and pushes what is below; what is inside fades in just behind, rising 4px | `S4.transition.reveal(el, { open })` (the script sizes the box); `--s4-motion-reveal-content` for the fade without script |
-| | **Emerge** | Glass that appears out of its cause: menus, selects, the date picker, tooltips and rich tooltips, snackbars, questions (0090), floating panels (from a button or the FAB), the palette | The glass layer (its tint, blur and line) grows by transform from the edge that touches its cause: the far edge leads on the ink spring with ink's own small overshoot, the near edge holds. How far it grows scales with its size (14%, 4 to 44px), so every surface lands in the same 250ms. Its content never scales: it fades in once the glass is most of the way there, rising 4px, a menu's items one after another. Leaving: the content goes first, then the glass shrinks back toward its cause on the calm spring (200ms) and fades. A modal's page dims with `S4.transition.scrim(dialog, open)` | `S4.transition.emerge(el, { open, from })`: `from` is the element that caused it, or the edge it lives at (`'bottom'`, `'top'`, `'start'`, `'end'`). Tokens: `--s4-motion-emerge` (growing), `--s4-motion-emerge-calm` (leaving), `--s4-motion-emerge-content` (the content's fade) |
-| **Change view** | **Switch** | Sibling views: tabs, destinations, steps, a pane on a phone, the next month | The old view slides 30px away and fades, the new one comes in from the side you are heading, on the ink spring, so a tab's ink and the view it brings arrive together | `--s4-motion-switch` (the slide), `--s4-motion-switch-fade` (the fade in), `--s4-travel-switch`; `S4.transition.sharedAxis(from, to, dir)`; one view on its own: `S4.transition.enter(view, dir)`. While it runs the box the views switch in clips them sideways (`data-s4-switching`, set by the script; issue 192), so nothing slides out past its card or pane |
+| | **Emerge** | Glass that appears out of its cause: menus, selects, the date picker, tooltips and rich tooltips, snackbars, questions (0090), floating panels (from a button or the FAB), the palette | The glass layer (its tint, blur and line) grows by transform from the edge that touches its cause: the far edge leads on the ink spring with ink's own small overshoot, the near edge holds. How far it grows scales with its size (14%, 4 to 44px), so every surface lands in the same 250ms. Its content never scales: it fades in with the glass, which is two frames ahead of it, rising 4px, a menu's items in turn, 24 ms from first to last. Leaving: the content goes first, then the glass shrinks back toward its cause on the calm spring (200ms) and fades. A modal's page dims with `S4.transition.scrim(dialog, open)` | `S4.transition.emerge(el, { open, from })`: `from` is the element that caused it, or the edge it lives at (`'bottom'`, `'top'`, `'start'`, `'end'`). Tokens: `--s4-motion-emerge` (growing), `--s4-motion-emerge-calm` (leaving), `--s4-motion-emerge-content` (the content's fade) |
+| **Change view** | **Switch** | Sibling views: tabs, destinations, steps, a pane on a phone, the next month | The old view makes way at once and the new one comes in from the side you are heading, on the ink spring, fading in, so a tab's ink and the view it brings arrive together | `--s4-motion-switch` (the slide), `--s4-motion-switch-fade` (the fade in), `--s4-travel-switch`; `S4.transition.sharedAxis(from, to, dir)`; one view on its own: `S4.transition.enter(view, dir)`. While it runs the box the views switch in clips them sideways (`data-s4-switching`, set by the script; issue 192), so nothing slides out past its card or pane |
 | **Wait** | **Loop** | Loading: skeleton wave, progress | The only motion that repeats. One slow cycle; still under reduced motion | `animation: <name> var(--s4-…-cycle) var(--s4-motion-loop) infinite`; an app's own loop uses `--s4-loop-cycle` |
 
 A plain fade with no movement (`S4.transition.fade(el, open)`) is State applied to something that appears, such as
@@ -44,6 +47,12 @@ moving edge; its words never wrap to fit a box on its way. The FAB's label is a 
 width (`--_label-w`) inside the width that animates. The page checker freezes each motion at 25, 50 and 75% and fails a
 word broken across lines or a text that has more lines mid-motion than before and after ([`tests/fixtures/bad-fab-fold.html`](https://github.com/4RK0S4H4/Orion/blob/main/tests/fixtures/bad-fab-fold.html)).
 A control whose own script moves something (a step's Next) carries `data-s4-moves` so the checker presses it too.
+
+**Words at once** (decision [0145](https://github.com/4RK0S4H4/Orion/blob/main/docs/decisions/0145-words-at-once.md)). In your own motion: swap first and animate what arrived; start
+what brings words with `var(--s4-motion-lead)` as its delay; never chain an entrance after an exit; keep a stagger to 25 ms in all.
+On a touch screen `S4.transition.sharedAxis` draws the pressed control first and swaps in the frame after, so the tap answers as
+fast as before and the view's work does not hold it up. Its `onSwap` runs at that moment, and an app's own `s4-change` handler runs
+before it: fill the view there and it is drawn once, with its content.
 
 **Nothing just changes** (decision [0093](https://github.com/4RK0S4H4/Orion/blob/main/docs/decisions/0093-nothing-just-changes.md)). Every visible change on a person's
 action names a pattern: words a control swaps in place cross-fade (State: `S4.transition.swap(el, text)`; the new words are
@@ -83,7 +92,8 @@ them (GitHub #3, #14):
 | Token | What it is |
 |---|---|
 | `--s4-motion-emerge`, `--s4-motion-emerge-calm` | Emerge's glass layer growing (ink spring) and going back (calm spring) |
-| `--s4-motion-emerge-content`, `--s4-motion-emerge-delay` | the content fading in behind the glass, after a short wait (80ms) |
+| `--s4-motion-emerge-content`, `--s4-motion-emerge-delay` | the content fading in with the glass, and when it starts (the lead below; an app that wants its content to wait sets a time, `80ms`) |
+| `--s4-motion-lead` | how far in what brings words starts (-32ms, two frames), so the first frame drawn already has them: a delay for an animation, never a pattern |
 | `--s4-motion-switch`, `--s4-motion-switch-fade` | Switch: the views sliding (ink spring) and fading in |
 | `--s4-travel-emerge`, `--s4-travel-emerge-cross` | the scale the glass layer starts at along and across the axis it grows on (0.86 and 0.93 at standard energy) |
 | `--s4-travel-emerge-content` | how far the content rises as it fades in (4px) |
@@ -109,7 +119,7 @@ inside remapped), and only that layer grows, from the side that touches the caus
 ```css
 .my-menu { position: fixed; isolation: isolate; }
 .my-menu-glass { position: absolute; inset: 0; z-index: -1; border-radius: inherit; transform-origin: top; }
-.my-menu[data-open] > .my-menu-glass { animation: my-emerge var(--s4-motion-emerge) both; }
+.my-menu[data-open] > .my-menu-glass { animation: my-emerge var(--s4-motion-emerge) calc(2 * var(--s4-motion-lead)) both; }
 .my-menu[data-open] > :not(.my-menu-glass) {
   animation: my-emerge-content var(--s4-motion-emerge-content) var(--s4-motion-emerge-delay) both;
 }
@@ -119,7 +129,7 @@ inside remapped), and only that layer grows, from the side that touches the caus
 
 From the start or end edge, swap the two scales (`scale(var(--s4-travel-emerge), var(--s4-travel-emerge-cross))`) and
 set `transform-origin` to that side. Leaving runs the other way on `--s4-motion-emerge-calm`, the content first.
-`--s4-motion-emerge-delay` (80ms) is how long the content waits for the glass. A surface that does not need Emerge
+`--s4-motion-emerge-delay` starts the content two frames in, so it is there in the first frame. A surface that does not need Emerge
 takes `class="s4-glass" data-glass-scope="self"` itself.
 
 ## In script

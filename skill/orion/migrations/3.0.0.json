@@ -3,7 +3,7 @@
  "from": "2.3.0",
  "date": null,
  "major": true,
- "summary": "Orion 3.0.0: every chart is drawn by the charts pack and says only what the data says (decision 0140); large apps stay quick, and Orion adds nothing around an app's markup and lets go of what leaves the page (decision 0138); the last click, call or Back wins; in a question the safe answer is neutral and a destructive one is the filled error; a pressed toggle is a pick in Mono; a number is never split across lines (decision 0141); white cards on a soft page in every app, and where you are in the accent at full strength (decision 0143).",
+ "summary": "Orion 3.0.0: every chart is drawn by the charts pack and says only what the data says (decision 0140); large apps stay quick, and Orion adds nothing around an app's markup and lets go of what leaves the page (decision 0138); the last click, call or Back wins; in a question the safe answer is neutral and a destructive one is the filled error; a pressed toggle is a pick in Mono; a number is never split across lines (decision 0141); white cards on a soft page in every app, and where you are in the accent at full strength (decision 0143); words are there at once and the motion happens around them (decision 0145).",
  "wraps": true,
  "renames": [],
  "rewrites": [
@@ -393,6 +393,30 @@
    "find": {
     "text": [
      "dispatchEvent\\(new (?:Event|InputEvent|CustomEvent)\\([\"'](?:input|change)"
+    ]
+   }
+  },
+  {
+   "id": "3.0.0-navigation-answers",
+   "decision": "0145",
+   "title": "Going somewhere returns a promise",
+   "what": "S4.app.go, S4.pages.open, S4.pages.back and S4.pages.home return a promise: true once the new screen can be used, false when it will not come (a later call took over, a handler refused, no such view or page, nothing to go back to). S4.pages.open returned true or false at once before, so a plain if (S4.pages.open(…)) is always true now: write await, or .then. Replace timers that waited for a view (setTimeout after go or open) with the promise.",
+   "find": {
+    "text": [
+     "(?:if\\s*\\(|=|&&|\\|\\||!|\\?|return)\\s*!?\\s*S4\\.pages\\.open\\(",
+     "S4\\.(?:app\\.go|pages\\.(?:open|back|home))\\([^\\n]*setTimeout"
+    ]
+   }
+  },
+  {
+   "id": "3.0.0-words-at-once",
+   "decision": "0145",
+   "title": "No waiting for the motion",
+   "what": "A view, a tab or a step takes the old one's place at once and only slides and fades in; a menu's, panel's, question's and palette's words come with their glass; a menu's items are 24 ms apart in all. Delete timers and fades an app wrote to match the old 90 ms and 80 ms waits. A view's s4-change handler runs before the view shows, so fill it there. An app that set --s4-motion-emerge-delay keeps its value, and 0ms means 0 now.",
+   "find": {
+    "text": [
+     "--s4-motion-emerge-delay",
+     "S4\\.transition\\.(?:sharedAxis|enter|emerge)\\("
     ]
    }
   }
