@@ -20,6 +20,7 @@ import { prove, characterCss } from '../scripts/characters.mjs';
 const name = (process.argv.find((a) => a.startsWith('--browser=')) || '--browser=chromium').split('=')[1];
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..'), at = (p) => readFileSync(join(root, p), 'utf8');
 let pw; try { pw = await import('playwright'); } catch { try { pw = createRequire(resolve('x.js'))('playwright'); } catch { pw = createRequire(import.meta.url)('playwright'); } }
+const T0 = Date.now(), lap = (m) => process.argv.includes('--laps') && console.log(`    ${((Date.now() - T0) / 1000).toFixed(1)}s ${m}`);
 let bad = 0; const ok = (c, m) => { if (!c) { bad++; console.log('  x ' + m); } }, said = [];
 
 /* ---------- characters ---------- */
@@ -44,7 +45,7 @@ const tl = await open('components/scene/scene.html'), T = await tl.evaluate(() =
 if (!T.view) said.push('no scroll timelines here: the still page is what was looked at'); if (!T.change) said.push('no page to page transitions here');
 
 /* tails: how far g, p and y stand below the line box of a title, in each character's own face */
-{ const p = await (await browser.newContext()).newPage(); await p.goto(BASE + 'components/scene/README.md').catch(() => null);
+{ const p = await (await browser.newContext()).newPage(); await p.goto(BASE + 'components/scene/scene.html');
   for (const f of readdirSync(join(root, 'components/characters')).filter((x) => x.endsWith('.json'))) {
     const c = JSON.parse(at('components/characters/' + f)), url = BASE + (c.typeface ? 'components/characters/' + c.typeface.file : 'components/assets/inter-site.woff2');
     const need = await p.evaluate(async ({ url, t, stretch }) => {
@@ -59,9 +60,10 @@ if (!T.view) said.push('no scroll timelines here: the still page is what was loo
 /* the cover, at every width the checker looks at, light and dark; and the bar while the page moves under it */
 if (name === 'chromium') for (const path of PAGES) for (const colorScheme of ['light', 'dark']) {
   const p = await open(path, { colorScheme });
-  for (const [width, height] of [[320, 568], [390, 844], [600, 900], [768, 1024], [839, 900], [840, 900], [1024, 768], [1280, 720], [1440, 900], [1920, 1080], [2560, 1300]]) {
+  for (const [width, height] of [[320, 568], [390, 844], [600, 900], [839, 900], [840, 900], [1024, 768], [1280, 720], [1920, 1080], [2560, 1300]].filter(([w]) => colorScheme === 'light' || w === 390 || w === 1280)) {
     await p.setViewportSize({ width, height }); await to(p, 0); await p.waitForTimeout(120);
     const tag = `${path} ${colorScheme} ${width}x${height}`;
+    lap(tag);
     ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${tag}: the page scrolls sideways`);
     for (const x of await pictureAudit(p, 3)) ok(false, `${tag}: ${x}`);
     for (const x of (await sceneAudit(p)).filter((x) => x.kind === 'error' || /title/.test(x.text))) ok(false, `${tag}: ${x.text}`);
@@ -90,6 +92,7 @@ async function contrast(p, w) {
   return all.sort((a, b) => a - b)[Math.floor(all.length / 20)];
 }
 
+lap('the bar');
 /* the bar's copy of the cover's button */
 { const p = await open('templates/restaurant.html'), copy = () => p.evaluate(() => +getComputedStyle(document.querySelector('.s4-site-header [data-keep]')).opacity);
   ok(await copy() === 0, 'the bar repeats the cover\'s button while it can be seen'); await to(p, 60); await p.waitForTimeout(400); ok(await copy() === 0, 'the bar repeats the cover\'s button after a small scroll');

@@ -29,9 +29,9 @@
   /* ================= the header on a picture ================= */
   .s4-site-header[data-over] { margin-block-end: calc(-1 * (var(--s4-size-top-app-bar) + env(safe-area-inset-top, 0px))); }
   .s4-site-header[data-over]:not([data-scrolled]) { background: transparent; }
-  /* small words on a picture take the full text color, never the quieter one */
-  .s4-site-header[data-over]:not([data-scrolled]) .s4-button[data-variant="text"]:not([aria-current]) { --_fg: var(--md-sys-color-on-surface); }
-  .s4-site-header[data-over]:not([data-scrolled]) .s4-icon-button:not([data-variant]) { --_fg: var(--md-sys-color-on-surface); }
+  /* small words on a picture, or on glass with one passing under it, take the full text color: never the accent, never the quieter one */
+  .s4-site-header[data-over] .s4-button[data-variant="text"]:not([aria-current]) { --_fg: var(--md-sys-color-on-surface); }
+  .s4-site-header[data-over] .s4-icon-button:not([data-variant]) { --_fg: var(--md-sys-color-on-surface); }
   /* the cover's own button is the action while it can be seen: the bar's copy ([data-keep]) comes once it has scrolled away.
      scene.js says when ([data-lead]); before it has run the page is at rest on its cover, so the copy waits */
   .s4-site-header[data-over] .s4-site-actions > .s4-button[data-keep] {
@@ -77,7 +77,7 @@
   .s4-cover[data-place="spread"] > .s4-cover-words { align-content: space-between; }
   .s4-cover-head { container-type: inline-size; display: grid; gap: var(--s4-space-4); }
   .s4-cover-head > * { margin: 0; }
-  .s4-cover-head > .s4-site-lead { color: inherit; }
+  .s4-cover-words .s4-site-lead { color: inherit; }
   .s4-cover-foot { display: grid; justify-items: start; gap: var(--s4-space-4); }
   /* the title fills its column: --s4-fit is the width of its longest line in em (scripts/fit.mjs measures it), so the size is
      right at every width without a script and nothing moves when the page loads */

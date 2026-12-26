@@ -52,6 +52,7 @@ export function track() {
       try {
         if (a.playState !== 'running' && !a.pending) continue;
         if (a.transitionProperty === '--_s4-bar') continue;   /* a scrollbar's paint fading (decision 0134): nothing waits on it */
+        if (a.timeline && a.timeline !== document.timeline) continue;   /* led by the scroll (decision 0148): it stands still while nobody scrolls */
         const t = a.effect && a.effect.getComputedTiming();
         if (!t || t.endTime === Infinity || t.iterations === Infinity) continue;
         const e = a.effect.target, c = e && typeof e.className === 'string' && e.className.trim() ? '.' + e.className.trim().split(/\s+/)[0] : '';

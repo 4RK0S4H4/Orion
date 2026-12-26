@@ -80,7 +80,7 @@ without a shadow or a line.
 | `.s4-edge-pair` | a picture and a color, side by side from 840 | |
 | `.s4-site-section[data-tone]` | a band of color | `data-edge="full"` (to both edges); `data-tone="strong"` (the accent itself, once a page) |
 | `[data-arrive]` | words that fade in and rise a little as they come onto the screen | |
-| `<html>` | a soft change between two pages that both link this pack; the header stays still | `data-page-change="plain"` turns it off |
+| `<html>` | a soft change between two pages that both link this pack; the header stays still. Put `<style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>` before the stylesheets too: a browser that has not kept the stylesheet reads it too late | `data-page-change="plain"` turns it off |
 
 ## Do and do not
 
