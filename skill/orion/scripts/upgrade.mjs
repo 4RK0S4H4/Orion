@@ -241,6 +241,26 @@ function applyAll(rel, text, fn) {
 const pieces = (l) => { if (l.length < 4000) return [l]; const p = []; for (let i = 0; i < l.length; i += 1500) p.push(l.slice(i, i + 2000)); return p; };
 const linesWith = (text, re) => { const out = []; text.split('\n').forEach((l, i) => { if (pieces(l).some((p) => { re.lastIndex = 0; return re.test(p); })) out.push(i + 1); }); return out; };
 
+/* a call and what is read right after it, over lines (find.after: { call, read }): from each call that stands as a
+   statement, to its closing bracket and the two lines behind it, unless the read comes after a now(). The line of the read is given. Each step looks at a bounded piece of the text,
+   so a file is read in one pass however long its lines are (decision 0144) */
+const END = 20000, NEXT = 400;
+function linesAfter(text, { call, read }) {
+  const out = [], re = new RegExp(call, 'g'), want = new RegExp(read); let line = 1, at = 0;
+  for (let m; (m = re.exec(text));) {
+    const before = text.slice(Math.max(0, m.index - 200), m.index).split(/[;{}\n]/).pop();   /* the statement up to the call */
+    if (/[=,?:\[\]&|!<>+*]|\b(return|const|let|var|throw|yield|new)\b/.test(before) || before.split('(').length !== before.split(')').length) continue;   /* its result is used: not a table's call */
+    let i = m.index + m[0].length, depth = 1, q = ''; const stop = Math.min(text.length, i + END);   /* the call pattern ends with its opening bracket */
+    for (; i < stop && depth; i++) { const c = text[i]; if (q) { if (c === '\\') i++; else if (c === q) q = ''; } else if (c === '"' || c === "'" || c === '`') q = c; else if (c === '(' || c === '[' || c === '{') depth++; else if (c === ')' || c === ']' || c === '}') depth--; }
+    if (depth || /^\s*[.[(]/.test(text.slice(i, i + 40))) continue;   /* not closed here, or its result is used (an array's own filter) */
+    const next = text.slice(i, i + NEXT).split('\n').slice(0, 3).join('\n'), hit = want.exec(next); if (!hit || /\.now\(/.test(next.slice(0, hit.index))) continue;
+    const pos = i + hit.index; if (pos < at) continue;
+    for (let k = text.indexOf('\n', at); k >= 0 && k < pos; k = text.indexOf('\n', k + 1)) line++;
+    at = pos; out.push(line);
+  }
+  return out;
+}
+
 /* ---------- 2..4. plan every change in memory ---------- */
 const setText = (rel, t, why) => { if (t !== textOf(rel)) { edits[rel] = t; (report.files[rel] ||= new Set()).add(why); } };
 
@@ -333,7 +353,8 @@ for (const v of steps) for (const r of migrations[v].removals || []) {
    name still finds the calls the renames above just moved (a rename keeps its line) */
 for (const v of steps) for (const j of migrations[v].judgment || []) {
   const res = [].concat((j.find && j.find.classes || []).map((c) => new RegExp(`(?<![\\w-])${esc(c)}(?![\\w-])`)), (j.find && j.find.attrs || []).map((a) => new RegExp(`(?<![\\w-])${esc(a)}(?=[\\s=\\]"'>])`)), (j.find && j.find.text || []).map((t) => new RegExp(t)));
-  const where = res.length ? textFiles.filter((rel) => ctxOf(rel) !== 'md' && !/\.min\.\w+$/.test(rel)).flatMap((rel) => { const ls = [...new Set([textOf(rel), read(rel)].flatMap((t) => res.flatMap((re) => linesWith(t, re))))].sort((a, b) => a - b); return ls.length ? [`${rel}:${ls.slice(0, 6).join(',')}${ls.length > 6 ? ` (+${ls.length - 6})` : ''}`] : []; }) : [];
+  const after = [].concat(j.find && j.find.after || []);
+  const where = res.length || after.length ? textFiles.filter((rel) => ctxOf(rel) !== 'md' && !/\.min\.\w+$/.test(rel)).flatMap((rel) => { const ls = [...new Set([textOf(rel), read(rel)].flatMap((t) => res.flatMap((re) => linesWith(t, re)).concat(after.flatMap((a) => linesAfter(t, a)))))].sort((a, b) => a - b); return ls.length ? [`${rel}:${ls.slice(0, 6).join(',')}${ls.length > 6 ? ` (+${ls.length - 6})` : ''}`] : []; }) : [];
   report.judgment.push({ ...j, version: v, major: !!migrations[v].major, where });
 }
 

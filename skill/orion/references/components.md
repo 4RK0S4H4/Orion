@@ -2492,12 +2492,14 @@ box. One container holds a part per state; the script shows the right one.
 ```html
 <div class="s4-states" data-state="loading">
   <div data-when="loading" data-rows="4"></div>
-  <div data-when="offline" class="s4-banner" role="status">…You’re offline…</div>
-  <ul data-when="ready offline" class="s4-list">…</ul>
-  <div data-when="empty" class="s4-empty">…All Caught Up…</div>
-  <div data-when="error" class="s4-empty">…Couldn’t Load… <button class="s4-button" data-variant="tonal" data-retry>Try Again</button></div>
+  <div data-when="offline" class="s4-banner" role="status" hidden>…You’re offline…</div>
+  <ul data-when="ready offline" class="s4-list" hidden>…</ul>
+  <div data-when="empty" class="s4-empty" hidden>…All Caught Up…</div>
+  <div data-when="error" class="s4-empty" hidden>…Couldn’t Load… <button class="s4-button" data-variant="tonal" data-retry>Try Again</button></div>
 </div>
 ```
+
+The parts that do not show first are written `hidden`, so nothing flashes and nothing moves before the script runs (decision 0144).
 
 | Attribute | On | What |
 |---|---|---|

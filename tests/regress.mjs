@@ -28,7 +28,7 @@
              a question's answers with a red accent; window controls; a menu's checkbox item; and the rest of that round's faults.
      round 153 (decision 0143, the look of 3.0) an app's white cards on a soft page and a website's white page, and every surface on
              it a step from what it lies on, light, dark, Mono, seeded and with solid glass.
-     round 152 (decision 0144) what failed once in CI: Escape out of a menu gives the focus back to its button with no tooltip flashing
+     round 152 (decision 0144) a resizable split and a chart hold their place before any script; what failed once in CI: Escape out of a menu gives the focus back to its button with no tooltip flashing
              up; a face that arrives late leaves every sliding label's copy on its own label.
    Usage: node tests/regress.mjs [--browser=chromium|webkit] [--from=151|152|153 (skips the rounds before it)] [--root=dir (another copy of Orion)] */
 import { readdirSync, readFileSync, existsSync, statSync } from 'node:fs';
@@ -1205,6 +1205,38 @@ if (!STEADY) {
       const moved = await page.evaluate(() => window.__edges.length);
       say(moved > 3, `the toggle still moves the edge with Morph (${moved} widths on the way)`);
     }
+    await ctx.close();
+  }
+}
+
+/* ---- round 152 (3.0), decision 0144: a split and a chart hold their place before their scripts have run ---- */
+{
+  console.log('round 152: a resizable split and a chart stand where they will stay before any script');
+  for (const file of ['calendar', 'list-detail', 'dashboard']) {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } }), page = await ctx.newPage();
+    let let_go; const held = new Promise((r) => { let_go = r; });
+    await page.route(/\.js(\?|$)/, async (r) => { await held; await r.continue().catch(() => {}); });
+    page.goto(`${ORIGIN}/templates/${file}.html`).catch(() => {});
+    await Q.until(page, () => performance.getEntriesByName('first-contentful-paint').length > 0, null, 20000);
+    const look = () => page.evaluate(() => { const box = (s) => { const e = document.querySelector(s); return e ? e.getBoundingClientRect() : { left: 0, width: 0, height: 0 }; }, p = box('.s4-split > .s4-split-pane ~ .s4-split-pane'), c = box('.s4-chart'); return { left: Math.round(p.left), width: Math.round(p.width), chart: Math.round(c.height) }; });
+    const before = await look(); let_go(); await page.waitForLoadState('load'); await Q.ready(page); const after = await look();
+    if (file === 'dashboard') say(after.chart - before.chart < 60 && before.chart > 280, `${file}: the chart keeps its room until it is drawn (${before.chart}, then ${after.chart} tall)`);
+    else say(before.width > 200 && before.width === after.width && before.left === after.left, `${file}: the second pane stands in its own column from the first paint (${before.width} wide at ${before.left}, then ${after.width} at ${after.left})`);
+    await ctx.close();
+  }
+}
+
+{
+  console.log('round 152: a month and a week strip keep their room before their script has drawn them');
+  for (const width of [390, 1280]) {
+    const ctx = await browser.newContext({ viewport: { width, height: 900 } }), page = await ctx.newPage();
+    let let_go; const held = new Promise((r) => { let_go = r; });
+    await page.route(/\.js(\?|$)/, async (r) => { await held; await r.continue().catch(() => {}); });
+    page.goto(`${ORIGIN}/components/month/month.html`).catch(() => {});
+    await Q.until(page, () => performance.getEntriesByName('first-contentful-paint').length > 0, null, 20000);
+    const look = () => page.evaluate(() => ['w1', 'p1'].map((id) => Math.round(document.getElementById(id).getBoundingClientRect().height)));
+    const before = await look(); let_go(); await page.waitForLoadState('load'); await Q.ready(page); const after = await look();
+    say(before.every((h, i) => h > 100 && Math.abs(h - after[i]) <= 24), `month at ${width}: the week strip ${before[0]}, then ${after[0]} tall; the month ${before[1]}, then ${after[1]}`);
     await ctx.close();
   }
 }

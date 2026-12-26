@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Known Bad: Dark Words on a Dark Picture</title>
+<!-- Known-bad fixture (decision 0144). tests/checker.mjs expects the page checker to FAIL on this page: near-black words lie on a night photo, and pale words on a pale
+     background picture. By their styles alone both looked fine, or were not looked at. Never "fix" it. -->
+<link rel="stylesheet" href="../../components/orion.css">
+<style>
+  .pc { position: relative; block-size: 320px; overflow: hidden; border-radius: var(--md-sys-shape-corner-extra-large); }
+  .pc img { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: cover; }
+  .pc h2, .pc p { position: relative; margin: 0; padding: var(--s4-space-4); }
+  .pb { padding: var(--s4-space-6); border-radius: var(--md-sys-shape-corner-extra-large); background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='500'%3E%3Crect width='800' height='500' fill='%23f4f0e8'/%3E%3Crect width='800' height='250' fill='%23f4f0e8'/%3E%3C/svg%3E") center / cover; color: var(--md-sys-color-on-surface); }
+</style>
+</head>
+<body>
+<main style="padding: 16px; display: grid; gap: 24px">
+  <h1 class="s4-headline-small">Pictures</h1>
+  <section class="pc" data-theme="light"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='500'%3E%3Crect width='800' height='500' fill='%2314181c'/%3E%3C/svg%3E" width="800" height="500" alt="Night"><h2>Dark Words on a Dark Picture</h2><p>Nobody can read this sentence at all.</p></section>
+  <section class="pb" data-theme="dark"><p style="margin: 0">Pale words on a pale wall.</p></section>
+</main>
+<script src="../../components/assets/icons.js"></script>
+<script src="../../components/orion.js"></script>
+</body>
+</html>

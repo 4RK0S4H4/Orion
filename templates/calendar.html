@@ -17,7 +17,7 @@
      day) and the wind marks on the month. -->
 <script>(function (k) { try { var t = JSON.parse(localStorage.getItem(k) || 'null'); if (t && t.mode && t.mode !== 'system') document.documentElement.dataset.theme = t.mode; } catch (e) {} })('orion-template-theme');</script>
 <link rel="preload" href="../components/assets/inter-app.woff2?v=2c7b6d7" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../components/orion.core.min.css?v=787b7c1">
+<link rel="stylesheet" href="../components/orion.core.min.css?v=8edaeac">
 <link rel="stylesheet" href="../components/orion.commands.min.css?v=4a2cc50">
 <link rel="stylesheet" href="brand/calendar.css?v=425cb27">
 <style>
@@ -29,11 +29,15 @@
 
   /* ---------- the month ---------- */
   .mr-month-head { display: flex; align-items: center; gap: var(--s4-space-2); }
+  @container s4-app (width < 360px) { .mr-month-head > .mr-month-name { flex-basis: 100%; } .mr-month-head { flex-wrap: wrap; } }   /* the longest month whole, whatever face the device has */
   .mr-month-head > div { margin-inline-end: auto; min-inline-size: 0; }
   .mr-month-title { margin: 0; font-family: var(--md-sys-typescale-display-small-font); font-size: var(--md-sys-typescale-headline-large-size); line-height: var(--md-sys-typescale-headline-large-line-height); font-weight: var(--md-sys-typescale-emphasized-headline-large-weight); letter-spacing: var(--md-sys-typescale-headline-large-tracking); }
   .mr-grid { inline-size: 100%; border-collapse: separate; border-spacing: var(--s4-space-1); table-layout: fixed; margin-inline: calc(var(--s4-space-1) * -1); inline-size: calc(100% + var(--s4-space-2)); }
   .mr-grid th { padding-block: var(--s4-space-1); color: var(--md-sys-color-on-surface-variant); font-size: var(--md-sys-typescale-label-medium-size); line-height: var(--md-sys-typescale-label-medium-line-height); font-weight: var(--md-sys-typescale-label-medium-weight); text-align: center; }
   .mr-grid td { padding: 0; }
+  /* the month's six rows keep their place until the script writes them, so nothing under them moves */
+  .mr-grid:has(> tbody:empty) { margin-block-end: calc(6 * (var(--s4-space-12) + var(--s4-space-1))); }
+  @container s4-app (width >= 840px) { .mr-grid:has(> tbody:empty) { margin-block-end: calc(6 * (var(--s4-space-16) + var(--s4-space-10))); } }
   /* a day is a button; its corner follows the corners dial and never goes past a large card corner */
   .mr-day { --_r: min(var(--s4-shape-control), var(--md-sys-shape-corner-large)); display: flex; flex-direction: column; align-items: stretch; gap: var(--s4-space-1); inline-size: 100%; min-block-size: var(--s4-space-12); padding: var(--s4-space-1); border: 0; border-radius: var(--_r); background: var(--md-sys-color-surface-container-low); color: var(--md-sys-color-on-surface); font: inherit; text-align: start; cursor: pointer; overflow: hidden; transition: background-color var(--s4-motion-state), color var(--s4-motion-state); }
   @container s4-app (width >= 840px) { .mr-day { min-block-size: calc(var(--s4-space-16) + var(--s4-space-8)); padding: var(--s4-space-2); } }
@@ -160,7 +164,7 @@
         <div class="s4-split" data-layout="supporting" data-resizable data-resize-key="moorings-split">
           <section class="s4-split-pane s4-stack" aria-label="Month">
             <div class="mr-month-head">
-              <div><p class="mr-kicker" id="mr-count">23 bookings</p><h2 class="mr-month-title" id="mr-title" aria-live="polite">November 2026</h2></div>
+              <div class="mr-month-name"><p class="mr-kicker" id="mr-count">22 bookings</p><h2 class="mr-month-title" id="mr-title" aria-live="polite">November 2026</h2></div>
               <button class="s4-icon-button" type="button" aria-label="Previous Month" data-tooltip="Previous Month" id="mr-prev"><span class="s4-icon" data-icon="chevron-left"></span></button>
               <button class="s4-icon-button" type="button" aria-label="Next Month" data-tooltip="Next Month" id="mr-next"><span class="s4-icon" data-icon="chevron-right"></span></button>
             </div>
@@ -170,7 +174,7 @@
 
           <aside class="s4-split-pane s4-stack" data-sticky aria-label="Day">
             <div class="mr-day-head">
-              <div><p class="mr-kicker" id="mr-day-kicker">Today</p><h2 class="mr-h" id="mr-day-title">Saturday, 14 November</h2></div>
+              <div><p class="mr-kicker" id="mr-day-kicker">Today</p><h2 class="mr-h" id="mr-day-title">Saturday 14 November</h2></div>
               <button class="s4-button" data-variant="elevated" data-size="s" type="button" data-expand="new-booking" id="mr-book"><span class="s4-icon" data-icon="add"></span>Book</button>
             </div>
 
@@ -199,11 +203,11 @@
               <figure class="mr-tide" aria-labelledby="mr-tide-cap">
                 <svg viewBox="0 0 240 60" preserveAspectRatio="none" aria-hidden="true" id="mr-tide-svg"></svg>
                 <div class="mr-tide-scale" aria-hidden="true"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
-                <figcaption class="mr-sub" id="mr-tide-cap">Tide</figcaption>
+                <figcaption class="mr-sub" id="mr-tide-cap">Tide: high water 10:42 and 23:07, low 04:29 and 16:55; 2.8 m range. Shaded hours are dark.</figcaption>
               </figure>
               <dl class="mr-facts">
-                <div><dt><span class="s4-icon" data-icon="water" aria-hidden="true"></span>High Water</dt><dd id="mr-high">10:42</dd></div>
-                <div><dt><span class="s4-icon" data-icon="water" aria-hidden="true"></span>Low Water</dt><dd id="mr-low">16:55</dd></div>
+                <div><dt><span class="s4-icon" data-icon="water" aria-hidden="true"></span>High Water</dt><dd id="mr-high">10:42, 23:07</dd></div>
+                <div><dt><span class="s4-icon" data-icon="water" aria-hidden="true"></span>Low Water</dt><dd id="mr-low">04:29, 16:55</dd></div>
                 <div><dt><span class="s4-icon" data-icon="sunset" aria-hidden="true"></span>Sunset</dt><dd id="mr-sunset">19:58</dd></div>
                 <div><dt><span class="s4-icon" data-icon="temperature" aria-hidden="true"></span>Water</dt><dd id="mr-water">16 °C</dd></div>
               </dl>

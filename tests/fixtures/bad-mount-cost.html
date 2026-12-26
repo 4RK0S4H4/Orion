@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Known Bad: A Part That Measures Itself Once for Each Copy</title>
+<!-- Known-bad fixture (decision 0144). tests/checker.mjs expects the page checker to FAIL on this page: each of twenty copies of a part writes its width and reads its height
+     straight after, so putting the list in lays the page out twenty times. Never "fix" it. -->
+<link rel="stylesheet" href="../../components/orion.css">
+<style>
+  .mc-row { display: block; }
+</style>
+</head>
+<body>
+<main style="padding: 16px; display: grid; gap: 8px">
+  <h1 class="s4-headline-small">Twenty Rows</h1>
+  <fit-word class="mc-row s4-label-large">Row 1</fit-word>
+  <fit-word class="mc-row s4-label-large">Row 2</fit-word>
+  <fit-word class="mc-row s4-label-large">Row 3</fit-word>
+  <fit-word class="mc-row s4-label-large">Row 4</fit-word>
+  <fit-word class="mc-row s4-label-large">Row 5</fit-word>
+  <fit-word class="mc-row s4-label-large">Row 6</fit-word>
+  <fit-word class="mc-row s4-label-large">Row 7</fit-word>
+  <fit-word class="mc-row s4-label-large">Row 8</fit-word>
+  <fit-word class="mc-row s4-label-large">Row 9</fit-word>
+  <fit-word class="mc-row s4-label-large">Row 10</fit-word>
+  <fit-word class="mc-row s4-label-large">Row 11</fit-word>
+  <fit-word class="mc-row s4-label-large">Row 12</fit-word>
+  <fit-word class="mc-row s4-label-large">Row 13</fit-word>
+  <fit-word class="mc-row s4-label-large">Row 14</fit-word>
+  <fit-word class="mc-row s4-label-large">Row 15</fit-word>
+  <fit-word class="mc-row s4-label-large">Row 16</fit-word>
+  <fit-word class="mc-row s4-label-large">Row 17</fit-word>
+  <fit-word class="mc-row s4-label-large">Row 18</fit-word>
+  <fit-word class="mc-row s4-label-large">Row 19</fit-word>
+  <fit-word class="mc-row s4-label-large">Row 20</fit-word>
+</main>
+<script src="../../components/assets/icons.js"></script>
+<script src="../../components/orion.js"></script>
+<script>
+  customElements.define('fit-word', class extends HTMLElement {
+    connectedCallback() { this.style.paddingInline = '4px'; this.dataset.tall = this.offsetHeight > 40 ? 'yes' : 'no'; }
+  });
+</script>
+</body>
+</html>

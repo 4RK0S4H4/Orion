@@ -8,6 +8,16 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 
 ## [Unreleased]
 
+### The page checker sees more (round 152, decision 0144)
+
+- **Words over a picture are measured on the picture's pixels.** Dark words on a dark photo passed, and white words on it failed.
+- **Five more widths** (320, 768, 1024, 1440, 1920) for sideways scroll, split words, cut words and full controls, and a figure split over two lines is found at any width.
+- **A page that moves while it loads fails**, and so does a line of the app's script that lays the page out once for each copy of a part. It says when the first words can be read, and warns when they wait for the scripts.
+- **It warns on an app rule that uses one of Orion's internal `--_` names**, which does nothing beside the `.min.css` files.
+- **No more false warnings** on selected words on glass, on units (250 g), on drop caps, on the scrollbars of panes inside a page and on autofilled fields where Orion's stylesheet is imported.
+- **It is quicker:** a dashboard takes 13 seconds where it took 21.
+- **`upgrade.mjs` finds a row read on the lines after `setRows()`**, not only on the same line, and points at a page with a board whose rail should say that it starts collapsed.
+
 ### Upgrading (round 153)
 
 - **The upgrade reads squeezed files in seconds.** One long line of someone else's code (a PDF reader, a mock's data) could keep it busy for minutes.
@@ -73,6 +83,9 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
   `data-rail="collapsed"` on `<html>` (the Kanban template does), or the lanes move once as its script starts.
 - **Escape out of a menu no longer flashes a tooltip** (round 152): the focus goes back to the menu's button without its tip. The next key that lands on
   a button shows it as before.
+- **A resizable split stands right before its script runs** (round 152, decision 0144): its second pane was squeezed into the grip's column, one letter to a line.
+- **A chart keeps its room until it is drawn** (round 152, decision 0144), so what is under it does not jump. A chart that is still waiting for its numbers keeps it too; bar and donut charts do not.
+- **A month and a week strip keep their room until they are drawn** (round 152, decision 0144).
 - **A chart's readout grows out of the point it reads** (round 152) and goes back into it, like all glass; it was there and gone at once.
 - **A hidden app keeps its rail as it was** (round 152): one with no width for a moment (a closed tab, a hidden frame) folded the rail and
   sprang it open again when it was shown.

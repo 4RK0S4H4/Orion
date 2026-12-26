@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Known Bad: Words That Wait for Scripts</title>
+<!-- Known-bad fixture (decision 0144). tests/checker.mjs expects the page checker to WARN on this page: its words are in the markup, but the body is hidden until a script
+     has run, so a slow line shows an empty page. Never "fix" it. -->
+<link rel="stylesheet" href="../../components/orion.css">
+<style>
+  body:not(.is-ready) { visibility: hidden; }
+</style>
+</head>
+<body>
+<main style="padding: 16px; display: grid; gap: 24px">
+  <h1 class="s4-headline-small">The Tide Table</h1>
+  <p>High water is at six this evening, and the ferry leaves an hour before it.</p>
+</main>
+<script src="../../components/assets/icons.js"></script>
+<script src="../../components/orion.js"></script>
+<script>document.body.classList.add('is-ready');</script>
+</body>
+</html>

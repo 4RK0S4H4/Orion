@@ -317,10 +317,16 @@ if (cmp(version, '2.2.0') >= 0) {
   for (const f of ['orion.core', 'orion.data', 'orion.charts'].flatMap((n) => [`${n}.min.css`, `${n}.min.js`])) cpSync(join(root, 'releases/2.3.0', f), join(app3, 'vendor', f));
   writeFileSync(join(app3, 'index.html'), page(['core', 'data', 'charts'], '2.3.0', old)); writeFileSync(join(app3, 'app.js'), js); writeFileSync(join(app3, 'app.css'), '.bk { color: red; }\n.s4-window-controls { --_inset: 2px; }\n');
   /* squeezed code on one long line, as a PDF reader or a mock's data comes: it took minutes (round 153) */
-  writeFileSync(join(app3, 'long.js'), 'a.filter(b(c)).d(e),'.repeat(20000) + 't.setRows(r);t.el.querySelector("tr")'); const t0 = Date.now();
+  writeFileSync(join(app3, 'long.js'), 'a.filter(b(c)).d(e),'.repeat(20000) + 't.setRows(r);t.el.querySelector("tr")');
+  /* a row read on the line after the call, or after a call that ends lines further down; and what is not one: a now() between, an array's own filter,
+     a row read long after (round 152, decision 0144) */
+  writeFileSync(join(app3, 'after.js'), ['t.setRows(rows);', 'const tr = t.el.querySelector("tbody tr");', '', 'S4.table(box).sort("date");', '', 'box.tBodies[0].focus();', '', 't.setRows([', '  { id: 1 },', '  { id: 2 }', ']);', 'use(t.table.rows[1]);',
+    '', 't.group("month");', 't.now();', 'use(t.table.rows[1]);', '', 'const some = list.filter(Boolean);', 'use(t.table.rows[1]);', '', 'list.sort(by).forEach(f);', 'use(t.table.rows[1]);', '', 't.search("x");', 'a();', 'b();', 'use(t.table.rows[1]);'].join('\n'));
+  writeFileSync(join(app3, 'long2.js'), 'a.filter(b(c)).d(e);t.sort(x);'.repeat(14000) + 't.setRows(r);\nt.el.querySelector("tr")'); const t0 = Date.now();
   const W = JSON.parse(run([app3, '--source', src3, '--write', '--no-check', '--json']).stdout || '{}');
   const long = (W.judgment || []).find((j) => j.id === '3.0.0-table-draws-once');
-  expect(Date.now() - t0 < 20000 && !!long && long.where.join() === 'long.js:1', `a line of 400,000 characters is searched to its end, in seconds (${Date.now() - t0} ms, ${long && long.where})`);
+  expect(Date.now() - t0 < 20000 && !!long && ['long.js:1', 'long2.js:2'].every((w) => long.where.includes(w)), `lines of 400,000 characters are searched to their end, in seconds (${Date.now() - t0} ms, ${long && long.where.join(' ')})`);
+  expect(!!long && long.where.includes('after.js:2,6,12'), `a row read on the lines after setRows, sort and a setRows of several lines is found, and nothing else is (${long && long.where.find((w) => /after/.test(w))})`);
   expect(W.from === '2.3.0' && W.to === '3.0.0', `upgrades 2.3.0 to 3.0.0 (${W.from} to ${W.to})`);
   const body = old.replace(/ data-chart data-type="column"/, ' data-type="column"').replace('class="s4-chart" data-chart data-type="spark"', 'class="s4-spark"'), got = text(join(app3, 'index.html'));
   expect(got.includes(body), 'data-chart leaves each chart (an app\'s own data-chart stays), and a spark becomes .s4-spark with its values and its name');

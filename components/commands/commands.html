@@ -48,7 +48,7 @@
   document.getElementById('cm-k2').textContent = S4.desktop.format('mod+shift+p');
   var pinned = false, picked = null, out = document.getElementById('cm-out');
   S4.commands.add([
-    { id: 'cm.pin', label: 'Pin To Top', group: 'Notices', icon: 'star', type: 'check', shortcut: 'mod+shift+p', checked: function () { return pinned; }, run: function () { pinned = !pinned; out.textContent = pinned ? 'Pinned to the top of the board.' : 'Unpinned.'; } },
+    { id: 'cm.pin', label: 'Pin to Top', group: 'Notices', icon: 'star', type: 'check', shortcut: 'mod+shift+p', checked: function () { return pinned; }, run: function () { pinned = !pinned; out.textContent = pinned ? 'Pinned to the top of the board.' : 'Unpinned.'; } },
     { id: 'cm.archive', label: 'Archive Notice', group: 'Notices', icon: 'archive', shortcut: 'mod+e', enabled: function () { return !!picked; }, run: function (ctx) {
       var row = (ctx && ctx.target) || picked; if (!row) return; var i = [].indexOf.call(row.parentElement.children, row);
       document.getElementById('cm-s' + i).textContent = 'Archived'; out.textContent = 'Archived: ' + row.dataset.name + '.'; } },

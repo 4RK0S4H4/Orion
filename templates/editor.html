@@ -17,9 +17,9 @@
      the cast count. -->
 <script>(function (k) { try { var t = JSON.parse(localStorage.getItem(k) || 'null'); if (t && t.mode && t.mode !== 'system') document.documentElement.dataset.theme = t.mode; } catch (e) {} })('orion-template-theme');</script>
 <link rel="preload" href="../components/assets/inter-app.woff2?v=2c7b6d7" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../components/orion.core.min.css?v=787b7c1">
+<link rel="stylesheet" href="../components/orion.core.min.css?v=8edaeac">
 <link rel="stylesheet" href="../components/orion.commands.min.css?v=4a2cc50">
-<link rel="stylesheet" href="../components/orion.direct.min.css?v=2bb6cf1">
+<link rel="stylesheet" href="../components/orion.direct.min.css?v=c9b3b94">
 <link rel="stylesheet" href="brand/editor.css?v=270331b">
 <style>
   /* Slugline's own layout and elements: tokens only; nothing here restyles an Orion component */
@@ -41,6 +41,7 @@
   .sl-series-title { margin: 0; font-family: var(--md-sys-typescale-display-small-font); font-size: var(--md-sys-typescale-display-small-size); line-height: var(--md-sys-typescale-display-small-line-height); font-weight: var(--md-sys-typescale-emphasized-display-small-weight, 600); letter-spacing: var(--md-sys-typescale-display-small-tracking); }
   .sl-eps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s4-space-3); margin: 0; padding: 0; list-style: none; }
   @container s4-app (width >= 840px) { .sl-eps { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+  @container s4-app (width < 360px) { .sl-eps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }   /* two, so a state is whole in any face */
   .sl-ep { display: grid; gap: var(--s4-space-2); color: inherit; text-decoration: none; }
   /* the page stack: the top sheet in the episode's revision color, two sheets peeking behind it */
   .sl-stack { position: relative; display: grid; align-content: end; aspect-ratio: 3 / 4; padding: var(--s4-space-3); border-radius: var(--md-sys-shape-corner-medium); background: var(--md-sys-color-surface-container-high); overflow: hidden; }

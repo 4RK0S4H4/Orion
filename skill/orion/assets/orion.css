@@ -2291,112 +2291,6 @@
       --md-sys-color-tertiary-fixed-dim: #4b4641;
       --md-sys-color-on-tertiary-fixed-variant: #e7e1da;
     }
-    @media screen and (prefers-color-scheme: dark) {
-      :where(:root[data-gray="warm"]:not([data-contrast="high"]):not([data-theme="light"])) {
-        --s4-color-control: #787878;
-        --s4-color-current: #a6a6a6;
-        --s4-color-on-current: #0e0e0e;
-        --md-sys-color-primary: #ffffff;
-        --md-sys-color-on-primary: #1b1b1b;
-        --md-sys-color-primary-container: #d4d4d4;
-        --md-sys-color-on-primary-container: #000000;
-        --md-sys-color-inverse-primary: #5e5e5e;
-        --md-sys-color-secondary: #c6c6c6;
-        --md-sys-color-on-secondary: #1b1b1b;
-        --md-sys-color-secondary-container: #454545;
-        --md-sys-color-on-secondary-container: #ededed;
-        --md-sys-color-tertiary: #e2e2e2;
-        --md-sys-color-on-tertiary: #1b1b1b;
-        --md-sys-color-tertiary-container: #919191;
-        --md-sys-color-on-tertiary-container: #000000;
-        --md-sys-color-background: #0e0e0e;
-        --md-sys-color-on-background: #ededed;
-        --md-sys-color-surface: #0e0e0e;
-        --md-sys-color-on-surface: #ededed;
-        --md-sys-color-surface-variant: #454545;
-        --md-sys-color-on-surface-variant: #bdbdbd;
-        --md-sys-color-surface-dim: #0e0e0e;
-        --md-sys-color-surface-bright: #363636;
-        --md-sys-color-surface-container-lowest: #090909;
-        --md-sys-color-surface-container-low: #181818;
-        --md-sys-color-surface-container: #1e1e1e;
-        --md-sys-color-surface-container-high: #282828;
-        --md-sys-color-surface-container-highest: #333333;
-        --md-sys-color-surface-tint: #c6c6c6;
-        --md-sys-color-outline: #8f8f8f;
-        --md-sys-color-outline-variant: #454545;
-        --md-sys-color-inverse-surface: #ededed;
-        --md-sys-color-inverse-on-surface: #2e2e2e;
-        --md-sys-color-shadow: #000000;
-        --md-sys-color-scrim: #000000;
-        --md-sys-color-primary-fixed: #5e5e5e;
-        --md-sys-color-primary-fixed-dim: #474747;
-        --md-sys-color-on-primary-fixed: #ffffff;
-        --md-sys-color-on-primary-fixed-variant: #e2e2e2;
-        --md-sys-color-secondary-fixed: #c6c6c6;
-        --md-sys-color-secondary-fixed-dim: #ababab;
-        --md-sys-color-on-secondary-fixed: #1b1b1b;
-        --md-sys-color-on-secondary-fixed-variant: #3b3b3b;
-        --md-sys-color-tertiary-fixed: #5e5e5e;
-        --md-sys-color-tertiary-fixed-dim: #474747;
-        --md-sys-color-on-tertiary-fixed: #ffffff;
-        --md-sys-color-on-tertiary-fixed-variant: #e2e2e2;
-      }
-    }
-    @media screen {
-      :where(:root[data-gray="warm"]:not([data-contrast="high"])[data-theme="dark"]) {
-        --s4-color-control: #787878;
-        --s4-color-current: #a6a6a6;
-        --s4-color-on-current: #0e0e0e;
-        --md-sys-color-primary: #ffffff;
-        --md-sys-color-on-primary: #1b1b1b;
-        --md-sys-color-primary-container: #d4d4d4;
-        --md-sys-color-on-primary-container: #000000;
-        --md-sys-color-inverse-primary: #5e5e5e;
-        --md-sys-color-secondary: #c6c6c6;
-        --md-sys-color-on-secondary: #1b1b1b;
-        --md-sys-color-secondary-container: #454545;
-        --md-sys-color-on-secondary-container: #ededed;
-        --md-sys-color-tertiary: #e2e2e2;
-        --md-sys-color-on-tertiary: #1b1b1b;
-        --md-sys-color-tertiary-container: #919191;
-        --md-sys-color-on-tertiary-container: #000000;
-        --md-sys-color-background: #0e0e0e;
-        --md-sys-color-on-background: #ededed;
-        --md-sys-color-surface: #0e0e0e;
-        --md-sys-color-on-surface: #ededed;
-        --md-sys-color-surface-variant: #454545;
-        --md-sys-color-on-surface-variant: #bdbdbd;
-        --md-sys-color-surface-dim: #0e0e0e;
-        --md-sys-color-surface-bright: #363636;
-        --md-sys-color-surface-container-lowest: #090909;
-        --md-sys-color-surface-container-low: #181818;
-        --md-sys-color-surface-container: #1e1e1e;
-        --md-sys-color-surface-container-high: #282828;
-        --md-sys-color-surface-container-highest: #333333;
-        --md-sys-color-surface-tint: #c6c6c6;
-        --md-sys-color-outline: #8f8f8f;
-        --md-sys-color-outline-variant: #454545;
-        --md-sys-color-inverse-surface: #ededed;
-        --md-sys-color-inverse-on-surface: #2e2e2e;
-        --md-sys-color-shadow: #000000;
-        --md-sys-color-scrim: #000000;
-        --md-sys-color-primary-fixed: #5e5e5e;
-        --md-sys-color-primary-fixed-dim: #474747;
-        --md-sys-color-on-primary-fixed: #ffffff;
-        --md-sys-color-on-primary-fixed-variant: #e2e2e2;
-        --md-sys-color-secondary-fixed: #c6c6c6;
-        --md-sys-color-secondary-fixed-dim: #ababab;
-        --md-sys-color-on-secondary-fixed: #1b1b1b;
-        --md-sys-color-on-secondary-fixed-variant: #3b3b3b;
-        --md-sys-color-tertiary-fixed: #5e5e5e;
-        --md-sys-color-tertiary-fixed-dim: #474747;
-        --md-sys-color-on-tertiary-fixed: #ffffff;
-        --md-sys-color-on-tertiary-fixed-variant: #e2e2e2;
-      }
-    }
-  }
-  @media not (prefers-contrast: more) {
     :where(:root[data-gray="cool"]:not([data-contrast="high"])) {
       --s4-color-control: #81868c;
       --s4-color-current: #4f5359;
@@ -2435,7 +2329,7 @@
       --md-sys-color-on-tertiary-fixed-variant: #dde3ea;
     }
     @media screen and (prefers-color-scheme: dark) {
-      :where(:root[data-gray="cool"]:not([data-contrast="high"]):not([data-theme="light"])) {
+      :where(:root:is([data-gray="warm"], [data-gray="cool"]):not([data-contrast="high"]):not([data-theme="light"])) {
         --s4-color-control: #787878;
         --s4-color-current: #a6a6a6;
         --s4-color-on-current: #0e0e0e;
@@ -2487,7 +2381,7 @@
       }
     }
     @media screen {
-      :where(:root[data-gray="cool"]:not([data-contrast="high"])[data-theme="dark"]) {
+      :where(:root:is([data-gray="warm"], [data-gray="cool"]):not([data-contrast="high"])[data-theme="dark"]) {
         --s4-color-control: #787878;
         --s4-color-current: #a6a6a6;
         --s4-color-on-current: #0e0e0e;
@@ -3860,6 +3754,7 @@
     }
     /* resizable (decision 0051): layout.js puts a grip between the panes; it takes the place of the gap */
     .s4-split[data-resizable] { gap: 0; }
+    .s4-split[data-resizable] > :first-child + .s4-split-pane { grid-column: 3; }   /* until the grip stands between them: else the pane is squeezed into its column (0144) */
     .s4-split[data-resizable]:not([data-layout="supporting"]) {
       grid-template-columns: minmax(0, var(--s4-split-list, var(--s4-layout-list-width))) var(--s4-layout-pane-gap) minmax(0, 1fr);
     }
@@ -7863,6 +7758,8 @@
   .s4-chart-title > .s4-chart-subtitle { margin-inline-end: calc(var(--s4-space-16) * -1); }
   .s4-chart-note { font-size: var(--md-sys-typescale-body-small-size); line-height: var(--md-sys-typescale-body-small-line-height); }
 
+  /* the room its drawing will take, until it is drawn (0144) */
+  .s4-chart[data-type]:not([data-drawn], [data-type="bar"], [data-type="donut"])::after { content: ""; aspect-ratio: 2; max-block-size: 264px; }
   .s4-chart-plot { position: relative; min-inline-size: 0; line-height: 0; }
   /* laid out left to right and mirrored as a whole in right-to-left (chart.js), so its text anchors read the same in every browser */
   .s4-chart-plot > svg { display: block; direction: ltr; overflow: visible; border-radius: var(--md-sys-shape-corner-small); touch-action: pan-y; }   /* a finger drawn across reads the points; up and down still scrolls */
@@ -8670,6 +8567,8 @@
     min-inline-size: 0;
     color: var(--md-sys-color-on-surface);
   }
+  .s4-month:empty { min-block-size: calc(var(--_cell) * 7); }   /* its room until month.js has drawn it: a month, and a week (0144) */
+  .s4-month[data-week]:empty { min-block-size: calc(var(--_cell) * 3); }
   .s4-month-head { display: flex; align-items: center; gap: var(--s4-space-1); }
   .s4-month-title {
     flex: 1;

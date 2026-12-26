@@ -62,6 +62,8 @@
   .pl-detail { display: flex; flex-direction: column; gap: var(--s4-space-4); padding: var(--s4-space-2); }
   .pl-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s4-space-2) var(--s4-space-3); }
   .pl-head > :first-child { flex: 1 1 auto; min-inline-size: 0; margin: 0; overflow-wrap: anywhere; }
+  @media (width < 1440px) { #inspector:not([data-s4inspector]) { display: none; } }   /* closed there (below), and not shown until the script says so */
+  #langs:empty { min-block-size: calc(var(--s4-space-6) * 5 - var(--s4-space-1)); }   /* four rows: the files under them keep their place until the script fills these in */
   .pl-block { display: flex; flex-direction: column; gap: var(--s4-space-2); }
   .pl-label { margin: 0; color: var(--md-sys-color-on-surface-variant); font-size: var(--md-sys-typescale-label-medium-size); line-height: var(--md-sys-typescale-label-medium-line-height); font-weight: var(--md-sys-typescale-emphasized-label-medium-weight); }
   .pl-source { margin: 0; padding: var(--s4-space-3) var(--s4-space-4); border-radius: var(--md-sys-shape-corner-medium); background: var(--md-sys-color-surface-container-low); font-size: var(--md-sys-typescale-body-large-size); line-height: var(--md-sys-typescale-body-large-line-height); overflow-wrap: anywhere; }
@@ -220,12 +222,12 @@
               </div>
               <div class="pl-block">
                 <p class="pl-label">English (Source)</p>
-                <p class="pl-source" id="d-source"></p>
+                <p class="pl-source" id="d-source">You came in on the night ferry, <span class="pl-ph">{player}</span>? Then you saw the lamp. It has not missed a turn in <span class="pl-ph">{count}</span> years.</p>
               </div>
               <div class="pl-block">
                 <div class="s4-text-field"><textarea id="d-target" rows="3" spellcheck="true"></textarea><label for="d-target" id="d-target-label">French</label></div>
-                <div class="pl-meter" id="d-meter"><div class="pl-meter-track" aria-hidden="true"><span class="pl-meter-fill"></span></div><span class="pl-meter-text" id="d-meter-text">0 of 120</span></div>
-                <p class="pl-label" id="d-ph-note"></p>
+                <div class="pl-meter" id="d-meter"><div class="pl-meter-track" aria-hidden="true"><span class="pl-meter-fill"></span></div><span class="pl-meter-text" id="d-meter-text">114 of 120 characters</span></div>
+                <p class="pl-label" id="d-ph-note">Every placeholder is there.</p>
               </div>
               <div class="pl-actions">
                 <button class="s4-button" data-variant="filled" type="button" data-cmd="string.approve">Approve<kbd class="s4-kbd"></kbd></button>
@@ -249,9 +251,9 @@
                   <circle class="lamp" cx="456" cy="90" r="6"/>
                   <path class="tower" d="M448 80 Q456 68 464 80 Z"/>
                 </svg>
-                <div class="pl-box"><span class="pl-portrait" aria-hidden="true" id="d-portrait">K</span><div><span class="pl-box-name" id="d-speaker">The Keeper</span><p class="pl-box-text" id="d-box"></p></div></div>
+                <div class="pl-box"><span class="pl-portrait" aria-hidden="true" id="d-portrait">K</span><div><span class="pl-box-name" id="d-speaker">The Keeper</span><p class="pl-box-text" id="d-box">Tu es arrivé par le ferry de nuit, Sam ? Alors tu as vu la lampe. Elle n’a pas manqué un tour en 40 ans.</p></div></div>
                 </div>
-                <figcaption><span>In the game: the dialogue box holds three lines.</span><span id="d-fit">Fits</span></figcaption>
+                <figcaption><span>In the game: the dialogue box holds three lines.</span><span id="d-fit">Fits the box</span></figcaption>
               </figure>
               <div class="pl-block">
                 <p class="pl-label">From Translation Memory</p>
@@ -566,6 +568,8 @@ function select(l) { current = l; var row = list.querySelector('[data-value="' +
    mod+alt+i opens it anywhere from 840 */
 var inspectorOn = window.innerWidth >= 1440, sidebarOn = true, statusOn = true, zoom = 100;
 S4.desktop.inspector($('inspector'), inspectorOn);
+/* and it goes when the window is made narrower than that, and comes back with the room: the line you are working on keeps its width */
+window.matchMedia('(min-width: 1440px)').addEventListener('change', function (e) { inspectorOn = S4.desktop.inspector($('inspector'), e.matches); });
 S4.commands.add([
   { id: 'file.open', label: 'Open File…', group: 'File', icon: 'folder', shortcut: 'mod+o', run: function () { var next = FILES.filter(function (f) { return !tabFor(f.id); })[0] || FILES[0]; openFile(next.id); } },
   { id: 'recent.journal', label: 'journal.json', palette: false, run: function () { openFile('lh-journal'); } },
