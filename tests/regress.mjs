@@ -28,7 +28,9 @@
              a question's answers with a red accent; window controls; a menu's checkbox item; and the rest of that round's faults.
      round 153 (decision 0143, the look of 3.0) an app's white cards on a soft page and a website's white page, and every surface on
              it a step from what it lies on, light, dark, Mono, seeded and with solid glass.
-   Usage: node tests/regress.mjs [--browser=chromium|webkit] [--from=151|153 (skips the rounds before it)] [--root=dir (another copy of Orion)] */
+     round 152 (decision 0144) what failed once in CI: Escape out of a menu gives the focus back to its button with no tooltip flashing
+             up; a face that arrives late leaves every sliding label's copy on its own label.
+   Usage: node tests/regress.mjs [--browser=chromium|webkit] [--from=151|152|153 (skips the rounds before it)] [--root=dir (another copy of Orion)] */
 import { readdirSync, readFileSync, existsSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
@@ -37,7 +39,7 @@ import { dirname, join, extname, resolve } from 'node:path';
 import * as Q from '../skill/orion/scripts/quiet.mjs';   /* waits on the page's own state, not fixed sleeps (issue #30) */
 
 const root = resolve((process.argv.find((a) => a.startsWith('--root=')) || '').slice(7) || join(dirname(fileURLToPath(import.meta.url)), '..'));
-const FROM = process.argv.some((a) => /^--from=15[13]$/.test(a)), LOOK = process.argv.includes('--from=153');
+const FROM = process.argv.some((a) => /^--from=15[123]$/.test(a)), LOOK = process.argv.some((a) => /^--from=15[23]$/.test(a)), STEADY = process.argv.includes('--from=152');
 const browserName = (process.argv.find((a) => a.startsWith('--browser=')) || '--browser=chromium').split('=')[1];
 let pw;
 try { pw = await import('playwright'); } catch { try { pw = createRequire(resolve('x.js'))('playwright'); } catch { pw = createRequire(import.meta.url)('playwright'); } }
@@ -968,14 +970,14 @@ if (!LOOK) {
   await page.goto(`${ORIGIN}/index.html`);
   const box = (bg) => `<div style="background:#eee;border-radius:16px;padding:11px;width:200px"><p style="margin:0;block-size:40px;background:${bg}"></p></div>`;
   const found = async (html) => { await page.setContent(`<!doctype html><html lang="en"><title>Corners</title><body>${html}</body></html>`); return (await page.evaluate(`(${nestAudit})()`)).length; };
-  const solid = [await found(box('#ccc')), await found(box('color(srgb 0 0 0 / 0.5)'))], clear = [await found(box('transparent')), await found(box('color(srgb 0 0 0 / 0)')), await found(box('oklab(0 0 0 / 0)'))];
-  say(solid.join() === '1,1', `known bad: a square cell drawn 11px inside a 16px corner is found, faint or not (${solid})`);
+  const solid = [await found(box('#ccc')), await found(box('color(srgb 0 0 0 / 0.5)')), await found(box('#000')), await found(box('rgb(200, 80, 0)'))], clear = [await found(box('transparent')), await found(box('color(srgb 0 0 0 / 0)')), await found(box('oklab(0 0 0 / 0)'))];
+  say(solid.join() === '1,1,1,1', `known bad: a square cell drawn 11px inside a 16px corner is found, faint or not, opaque black or any color with no blue too (${solid}; those two read as transparent until round 152)`);
   say(clear.join() === '0,0,0', `one with no color is not, however the browser writes "transparent" (${clear}; color-mix gives "color(srgb 0 0 0 / 0)")`);
   await page.close();
 }
 
 /* ---- round 153 (3.0), decision 0143: the look ---- */
-{
+if (!STEADY) {
   console.log('round 153: the look');
   const MODES = [['light', null], ['dark', null], ['light', '#0b57d0'], ['dark', '#ffd400']];
   const open = async (path, [mode, seed], opts = {}) => {
@@ -1134,6 +1136,77 @@ if (!LOOK) {
     const js = read('components/orion.js'), used = names(js + readdirSync(join(root, 'templates')).filter((f) => /\.html$/.test(f)).map((f) => read(join('templates', f))).join('\n'));
     const starts = [...js.matchAll(/(--_[\w-]*)['"`]\s*\+/g)].map((m) => m[1]), lost = [...src].filter((n) => !min.has(n) && (used.has(n) || starts.some((s) => n.startsWith(s))));
     say(!lost.length && min.size < src.size && starts.length > 0, `private names are short in orion.min.css (${src.size} to ${min.size} written out), and none a script or a template uses is lost${lost.length ? ': ' + lost.join(', ') : ''}`); }
+}
+
+/* ---- round 152 (3.0), decision 0144: failures that came and went, explained and held ---- */
+{
+  console.log('round 152: a menu closed with Escape shows no tooltip; copies follow a face that arrives late');
+  /* the menu's way out is held to its frames in the suite; on a slow runner the tip's words were in one of them (CI, 2026-12-24 and 25:
+     "something changes at once" at 273,383 and 273,517 on the desktop page). Here every showing of the tip is counted, so no runner is too fast to see it */
+  const page = await (await browser.newContext({ viewport: { width: 390, height: 844 }, colorScheme: 'dark' })).newPage();
+  await Q.arm(page); await page.goto(`${ORIGIN}/components/desktop/desktop.html`, { waitUntil: 'load' }); await Q.ready(page);
+  const button = page.locator('.s4-doc-tabs-all:visible').first();
+  await page.evaluate(() => { window.__tips = []; new MutationObserver((list) => { for (const m of list) if (m.target.matches('.s4-tooltip') && !m.target.hidden) window.__tips.push(m.target.textContent); }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['hidden'] }); });
+  await button.click(); await Q.quiet(page);
+  const open = await button.getAttribute('aria-expanded');
+  await page.keyboard.press('Escape'); await Q.quiet(page);
+  const shut = await page.evaluate(() => ({ expanded: document.activeElement.getAttribute('aria-expanded'), back: document.activeElement.matches('.s4-doc-tabs-all'), tips: window.__tips.slice() }));
+  say(open === 'true' && shut.back && shut.expanded === 'false' && !shut.tips.length, `Escape closes All Tabs, the focus is on its button again and its tooltip never shows (shown ${shut.tips.length} times${shut.tips.length ? ': ' + shut.tips.join(', ') : ''})`);
+  await page.keyboard.press('Shift+Tab'); await page.keyboard.press('Tab'); await Q.quiet(page);
+  const again = await page.evaluate(() => ({ back: document.activeElement.matches('.s4-doc-tabs-all'), tips: window.__tips.length }));
+  say(again.back && again.tips > 0, `the next key that lands on the button shows its tooltip as before (${again.tips})`);
+  await page.context().close();
+
+  /* the face held back until the page has drawn itself in another one, much wider: a copy placed then must move when it comes */
+  for (const [name, url] of [['the selection lab\'s tabs', '/explore/selection-frame.html?s=pick&theme=dark&fam=B&lab=1'], ['button groups', '/components/button-group/button-group.html'], ['the navigation bar', '/components/nav-bar/nav-bar.html']]) {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } }), page = await ctx.newPage();
+    let let_go; const held = new Promise((r) => { let_go = r; });
+    await page.route(/\.woff2/, async (r) => { await held; await r.continue().catch(() => {}); });
+    await page.route(/\.css/, async (r) => { const res = await r.fetch(); await r.fulfill({ response: res, body: (await res.text()).replace(/--md-ref-typeface-(plain|brand):\s*"Inter"[^;}]*/g, '--md-ref-typeface-$1: "Inter", monospace') }); });
+    await Q.arm(page); await page.goto(ORIGIN + url, { waitUntil: 'domcontentloaded' });
+    const copies = () => page.evaluate(() => {
+      const off = (a, b) => { const x = a.getBoundingClientRect(), y = b.getBoundingClientRect(); return Math.max(Math.abs(x.left - y.left), Math.abs(x.top - y.top), Math.abs(x.width - y.width)); };
+      const sets = [...document.querySelectorAll('.sl-copies')].map((l) => [l, [...l.closest('.s4-tabs').querySelectorAll('.s4-tab')]])
+        .concat([...document.querySelectorAll('.s4-button-group-ink:not([hidden]) > * s4-w4')].map((l) => [l, [...l.closest('.s4-button-group').querySelectorAll(':scope > .s4-button, :scope > .s4-icon-button')]]))
+        .concat([...document.querySelectorAll('.s4-nav-bar .s4-nav-pill s4-w4')].map((l) => [l, [...l.closest('.s4-nav-bar').querySelectorAll('.s4-nav-item')]])).filter(([, items]) => items.length && items[0].getClientRects().length);
+      return { n: sets.length, off: +Math.max(0, ...sets.map(([l, items]) => Math.max(...items.map((t, i) => (l.children[i] ? off(l.children[i], t) : 999))))).toFixed(1), wide: sets.reduce((a, [, items]) => a + items.reduce((b, t) => b + t.getBoundingClientRect().width, 0), 0) };
+    });
+    await Q.until(page, () => document.querySelector('.sl-copies > *, .s4-button-group-ink s4-w4 > *, .s4-nav-pill s4-w4 > *'));
+    const before = await copies(); let_go(); await page.waitForLoadState('load'); await Q.ready(page); const after = await copies();
+    say(before.n > 0 && Math.abs(before.wide - after.wide) > 1 && after.off <= 1, `${name}: ${after.n} sets of copies, the labels ${Math.round(before.wide)}px wide in the first face and ${Math.round(after.wide)}px in Inter, the furthest copy ${after.off}px off its label`);
+    await ctx.close();
+  }
+}
+
+/* ---- round 152 (3.0), decision 0144: the rail stands where it will stay from the first paint ---- */
+{
+  console.log('round 152: a wide app\'s content does not slide sideways as the page loads');
+  /* seen in CI (2026-12-25, templates/gallery.html, main's left edge 234 then 240): the rail opened from 72 to 240 after the first
+     paint. The scripts are held back until the page has drawn itself without them, as on a first visit: no runner is too fast to see it */
+  for (const [file, want] of [['gallery', 240], ['dashboard', 240], ['data-table', 240], ['kanban', 72]]) {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } }), page = await ctx.newPage();
+    let let_go; const held = new Promise((r) => { let_go = r; });
+    await page.route(/\.js(\?|$)/, async (r) => { await held; await r.continue().catch(() => {}); });
+    await page.addInitScript(() => { const seen = window.__edges = []; const look = () => { const m = document.querySelector('.s4-app-body'); if (m) { const x = m.getBoundingClientRect().left; if (seen[seen.length - 1] !== x) seen.push(x); } requestAnimationFrame(look); }; look(); });
+    page.goto(`${ORIGIN}/templates/${file}.html`).catch(() => {});
+    await Q.until(page, () => window.__edges && window.__edges.length && performance.getEntriesByName('first-contentful-paint').length > 0, null, 20000);
+    let_go(); await page.waitForLoadState('load'); await Q.ready(page);
+    const edges = await page.evaluate(() => window.__edges);
+    say(edges.join() === String(want), `${file}: beside the rail the content stands at ${want} from the first paint on (${edges.map((x) => Math.round(x)).join(' > ')})`);
+    if (file === 'gallery') {
+      /* an app that is not shown (a closed tab, a hidden frame; Playwright's full-page picture makes the window 1px wide for a moment)
+         has no width, which says nothing about room: the rail stays as it was, with nothing to spring back from */
+      await page.evaluate(() => { window.__edges.length = 0; window.__flips = 0; const rail = document.querySelector('.s4-nav-rail'); new MutationObserver((l) => { window.__flips += l.length; }).observe(rail, { attributes: true, attributeFilter: ['data-expanded'] }); document.body.style.display = 'none'; });
+      await Q.frame(page, 3); await page.evaluate(() => { document.body.style.display = ''; }); await Q.quiet(page);
+      const flips = await page.evaluate(() => window.__flips);
+      say(flips === 0, `hidden and shown again, the rail never folds (${flips} changes)`);
+      /* and its Morph is not gone with the rest: a person's click still moves the edge through the widths between */
+      await page.evaluate(() => { window.__edges.length = 0; }); await page.click('[data-rail-toggle]'); await Q.quiet(page);
+      const moved = await page.evaluate(() => window.__edges.length);
+      say(moved > 3, `the toggle still moves the edge with Morph (${moved} widths on the way)`);
+    }
+    await ctx.close();
+  }
 }
 
 await browser.close(); server.close();

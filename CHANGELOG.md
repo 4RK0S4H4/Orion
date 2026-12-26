@@ -68,11 +68,19 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 - **Controls show what a script sets** (round 148): a slider, a select, a date, a number, a table's checkboxes after `.value`, `.checked` or `form.reset()`; an icon after its `data-icon` changes; a tooltip added late.
 - **An open dialog or menu that is taken out of the page** no longer leaves the page unable to scroll and the focus nowhere (round 148).
 - **A filter made again hears its menus once** (round 148). Every filter that had been in the page before still answered, and could write the address and the saved views.
+- **A wide app no longer slides sideways as it loads** (round 152, decision 0144): from 1200 the rail opened from 72 to 240 after the first
+  paint and pushed everything 168px over. Its width is kept free from the start. A page with a board should also write
+  `data-rail="collapsed"` on `<html>` (the Kanban template does), or the lanes move once as its script starts.
+- **Escape out of a menu no longer flashes a tooltip** (round 152): the focus goes back to the menu's button without its tip. The next key that lands on
+  a button shows it as before.
+- **A chart's readout grows out of the point it reads** (round 152) and goes back into it, like all glass; it was there and gone at once.
+- **A hidden app keeps its rail as it was** (round 152): one with no width for a moment (a closed tab, a hidden frame) folded the rail and
+  sprang it open again when it was shown.
 - **Back to the address without a `#` shows the app's first view** (round 148), also after a reload or a start on another view, which it used to show again.
 - **A data table no longer measures the rows it just wrote** (round 148, GitHub #55), so a scroll or a resize never makes the browser lay it out twice.
 - **The palette's first opening no longer styles the whole page on every frame** (round 148, GitHub #54): the scrollbar's fade sat on the same element as the text selection's color.
 - **Opening the palette, a menu or a dialog no longer fades scrollbars that aren't there** (round 148). Every layer under the pointer faded the scrollbar's paint, a restyle each on every frame. Now only what scrolls does; the first time the pointer comes to it, the bar is there at once. Ticking a table row styles 344 elements again, not 1,207.
-- **Clicking a row's own checkbox in a table written in the markup tells the app** (round 148): `s4-change` fires, the row is marked selected, and the header's checkbox shows the mixed state. The keys and a click on the row already did. And while rows are picked every box shows in full again.
+- **Clicking a row's own checkbox in a table written in the markup tells the app** (round 148): `s4-change` fires, the row is marked selected, and the header's checkbox shows the mixed state. The keys and a click on the row already did.
 - **Text an app writes while words cross-fade or numbers roll is kept** (round 148); the animation used to put its own back.
 - **One Back leaves a page, whichever items it showed** (decision 0141, GitHub #59). Opening a second or third item on a page that was already open added a step to the history each time, so Back, or a click on the current destination, did nothing or showed the earlier items first. A reload on a page left a dead step too. An item opened while the page had a detail open left a blank screen after Back.
 - **A copy box shows and copies "&", "<", ">" and quotes as written** (GitHub #58). A long value with one of them read "Halden &amp;amp; Son", and that is also what was copied unless the box had `data-copy-value`.

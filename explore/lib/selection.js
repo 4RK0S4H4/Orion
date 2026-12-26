@@ -49,6 +49,7 @@
       place();
       new MutationObserver(place).observe(list, { attributes: true, subtree: true, attributeFilter: ['aria-selected'] });
       new ResizeObserver(place).observe(list);
+      S4.util.onLayoutChange(place);   /* the face came in after the copies were placed: the tabs changed width, the row did not (round 152) */
     });
 
     /* question 3, B: one sliding fill for rows */

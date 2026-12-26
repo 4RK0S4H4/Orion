@@ -5,7 +5,7 @@
    untouched). Compared: page errors and console errors, the S4 runtime (every public name), the element count, and the
    computed style of every element (all properties), every drawn icon (icons-app.js against icons.js, issue 109, and no fetch of the
    full set at load), with motion reduced and random numbers seeded so the two runs can match.
-   A difference names the first elements and properties that differ. Usage: node tests/lean.mjs [--browser=chromium] [--only=part-of-a-path] */
+   A difference names the first elements and properties that differ. Usage: node tests/lean.mjs [--browser=chromium] [--only=part-of-a-path] [--jobs=3] */
 import { readFileSync, existsSync, statSync, readdirSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
@@ -38,11 +38,12 @@ const index = JSON.parse(readFileSync(join(root, 'components/packs.json'), 'utf8
 const cssOf = (k) => (cssOf[k] ||= existsSync(join(root, `components/orion.${k}.min.css`)) ? readFileSync(join(root, `components/orion.${k}.min.css`), 'utf8') : '');
 const SEED = () => { let a = 123456789; Math.random = () => { a = (a * 1664525 + 1013904223) % 4294967296; return a / 4294967296; }; };
 
-async function snapshot(page, url, full) {
+async function snapshot(page, url, full, spoil) {
   const errs = [];
   page.on('pageerror', (e) => errs.push('pageerror: ' + e.message));
   page.on('console', (m) => { if ((m.type() === 'error' || m.type() === 'warning') && !/preloaded using link preload/.test(m.text())) errs.push(m.type() + ': ' + m.text().slice(0, 160)); });
   await page.addInitScript(SEED);
+  if (spoil) await page.route(/\/orion\.core\.min\.css/, (r) => r.fulfill({ body: cssOf('core') + spoil, contentType: 'text/css' }));
   if (full) {
     await page.route(/\/orion\.core\.min\.css/, (r) => r.fulfill({ body: fullCss, contentType: 'text/css' }));
     await page.route(/\/orion\.core\.min\.js/, (r) => r.fulfill({ body: fullJs, contentType: 'text/javascript' }));
@@ -53,36 +54,37 @@ async function snapshot(page, url, full) {
   const fetched = []; page.on('request', (r) => fetched.push(new URL(r.url()).pathname));
   await Q.arm(page); await page.goto(url, { waitUntil: 'load' });
   await page.evaluate(() => document.fonts.ready); await Q.quiet(page);
-  /* read only a settled layout: the page's height and width unchanged over three looks (a slow machine finishes the two runs at different moments, and a scrollbar that appears late moves a centered column) */
-  for (let i = 0, last = '', same = 0; i < 40 && same < 3; i++) {
-    const now = await page.evaluate(() => `${document.documentElement.scrollHeight}x${document.documentElement.clientWidth}x${document.querySelector('main') ? document.querySelector('main').getBoundingClientRect().width : 0}`);
-    same = now === last ? same + 1 : 0; last = now; await Q.quiet(page);
-  }
-  /* a page that scrolled itself shows its scrollbar a moment, and the pill fades after it: read once it has */
-  await page.waitForFunction(() => !document.querySelector('[data-s4-scrolling]') && !document.getAnimations().some((a) => a.transitionProperty && a.playState === 'running'), null, { timeout: 5000 }).catch(() => {});
+  /* read a page at rest: its height and widths the same for ten frames, and no scrollbar on its way (quiet() does not wait on
+     a scrollbar's fade; a page that scrolls itself as it opens, the chat, shows its pill for --s4-motion-linger after, and
+     --_s4-bar is a computed style like any other). Rounds 0060 to 0152 read a differing view a second time instead */
+  const still = await Q.until(page, () => {
+    const d = document.documentElement, now = [d.scrollHeight, d.clientWidth, ...[...document.querySelectorAll('main, main > *, .s4-app-bar-title')].map((e) => { const r = e.getBoundingClientRect(); return r.left + ',' + r.width + ',' + r.height; })].join();
+    const w = window.__lean = window.__lean || {}; w.same = now === w.last ? w.same + 1 : 0; w.last = now;
+    const bar = document.querySelector('[data-s4-scrolling]') || document.getAnimations().some((a) => a.transitionProperty === '--_s4-bar');
+    return !bar && !(window.__s4quiet && window.__s4quiet.busy()) && w.same >= 10;
+  }, undefined, 10000);
   const data = await page.evaluate(() => {
     const names = Object.keys(window.S4 || {}).sort();
     const els = [...document.querySelectorAll('body, body *')].filter((e) => !/^(SCRIPT|STYLE|LINK|META)$/.test(e.tagName));
-    const rows = els.map((e, i) => {
-      const cs = getComputedStyle(e), o = {};
-      for (let k = 0; k < cs.length; k++) { const p = cs[k]; if (/^(transition|animation|-webkit-locale)/.test(p)) continue; o[p] = cs.getPropertyValue(p); }
-      return { i, tag: e.tagName.toLowerCase() + (e.className && typeof e.className === 'string' ? '.' + e.className.trim().split(/\s+/).slice(0, 2).join('.') : ''), o };
-    });
+    /* one string per element, the property names once: sent as objects, a page's million values took most of this test's time */
+    const css0 = getComputedStyle(document.body), props = []; for (let k = 0; k < css0.length; k++) if (!/^(transition|animation|-webkit-locale)/.test(css0[k])) props.push(css0[k]);
+    const rows = els.map((e) => { const cs = getComputedStyle(e); return props.map((p) => cs.getPropertyValue(p)).join('\u0001'); });
+    const tags = els.map((e) => e.tagName.toLowerCase() + (e.className && typeof e.className === 'string' ? '.' + e.className.trim().split(/\s+/).slice(0, 2).join('.') : ''));
     const icons = [...document.querySelectorAll('.s4-icon[data-icon]')].map((e) => e.getAttribute('data-icon') + ':' + e.innerHTML);
-    return { names, rows, icons };
-  });
-  return { errs, fetched, ...data };
+    return JSON.stringify({ names, props, rows, tags, icons });
+  }).then(JSON.parse);
+  return { errs, fetched, still, ...data };
 }
 
 const fails = [];
 const browser = await pw[browserName].launch();
-/* a layout still settling when both runs are read can differ for a moment (the article's centered column did, in both directions), so a differing view is read once more; it fails only if it differs twice */
-async function compare(pg, opts) {
+async function compare(pg, opts, spoil) {
   const a = await browser.newContext(opts), b = await browser.newContext(opts);
   const url = `${ORIGIN}/${pg}`;
-  const [lean, full] = await Promise.all([snapshot(await a.newPage(), url, false), snapshot(await b.newPage(), url, true)]);
+  const [lean, full] = await Promise.all([snapshot(await a.newPage(), url, false, spoil), snapshot(await b.newPage(), url, true)]);
   await a.close(); await b.close();
   const probs = [];
+  for (const [n, s] of [['lean', lean], ['full', full]]) if (!s.still) probs.push(`on the ${n} bundle the page never came to rest in 10s`);
   const html = readFileSync(join(root, pg), 'utf8'), linked = new Set([...html.matchAll(/orion\.([a-z]+)\.min\.js/g)].map((m) => m[1]));
   const absent = new Set(Object.entries(index.packs).filter(([k]) => !linked.has(k)).flatMap(([, p]) => p.names));   /* names of packs the page does not link are meant to be missing */
   /* the same for the tokens only an unlinked pack declares (the charts pack's --s4-series-quiet-2…6 on the root): nothing the page links reads them */
@@ -98,21 +100,29 @@ async function compare(pg, opts) {
   if (lean.rows.length !== full.rows.length) probs.push(`element count ${lean.rows.length} vs ${full.rows.length}`);
   else {
     let shown = 0, bad = 0;
+    const same = lean.props.join() === full.props.join(), read = (r, i) => { const v = r.rows[i].split('\u0001'), o = {}; r.props.forEach((p, k) => { o[p] = v[k]; }); return o; };
     for (let i = 0; i < lean.rows.length; i++) {
-      const diff = Object.keys(full.rows[i].o).filter((k) => lean.rows[i].o[k] !== full.rows[i].o[k] && !unread(k));
-      if (diff.length) { bad++; if (shown++ < 3) probs.push(`${full.rows[i].tag}: ${diff.slice(0, 4).map((k) => `${k} ${lean.rows[i].o[k]} vs ${full.rows[i].o[k]}`).join('; ')}`); }
+      if (same && lean.rows[i] === full.rows[i]) continue;
+      const L = read(lean, i), F = read(full, i), diff = Object.keys(F).filter((k) => L[k] !== F[k] && !unread(k));
+      if (diff.length) { bad++; if (shown++ < 3) probs.push(`${full.tags[i]}: ${diff.slice(0, 4).map((k) => `${k} ${L[k]} vs ${F[k]}`).join('; ')}`); }
     }
     if (bad) probs.push(`${bad} of ${lean.rows.length} elements differ in computed style`);
   }
   return { probs, n: lean.rows.length, names: lean.names.length };
 }
-for (const pg of pages) for (const v of VIEWS) {
+const JOBS = +(process.argv.find((a) => a.startsWith('--jobs=')) || '--jobs=3').split('=')[1];   /* page views compared side by side */
+const work = pages.flatMap((pg) => VIEWS.map((v) => [pg, v]));
+await Promise.all(Array.from({ length: JOBS }, async () => { for (let w; (w = work.shift());) await one(...w); }));
+async function one(pg, v) {
   const { name, ...opts } = v;
-  let r = await compare(pg, opts);
-  if (r.probs.length) r = await compare(pg, opts);
+  const r = await compare(pg, opts);
   console.log(`${r.probs.length ? '✗' : '✓'} ${pg} at ${name}: ${r.n} elements, ${r.names} S4 names${r.probs.length ? '\n    ' + r.probs.join('\n    ') : ''}`);
   if (r.probs.length) fails.push(`${pg} at ${name}`);
 }
+/* and it can fail: the same page with one rule of its core changed must be told apart */
+{ const { name, ...opts } = VIEWS[1], r = await compare(pages[pages.length - 1], opts, '.s4-app-bar-title { letter-spacing: 1px }');
+  const caught = r.probs.some((x) => /letter-spacing 1px/.test(x));
+  console.log(`${caught ? '✓' : '✗'} known bad: a core that spaces the bar's title differently is told apart`); if (!caught) fails.push('the known-bad core'); }
 await browser.close(); server.close();
 if (fails.length) { console.error(`\nLean bundle differs from the full one on ${fails.length} page view(s).`); process.exit(1); }
 console.log(`\nLean bundle: ${pages.length} pages x ${VIEWS.length} views behave like the full bundle.`);

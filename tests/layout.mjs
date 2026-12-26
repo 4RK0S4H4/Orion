@@ -3,7 +3,8 @@
    as a light desktop at 1280, 1600 and 1920 (and 390 dark for the surface steps) and checks what can be measured:
      fill      a card grid (.s4-grid) never leaves more than one column's width empty at its inline end
      reading   a paragraph that runs over more than one line never runs wider than the reading measure
-     title     the page's title is the largest words in the view (a hero number such as .s4-stat-value may be larger)
+     title     the page's title is the largest words in the view (a hero number, .s4-stat-value or .s4-amount[data-size="hero"] with
+               its unit, may be larger)
      align     the top app bar's title starts on the same edge as the content it names
      steps     a card, pane, field, chip or tonal button never has the same fill as the surface it sits on
    Usage: node tests/layout.mjs [--only=text] [--shots]
@@ -75,7 +76,7 @@ function measure(T) {
   const walker = document.createTreeWalker(main, NodeFilter.SHOW_TEXT);
   for (let n; (n = walker.nextNode());) {
     const t = n.nodeValue.trim(); if (!t) continue;
-    const e = n.parentElement; if (!shown(e) || inOverlay(e) || e.closest('.s4-stat-value, [data-hero], .s4-icon, .s4-avatar, h1, h2, h3, .s4-subpage-title')) continue;
+    const e = n.parentElement; if (!shown(e) || inOverlay(e) || e.closest('.s4-stat-value, .s4-amount[data-size="hero"], [data-hero], .s4-icon, .s4-avatar, h1, h2, h3, .s4-subpage-title')) continue;
     if (/^[\d\s$€£%.,:+\-−–/KMBkmohdw]+$/.test(t)) continue;      /* numbers rank by size on purpose */
     if (/^[$€£]?\s*\d[\d\s.,:+\-−–/]*\s?(°[CF]?|[A-Za-zµ]{1,2})$/.test(t)) continue;   /* and a number with a short unit: 3.4 GB, 12 km, 18 °C (decision 0060) */
     const fs = parseFloat(getComputedStyle(e).fontSize);
@@ -140,6 +141,22 @@ await Promise.all(Array.from({ length: 4 }, async () => {
     if (found.size) failures.push({ label: `${w} ${scheme}  ${rel}`, list: [...found] });
   }
 }));
+/* a rule is only a rule if a known-bad page fails it: one of each fault put into the list-detail template must be reported */
+{
+  const page = await browser.newPage({ viewport: { width: 1600, height: 900 }, colorScheme: 'light' });
+  await Q.arm(page); await page.goto(ORIGIN + '/templates/list-detail.html', { waitUntil: 'load' }); await Q.ready(page); await settle(page);
+  const clean = await page.evaluate(measure, T);
+  await page.evaluate(() => {
+    const view = document.querySelector('.s4-content > .s4-view:not([hidden])') || document.querySelector('.s4-content');
+    view.insertAdjacentHTML('beforeend', `<div class="s4-grid" style="display:grid;inline-size:900px;grid-template-columns:200px 200px 200px"><div class="s4-card" style="background:var(--md-sys-color-surface)">Here</div></div>
+      <p style="inline-size:1000px;max-inline-size:none">${'A paragraph that runs far wider than anyone reads. '.repeat(8)}</p><span style="font-size:60px">Louder Than the Title</span><div style="background:rgb(200, 200, 200)"><div class="s4-card" style="background:rgb(200, 200, 200)">Same</div></div>`);
+    document.querySelector('.s4-app-bar-title').closest('.s4-top-app-bar').style.paddingInlineStart = '90px';
+  });
+  await settle(page);
+  const bad = await page.evaluate(measure, T), missed = ['fill', 'reading', 'title', 'align', 'steps'].filter((k) => !bad.some((m) => m.startsWith(k + ':')));
+  if (clean.length || missed.length) failures.push({ label: '1600 light  the known-bad page', list: [...clean.map((m) => 'before anything was put in: ' + m), ...missed.map((k) => `the ${k} rule did not report the fault put in for it`)] });
+  await page.close();
+}
 await browser.close(); server.close();
 if (failures.length) {
   console.error(`\nLayout pass: problems on ${failures.length} of ${runs} runs\n`);
