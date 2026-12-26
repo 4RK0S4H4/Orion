@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Table · Orion</title>
+<link rel="preload" href="../assets/inter-variable.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../index.css">
 <link rel="stylesheet" href="../_example/example.css">
 </head>
@@ -78,7 +79,7 @@
       <div class="s4-selection-bar" id="sc-bar" hidden><button class="s4-icon-button" type="button" aria-label="Clear Selection" data-selection-clear><span class="s4-icon" data-icon="close"></span></button><span class="s4-selection-count" data-selection-count>0 Selected</span><button class="s4-icon-button" type="button" aria-label="Move Selected to Conservation" id="sc-conserve"><span class="s4-icon" data-icon="archive"></span></button><button class="s4-icon-button" type="button" aria-label="Delete Selected" id="sc-delete"><span class="s4-icon" data-icon="delete"></span></button></div>
       <div class="s4-states" id="sc-states" data-state="loading">
         <div data-when="loading" data-table-skeleton="8"></div>
-        <div class="s4-table-wrap" data-when="ready" data-sticky style="--s4-table-max-height: 34rem">
+        <div class="s4-table-wrap" data-when="ready" data-sticky style="--s4-table-max-height: 34rem" hidden>
           <table class="s4-table" id="specimens" data-key="ref-specimens" data-resizable data-column-menu data-row-menu="#sc-row-menu" data-selection-bar="#sc-bar">
             <caption class="s4-visually-hidden">Specimens in the collection</caption>
             <thead><tr>
@@ -96,9 +97,9 @@
             <tbody></tbody>
           </table>
         </div>
-        <div data-when="no-results" class="s4-empty"><span class="s4-empty-icon"><span class="s4-icon" data-icon="search"></span></span><h3 class="s4-empty-title">No Specimens Match</h3><p class="s4-empty-text">Nothing in the collection fits these filters.</p><button class="s4-button" data-variant="tonal" type="button" data-demo-clear>Clear Filters</button></div>
-        <div data-when="empty" class="s4-empty"><span class="s4-empty-icon"><span class="s4-icon" data-icon="folder"></span></span><h3 class="s4-empty-title">No Specimens Yet</h3><p class="s4-empty-text">Accessioned specimens appear here.</p></div>
-        <div data-when="error" class="s4-empty"><span class="s4-empty-icon"><span class="s4-icon" data-icon="error"></span></span><h3 class="s4-empty-title">Couldn’t Load the Collection</h3><p class="s4-empty-text">The catalogue server did not answer.</p><button class="s4-button" data-variant="tonal" type="button" data-retry>Try Again</button></div>
+        <div data-when="no-results" class="s4-empty" hidden><span class="s4-empty-icon"><span class="s4-icon" data-icon="search"></span></span><h3 class="s4-empty-title">No Specimens Match</h3><p class="s4-empty-text">Nothing in the collection fits these filters.</p><button class="s4-button" data-variant="tonal" type="button" data-demo-clear>Clear Filters</button></div>
+        <div data-when="empty" class="s4-empty" hidden><span class="s4-empty-icon"><span class="s4-icon" data-icon="folder"></span></span><h3 class="s4-empty-title">No Specimens Yet</h3><p class="s4-empty-text">Accessioned specimens appear here.</p></div>
+        <div data-when="error" class="s4-empty" hidden><span class="s4-empty-icon"><span class="s4-icon" data-icon="error"></span></span><h3 class="s4-empty-title">Couldn’t Load the Collection</h3><p class="s4-empty-text">The catalogue server did not answer.</p><button class="s4-button" data-variant="tonal" type="button" data-retry>Try Again</button></div>
       </div>
       <div class="s4-menu" id="sc-row-menu" aria-label="Specimen actions">
         <button class="s4-menu-item" type="button" value="open"><span class="s4-icon" data-icon="visible"></span>Open Record</button>

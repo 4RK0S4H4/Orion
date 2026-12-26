@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>States · Orion</title>
+<link rel="preload" href="../assets/inter-variable.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../index.css">
 <link rel="stylesheet" href="../_example/example.css">
 <style>@layer s4.components { .st-col { inline-size: min(100%, 32rem); } }</style>
@@ -28,14 +29,14 @@
         <h3 class="s4-pane-title">Inbox</h3>
         <div class="s4-states" id="st-demo" data-state="loading">
           <div data-when="loading" data-rows="3"></div>
-          <div data-when="offline" class="s4-banner" role="status"><span class="s4-icon" data-icon="info"></span><p class="s4-banner-text">You’re offline. Showing what was loaded earlier; changes are sent when you are back.</p></div>
-          <ul data-when="ready offline" class="s4-list" aria-label="Messages">
+          <div data-when="offline" class="s4-banner" role="status" hidden><span class="s4-icon" data-icon="info"></span><p class="s4-banner-text">You’re offline. Showing what was loaded earlier; changes are sent when you are back.</p></div>
+          <ul data-when="ready offline" class="s4-list" aria-label="Messages" hidden>
             <li><div class="s4-list-item"><span class="s4-list-leading"><span class="s4-avatar">MC</span></span><span class="s4-list-content"><span class="s4-list-headline">Invoice for October</span><span class="s4-list-supporting">Maya Chen</span></span></div></li>
             <li><div class="s4-list-item"><span class="s4-list-leading"><span class="s4-avatar">JW</span></span><span class="s4-list-content"><span class="s4-list-headline">Contract renewal</span><span class="s4-list-supporting">Jonas Weber</span></span></div></li>
             <li><div class="s4-list-item"><span class="s4-list-leading"><span class="s4-avatar">PN</span></span><span class="s4-list-content"><span class="s4-list-headline">Launch checklist</span><span class="s4-list-supporting">Priya Nair</span></span></div></li>
           </ul>
-          <div data-when="empty" class="s4-empty"><span class="s4-empty-icon"><span class="s4-icon" data-icon="inbox"></span></span><h3 class="s4-empty-title">All Caught Up</h3><p class="s4-empty-text">New messages show up here.</p></div>
-          <div data-when="error" class="s4-empty"><span class="s4-empty-icon"><span class="s4-icon" data-icon="warning"></span></span><h3 class="s4-empty-title">Couldn’t Load Messages</h3><p class="s4-empty-text">Check your connection and try again.</p><button class="s4-button" data-variant="tonal" type="button" data-retry>Try Again</button></div>
+          <div data-when="empty" class="s4-empty" hidden><span class="s4-empty-icon"><span class="s4-icon" data-icon="inbox"></span></span><h3 class="s4-empty-title">All Caught Up</h3><p class="s4-empty-text">New messages show up here.</p></div>
+          <div data-when="error" class="s4-empty" hidden><span class="s4-empty-icon"><span class="s4-icon" data-icon="warning"></span></span><h3 class="s4-empty-title">Couldn’t Load Messages</h3><p class="s4-empty-text">Check your connection and try again.</p><button class="s4-button" data-variant="tonal" type="button" data-retry>Try Again</button></div>
         </div>
       </section>
     </div>
@@ -48,10 +49,10 @@
       <div class="s4-row"><button class="s4-button" data-variant="tonal" type="button" data-st="ok">Load Three</button><button class="s4-button" data-variant="tonal" type="button" data-st="none">Load Nothing</button><button class="s4-button" data-variant="tonal" type="button" data-st="fail">Fail</button></div>
       <section class="s4-pane st-col">
         <div class="s4-states" id="st-load" data-state="empty">
-          <div data-when="loading" data-rows="3"></div>
-          <ul data-when="ready" class="s4-list" id="st-list" aria-label="Results"></ul>
+          <div data-when="loading" data-rows="3" hidden></div>
+          <ul data-when="ready" class="s4-list" id="st-list" aria-label="Results" hidden></ul>
           <div data-when="empty" class="s4-empty"><span class="s4-empty-icon"><span class="s4-icon" data-icon="search"></span></span><h3 class="s4-empty-title">Nothing Here Yet</h3><p class="s4-empty-text">Load something to see it.</p></div>
-          <div data-when="error" class="s4-empty"><span class="s4-empty-icon"><span class="s4-icon" data-icon="warning"></span></span><h3 class="s4-empty-title">That Didn’t Work</h3><p class="s4-empty-text">The server didn’t answer.</p><button class="s4-button" data-variant="tonal" type="button" data-retry>Try Again</button></div>
+          <div data-when="error" class="s4-empty" hidden><span class="s4-empty-icon"><span class="s4-icon" data-icon="warning"></span></span><h3 class="s4-empty-title">That Didn’t Work</h3><p class="s4-empty-text">The server didn’t answer.</p><button class="s4-button" data-variant="tonal" type="button" data-retry>Try Again</button></div>
         </div>
       </section>
     </div>

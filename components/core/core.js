@@ -169,7 +169,8 @@
      "page", or "window" in a desktop window (which keeps no scrollbar room). Watched by the open attribute, so a dialog an app
      opens with its own showModal() locks too; not html:has(dialog:modal), which put the whole page under every :has() change
      and restyled about a hundred elements a tap (0126) */
-  function modal() {
+  function modal(list) {
+    if (list && !list.some(function (r) { return r.target.localName === 'dialog'; })) return;   /* a <details>: no need to search the page */
     var v = document.querySelector('dialog:modal') ? document.querySelector('body > .s4-app[data-window]') ? 'window' : 'page' : null;
     /* room is kept only for a scrollbar that takes some: a page too short to scroll has none, and keeping it moved the page 5 to 8px
        to the side behind the question (round 157). Asked once, as the first one opens */
@@ -205,6 +206,17 @@
   function placed(el, look, more) {
     [el].concat(more || []).forEach(function (e) { if (!sized.has(e)) sized.set(e, new Set()); sized.get(e).add(look); sizes.observe(e); });
     S4.util.onLayoutChange(function () { measure(look); }, el);
+  }
+
+  /* S4.util.tracks(box, place, attrs, more): a highlight over what is picked in box (a pill, an ink). place(slide) reads and returns the
+     writes. It slides when one of attrs changed and just follows a new size or other content; however much changed, once a frame,
+     with every other part of the page (decision 0145: it used to lay the page out for each box). */
+  function tracks(box, place, attrs, more) {
+    var slide, seen, look = function () { var s = slide; slide = false; seen = true; return place(s); };
+    /* before it has ever been placed there is nothing to slide from, and its first size places it (below) */
+    new MutationObserver(function (r) { if (seen) { slide = slide || r.some(function (m) { return m.attributeName; }); measure(look); } }).observe(box, { attributes: true, attributeFilter: attrs, childList: true, characterData: true, subtree: true });
+    placed(box, look, more);
+    return look;
   }
 
   /* ---------- small utilities ---------- */
@@ -293,6 +305,7 @@
     },
     measure: measure,
     placed: placed,
+    tracks: tracks,
     modal: modal,   /* called by the dialog script with showModal(), so the lock is part of the same style pass */
     live: link,
     /* observer for as long as signal lasts (one that watches only its own element needs none: it goes with the element) */

@@ -10,8 +10,8 @@
    **uses the page**: opens and closes every dialog, panel, menu, expand, inline confirm, accordion, tab and date
    picker, visits every view. Overlays must fit the screen, close with Escape and give focus back; nothing may be left
    open or stuck mid-animation.
-2. **`npm run test:pages`**: the skill's page checker (`skill/orion/scripts/check.mjs`) over the templates and the
-   showcase: text contrast as rendered (on glass too), and lint of each page's own CSS. `tests/pages.mjs` runs it on two
+2. **`npm run test:pages`**: the skill's page checker (`skill/orion/scripts/check.mjs`) over the templates, the
+   showcase and every component's reference page (since round 149): text contrast as rendered (on glass too), and lint of each page's own CSS. `tests/pages.mjs` runs it on two
    pages at a time (`S4_JOBS`), each exactly as `check.mjs page.html` would, the reports in order (round 120).
 
 **Waiting (decision 0119, round 120).** No test sleeps for a fixed time after an action: it waits until the page holds still
@@ -122,6 +122,18 @@ arrows through a table, a tick, a wheel, a resize, dark on…) it counts element
 and fails one over its budget (`BUDGET`). The counts hold on any machine. The page with `?bad` must go over. `--time` adds times at
 full speed and 4x slower, never held to a budget; `--why=<text>` says which elements were styled and for what;
 `--only`, `--repeats`, `--report` and `SPEED_ROOT` as above. CI runs it in the `speed` job.
+
+**`npm run test:words`** (`tests/words.mjs`, decision 0145, about five minutes, Chromium only): after a tap or a key, the frame in
+which the new words can be read (the least visible of eight is half there and within 8px of its place), for a view, a tab, a page and
+Back, a menu, a panel, a question and the palette, at 390 with a 4x slower CPU and at 1280 at full speed and 4x slower, each with
+and without motion. An action fails over its frames (and over the same time at 60 frames a second, so a slow machine alone never fails
+it); `bad-late-words.html`, the old wait, must fail. `--report`, `--only`, `--repeats`, `--conditions`, `--motion=full,reduced`, `--json=<file>` and
+`SPEED_ROOT` as above.
+
+**`npm run test:mount`** (`tests/mount.mjs`, decision 0145, about a minute, Chromium only): every component's page put in again in one go, as an
+app draws a view, and the layouts Orion's script forces while it sets the parts up. None, but for the parts in `HOLD`, each with a
+ceiling that only goes down. `--only=<component>` and `SPEED_ROOT` as above. CI runs both in the `speed` job.
+It also goes to a view and opens a page in the showcase: one layout each, for the scroll position.
 
 When a component gains a new kind of interaction, teach `use()` in `suite.mjs` to exercise it.
 

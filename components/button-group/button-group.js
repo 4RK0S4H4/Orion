@@ -111,12 +111,8 @@ S4.buttonGroup = {
         placed = b;
       };
     }
-    var still = function () { return place(false); };
-    new MutationObserver(function (records) {
-      place(records.some(function (r) { return r.type === 'attributes'; }))();
-    }).observe(g, { attributes: true, subtree: true, childList: true, characterData: true, attributeFilter: ['aria-pressed', 'disabled'] });
-    S4.util.placed(g, still, items());
-    S4.util.live(g, function (signal) { document.addEventListener('s4-theme', function () { S4.util.measure(still); }, { signal: signal }); });
+    var look = S4.util.tracks(g, place, ['aria-pressed', 'disabled'], items());
+    S4.util.live(g, function (signal) { document.addEventListener('s4-theme', function () { S4.util.measure(look); }, { signal: signal }); });
   }
 })();
 

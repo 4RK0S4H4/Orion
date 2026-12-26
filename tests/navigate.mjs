@@ -195,6 +195,35 @@ else {
     await page.goBack(); await wait(700); (await look(page, 'one')).forEach((b) => bad.push(b));
     await ctx.close(); console.log(`  ${bad.length ? '✗' : '✓'} ${label}${bad.length ? ': ' + bad.join('; ') : ''}`); if (bad.length) fails.push(label);
   });
+  /* go, open and Back answer (decision 0145): true once that screen can be used, false when it will not come. On a screen a finger
+     uses the view comes a frame later, so both are run */
+  for (const touch of [false, true]) jobs.push(async () => {
+    const ctx = await browser.newContext({ viewport: SHELLS[touch ? 2 : 0].viewport, hasTouch: touch, ...(touch && browserName !== 'firefox' ? { isMobile: true } : {}) }), page = await ctx.newPage(), label = `go, open and Back answer once the screen can be used${touch ? ' (touch)' : ''}`;
+    await page.goto(ORIGIN + SHELLS[0].path); await page.waitForFunction(() => window.S4 && document.querySelector('.s4-app-bar-title')); await wait(120);
+    const bad = await page.evaluate(async () => {
+      const app = document.querySelector('.s4-app'), out = [], $ = (s) => app.querySelector(s), on = () => [...app.querySelectorAll('.s4-view, .s4-subpage')].filter((e) => !e.hidden).map((e) => e.dataset.view || e.dataset.page).join('+');
+      const ask = (p) => Promise.race([Promise.resolve(p).then((v) => [v, on(), $(':focus') && $(':focus').closest('.s4-view, .s4-subpage') ? 'in' : 'out']), new Promise((r) => setTimeout(r, 1500, ['no answer']))]);
+      const want = async (what, p, answer, screen, focus) => { const r = await ask(p); if (!p || !p.then) out.push(what + ': not a promise'); else if (r[0] !== answer || r[1] !== screen || (focus && r[2] !== focus)) out.push(`${what}: ${r.join(', ')} for ${answer}, ${screen}`); };
+      await want('go', S4.app.go(app, 'two'), true, 'two', 'in');
+      await want('go to where you are', S4.app.go(app, 'two'), true, 'two');
+      await want('go to no view', S4.app.go(app, 'nowhere'), false, 'two');
+      let first = S4.app.go(app, 'one'), last = S4.app.go(app, 'three');
+      await want('the last go', last, true, 'three'); await want('the one before it', first, false, 'three');
+      await want('open', S4.pages.open(app, 'a', { id: '1' }), true, 'a', 'in');
+      await want('Back', S4.pages.back(app), true, 'three', 'in');
+      await want('Back with nowhere to go', S4.pages.back(app), false, 'three');
+      first = S4.app.go(app, 'one'); last = S4.pages.open(app, 'b', { id: '2' });
+      await want('go, then open at once', last, true, 'b'); await want('the go before it', first, false, 'b');
+      await want('a go from the page to its view', S4.app.go(app, 'one'), true, 'one');
+      await want('open again', S4.pages.open(app, 'a', { id: '3' }), true, 'a');
+      first = S4.pages.back(app); last = S4.app.go(app, 'extra');
+      await want('Back, then a go', last, true, 'extra'); await want('the Back before it', first, false, 'extra');
+      app.addEventListener('s4-open', (e) => e.preventDefault(), { once: true });
+      await want('a page that refuses', S4.pages.open(app, 'a', { id: 'none' }), false, 'extra');
+      return out;
+    });
+    await ctx.close(); console.log(`  ${bad.length ? '✗' : '✓'} ${label}${bad.length ? ': ' + bad.join('; ') : ''}`); if (bad.length) fails.push(label);
+  });
   const base = +arg('base', 1510);
   for (let i = 0; i < RUNS; i++) { const [s, sh, rm, j] = random(base + i); jobs.push(() => run('seed ' + (base + i), sh, rm, s, j)); }
 }

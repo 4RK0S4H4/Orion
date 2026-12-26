@@ -41,6 +41,10 @@
     return o;
   }
 
+  /* words at once (decision 0145): what brings words starts a little way in (--s4-motion-lead, two frames), so the first frame that is
+     drawn already has them, on their way, not an empty box */
+  function lead(el) { return parseFloat(M.token('--s4-motion-lead', el)) || 0; }
+
   /* end what an element is running and report what it shows right now, so the next transition starts from there */
   function begin(el) {
     var running = (el._s4anims || []).filter(function (a) { return a.playState === 'running'; });
@@ -123,14 +127,14 @@
     }
     /* what fades in behind the glass: a menu's items in turn, else the surface's children; a surface that holds loose text fades whole (nothing is wrapped: decision 0138) */
     list = el.querySelectorAll(':scope > :is(.s4-menu-item, .s4-menu-label, .s4-menu-divider, hr)');
-    var step = list.length ? 25 : 0;
+    var step = list.length ? 6 : 0;
     if (!step) {
       if ([].some.call(el.childNodes, function (n) { return n.nodeType === 3 && n.nodeValue.trim(); })) { el._s4parts = null; hand(el, false); return fade(el, open); }
       list = el.children;
     }
     list = el._s4parts = [].slice.call(list);
-    var wait80 = parseFloat(M.token('--s4-motion-emerge-delay', el)) || 80, glass, both = open || ls;
-    /* opening, the layer grows at once and the content waits; leaving, the surface keeps its own glass, standing still,
+    var wait = parseFloat(M.token('--s4-motion-emerge-delay', el)) || 0, glass, both = open || ls;
+    /* opening, the layer grows and its words are there with it; leaving, the surface keeps its own glass, standing still,
        until its words have faded, then hands it to the layer (issue 202: in WebKit a moving backdrop-filter layer stopped
        drawing and left the words on the page) */
     function layer() {
@@ -140,7 +144,8 @@
       if (glass) {
         el.style.setProperty('--_emerge-origin', c.origin);
         if (!M.reduced()) lay([{ transform: ls ? ls.transform : open ? c.small : 'none' }, { transform: open ? 'none' : c.small }], open ? 'emerge' : 'emerge-calm', 0);
-        var f = [{ opacity: ls ? ls.opacity : +!open }, { opacity: +open }], d = both ? 0 : wait80; lay(f, 'state', d);
+        var f = [{ opacity: ls ? ls.opacity : +!open }, { opacity: +open }], d = open ? 2 * Math.min(wait, 0) : both ? 0 : 80;   /* the glass is there before its words */
+        lay(f, 'state', d);
         if (el._s4grab) lay(f, 'state', d, '::before');
       }
       return anims;
@@ -149,7 +154,7 @@
     list.forEach(function (p, i) {
       var o = seen[i] != null ? seen[i] : +!open;
       anims.push(track(el, p.animate([{ opacity: o, transform: open && seen[i] == null ? 'translateY(' + travel(el, 4) + 'px)' : 'none' }, { opacity: +open, transform: 'none' }],
-        timing(el, open ? 'emerge-content' : 'state', { delay: open ? (glass && !ls ? wait80 : 0) + Math.min(i, 8) * step : 0 }))));
+        timing(el, open ? 'emerge-content' : 'state', { delay: open ? (glass && !ls ? wait : 0) + Math.min(i, 4) * step : 0 }))));
     });
     return settle(el, anims, !both || !open).then(function (done) {
       if (done && !both) { anims = []; return settle(el, layer(), true); }
@@ -192,7 +197,7 @@
       var box = function (h) { return h ? { height: h + 'px', paddingTop: vs.paddingTop, paddingBottom: vs.paddingBottom } : { height: '0px', paddingTop: '0px', paddingBottom: '0px' }; };
       anims.push(track(el, M.animate(el, [box(open && !running ? 0 : from), box(to)], 'reveal')));
       if (open && !running) kids.forEach(function (c) {
-        anims.push(track(el, M.animate(c, [{ opacity: 0, transform: 'translateY(' + -travel(el, 4) + 'px)' }, { opacity: 1, transform: 'none' }], 'settle', { fill: 'backwards', delay: 40 })));
+        anims.push(track(el, M.animate(c, [{ opacity: 0, transform: 'translateY(' + -travel(el, 4) + 'px)' }, { opacity: 1, transform: 'none' }], 'settle', { fill: 'backwards', delay: lead(el) })));
       });
     }
     return settle(el, anims, !open).then(function (done) { if (done && open) el.style.overflow = ''; return done; });
@@ -210,11 +215,11 @@
 
   /* ---------- enter: one view arriving on its own (the second half of a switch) ---------- */
   function enter(el, dir, opts) {
-    var now = begin(el);
+    var now = begin(el), l = now ? 0 : lead(el);
     var dist = !dir ? 0 : travel(el, (opts && opts.distance) || parseFloat(M.token('--s4-motion-pattern-shared-axis-distance')) || 30);
     var d = dist * (dir < 0 ? -1 : 1) * (getComputedStyle(el).direction === 'rtl' ? -1 : 1);
-    var t = track(el, el.animate([{ transform: now ? now.transform : 'translateX(' + d + 'px)' }, { transform: 'none' }], timing(el, 'switch')));   /* Switch rides the ink spring (0091) */
-    var o = track(el, el.animate([{ opacity: now ? now.opacity : 0 }, { opacity: 1 }], timing(el, 'switch-fade')));
+    var t = track(el, el.animate([{ transform: now ? now.transform : 'translateX(' + d + 'px)' }, { transform: 'none' }], timing(el, 'switch', { delay: l })));   /* Switch rides the ink spring (0091) */
+    var o = track(el, el.animate([{ opacity: now ? now.opacity : 0 }, { opacity: 1 }], timing(el, 'switch-fade', { delay: l })));
     clip(el, !!d);
     return settle(el, [t, o]).then(function (x) { clip(el, false); return x; });
   }
@@ -235,7 +240,6 @@
   }
 
   /* ---------- shared axis: switching sibling views ----------
-     The old view slides 30px away and fades out, then the new one slides in from the side you're heading and fades in.
      onSwap (optional) runs at the moment of the swap. dir 1 = forward, -1 = back. state: kept per container so an
      interrupted switch is cancelled cleanly. */
   /* a view that holds something pinned to the window (a [data-fixed] FAB) is moved by its parts: a transform on the view
@@ -246,35 +250,62 @@
     [].forEach.call(el.children, function (c) { out = out.concat(c.matches('[data-fixed]') || !c.querySelector('[data-fixed]') ? [c] : movers(c)); });
     return out;
   }
-  /* along: what changes with the view outside it (the bar's title and Back, a nav bar that steps aside): it fades out with
-     the old view and back in with the new one, so nothing in the chrome swaps at once at the crossover (round 0067) */
+  /* what a tap set in motion: at the end of the task it is still in the same frame, after the app's own handlers, which fill a view
+     while it is hidden; on a touch screen the pressed control is drawn first and the view comes in the frame after, so the tap
+     itself answers as fast as before (decision 0145) */
+  var touch = window.matchMedia && matchMedia('(pointer: coarse)');
+  function soon(fn) {
+    if (touch && touch.matches && !document.hidden) requestAnimationFrame(function () { setTimeout(fn); });
+    else Promise.resolve().then(fn);
+  }
+  /* what changes with a view outside its box (the bar's title and Back, a nav bar) never just changes: called before the change, it
+     gives what to do after it. What comes fades in, what goes fades out where it stood, over what takes its room, and what has a new place
+     glides there, its words cross-fading (swap). Both places are read while the page is laid out */
+  function beside(els) {
+    var was = els.map(function (e) { return e._s4out ? 0 : e.getBoundingClientRect(); });
+    return function () {
+      els.map(function (e) { if (e._s4out) e._s4out(); return e.getBoundingClientRect(); }).forEach(function (r, i) {
+        var e = els[i], w = was[i], x, css = e.style;
+        if (r.width && w && w.width) {
+          if (w.width === r.width && w.left === r.left) return;
+          css.setProperty('--_tw', 'calc(' + w.width + 'px - 2 * var(--s4-space-2))');   /* the old title is cut where it was cut */
+          return move(e, w.left - r.left, 0).then(function (done) { if (done) css.removeProperty('--_tw'); });
+        }
+        if (r.width) return fade(e, true);
+        if (!w || !w.width) return;
+        css.setProperty('display', 'flex', 'important');
+        x = getComputedStyle(e).position === 'sticky'; css[x ? 'marginBlockStart' : 'position'] = x ? -w.height + 'px' : 'absolute';
+        e.inert = true;
+        e._s4out = function () { e._s4out = 0; e.inert = false; css.display = css.marginBlockStart = css.position = ''; };
+        fade(e, false).then(function (done) { if (done && e._s4out) { e._s4out(); restore(e); } });
+      });
+    };
+  }
+  /* The old view makes way at once and the new one slides in from the side you are heading, fading in: nothing waits for a view to
+     leave. along: what changes with the view outside it (beside, above).
+     Resolves true when the views have settled, false when a newer switch took over */
   function sharedAxis(from, to, dir, state, onSwap, along) {
     state = state || {};
-    along = (along || []).filter(Boolean);
     (state.anims || []).forEach(function (a) { a.cancel(); });
     state.anims = [];
-    var dist = travel(to || from, parseFloat(M.token('--s4-motion-pattern-shared-axis-distance')) || 0);
-    var d = dist * (dir < 0 ? -1 : 1) * (to && getComputedStyle(to).direction === 'rtl' ? -1 : 1);
+    var turn = state.turn = {};
     return new Promise(function (resolve) {
-      var enter = function () {
+      function enter() {
+        if (state.turn !== turn) return resolve(false);
+        /* the way it reads comes from dir="", not from a computed style: that would lay the page out in the middle of the tap */
+        var l = to && lead(to), d = to && travel(to, parseFloat(M.token('--s4-motion-pattern-shared-axis-distance')) || 0) * (dir < 0 ? -1 : 1) * ((to.closest('[dir]') || 0).dir === 'rtl' ? -1 : 1);
+        var after = beside((along || []).filter(Boolean));
         if (from && from !== to) { from.hidden = true; clip(from, false); }
         if (onSwap) onSwap();
-        along.forEach(function (e) { fade(e, true); });
-        if (!to) return resolve();
+        after();
+        if (!to) return resolve(true);
         to.hidden = false;
-        var moves = movers(to).map(function (m) { return m.animate([{ transform: 'translateX(' + d + 'px)' }, { transform: 'none' }], timing(to, 'switch')); });
-        var show = to.animate([{ opacity: 0 }, { opacity: 1 }], timing(to, 'switch-fade'));
+        state.anims = movers(to).map(function (m) { return m.animate([{ transform: 'translateX(' + d + 'px)' }, { transform: 'none' }], timing(to, 'switch', { delay: l })); })
+          .concat(to.animate([{ opacity: 0 }, { opacity: 1 }], timing(to, 'switch-fade', { delay: l })));
         clip(to, !!d);
-        state.anims = moves.concat(show);
-        Promise.all(state.anims.map(function (a) { return a.finished; })).then(function () { state.anims.forEach(function (a) { a.cancel(); }); clip(to, false); resolve(); }, resolve);
-      };
-      if (!from || from.hidden || from === to) return enter();
-      var outs = movers(from).map(function (m) { return M.animate(m, [{ transform: 'none' }, { transform: 'translateX(' + (-d) + 'px)' }], 'fast-effects'); });
-      var hide = M.animate(from, [{ opacity: 1 }, { opacity: 0 }], 'fast-effects');
-      clip(from, !!d);
-      along.forEach(function (e) { fade(e, false); });
-      state.anims = outs.concat(hide);
-      hide.finished.then(function () { outs.forEach(function (a) { a.cancel(); }); hide.cancel(); enter(); }, resolve);
+        settle(to, state.anims).then(function (done) { if (state.turn === turn) clip(to, false); resolve(done); });
+      }
+      if (!from || from.hidden || from === to) enter(); else soon(enter);
     });
   }
 
@@ -304,11 +335,21 @@
      for roll, the text is simply written. roll(el, value, shown) and swap(el, text, from, shown): shown (optional) says whether el is on screen, read by a caller that changes
      many at once (the site's keymap rolls 47 keys), so it reads them all before the first write instead of one layout each (issue 24). */
   /* only Orion's own parts turn into plain text: what the app wrote in the meantime stays as it wrote it (0138) */
+  /* landing together: the site's keymap lands 47 keys in one go, so all are looked at before the first is written (0145) */
+  var due = [];
   function land(el, ms) {
-    clearTimeout(el._s4land); el._s4land = setTimeout(function () {
+    clearTimeout(el._s4land); due = due.filter(function (d) { return d !== el; });
+    el._s4land = setTimeout(function () { if (due.push(el) < 2) setTimeout(landAll, 8); }, ms + 40);
+  }
+  function landAll() {
+    var all = due, busy; due = [];
+    /* a page too busy to draw, or a held picture: the words are still crossing */
+    busy = all.map(function (el) { return el.getAnimations({ subtree: true }).some(function (a) { return /^s4-(swap|roll)/.test(a.animationName) && a.playState !== 'finished'; }); });
+    all.forEach(function (el, i) {
+      if (busy[i]) return land(el, 0);
       el.querySelectorAll('[data-from][data-s4-skip]').forEach(function (p) { p.replaceWith(p.textContent); });
       el.normalize(); el.removeAttribute('data-s4-rolling');
-    }, ms + 40);
+    });
   }
   function part(cls, from, to) { var s = document.createElement('span'); s.appendChild(document.createElement('span')).textContent = to; s.className = cls; s.setAttribute('data-s4-skip', ''); s.setAttribute('data-from', from); return s; }
   function swap(el, to, from, v) {

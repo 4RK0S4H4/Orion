@@ -539,6 +539,14 @@ window.S4_REVIEW_DEMOS = [
     ]
   },
   {
+    id: 'content-first', title: 'Words First', href: 'explore/feel-content-first.html',
+    answersIntro: 'One question. Copy your answer here and paste it to Claude.',
+    questions: [
+      { id: 'feel', label: 'Does After feel right?', help: 'Or do you want some of the old overlap back? If only one part feels abrupt, say which in the notes.',
+        options: [{ v: 'A', label: 'After: Words at Once' }, { v: 'B', label: 'Before: Some of the Overlap Back' }] }
+    ]
+  },
+  {
     id: 'look', title: 'Orion 3.0: The Look', href: 'explore/review-look.html',
     answersIntro: 'Pick one option per question. Your answers save in this browser as you go. Copy them here and paste them to Claude.',
     questions: [

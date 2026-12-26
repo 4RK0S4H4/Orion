@@ -4,11 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Navigation Rail · Orion</title>
+<link rel="preload" href="../assets/inter-variable.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../index.css">
 <link rel="stylesheet" href="../_example/example.css">
 <style>
   /* page-only: a frame the height of a small laptop window, with fake content beside the rail */
-  .demo-window { display: flex; height: calc(var(--s4-size-nav-rail) * 7); overflow: hidden; border-radius: var(--md-sys-shape-corner-large); box-shadow: inset 0 0 0 1px var(--md-sys-color-outline-variant); background: var(--md-sys-color-surface); }
+  .demo-window { display: flex; height: calc(var(--s4-size-nav-rail) * 7); overflow: hidden; border-radius: var(--md-sys-shape-corner-large); background: var(--md-sys-color-surface); }
   .demo-window > .s4-nav-rail { height: 100%; }
   .demo-page { flex: 1; min-width: 0; padding: var(--s4-space-6); display: flex; flex-direction: column; gap: var(--s4-space-3); }
   .demo-page > div { height: var(--s4-size-list-item-two-line); border-radius: var(--s4-shape-card); background: var(--md-sys-color-surface-container-low); }

@@ -478,6 +478,12 @@ dial value in markup (`S4.theme.audit()`). Never invent a value. [0055, 0067, 00
   owner's to confirm, 0126), a
   standard button group's pressed button and its neighbours (padding, an icon button's width) and a slider handle
   narrowing under the finger (4 to 2dp).
+- **Words at once** [0145]: what a tap or a key brings can be read within 100 ms of the release on a desktop, and the motion happens
+  around it. Nothing waits for something else to leave, no content waits for its glass, and a row of things that arrive together is
+  25 ms from first to last. What brings words starts two frames in (`--s4-motion-lead`, -32ms), so the first frame drawn has them. On a
+  touch screen the pressed control is drawn first and the view comes in the frame after. `test:words` counts the frames.
+- **What changes around a view goes with it:** the bar's title cross-fades, gliding over when Back comes or goes; Back and a phone's navigation bar fade out where they
+  stood. What stands under tabs of different heights moves at once, with the panel. [0093, 0145]
 - One transition per element at a time; a new one starts from where the old one was. Nothing longer than 300ms outside
   Loop. [0022, 0046]
 - **Nothing re-wraps mid-motion**: whatever changes size keeps its contents laid out at their end size and is clipped or
@@ -499,8 +505,8 @@ dial value in markup (`S4.theme.audit()`). Never invent a value. [0055, 0067, 00
 | **Morph** | a control changes its own shape or size: press to square, a segment widening, the FAB's label, the rail's edge | 220ms; calm (settle) 220ms | `--s4-motion-morph`, `--s4-motion-morph-calm`; `S4.transition.move(el, dx, dy)` for rows after a sort |
 | **Bend** | an icon turns into its next state: chevrons, sort arrows | on the ink spring | `--s4-motion-bend`; `--s4-bend: 1` on the icon or its row |
 | **Reveal** | content opens in the page and pushes what is below: accordion, expand, a composer, a row's details | box on a calm 300ms spring; content fades in behind, rising 4px | `S4.transition.reveal(el, { open })`; `--s4-motion-reveal-content` without script |
-| **Emerge** | glass appears out of its cause: menus, selects, date picker, tooltips, snackbars, questions, floating panels, the palette | ink spring 250ms in; calm 200ms out | `S4.transition.emerge(el, { open, from })`; `--s4-motion-emerge`, `-emerge-calm`, `-emerge-content`, `-emerge-delay` (80ms) |
-| **Switch** | sibling views: tabs, destinations, steps, a pane on a phone, the next month | slide 30px on the ink spring, fade in | `--s4-motion-switch`, `--s4-motion-switch-fade`; `S4.transition.sharedAxis(from, to, dir)`, `enter(view, dir)` |
+| **Emerge** | glass appears out of its cause: menus, selects, date picker, tooltips, snackbars, questions, floating panels, the palette | ink spring 250ms in; calm 200ms out | `S4.transition.emerge(el, { open, from })`; `--s4-motion-emerge`, `-emerge-calm`, `-emerge-content`, `-emerge-delay` (the lead) |
+| **Switch** | sibling views: tabs, destinations, steps, a pane on a phone, the next month | the old view goes at once; the new one slides 30px on the ink spring and fades in | `--s4-motion-switch`, `--s4-motion-switch-fade`; `S4.transition.sharedAxis(from, to, dir)`, `enter(view, dir)` |
 | **Loop** | waiting: skeleton wave, progress | one slow cycle (`--s4-loop-cycle` 1600ms for an app's own loop) | `--s4-motion-loop` |
 
 [0046, 0091; timings from `components/motion/motion.css` and `tokens/src/motion.tokens.json`]
@@ -512,8 +518,8 @@ dial value in markup (`S4.theme.audit()`). Never invent a value. [0055, 0067, 00
 - Only the glass layer (tint, blur, line) grows, by transform, from the edge touching its cause: the far edge leads on the
   ink spring with ink's small overshoot, the near edge holds. Growth scales with size (14% of it, 4 to 44px, times
   energy), so every surface lands in the same time.
-- **Text never stretches**: the content fades in behind once the glass is most of the way there (after
-  `--s4-motion-emerge-delay`), rising 4px (`--s4-travel-emerge-content`), a menu's items one after another. Words straight in the glass, with no
+- **Text never stretches**: the content fades in with the glass, which is two frames ahead of it, so words never stand on the bare page
+  (`--s4-motion-emerge-delay`, the lead; an app may set a wait, 0ms or more), rising 4px (`--s4-travel-emerge-content`), a menu's items in turn, 24 ms in all. Words straight in the glass, with no
   element of their own, fade with it as one (nothing is wrapped around them, 0138): give them a `<p>` or a `<span>`.
 - Leaving is the reverse on the calm spring, with no overshoot, **content first**: the words fade on the surface's own
   glass, standing still, and only then does the layer take the glass and shrink and fade (in WebKit a moving layer with a
@@ -642,6 +648,9 @@ Do, then offer Undo, instead of "Are you sure?".
   settles the screen, its title, the highlight, the address and the focus agree. A click on the highlighted item puts its
   view back if another one shows. `S4.app.go` writes the address itself, also for a view with no navigation item. The
   address of a page names its view, and going back to an entry brings back its own page and id. `test:navigate`. [0141]
+- **Navigation answers.** `S4.app.go`, `S4.pages.open`, `back` and `home` return a promise: true once the screen can be used (it shows
+  and has its focus; its slide may still be landing), false when it will not come (a later call took over, a handler refused, no
+  such view or page, nothing to go back to). Code that needs the new screen waits for it, never for a timer. [0145]
 - **Back or Forward with a layer open** (dialog, palette, modal or tool panel) closes the topmost one as Cancel and nothing
   else; the address and the view stay. A layer never adds a history entry. Built once in `dialog.js` for every layer
   opened through `S4.dialog`, `S4.sheet`, `S4.palette`. [0089]
@@ -675,8 +684,8 @@ Do, then offer Undo, instead of "Are you sure?".
 ### Navigation and shell (app, layout, page, top-app-bar, nav-bar, nav-rail, tabs, toolbar, search, desktop, menubar, doc-tabs, statusbar, commands, breadcrumbs, pagination, stepper)
 - **A page stands where it will stay from its first paint:** from 1200 an app keeps the open rail's width free before its script runs, and the
   rail's first answer is no move. An app whose rail starts collapsed there says so in its markup (`data-rail="collapsed"`). A resizable split's panes stand in their columns before
-  the grip does, and a chart keeps its room until it is drawn. What an app's own script fills keeps its place too (rows in the markup, a
-  `min-block-size`): the page checker fails a layout shift over 0.05 while the page loads (`bad-load-shift.html`, `bad-board-rail.html`). [0144]
+  the grip does, a chart keeps its room until it is drawn, and so does an upload's zone. What an app's own script fills keeps its place too (rows in the markup, a
+  `min-block-size`, a state that does not show first written `hidden`): the page checker fails a layout shift over 0.05 while the page loads (`bad-load-shift.html`, `bad-board-rail.html`). [0144]
 - The rail is rows with a hamburger and a solid main action; its items scroll between a fixed header and footer. [0043, 0086]
   Collapsed, a section title is a 16dp gap; its padding opens and closes with the edge (Morph), so the rows under it glide
   and never jump when the rail starts to expand or once a collapse has arrived; the mid-motion pass fails a `row jump`. [0115]
@@ -851,7 +860,7 @@ Do, then offer Undo, instead of "Are you sure?".
   component). `skill/orion/scripts/floating.mjs` fails one that is not glass.
 
 ### Overlays (menu, dialog, sheet, palette)
-- Menus emerge from their button, items following in turn. [0091]
+- Menus emerge from their button, their items in turn, 24 ms in all. [0091, 0145]
 - Dialogs and sheets: §8. The palette: §10.
 
 ## 10. Behaviours
@@ -1278,6 +1287,15 @@ purpose. Everything below lives in `base.css` (core, site and tokens bundles) un
   restyled, forced layouts and layouts at rest at 390 with 4x, each at 1.75 times what it measured in round 130 (`MEASURED` in
   `tests/speed.mjs`), so a twofold regression fails; the known-bad `tests/fixtures/bad-speed-thrash.html` must fail them, on
   input to next paint too. [0116, 0126]
+- **What is measured is words, not a frame:** `npm run test:words` (CI job `speed (words)`) counts the frames from a release until the
+  new words can be read, with and without motion; a page with the old waits must fail it. [0145]
+- **A switch changes its box in its first frame, and only its box.** The page checker leaves that box out of its snap check while the switch runs, and
+  what stands under it where that moved by exactly the box's change of height. A bar, a title, the rail or the rest of the page that changes at once is a
+  snap, and so is anything in a menu, panel or question. In the box it checks that the old words are gone, that the frame without them has the new ones, and that those are half visible 100 ms in, start
+  within Switch's travel, only come closer and never re-wrap (`bad-switch-bar`, `-late`, `-empty`, `-wrap`, `-far.html`). [0145]
+- **A part put in a page asks for no layout of its own.** It looks with every other part, once a frame: `S4.util.measure`, `placed`, and
+  `tracks(box, place, attrs, more)` for a highlight that follows what is picked. `npm run test:mount` counts them.
+  Going to a view or a page lays it out once, for the scroll position: every write comes before what asks for the layout. [0138, 0145]
 
 ## 16. Versions and upgrades [0075, 0136]
 
@@ -1369,7 +1387,7 @@ reference holds each rule [0117].
   not what they should be, F6, a phone, right-to-left, forced colors, zoom, paper. [0147]
 - `test:reach`: `rtl`, `print`, `zoom`, `reflow`, `reflowz`, `longtext`, `long320`, `dirflip`, `forced`, `motion`, `keys`,
   `contrast` (`prefers-contrast: more`).
-- `test:pages` (the page checker over templates, the Showcase, the hub, the gallery and the two examples, brand trial and installed web app), `test:layout`, `test:checker`
+- `test:pages` (the page checker over templates, the Showcase, the hub, the gallery and the two examples, brand trial and installed web app, and every component's reference page), `test:layout`, `test:checker`
   (every rule fails its known-bad page in `tests/fixtures`), `test:back` (Back restores scroll and focus; Back with a layer
   open), `test:regress`, `test:lean` (a lean page equals the full bundle), `test:upgrade`, `test:network`, `test:follow`
   (open layers stay on their anchor while the page and a scroller scroll, and close when it leaves the screen), `test:fit` (pieces fit a 280, 480 and 800 box, everything shown at 390, the shell keeps its window; color from a picture: suggestions, a tap themes, `cors` and `load` failures; 0108, 0109).

@@ -2,7 +2,8 @@
 
 **Status:** built in round 117 for issue 24 (the owner, 2026-12-18: "On mobile an app can feel just a bit laggy, like
 switching between tabs in the meal plan app. And same on desktop apps, just laggy in general, even on powerful hardware.").
-No decided motion changed: every pattern, spring and delay is as it was.
+No decided motion changed: every pattern, spring and delay is as it was. *Amended by [0145](0145-words-at-once.md): the delays were
+not harmless, the first frame it counted had no words in it.*
 
 ## What was measured
 `npm run test:speed` (`tests/speed.mjs`) uses pages in Chromium with the DevTools protocol, the way a person does (real taps,

@@ -68,6 +68,9 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 
 ### Changed
 
+- **Words are there at once** (round 149, decision 0145): what a tap or a key brings can be read in the first frames, and the motion happens around it. A view, a tab or a page takes the old one's place at once and slides in as before (the old one no longer fades out first); the words of a menu, panel, question and the palette come with their glass, not 80 ms after it; a menu's items are 24 ms apart in all, not 25 each; with reduced motion nothing waits. On a desktop a click's words are there in 20 to 95 ms, not 141 to 261. On a touch screen the pressed item is drawn first and the view comes in the frame after. An app that wants its glass well before its words sets `--s4-motion-emerge-delay: 80ms`. New token `--s4-motion-lead` for motion of your own. `npm run test:words` holds it.
+- **Breaking: going somewhere returns a promise** (round 149, decision 0145). `S4.app.go`, `S4.pages.open`, `S4.pages.back` and `S4.pages.home` answer true once the new screen can be used and false when it will not come (a later call took over, a handler refused, no such view, nothing to go back to). `S4.pages.open` answered at once before, so an `if` around it needs `await`.
+- **Button groups, tabs, navigation bars and top app bars ask for no layout of their own** as they are put in a page (round 149); a group cost one each before, a navigation bar two. New: `S4.util.tracks`. `npm run test:mount` counts it for every component.
 - **Orion adds no parent around an app's markup** (round 148, decision 0138). Four wrappers it used to add are written in the markup: `.s4-table-wrap`, `.s4-tab-label`, `.s4-slider-head`, `.s4-tag-input-row`. The upgrade writes them into HTML files (`wraps.mjs`) and lists the scripts that make such markup.
 - **Setting up a screen costs a quarter of what it did** (round 148): 447 elements in 46 to 49 ms, not 207 to 215, and nothing is left when it goes; each time used to leave 651 nodes and 74 listeners.
 - **An app has white cards on a soft gray page** (round 153, decision 0143, the owner's answers to the Look lab, GitHub #41): cards, panes, lists, tables and the fields on the page are white, and in the dark they are one clear step off the black (#282828, 1.32:1; a filled card was 1.53:1 and a row 1.09:1). Websites keep the white page. Nothing to write; `S4.theme({ page: 'plain' })` gives an app the white page back, and a region of one. Tiles an app filled with `surface-container` straight on the page need `surface-container-low`.
@@ -98,6 +101,9 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 
 ### Fixed
 
+- **`--s4-motion-emerge-delay: 0ms` is no delay** (round 149): a 0 was read as the default, 80 ms.
+- **The desktop template's inspector opens again under 1440 wide**, and takes its room from the sidebar, which steps back to its icons under 1200
+  and returns when the inspector closes (round 149). The pane being worked on was squeezed to about 110px at 1024.
 - **Controls show what a script sets** (round 148): a slider, a select, a date, a number, a table's checkboxes after `.value`, `.checked` or `form.reset()`; an icon after its `data-icon` changes; a tooltip added late.
 - **An open dialog or menu that is taken out of the page** no longer leaves the page unable to scroll and the focus nowhere (round 148).
 - **A filter made again hears its menus once** (round 148). Every filter that had been in the page before still answered, and could write the address and the saved views.
@@ -109,6 +115,11 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 - **A resizable split stands right before its script runs** (round 152, decision 0144): its second pane was squeezed into the grip's column, one letter to a line.
 - **A chart keeps its room until it is drawn** (round 152, decision 0144), so what is under it does not jump. A chart that is still waiting for its numbers keeps it too; bar and donut charts do not.
 - **A month and a week strip keep their room until they are drawn** (round 152, decision 0144).
+- **Going to a view or a page lays the new screen out once**, not two or three times (round 149, decision 0145).
+- **The top bar's title cross-fades as a view or page changes**, and glides over when Back comes or goes (round 149, decision 0145). It faded out and in with the view.
+- **An upload keeps the place of its zone until it is drawn** (round 149): what was under it slid down 123px as the script arrived. In five templates an
+  empty, error or loading state that is not the first is written `hidden`, so it no longer shows for a moment. Every component's reference page stands still
+  as it loads now, and `test:pages` holds them to it.
 - **A chart's readout grows out of the point it reads** (round 152) and goes back into it, like all glass; it was there and gone at once.
 - **A hidden app keeps its rail as it was** (round 152): one with no width for a moment (a closed tab, a hidden frame) folded the rail and
   sprang it open again when it was shown.

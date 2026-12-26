@@ -17,8 +17,8 @@
      day) and the wind marks on the month. -->
 <script>(function (k) { try { var t = JSON.parse(localStorage.getItem(k) || 'null'); if (t && t.mode && t.mode !== 'system') document.documentElement.dataset.theme = t.mode; } catch (e) {} })('orion-template-theme');</script>
 <link rel="preload" href="../components/assets/inter-app.woff2?v=2c7b6d7" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../components/orion.core.min.css?v=92cbce5">
-<link rel="stylesheet" href="../components/orion.commands.min.css?v=3213e55">
+<link rel="stylesheet" href="../components/orion.core.min.css?v=af6f99f">
+<link rel="stylesheet" href="../components/orion.commands.min.css?v=82709ca">
 <link rel="stylesheet" href="brand/calendar.css?v=425cb27">
 <style>
   /* Moorings' own layout and elements: tokens only; nothing here restyles an Orion component */
@@ -222,7 +222,7 @@
             <h3 class="s4-section-title" id="mr-list-h">Bookings</h3>
             <div class="s4-states" id="mr-day-states" data-state="ready">
               <ul class="s4-list" data-when="ready" id="mr-day-list" aria-labelledby="mr-list-h"></ul>
-              <div data-when="empty" class="s4-empty"><span class="s4-empty-icon"><span class="s4-icon" data-icon="calendar"></span></span><h3 class="s4-empty-title">Every Boat Is Free</h3><p class="s4-empty-text">No one has booked this day yet. Book in the morning before the breeze fills in.</p></div>
+              <div data-when="empty" class="s4-empty" hidden><span class="s4-empty-icon"><span class="s4-icon" data-icon="calendar"></span></span><h3 class="s4-empty-title">Every Boat Is Free</h3><p class="s4-empty-text">No one has booked this day yet. Book in the morning before the breeze fills in.</p></div>
             </div>
           </aside>
         </div>
@@ -244,7 +244,7 @@
             <h2 class="mr-h" id="mr-up-h">Coming Up</h2>
             <div class="s4-states" id="mr-up-states" data-state="ready">
               <ul class="s4-list" data-when="ready" id="mr-up-list" aria-labelledby="mr-up-h"></ul>
-              <div data-when="empty" class="s4-empty"><span class="s4-empty-icon"><span class="s4-icon" data-icon="calendar"></span></span><h3 class="s4-empty-title">Nothing Booked</h3><p class="s4-empty-text">Pick a day on the calendar to book a boat.</p></div>
+              <div data-when="empty" class="s4-empty" hidden><span class="s4-empty-icon"><span class="s4-icon" data-icon="calendar"></span></span><h3 class="s4-empty-title">Nothing Booked</h3><p class="s4-empty-text">Pick a day on the calendar to book a boat.</p></div>
             </div>
           </section>
           <section class="s4-pane" aria-labelledby="mr-log-h">
@@ -309,7 +309,7 @@
   </nav>
 </div>
 <script src="../components/assets/icons-app.js?v=6e7ce2d"></script>
-<script src="../components/orion.core.min.js?v=b410de8"></script>
+<script src="../components/orion.core.min.js?v=d3be735"></script>
 <script src="../components/orion.commands.min.js?v=a4c6ce5"></script>
 <script>
 /* Moorings' brand: tinted sea teal over the dials set on <html>. The light/dark choice follows the templates hub. */

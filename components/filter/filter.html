@@ -4,8 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Filters and Views · Orion</title>
+<link rel="preload" href="../assets/inter-variable.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../index.css">
 <link rel="stylesheet" href="../_example/example.css">
+<style>
+  #fx-states { min-block-size: 34rem; }   /* the table comes with its rows: what is below keeps its place */
+</style>
 </head>
 <body>
 <header class="ex-bar"><h1><a href="../">Components</a> / Filters and Views</h1></header>
@@ -37,7 +41,7 @@
       </div>
       <div class="s4-states" id="fx-states" data-state="loading">
         <div data-when="loading" data-table-skeleton="6"></div>
-        <div class="s4-table-wrap" data-when="ready" data-sticky style="--s4-table-max-height: 26rem">
+        <div class="s4-table-wrap" data-when="ready" hidden data-sticky style="--s4-table-max-height: 26rem">
           <table class="s4-table" id="fx-table">
             <caption class="s4-visually-hidden">Specimens</caption>
             <thead><tr>
@@ -51,8 +55,8 @@
             <tbody></tbody>
           </table>
         </div>
-        <div data-when="no-results" class="s4-empty"><span class="s4-empty-icon"><span class="s4-icon" data-icon="search"></span></span><h3 class="s4-empty-title">No Specimens Match</h3><p class="s4-empty-text">Nothing fits these filters. Take one away, or clear them all.</p><button class="s4-button" data-variant="tonal" type="button" id="fx-clear">Clear Filters</button></div>
-        <div data-when="empty" class="s4-empty"><span class="s4-empty-icon"><span class="s4-icon" data-icon="folder"></span></span><h3 class="s4-empty-title">No Specimens Yet</h3><p class="s4-empty-text">Accessioned specimens appear here.</p></div>
+        <div data-when="no-results" class="s4-empty" hidden><span class="s4-empty-icon"><span class="s4-icon" data-icon="search"></span></span><h3 class="s4-empty-title">No Specimens Match</h3><p class="s4-empty-text">Nothing fits these filters. Take one away, or clear them all.</p><button class="s4-button" data-variant="tonal" type="button" id="fx-clear">Clear Filters</button></div>
+        <div data-when="empty" class="s4-empty" hidden><span class="s4-empty-icon"><span class="s4-icon" data-icon="folder"></span></span><h3 class="s4-empty-title">No Specimens Yet</h3><p class="s4-empty-text">Accessioned specimens appear here.</p></div>
       </div>
     </div>
   </section>

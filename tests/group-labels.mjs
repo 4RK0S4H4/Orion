@@ -94,12 +94,12 @@ async function freeze(p, sel, from, to, f) {
   await finish(p, sel); await Q.quiet(p);
   return p.evaluate(({ sel, to, f }) => new Promise((done) => {
     const g = document.querySelector(sel); S4.buttonGroup.set(g, to);
-    requestAnimationFrame(() => {
+    requestAnimationFrame(() => requestAnimationFrame(() => {   /* the ink moves in the frame that draws the press, with every other part (decision 0145) */
       const an = g.querySelector(':scope > .s4-button-group-ink').getAnimations({ subtree: true });
       const end = Math.max(0, ...an.map((a) => a.effect.getComputedTiming().endTime));
       an.forEach((a) => { a.pause(); a.currentTime = Math.min(f * end, a.effect.getComputedTiming().endTime); });
       requestAnimationFrame(() => requestAnimationFrame(() => done(an.length)));
-    });
+    }));
   }), { sel, to, f });
 }
 /* pixels: under the pill the frame is the ink's alone, outside it the track's alone */
@@ -168,7 +168,7 @@ expect(deco.hidden === 'true' && !deco.focusable && !deco.ids && deco.select ===
 const swapped = await p.evaluate(async (sel) => {
   const g = document.querySelector(sel), b = g.querySelector('[value="quarter"]');
   S4.transition.swap(b, 'Season');
-  await new Promise((r) => requestAnimationFrame(r));
+  await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
   const mid = [...g.querySelectorAll('.s4-button-group-ink s4-w4 > :nth-child(3)')].map((c) => c.querySelector('.s4-swap') ? 'swap' : c.textContent);
   await (window.__s4quiet ? window.__s4quiet.idle() : new Promise((r) => setTimeout(r, 700)));
   const end = [...g.querySelectorAll('.s4-button-group-ink s4-w4 > :nth-child(3)')].map((c) => c.textContent.trim());
@@ -230,7 +230,7 @@ const glass = await p.evaluate((sel) => { const g = document.querySelector(sel),
 expect(glass.track === 'rgba(0, 0, 0, 0)' && glass.pill !== glass.track, 'on glass the glass is the track and the pill is solid', glass);
 const trail = await p.evaluate(async (sel) => {
   const g = document.querySelector(sel); S4.buttonGroup.set(g, 'week'); await (window.__s4quiet ? window.__s4quiet.idle() : new Promise((r) => setTimeout(r, 600)));
-  S4.buttonGroup.set(g, 'year'); await new Promise((r) => requestAnimationFrame(r));
+  S4.buttonGroup.set(g, 'year'); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
   const ink = g.querySelector(':scope > .s4-button-group-ink'), dur = (el) => el.getAnimations().filter((a) => a.transitionProperty === 'translate').map((a) => Math.round(a.effect.getComputedTiming().endTime));
   const out = { back: dur(ink.firstElementChild), backWords: dur(ink.firstElementChild.querySelector('s4-w4')), front: dur(ink.lastElementChild), frontWords: dur(ink.lastElementChild.querySelector('s4-w4')) };
   ink.getAnimations({ subtree: true }).forEach((a) => a.finish());

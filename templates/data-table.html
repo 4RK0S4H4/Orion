@@ -17,9 +17,9 @@
      state in the address, the filters tool panel (decision 0054), pages for a record (decision 0050), states, charts. -->
 <script>(function (k) { try { var t = JSON.parse(localStorage.getItem(k) || 'null'); if (t && t.mode && t.mode !== 'system') document.documentElement.dataset.theme = t.mode; } catch (e) {} })('orion-template-theme');</script>
 <link rel="preload" href="../components/assets/inter-app.woff2?v=2c7b6d7" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../components/orion.core.min.css?v=92cbce5">
-<link rel="stylesheet" href="../components/orion.data.min.css?v=b59e4d9">
-<link rel="stylesheet" href="../components/orion.inputs.min.css?v=ac94b3f">
+<link rel="stylesheet" href="../components/orion.core.min.css?v=af6f99f">
+<link rel="stylesheet" href="../components/orion.data.min.css?v=b702976">
+<link rel="stylesheet" href="../components/orion.inputs.min.css?v=52cc40f">
 <link rel="stylesheet" href="../components/orion.charts.min.css">
 <link rel="stylesheet" href="brand/data-table.css?v=3362c5f">
 <style>
@@ -138,7 +138,7 @@
 
             <div class="s4-states" id="ln-states" data-state="loading">
               <div data-when="loading" data-table-skeleton="10"></div>
-              <div class="s4-table-wrap" data-when="ready" data-sticky>
+              <div class="s4-table-wrap" data-when="ready" data-sticky hidden>
                 <table class="s4-table" id="ln-table" data-key="linnea-records" data-resizable data-column-menu data-row-menu="#ln-row-menu" data-selection-bar="#ln-bar">
                   <caption class="s4-visually-hidden">Specimen records</caption>
                   <thead><tr>
@@ -158,19 +158,19 @@
                   <tbody></tbody>
                 </table>
               </div>
-              <div data-when="no-results" class="s4-empty">
+              <div data-when="no-results" class="s4-empty" hidden>
                 <span class="s4-empty-icon"><span class="s4-icon" data-icon="search"></span></span>
                 <h3 class="s4-empty-title">No Records Match</h3>
                 <p class="s4-empty-text">Nothing in the register fits these filters. Take one away, or clear them all.</p>
                 <button class="s4-button" type="button" id="ln-clear">Clear Filters</button>
               </div>
-              <div data-when="empty" class="s4-empty">
+              <div data-when="empty" class="s4-empty" hidden>
                 <span class="s4-empty-icon"><span class="s4-icon" data-icon="folder"></span></span>
                 <h3 class="s4-empty-title">The Register Is Empty</h3>
                 <p class="s4-empty-text">Accession the first specimen and it appears here with its catalogue number.</p>
                 <button class="s4-button" data-variant="filled" type="button" data-sheet="ln-new">Accession a Specimen</button>
               </div>
-              <div data-when="error" class="s4-empty">
+              <div data-when="error" class="s4-empty" hidden>
                 <span class="s4-empty-icon"><span class="s4-icon" data-icon="warning"></span></span>
                 <h3 class="s4-empty-title">Couldn’t Open the Register</h3>
                 <p class="s4-empty-text">The collections server did not answer. Nothing you changed is lost.</p>
@@ -310,7 +310,7 @@
 </dialog>
 
 <script src="../components/assets/icons-app.js?v=6e7ce2d"></script>
-<script src="../components/orion.core.min.js?v=b410de8"></script>
+<script src="../components/orion.core.min.js?v=d3be735"></script>
 <script src="../components/orion.data.min.js?v=610806d"></script>
 <script src="../components/orion.inputs.min.js?v=b41e061"></script>
 <script src="../components/orion.charts.min.js"></script>

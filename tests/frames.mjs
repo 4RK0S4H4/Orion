@@ -5,7 +5,7 @@
    context has touch): the FAB at rest after folding and unfolding (issue 200), a select opened by a tap and the option it
    focused (201), and the select closing, its words leaving before its glass (202); and prints what it measured (the FAB
    label's width against its words before and after the fonts, the ring on the focused option).
-   For review, not a test: it fails only if a move does not run.
+   For review, not a test: it fails only if a move does not run, or if the FAB's label is not measured again once Inter is in (issue 200).
      node tests/frames.mjs [--browser=webkit|chromium|firefox] [--out=tests/out/frames/motion-fixes.png] [--log]
    CI's webkit job writes it into its suite-output artifact, and with --log also prints the sheet (a JPEG, base64, lines
    starting "FRAMES-JPEG ") into the job's log, which can be read where the artifact cannot be downloaded. */
@@ -24,10 +24,15 @@ let pw;
 try { pw = await import('playwright'); } catch { pw = createRequire(join(root, 'x.js'))('playwright'); }
 
 const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.woff2': 'font/woff2', '.json': 'application/json', '.svg': 'image/svg+xml' };
-const server = createServer((req, res) => {
+let fontsHeld = null;   /* a promise while the fonts are kept back (issue 200) */
+const server = createServer(async (req, res) => {
   const file = join(root, decodeURIComponent(new URL(req.url, 'http://x').pathname));
   if (!file.startsWith(root) || !existsSync(file) || statSync(file).isDirectory()) { res.writeHead(404); return res.end(); }
-  res.writeHead(200, { 'content-type': MIME[extname(file)] || 'application/octet-stream' }); res.end(readFileSync(file));
+  if (fontsHeld && extname(file) === '.woff2') await fontsHeld;
+  res.writeHead(200, { 'content-type': MIME[extname(file)] || 'application/octet-stream' });
+  /* a machine that has Inter installed sets the same words without the file: the stand-in is named, and is another face */
+  if (fontsHeld && extname(file) === '.html') return res.end(readFileSync(file, 'utf8').replace('</head>', '<style>:root { --md-ref-typeface-brand: "Inter", monospace !important; --md-ref-typeface-plain: "Inter", monospace !important; }</style></head>'));
+  res.end(readFileSync(file));
 });
 await new Promise((r) => server.listen(0, r));
 const base = `http://localhost:${server.address().port}/`;
@@ -103,16 +108,34 @@ function facts() {
 const browser = await pw[browserName].launch();
 const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, colorScheme: 'dark', hasTouch: browserName !== 'firefox' });
 const notes = [];
-/* the FAB's label before the fonts have loaded, as Safari met it (issue 200) */
-{
+/* the FAB's label before the fonts have loaded, as Safari met it (issue 200): the server keeps Inter back until the first look is
+   taken, so that look is always of the stand-in face; once Inter is in, the label must have been measured again. The page is
+   then shown deaf to its fonts (it never hears that one loaded: the old fault) and must fail, or this look sees nothing.
+   A wait that is missed throws: nothing here is caught. */
+const loaded = [];
+for (const deaf of [false, true]) {
   const page = await ctx.newPage();
-  await Q.arm(page); await page.goto(base + 'components/motion/motion.html', { waitUntil: 'domcontentloaded' });
-  await page.waitForFunction(() => document.querySelector('#mo-fab .s4-fab-label') && document.querySelector('#mo-fab .s4-fab-label').dataset.s4fabLabel, null, { timeout: 10000 }).catch(() => {});
-  notes.push(...(await page.evaluate(facts)).map((x) => 'at load: ' + x));
-  await page.evaluate(() => document.fonts.ready.then(() => (window.__s4quiet ? window.__s4quiet.idle() : new Promise((r) => setTimeout(r, 300)))));
-  notes.push(...(await page.evaluate(facts)).map((x) => 'fonts ready: ' + x));
-  await page.close();
+  let release; fontsHeld = new Promise((r) => { release = r; });
+  if (deaf) await page.addInitScript(() => { Object.defineProperty(document.fonts, 'ready', { value: new Promise(() => {}) }); document.fonts.addEventListener = () => {}; });
+  try {
+    await Q.arm(page); await page.goto(base + 'components/motion/motion.html', { waitUntil: 'domcontentloaded' });
+    const width = () => page.evaluate(() => { const f = document.querySelector('#mo-fab .s4-fab-label'), r = document.createRange(); r.selectNodeContents(f); return { set: parseFloat(f.style.getPropertyValue('--_label-w')), words: r.getBoundingClientRect().width, inter: [...document.fonts].some((x) => /Inter/.test(x.family) && x.status === 'loaded') }; });
+    await page.waitForFunction(() => { const f = document.querySelector('#mo-fab .s4-fab-label'); return f && parseFloat(f.style.getPropertyValue('--_label-w')) > 0; }, null, { timeout: 10000 });
+    const first = await width();
+    if (first.inter) throw new Error('issue 200: Inter was in before the first look, so it saw nothing');
+    if (!deaf) notes.push(...(await page.evaluate(facts)).map((x) => 'at load: ' + x));
+    release();
+    await page.waitForFunction(() => [...document.fonts].some((x) => /Inter/.test(x.family) && x.status === 'loaded') && document.fonts.status === 'loaded', null, { timeout: 10000 });
+    await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 100)))));
+    const then = await width();
+    if (!deaf) notes.push(...(await page.evaluate(facts)).map((x) => 'fonts ready: ' + x));
+    if (Math.abs(first.words - then.words) < 1.5) throw new Error(`issue 200: the stand-in face sets the label as wide as Inter (${first.words.toFixed(1)}px), so this look cannot see the fault`);
+    loaded.push({ deaf, off: Math.abs(then.set - Math.ceil(then.words)) > 1, line: `label ${first.set}px for ${first.words.toFixed(1)}px of words before Inter, ${then.set}px for ${then.words.toFixed(1)}px after` });
+  } finally { release(); fontsHeld = null; await page.close(); }
 }
+if (loaded[0].off) throw new Error(`issue 200: the FAB's label was not measured again once Inter was in: ${loaded[0].line}`);
+if (!loaded[1].off) throw new Error(`issue 200: a page that never hears its fonts load was not caught: ${loaded[1].line}`);
+notes.push(`issue 200: ${loaded[0].line}; deaf to its fonts it fails as it must: ${loaded[1].line}`);
 const rows = [];
 for (const s of SCENES) {
   const page = await ctx.newPage();

@@ -2,8 +2,8 @@
    - One indicator per tab list slides to the selected tab on the Ink pattern (measured to the tab's box).
    - Each label is written in a .s4-tab-label, which keeps the width of the heavier selected weight (data-text, set here), so
      selecting never moves the other tabs. A bare label works, and moves them a little.
-   - Panels (aria-controls) switch with the shared axis pattern: the old panel slides 30px away and fades out, the new
-     one slides in from the side of the newly selected tab. Movement on the spatial spring, fades on effects.
+   - Panels (aria-controls) switch with the shared axis pattern (Switch): the new panel takes the old one's place at once
+     and slides in from the side of the newly selected tab.
    - Keys: Left / Right move and select (wrapping), Home / End go to the first / last tab. Roving tabindex.
    - Fires s4-change { tab, index, panel } on the tab list. Select from code with tab.click(). */
 (function () {
@@ -54,8 +54,7 @@
       all.forEach(function (t) { var p = panelOf(t); if (p && t !== tab && t !== old) p.hidden = true; });
       var from = old && panelOf(old), to = panelOf(tab);   /* shared axis from motion/motion.js */
       if (to) S4.transition.sharedAxis(from, to, dir, axisState); else if (from) from.hidden = true;
-      place(true)();
-      reveal(tab, true);
+      S4.util.measure(function () { var write = place(true); return function () { write(); reveal(tab, true); }; });
       S4.util.emit(list, 's4-change', { tab: tab, index: all.indexOf(tab), panel: panelOf(tab) });
     }
 
