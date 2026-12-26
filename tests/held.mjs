@@ -1,11 +1,9 @@
 #!/usr/bin/env node
-/* The mid-motion check holds a motion at the press, however slow the page's first frame is (issue 227). The rail of the
-   desktop template is folded and unfolded with 200ms of work between the click and the first frame: its tree fades in over
-   90ms, and WebKit counts a fade from the click, so unless it is held at once it has run out before it is first drawn, and the
-   "0%" picture shows the tree whole (CI 2026-12-26, "rail moving back, 0%: snap").
-     held      the check as it is reports nothing
-     not held  a copy of the check without its hold at the press reports the snap (in WebKit, and in Chromium, whose fades are
-               put where WebKit's would be; Firefox only says what it found), so this test can fail
+/* The mid-motion check holds a motion at the press, before the page draws anything (issue 227). The rail of the desktop template
+   is folded and unfolded on a machine that loses time in five places.
+     held      the check as it is reports nothing, in every engine
+     not held  a copy of the check without its hold at the press reports a snap in Chromium with each fade's clock put forward,
+               so this test can fail. That clock is imitated: no real engine has shown it here. Firefox and WebKit only say what they found
    Usage: node tests/held.mjs [--browser=chromium|webkit|firefox] */
 import { createServer } from 'node:http';
 import { readFileSync, writeFileSync, rmSync, existsSync, statSync } from 'node:fs';
@@ -31,7 +29,7 @@ await new Promise((r) => server.listen(0, '127.0.0.1', r));
 const browser = await pw[name].launch(now.launchOptions(name));
 
 /* where a slow machine can lose the time: once after the click, inside the click before the page's own work, inside it after, or in every frame */
-const SLOW = ['after the click', 'before the page hears the click', 'as the page has heard it', 'in every frame'];
+const SLOW = ['after the click', 'before the page hears the click', 'as the page has heard it', 'in every frame', 'between the press and the check\'s next question'];
 async function run(check, slow) {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, colorScheme: 'light' }), p = await ctx.newPage(); await arm(p);
   await p.goto(`http://127.0.0.1:${server.address().port}/templates/desktop-app.html`); await ready(p);
@@ -48,21 +46,15 @@ async function run(check, slow) {
       if (slow === 0) c.port2.postMessage(0);
       if (slow === 2) { document.getAnimations(); work(200); }
     });
-  }, { emulate: name === 'chromium', slow });
+  }, { emulate: name === 'chromium' && slow < 4, slow });
+  if (slow === 4) { const ask = p.evaluate.bind(p); p.evaluate = async (f, x) => { if (typeof f === 'function' && f.name === 'collect') await new Promise((r) => setTimeout(r, 200)); return ask(f, x); }; }
   await p.mouse.move(1, 1); const out = await check.midMotion(p, { moves: check.MOVES.filter((m) => m.kind === 'rail') });
   await ctx.close(); return out.map((x) => x.slice(0, 700));
 }
 const list = (x) => x.map((l) => '\n   ' + l).join('') || ' nothing';
-/* --hunt=N: the rail N times as it is and N times without the hold, on a machine kept busy, to see where a real engine loses the fade */
-const hunt = +((process.argv.find((a) => a.startsWith('--hunt=')) || '').split('=')[1] || 0);
-if (hunt) {
-  const { spawn } = await import('node:child_process'), busy = Array.from({ length: 6 }, () => spawn(process.execPath, ['-e', 'for(;;){}']));
-  for (const [how, check] of [['as it is', now], ['without the hold', without]]) { let n = 0; for (let i = 0; i < hunt; i++) for (const x of await run(check, 9)) { n++; console.log(`hunt ${how} ${i}: ${x}`); } console.log(`hunt ${how}: ${n} of ${hunt} runs said something`); }
-  busy.forEach((b) => b.kill()); await browser.close(); server.close(); process.exit(0);
-}
 const held = [], bareSays = [];
 for (let i = 0; i < SLOW.length; i++) { held.push(...(await run(now, i)).map((x) => `${SLOW[i]}: ${x}`)); bareSays.push(...(await run(without, i)).map((x) => `${SLOW[i]}: ${x}`)); }
 await browser.close(); server.close();
-const snaps = bareSays.some((x) => /rail moving back, 0%.*\(snap\).*s4-tree/.test(x)), bad = held.length || (!snaps && name !== 'firefox');
+const snaps = bareSays.some((x) => /rail moving back, 0%.*\(snap\).*s4-tree/.test(x)), bad = held.length || (!snaps && name === 'chromium');
 console.log(`held (${name}): ${bad ? 'FAIL' : 'pass'}\n  held at the press:${list(held)}\n  without it:${list(bareSays)}`);
 process.exit(bad ? 1 : 0);

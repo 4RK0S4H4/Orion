@@ -226,7 +226,7 @@ jobs:
       - run: npm run test:back
       - run: npm run test:navigate  # the last call wins: random clicks, calls and Back (decision 0141)
       - run: npm run test:lifecycle # what comes and goes: parents, 50 mounts, a real React app (decision 0138)
-      - run: npm run test:held      # the mid-motion check holds a motion at the press, on a slow first frame (issue 227)
+      - run: npm run test:held      # the mid-motion check holds a motion at the press, on a machine that loses time (issue 227)
       - run: npm run test:scroller  # the scrollbar's mark, with and without requestIdleCallback (round 148)
       - run: npm run test:regress
       - run: npm run test:upgrade
@@ -264,8 +264,7 @@ jobs:
         with:
           browser: ${{ matrix.browser }}
       - run: npm run test:lifecycle -- --browser=${{ matrix.browser }}
-      - run: timeout 660 node tests/held.mjs --browser=${{ matrix.browser }} --hunt=30 || true   # issue 227, being looked for
-      - run: npm run test:held -- --browser=${{ matrix.browser }}   # the mid-motion check holds a motion at the press, on a slow first frame (issue 227)
+      - run: npm run test:held -- --browser=${{ matrix.browser }}   # the mid-motion check holds a motion at the press, on a machine that loses time (issue 227)
       - run: npm run test:table -- --browser=${{ matrix.browser }} --only=1,2,3,4,9,10,14   # cells, refusals, undo, the palette and the clipboard's keys (decision 0146)
 
   # Interaction speed (round 117, issue 24): input to next paint, long tasks, layouts and forced layouts per interaction, at 390

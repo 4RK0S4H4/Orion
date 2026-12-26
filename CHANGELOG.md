@@ -15,7 +15,7 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 
 ### Checks
 
-- The page checker no longer calls a fade instant when a slow machine's first frame outlasts it: motion is held at the press (issue 227, `npm run test:held`).
+- The page checker holds a motion at the press instead of at the first frame, and says what a rail's tree was doing when it reports one (`npm run test:held`). Issue 227 stays open: it was not reproduced.
 
 ### The working table (round 157, decision 0146)
 

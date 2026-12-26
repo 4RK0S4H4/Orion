@@ -32,12 +32,14 @@ here, numbered, with their image in `img/`; a GitHub issue stays on GitHub until
   of issue 202: in WebKit a moving glass layer stopped drawing and left the words on the page, so a fix must be looked at in WebKit. Everything
   that closes with Emerge does the same: panels, questions, pickers, tooltips, the palette. A motion lab with the scrubber first (plan, round 161).
 
-- **227.** Fixed (found 2026-12-26, CI job 160596022194 on 7f0ff87e): "rail moving back, 0%" on the desktop template in WebKit, 1 of 65 page runs.
-  **The check's race, not the rail's.** The whole tree showed in the 0% picture, not only its arrows (the collapsed rail is 60 wide, so arrows
-  and icons are all that fits). The tree fades in over 90 ms; WebKit counts a fade from the click, and the check could hold it only once the
-  first frame came. On a runner whose first frame took longer, the fade was over before it was held. The check now holds every transition at
-  the press, before any frame. `tests/held.mjs` puts 200 ms of work after the click, in all three engines: the check reports nothing, and a copy
-  of it without the hold reports the same snap at the same place.
+- **227.** Open (found 2026-12-26, CI job 160596022194 on 7f0ff87e): "rail moving back, 0%" on the desktop template in WebKit, seen once in 65
+  page runs. The whole tree showed in the 0% picture, not only its arrows (the collapsed rail is 60 wide, so arrows and icons are all that fits):
+  its 90 ms fade had ended, or had not been held, before the picture was taken. **Not reproduced, so the cause is not known.** Looked for in WebKit in CI and ruled out as a cause:
+  200 ms lost after the click, inside the click before the page's own work, inside it after, in every frame, and between the press and the check's
+  next question; and 60 runs of the rail on a runner kept busy by six other programs, 30 of them without the hold below. None reported anything.
+  **Kept from the search:** the check now holds every transition at the press, not at the first frame. It closes a gap in the check itself (`tests/held.mjs`
+  shows the same snap without it, but only with Chromium's clock put forward, so it may not be this one), and it changes no other result. The report now says what the tree was doing: its opacity,
+  its animations and the rail's state. **When it comes back:** read that line first.
 
 ## From the Bank Reconciliation app, and two small items (2026-12-19, round 116, GitHub `from-app` issues #18 to #23 and #33)
 
