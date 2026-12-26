@@ -70,10 +70,13 @@
     lastBar = bar;
     if (old !== tab) S4.util.emit(bar, 's4-change', { tab: tab, index: tabs(bar).indexOf(tab), panel: panelOf(tab) });
   }
+  /* where a tab stands and what fits is read before the next frame, with every other part's (S4.util.measure, decision 0145) */
   function reveal(tab) {
-    var list = tab.parentElement, lr = list.getBoundingClientRect(), tr = tab.getBoundingClientRect();
-    if (tr.left < lr.left) list.scrollLeft -= lr.left - tr.left + 8;
-    else if (tr.right > lr.right) list.scrollLeft += tr.right - lr.right + 8;
+    S4.util.measure(function () {
+      var list = tab.parentElement; if (!list) return;
+      var lr = list.getBoundingClientRect(), tr = tab.getBoundingClientRect(), by = tr.left < lr.left ? tr.left - lr.left - 8 : tr.right > lr.right ? tr.right - lr.right + 8 : 0;
+      return by && function () { list.scrollLeft += by; };
+    });
   }
 
   var closed = new WeakMap();   /* per bar: the tabs closed, newest last, so mod+Shift+T and Undo bring them back */
@@ -137,10 +140,11 @@
 
   /* ---------- the All Tabs menu, shown when the tabs no longer fit ---------- */
   function fit(bar) {
-    var list = listOf(bar), more = bar.querySelector('.s4-doc-tabs-all'); if (!more) return;
-    more.hidden = !over(list);
+    S4.util.measure(bar._s4fit = bar._s4fit || function () {
+      var list = listOf(bar), more = bar.querySelector('.s4-doc-tabs-all'), all = !!more && list.scrollWidth > list.clientWidth + 1;
+      return more && function () { more.hidden = !all; };
+    });
   }
-  function over(list) { return list.scrollWidth > list.clientWidth + 1; }
   function fillAll(bar) {
     var m = document.getElementById(bar.id + '-all'); if (!m) return;
     var cur = current(bar);
@@ -221,7 +225,7 @@
     list.addEventListener('s4-reorder', function (e) { reveal(e.detail.item); fit(bar); });
     list.addEventListener('scroll', function () { fit(bar); }, { passive: true });
     bar.addEventListener('focusin', function () { lastBar = bar; });
-    S4.util.live(bar, function (signal) { S4.util.hold(new ResizeObserver(function () { var more = bar.querySelector('.s4-doc-tabs-all'); if (more && more.hidden === over(list)) requestAnimationFrame(function () { fit(bar); }); }), signal).observe(list); });   /* in the next frame: the button takes room from the list being watched */
+    S4.util.live(bar, function (signal) { S4.util.hold(new ResizeObserver(function () { fit(bar); }), signal).observe(list); });
     fit(bar);
   });
 

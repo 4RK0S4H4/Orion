@@ -192,11 +192,11 @@
     order: function (view) {
       var w = this, el = w.el, ids = [].concat.apply([], leaves(w.root).map(function (l) { return l.t; })), prev = null;
       ids.map(function (id) { return w.pane.get(id); }).forEach(function (p) {
-        if (prev && !(prev.compareDocumentPosition(p) & 4)) shift(el, p, prev.nextSibling); prev = p;
+        if (prev && !(prev.compareDocumentPosition(p) & 4)) shift(el, p, prev.nextSibling, !w.drawn); prev = p;
       });
       leaves(view).forEach(function (l) {
         var top = l.t.map(function (id) { return w.pane.get(id); }).sort(function (a, b) { return a.compareDocumentPosition(b) & 4 ? -1 : 1; })[0];
-        if (l.bar.nextElementSibling !== top) shift(el, l.bar, top);
+        if (l.bar.nextElementSibling !== top) shift(el, l.bar, top, !w.drawn);
       });
       (function go(n) { if (!n.c) return n.bar; var first = null; n.c.forEach(function (c, i) { var b = go(c); if (i) { var g = n.g[i - 1]; if (g.nextElementSibling !== b) el.insertBefore(g, b); } else first = b; }); return first; })(view);
     },
@@ -219,7 +219,7 @@
       var top = new Set(ls.map(function (l) { return l.a; }));
       w.pane.forEach(function (p, id) { p.toggleAttribute('data-s4-away', !top.has(id)); });
       if (held !== document.activeElement && held && held.isConnected && el.contains(held)) held.focus({ preventScroll: true });
-      w.busy = false; w.mark();
+      w.busy = false; w.drawn = true; w.mark();
     },
     values: function () { this.grips.forEach(function (g) { var n = g._s4at[0], i = g._s4at[1], a = n.z[i], v = Math.round(100 * a / (a + n.z[i + 1])); g.setAttribute('aria-valuenow', v); g.setAttribute('aria-valuetext', v + '%'); }); },
     mark: function () {
@@ -355,16 +355,17 @@
     var c = n.c.map(shown).filter(Boolean); return c.length > 1 ? { d: n.d, c: c, o: n } : c.length ? Object.assign(c[0], { o: n }) : null;
   }
   /* put an element elsewhere without losing what is in it: moveBefore where the browser has it (Firefox's forgets the scroll), else its focus and selection by hand too */
-  function shift(box, el, before) {
+  function shift(box, el, before, fresh) {
     var a = document.activeElement, mine = el.contains(a) && a, from = mine && 'selectionStart' in a ? [a.selectionStart, a.selectionEnd] : 0, was = [];
-    [el].concat([].slice.call(el.querySelectorAll('*'))).forEach(function (x) { if (x.scrollTop || x.scrollLeft) was.push([x, x.scrollTop, x.scrollLeft]); });
+    if (!fresh) [el].concat([].slice.call(el.querySelectorAll('*'))).forEach(function (x) { if (x.scrollTop || x.scrollLeft) was.push([x, x.scrollTop, x.scrollLeft]); });
     if (box.moveBefore) box.moveBefore(el, before); else box.insertBefore(el, before);
     was.forEach(function (x) { if (x[0].scrollTop !== x[1]) x[0].scrollTop = x[1]; if (x[0].scrollLeft !== x[2]) x[0].scrollLeft = x[2]; });
     if (mine && document.activeElement !== mine) { mine.focus({ preventScroll: true }); if (from) try { mine.setSelectionRange(from[0], from[1]); } catch (e) {} }
   }
 
   /* ---------- commands: one set, for the workspace last used ---------- */
-  function use() { if (last && last.el.isConnected && last.el.getClientRects().length) return last; last = null; all.forEach(function (w) { if (!last && w.el.isConnected && w.el.getClientRects().length) last = w; }); return last; }
+  function seen(w) { return w.el.isConnected && !/^0/.test(w.was); }   /* its size as last watched, so asking costs no layout */
+  function use() { if (last && seen(last)) return last; last = null; all.forEach(function (w) { if (!last && seen(w)) last = w; }); return last; }
   function on(fn) { return function () { var w = use(); return !!w && !!w.view && fn(w, w.current()); }; }
   function cmd(id, label, run, can, more) { return Object.assign({ id: id, label: label, group: 'Panes', run: function (ctx) { var w = use(); if (!w) return; run(w, w.current(), ctx); later(function () { var a = document.activeElement; if ((a === document.body || a.closest('.s4-menu')) && w.el.isConnected && !document.querySelector('dialog[open]')) w.land(); }); }, enabled: on(can || function () { return true; }) }, more); }
   function many(w) { return leaves(w.view).length > 1; }
@@ -438,8 +439,9 @@
   S4.workspace.menu = menu;
   S4.register('workspace', '.s4-workspace', function (el, signal) {
     var w = all.get(el) || new Workspace(el), on = { signal: signal }; all.set(el, w); if (!w.pane.size) return;
-    w.draw(); commands();
-    S4.util.hold(new ResizeObserver(function () { if (el.clientWidth + ',' + el.clientHeight !== w.was) { w.was = el.clientWidth + ',' + el.clientHeight; w.draw(); commands(); } }), signal).observe(el); w.was = el.clientWidth + ',' + el.clientHeight;
+    el.setAttribute('data-s4-placed', '');   /* before it is measured: panes in place no longer hold it open */
+    w.was = el.clientWidth + ',' + el.clientHeight; w.draw(); commands();
+    S4.util.hold(new ResizeObserver(function () { if (el.clientWidth + ',' + el.clientHeight !== w.was) { w.was = el.clientWidth + ',' + el.clientHeight; w.draw(); commands(); } }), signal).observe(el);
     var here = function (e) { var p = e.target.closest && e.target.closest(PANE + ', .s4-doc-tabs'), id; if (w.busy) return; if (!p || p.parentNode !== el) { w.mark(); return; } id = p.dataset.pane || (leaves(w.view).filter(function (l) { return l.bar === p; })[0] || {}).a; if (id && w.at(id) && (last !== w || w.current() !== id)) { w.touch(id); S4.commands.refresh(); } w.mark(); };
     var main = el.closest('main, [role="main"]');   /* "Skip to Content", and whatever else lands on main, lands in the pane last used */
     if (main) main.addEventListener('focusin', function (e) { var p = e.target === main && w.pane.get(w.current()); if (p && el.getClientRects().length) S4.desktop.enter(p); }, on);

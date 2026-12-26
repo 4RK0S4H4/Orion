@@ -17,7 +17,7 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 - **F6 walks the panes**, and the one with the keyboard has its tab inverted.
 - **A new template, `workspace.html`**: the night desk of an observatory.
 - **The page checker fails a split's pane under 200 px**, which is what a split inside a split comes to.
-- **Fixed:** document tabs that stopped fitting raised "ResizeObserver loop" in the browser's error log, and a bar taken off the page was still watched.
+- **Fixed:** document tabs that stopped fitting raised "ResizeObserver loop" in the browser's error log, and a bar taken off the page was still watched. Tabs read their sizes with every other part's now, so adding several costs one layout.
 
 ### The working table (round 157, decision 0146)
 
