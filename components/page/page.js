@@ -55,7 +55,7 @@
      the last one closes; they change with the views (round 0067, decision 0145) */
   function along(app, edge) {
     var b = bar(app), list = b ? [b.querySelector('.s4-app-bar-title-group') || b.querySelector('.s4-app-bar-title'), backButton(app)] : [];   /* Back is made on the first page */
-    var nav = edge && app.querySelector(':scope > .s4-nav-bar');
+    var nav = edge && [].filter.call(app.children, function (e) { return e.classList.contains('s4-nav-bar'); })[0];
     if (nav) list.push(nav);
     return list;
   }
@@ -107,7 +107,7 @@
     entry.title = opts.title || page.dataset.title || '';   /* the s4-open handler may have set data-title */
     keep(app);
     if (!opts.silent || !history.state) address(app, !opts.silent);
-    var swap = function () { chrome(app); if (!page.hasAttribute('tabindex')) page.setAttribute('tabindex', '-1'); Promise.resolve().then(function () { page.focus({ preventScroll: true }); }); };
+    var swap = function () { chrome(app); if (!page.hasAttribute('tabindex')) page.setAttribute('tabindex', '-1'); page.focus({ preventScroll: true }); };
     return K.turn(app, page, opts.instant || from === page ? 0 : 1, { swap: swap, along: along(app, s.stack.length === 1) });
   }
   /* the address of what is on screen. A page's entry knows how many entries (up) lie between it and its view. An entry already as

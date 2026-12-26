@@ -385,7 +385,8 @@ async function collect(frames = 20) {
     /* held now, so a short fade that started with the motion (a label's State fade) has not run out by the next frame on
        a slow runner, and is still there to hold (issue 143); a time set by seek reaches the compositor too */
     list.forEach((a) => { try { a.pause(); } catch (e) { /* gone */ } });
-    await new Promise((r) => requestAnimationFrame(() => r()));
+    /* on a touch screen the view comes a timer after the frame that drew the press (decision 0145): asked for after it, so later */
+    await new Promise((r) => requestAnimationFrame(() => setTimeout(() => requestAnimationFrame(() => r()), 0)));
     /* and what started in that frame belongs to the same motion (a panel's pop a frame after its scrim): held too */
     list = document.getAnimations().filter((a) => !old.has(a) && a.playState !== 'finished' && a.effect && a.effect.getComputedTiming().endTime !== Infinity && a.transitionProperty !== '--_s4-bar');
   }
@@ -493,7 +494,7 @@ export function blocks(bufA, bufB, { delta = 40, min = 80, skip = [] } = {}) {
      so a ring that touches something else is not counted as part of it, and the something else still is (issue 143) */
   for (const f of skip) {
     if (!f) continue;
-    for (let y = Math.max(0, Math.floor(f.y)); y < Math.min(h, Math.ceil(f.b)); y++) for (let x = Math.max(0, Math.floor(f.x)); x < Math.min(w, Math.ceil(f.r)); x++) on[y * w + x] = 0;
+    for (let y = Math.max(0, Math.floor(f.y)); y < Math.min(h, Math.ceil(f.b)); y++) for (let x = Math.max(0, Math.floor(f.x)); x < Math.min(w, Math.ceil(f.r)); x++) if (!f.thru || Math.abs(LA[y * w + x] - LB[y * w + x]) <= f.thru) on[y * w + x] = 0;
   }
   const out = [], stack = [];
   for (let i = 0; i < w * h; i++) {
@@ -546,10 +547,13 @@ function switched() {
   const was = new Map((window.__s4boxes || []).map(([e, r]) => [e, r])), now = b.getBoundingClientRect(), old = was.get(b) || now, dy = now.bottom - old.bottom;
   const box = (r, by = 0) => ({ x: r.left - by, y: r.top - by, r: r.right + by, b: r.bottom + by });
   let parts = [{ x: Math.min(now.left, old.left), y: Math.min(now.top, old.top), r: Math.max(now.right, old.right), b: Math.max(now.bottom, old.bottom) }];
+  const thru = [];
   /* a bar over the box is not the box */
   for (const e of document.querySelectorAll('.s4-app > *, .s4-app-body > *, .s4-content > *, body > *')) {
     if (e.contains(b) || b.contains(e) || !/^(sticky|fixed)$/.test(getComputedStyle(e).position)) continue;
-    const o = e.getBoundingClientRect(); if (!o.width || !o.height) continue;
+    const o = e.getBoundingClientRect(), cs = getComputedStyle(e); if (!o.width || !o.height || +cs.opacity < 0.05) continue;   /* a bar about to fade in covers nothing yet */
+    /* the new view shows through a glass bar, as faint as its tint lets it (75%): what changes more than that is the bar's own */
+    if (/blur/.test(cs.backdropFilter || cs.webkitBackdropFilter)) thru.push({ ...box(o), thru: 70 });
     parts = parts.flatMap((p) => o.left >= p.r || o.right <= p.x || o.top >= p.b || o.bottom <= p.y ? [p] : [{ ...p, b: o.top }, { ...p, y: o.bottom }, { x: p.x, r: o.left, y: Math.max(p.y, o.top), b: Math.min(p.b, o.bottom) }, { x: o.right, r: p.r, y: Math.max(p.y, o.top), b: Math.min(p.b, o.bottom) }].filter((q) => q.r > q.x && q.b > q.y));
   }
   if (Math.abs(dy) > 0.5) for (const [e, r] of was) {
@@ -559,7 +563,7 @@ function switched() {
     if (e.contains(b)) { if (same && Math.abs(q.bottom - r.bottom - dy) < 1) parts.push({ x: r.left - 1, y: Math.min(q.bottom, r.bottom) - 32, r: r.right + 1, b: Math.max(q.bottom, r.bottom) + 1 }); }
     else if (same && r.top >= old.bottom - 1 && Math.abs(q.height - r.height) < 1 && Math.abs(q.top - r.top - dy) < 1) parts.push(box(r, 1), box(q, 1));
   }
-  return parts;
+  return parts.concat(thru);
 }
 /* in the page: the words that show inside root, with how much of them shows, where they stand and on how many lines */
 function newWords([key, end]) {
@@ -580,11 +584,14 @@ function switchTravel() { const d = document.documentElement; return (parseFloat
 /* in the page, once all is at rest: the new view's words against what was seen on the way. at 100: 100 ms into the motion */
 function judgeWords(travel) {
   const w = window.__s4new; if (!w || !w.at.end || !w.at['100']) return [];
-  const out = [], keys = Object.keys(w.at).filter((k) => k !== 'end'), say = (l) => `"${l[0][1].text}"${l.length > 1 ? ` and ${l.length - 1} more` : ''}`;
+  const out = [], keys = Object.keys(w.at).filter((k) => k !== 'end').sort((a, b) => a - b), say = (l) => `"${l[0][1].text}"${l.length > 1 ? ` and ${l.length - 1} more` : ''}`;
   const fresh = [...w.at.end].filter(([e, x]) => x.o > 0.5 && !w.old.has(e) && (!w.view || w.view.contains(e)));
   if (!fresh.length) return [];
   const seen = (k, e) => w.at[k].get(e), late = fresh.filter(([e]) => { const x = seen('100', e); return !x || x.o < 0.5; });
   if (late.length * 2 > fresh.length) return [`the new words cannot be read 100 ms into the switch: ${say(late)}; nothing waits for the old view to leave (late words) (decision 0145)`];
+  /* at 1: the first frame a person is shown, the lead already run (at 0 the lead has not begun: nobody sees that one) */
+  const none = fresh.filter(([e]) => { const x = seen('1', e); return !x || x.o < 0.2; });
+  if (none.length * 2 > fresh.length) out.push(`the frame that drops the old words has none of the new: ${say(none)}; start the fade a lead in (--s4-motion-lead) (empty frame) (decision 0145)`);
   if (w.view) {
     const kin = [...w.view.parentElement.children].filter((v) => v !== w.view && v.classList[0] === w.view.classList[0] && v.getAttribute('role') === w.view.getAttribute('role'));
     const stay = [...w.old].filter((e) => kin.some((v) => v.contains(e)) && keys.some((k) => (seen(k, e) || {}).o > 0.05));
@@ -807,7 +814,7 @@ export async function midMotion(page, { moves = MOVES, glitches = true } = {}) {
         }
         if (m.kind === 'rail' && !half) { await page.evaluate(seek, 0); const j = await page.evaluate(railJumps); if (j.length) out.push(`mid-motion (${what}, 0%): the rail's rows jump at once, before its edge moves: ${j.join(', ')}; what moves them glides with the edge (row jump)`); }
         const switches = SWITCHES.test(m.kind) && !half;
-        if (switches) { await page.evaluate(newWords, ['start']); for (const t of [0, 100]) { await page.evaluate(seek, Math.min(t, r.end)); await page.evaluate(newWords, [String(t)]); } }
+        if (switches) { await page.evaluate(newWords, ['start']); for (const t of [0, 1, 100]) { await page.evaluate(seek, Math.min(t, r.end)); await page.evaluate(newWords, [String(t)]); } }
         for (const f of FRACTIONS) {
           const wide = await page.evaluate(seek, f * r.end);
           if (wide) out.push(`mid-motion (${what}, ${Math.round(f * 100)}%): ${wide}`);

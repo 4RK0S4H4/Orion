@@ -133,5 +133,6 @@ it); `bad-late-words.html`, the old wait, must fail. `--report`, `--only`, `--re
 **`npm run test:mount`** (`tests/mount.mjs`, decision 0145, about a minute, Chromium only): every component's page put in again in one go, as an
 app draws a view, and the layouts Orion's script forces while it sets the parts up. None, but for the parts in `HOLD`, each with a
 ceiling that only goes down. `--only=<component>` and `SPEED_ROOT` as above. CI runs both in the `speed` job.
+It also goes to a view and opens a page in the showcase: one layout each, for the scroll position.
 
 When a component gains a new kind of interaction, teach `use()` in `suite.mjs` to exercise it.

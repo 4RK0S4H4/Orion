@@ -172,7 +172,8 @@
      "page", or "window" in a desktop window (which keeps no scrollbar room). Watched by the open attribute, so a dialog an app
      opens with its own showModal() locks too; not html:has(dialog:modal), which put the whole page under every :has() change
      and restyled about a hundred elements a tap (0126) */
-  function modal() {
+  function modal(list) {
+    if (list && !list.some(function (r) { return r.target.localName === 'dialog'; })) return;   /* a <details>: no need to search the page */
     var v = document.querySelector('dialog:modal') ? document.querySelector('body > .s4-app[data-window]') ? 'window' : 'page' : null;
     put('data-s4-modal', v);
   }
@@ -1200,7 +1201,12 @@
     return function () {
       els.map(function (e) { if (e._s4out) e._s4out(); return e.getBoundingClientRect(); }).forEach(function (r, i) {
         var e = els[i], w = was[i], x, css = e.style;
-        if (r.width) return w && w.width ? (w.left - r.left || w.top - r.top) && move(e, w.left - r.left, 0) : fade(e, true);
+        if (r.width && w && w.width) {
+          if (w.width === r.width && w.left === r.left) return;
+          css.setProperty('--_tw', 'calc(' + w.width + 'px - 2 * var(--s4-space-2))');   /* the old title is cut where it was cut */
+          return move(e, w.left - r.left, 0).then(function (done) { if (done) css.removeProperty('--_tw'); });
+        }
+        if (r.width) return fade(e, true);
         if (!w || !w.width) return;
         css.setProperty('display', 'flex', 'important');
         x = getComputedStyle(e).position === 'sticky'; css[x ? 'marginBlockStart' : 'position'] = x ? -w.height + 'px' : 'absolute';
@@ -1221,13 +1227,14 @@
     return new Promise(function (resolve) {
       function enter() {
         if (state.turn !== turn) return resolve(false);
+        /* the way it reads comes from dir="", not from a computed style: that would lay the page out in the middle of the tap */
+        var l = to && lead(to), d = to && travel(to, parseFloat(M.token('--s4-motion-pattern-shared-axis-distance')) || 0) * (dir < 0 ? -1 : 1) * ((to.closest('[dir]') || 0).dir === 'rtl' ? -1 : 1);
         var after = beside((along || []).filter(Boolean));
         if (from && from !== to) { from.hidden = true; clip(from, false); }
         if (onSwap) onSwap();
         after();
         if (!to) return resolve(true);
         to.hidden = false;
-        var l = lead(to), d = travel(to, parseFloat(M.token('--s4-motion-pattern-shared-axis-distance')) || 0) * (dir < 0 ? -1 : 1) * (getComputedStyle(to).direction === 'rtl' ? -1 : 1);
         state.anims = movers(to).map(function (m) { return m.animate([{ transform: 'translateX(' + d + 'px)' }, { transform: 'none' }], timing(to, 'switch', { delay: l })); })
           .concat(to.animate([{ opacity: 0 }, { opacity: 1 }], timing(to, 'switch-fade', { delay: l })));
         clip(to, !!d);
@@ -1263,12 +1270,21 @@
      for roll, the text is simply written. roll(el, value, shown) and swap(el, text, from, shown): shown (optional) says whether el is on screen, read by a caller that changes
      many at once (the site's keymap rolls 47 keys), so it reads them all before the first write instead of one layout each (issue 24). */
   /* only Orion's own parts turn into plain text: what the app wrote in the meantime stays as it wrote it (0138) */
+  /* landing together: the site's keymap lands 47 keys in one go, so all are looked at before the first is written (0145) */
+  var due = [];
   function land(el, ms) {
-    clearTimeout(el._s4land); el._s4land = setTimeout(function end() {
-      if (el.getAnimations({ subtree: true }).some(function (a) { return /^s4-(swap|roll)/.test(a.animationName) && a.playState !== 'finished'; })) return el._s4land = setTimeout(end, 40);   /* a page too busy to draw it on time, or one that holds it still */
+    clearTimeout(el._s4land); due = due.filter(function (d) { return d !== el; });
+    el._s4land = setTimeout(function () { if (due.push(el) < 2) setTimeout(landAll, 8); }, ms + 40);
+  }
+  function landAll() {
+    var all = due, busy; due = [];
+    /* a page too busy to draw, or a held picture: the words are still crossing */
+    busy = all.map(function (el) { return el.getAnimations({ subtree: true }).some(function (a) { return /^s4-(swap|roll)/.test(a.animationName) && a.playState !== 'finished'; }); });
+    all.forEach(function (el, i) {
+      if (busy[i]) return land(el, 0);
       el.querySelectorAll('[data-from][data-s4-skip]').forEach(function (p) { p.replaceWith(p.textContent); });
       el.normalize(); el.removeAttribute('data-s4-rolling');
-    }, ms + 40);
+    });
   }
   function part(cls, from, to) { var s = document.createElement('span'); s.appendChild(document.createElement('span')).textContent = to; s.className = cls; s.setAttribute('data-s4-skip', ''); s.setAttribute('data-from', from); return s; }
   function swap(el, to, from, v) {
@@ -2367,7 +2383,12 @@ S4.register('fab', '.s4-fab-label', function (label) {
      aim: the screen the app is heading to, set at once (null at rest); due: its swap has not come yet, so the title and the
      scroll position it will bring (title, y) are not on screen; along: what changes with it outside the screen; n counts the changes. */
   function stage(app) { return app._s4stage || (app._s4stage = { along: [], n: 0 }); }
-  function screens(app) { return [].filter.call(app.querySelectorAll('.s4-view, .s4-subpage'), function (v) { return !v.parentElement.closest('.s4-view, .s4-subpage'); }); }
+  /* live lists, which the browser keeps: asked for several times a tap, and a selector would walk the whole app each time (decision 0145) */
+  function screens(app) {
+    var all = [];
+    ['s4-view', 's4-subpage'].forEach(function (c) { [].push.apply(all, app.getElementsByClassName(c)); });
+    return all.filter(function (v) { return !v.parentElement.closest('.s4-view, .s4-subpage'); });
+  }
   function aim(app) { return stage(app).aim || screens(app).filter(function (v) { return !v.hidden; })[0] || null; }
   /* the view the app is on: under any open page */
   function base(app) { var p = app._s4pages, e = p && p.stack.filter(function (x) { return x.from; })[0]; return e ? e.from : aim(app); }
@@ -2386,7 +2407,8 @@ S4.register('fab', '.s4-fab-label', function (label) {
     s.back = 0; s.used = new Promise(function (done) { s.wait = done; });
     s.aim = to; s.due = true; s.title = o.title; s.y = o.y; s.along = along = along.filter(function (e, i) { return e && along.indexOf(e) === i; });
     function rest() { if (s.n === n) { s.aim = 0; s.along = []; } }
-    function swap() { s.due = false; to.hidden = false; o.swap(); current(app, (base(app) || to).dataset.view); scrollTo(app, o.y); s.wait(true); }
+    /* every write first, then what asks for the layout: the focus and the scroll position (decision 0145) */
+    function swap() { s.due = false; to.hidden = false; current(app, (base(app) || to).dataset.view); o.swap(); scrollTo(app, o.y); s.wait(true); }
     if (!dir) {
       (s.anims || []).forEach(function (a) { a.cancel(); }); s.anims = []; s.turn = 0;
       if (from) from.hidden = true;
@@ -2405,9 +2427,9 @@ S4.register('fab', '.s4-fab-label', function (label) {
     app._s4goFocus = false; s.move = move;
     /* the title and the scroll reset wait for the moment of the swap, so the old view doesn't jump while it fades out */
     turn(app, to, dir || 1, { title: title, swap: function () {   /* a title that changes cross-fades with the views (round 0067, decision 0145) */
+      if (title && bar) S4.transition.swap(bar, title, null, true);   /* not asked whether it shows: that would lay the new view out once more */
       a = document.activeElement;
       if (s.move || !a || a === document.body || left.some(function (v) { return v.contains(a); })) focusView(to);
-      if (title && bar) S4.transition.swap(bar, title);
     } });
     S4.util.emit(app, 's4-change', { view: name, previous: from && from !== to ? from.dataset.view : null });
     return true;
@@ -2749,7 +2771,7 @@ S4.register('fab', '.s4-fab-label', function (label) {
      the last one closes; they change with the views (round 0067, decision 0145) */
   function along(app, edge) {
     var b = bar(app), list = b ? [b.querySelector('.s4-app-bar-title-group') || b.querySelector('.s4-app-bar-title'), backButton(app)] : [];   /* Back is made on the first page */
-    var nav = edge && app.querySelector(':scope > .s4-nav-bar');
+    var nav = edge && [].filter.call(app.children, function (e) { return e.classList.contains('s4-nav-bar'); })[0];
     if (nav) list.push(nav);
     return list;
   }
@@ -2801,7 +2823,7 @@ S4.register('fab', '.s4-fab-label', function (label) {
     entry.title = opts.title || page.dataset.title || '';   /* the s4-open handler may have set data-title */
     keep(app);
     if (!opts.silent || !history.state) address(app, !opts.silent);
-    var swap = function () { chrome(app); if (!page.hasAttribute('tabindex')) page.setAttribute('tabindex', '-1'); Promise.resolve().then(function () { page.focus({ preventScroll: true }); }); };
+    var swap = function () { chrome(app); if (!page.hasAttribute('tabindex')) page.setAttribute('tabindex', '-1'); page.focus({ preventScroll: true }); };
     return K.turn(app, page, opts.instant || from === page ? 0 : 1, { swap: swap, along: along(app, s.stack.length === 1) });
   }
   /* the address of what is on screen. A page's entry knows how many entries (up) lie between it and its view. An entry already as

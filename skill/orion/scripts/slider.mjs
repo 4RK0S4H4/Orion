@@ -48,6 +48,8 @@ async function frames(i) {
   };
   for (const [state, verb] of [[true, 'press'], [false, 'release']]) {
     const before = new Set(document.getAnimations());
+    /* pressed as a person presses it: the slider measures its bubble on the press, not on the attribute */
+    s.querySelector('input').dispatchEvent(new PointerEvent(state ? 'pointerdown' : 'pointerup', { bubbles: true }));
     s.toggleAttribute('data-dragging', state);
     await raf();
     const list = document.getAnimations().filter((a) => !before.has(a) && a.effect && s.contains(a.effect.target));

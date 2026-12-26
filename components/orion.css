@@ -3947,6 +3947,9 @@
     letter-spacing: var(--md-sys-typescale-title-large-tracking);
     font-weight: var(--md-sys-typescale-title-large-weight);
   }
+  /* each title fades with its own ellipsis: the old one's stays where it was as Back comes or goes (motion.js, beside), and the new
+     one's comes with its words */
+  .s4-app-bar-title .s4-swap *, .s4-app-bar-title .s4-swap::before { display: block; overflow: hidden; text-overflow: ellipsis; }
   .s4-app-bar-subtitle {
     margin: 0;
     overflow: hidden;
@@ -3975,7 +3978,6 @@
 
   /* ---------- medium and large: headline under the 64dp row, collapsing on scroll ---------- */
   .s4-top-app-bar:is([data-size="medium"], [data-size="large"]) {
-    grid-template-columns: auto minmax(0, 1fr) auto;
     grid-template-rows: var(--_row) minmax(0, 1fr);
     grid-template-areas: "lead small actions" "title title title";
   }
@@ -6542,8 +6544,7 @@
      through a box of no height pushed what is below at the first frame of an open and dropped at the end of a close (round 0067) */
   .s4-accordion-body { display: flow-root; }
   /* without the script, the body still fades in */
-  .s4-accordion:not([data-s4-live]) .s4-accordion-item[open] > .s4-accordion-body { animation: s4-accordion-in var(--s4-motion-reveal-content); }
-  @keyframes s4-accordion-in { from { opacity: 0; } }
+  .s4-accordion:not([data-s4-live]) .s4-accordion-item[open] > .s4-accordion-body { animation: s4-swap-in var(--s4-motion-reveal-content); }
   @media (forced-colors: active) { .s4-accordion-item { border: 1px solid CanvasText; } .s4-accordion-item > summary::before { display: none; } }
 }
 
@@ -14101,7 +14102,7 @@
     inset-block-start: 0;
     white-space: pre;
   }
-  .s4-swap::before { animation: s4-swap-out var(--s4-motion-state) both; }
+  .s4-swap::before { animation: s4-swap-out var(--s4-motion-state) both; max-width: var(--_tw); }   /* --_tw: a bar's old title ends where it ended (beside) */
   .s4-swap > span { animation: s4-swap-in var(--s4-motion-state) both; }
   [data-s4-rolling] { white-space: nowrap; font-variant-numeric: tabular-nums; }
   .s4-roll { --_roll: -33%; display: inline-block; clip-path: inset(0 -.25em); }

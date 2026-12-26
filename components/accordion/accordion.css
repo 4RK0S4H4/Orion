@@ -70,7 +70,6 @@
      through a box of no height pushed what is below at the first frame of an open and dropped at the end of a close (round 0067) */
   .s4-accordion-body { display: flow-root; }
   /* without the script, the body still fades in */
-  .s4-accordion:not([data-s4-live]) .s4-accordion-item[open] > .s4-accordion-body { animation: s4-accordion-in var(--s4-motion-reveal-content); }
-  @keyframes s4-accordion-in { from { opacity: 0; } }
+  .s4-accordion:not([data-s4-live]) .s4-accordion-item[open] > .s4-accordion-body { animation: s4-swap-in var(--s4-motion-reveal-content); }
   @media (forced-colors: active) { .s4-accordion-item { border: 1px solid CanvasText; } .s4-accordion-item > summary::before { display: none; } }
 }

@@ -45,20 +45,24 @@ seven, in ms from the release:
 
 | | Full speed | 4x slower CPU | Reduced motion |
 |---|---|---|---|
-| A view with a table | 206, now 69 | 343, now 204 | 181, now 34 |
-| A view with a split | 202, now 74 | 373, now 243 | 182, now 36 |
-| A page over a view | 267, now 153 | 397, now 272 | 267, now 157 |
-| Back | 181, now 60 | 337, now 203 | 169, now 28 |
-| The command palette | 141, now 32 | 296, now 165 | 148, now 36 |
-| A row, its details beside it | 23, still 23 | 114, now 117 | 32, now 25 |
+| A view with a table | 208, now 65 | 323, now 201 | 181, now 26 |
+| A view with a split | 208, now 87 | 421, now 317 | 181, now 33 |
+| A page over a view | 266, now 166 | 382, now 262 | 270, now 170 |
+| Back | 186, now 60 | 310, now 196 | 167, now 33 |
+| The command palette | 148, now 34 | 259, now 156 | 147, now 34 |
+| A row, its details beside it | 31, still 32 | 111, still 109 | 25, still 23 |
 
-**The price.** The view is drawn in the frame that answers the tap, not in one 100 ms later, so that frame is heavier: 40 to 56 ms from input to paint
-at full speed, 96 to 152 with a CPU four times slower (200 is where the web calls it slow). A touch screen does not pay it.
+The page's own words are half visible in its first frame, 18 ms in, and in place at about 50. What the 166 counts is a document preview beside them, which that
+app starts on a timer of its own 120 ms later; it is as late with reduced motion.
+
+**The price.** The view is drawn in the frame that answers the tap, not in one 100 ms later, so that frame is heavier: 48 to 64 ms from input to paint
+at full speed (32 to 48 before), and 136 to 232 with a CPU four times slower (88 to 104 before; 200 is where the web calls it slow). Nearly all of it is the browser styling,
+laying out and painting the app's own view. A touch screen draws the pressed control first, so there the press itself answers as fast as before.
 
 ### What changes around the view
 
 - **The bar's title cross-fades** ([0093](0093-nothing-just-changes.md)). Its old words used to fade out with the old view, and with that gone they would have
-  vanished in one frame. When Back comes or goes, the title glides to its new place meanwhile.
+  vanished in one frame. When Back comes or goes, the title glides to its new place meanwhile. A title too long for the bar fades with its own ellipsis.
 - **Back and a phone's navigation bar fade out where they stood** as they leave, over what takes their room, and fade in as they come.
 - **What stands under tabs moves at once,** in the same frame, when the new panel is taller or shorter. Looked at frame by frame in the Docs template: it
   never glided. It jumped before too, a fifth of a second after the tap, once the old panel had faded, a second change after the one the person made. Now
@@ -71,13 +75,15 @@ It compared the picture before a motion with the motion's first frame, and every
 motion moved. Between Switch's two halves it left out all that lay below the box's top edge. Now, for a view, a page, tabs and an app's own switch only, and only while
 that switch runs (the box is marked `data-s4-switching`):
 
-- **The box the views switch in may look another way in the first frame,** less the bars that lie over it. What stands under the box may stand elsewhere only by
+- **The box the views switch in may look another way in the first frame,** less the bars that lie over it. Through a glass bar the new view shows as faintly as its tint
+  lets it, and only that much is let through: a word of the bar's own that changes is still a snap. What stands under the box may stand elsewhere only by
   exactly what the box grew or shrank by, at its own width and height.
 - **Everything else may not:** a bar, a title, the rail, the pressed row, the rest of the page. A menu, a panel or a question that opens or closes gets no exception.
-- **Inside the box the new rule is checked, not skipped:** the old words are gone; 100 ms in, the new ones are half visible or more; they start no further from their place
+- **Inside the box the new rule is checked, not skipped:** the old words are gone; the first frame a person is shown without them already has the new ones (that is
+  what `--s4-motion-lead` is for: at standard energy they are half there); 100 ms in, they are half visible or more; they start no further from their place
   than Switch travels (30px at standard energy), only come closer, stand on their own line, and break into lines as they do at rest.
 
-The known-bad pages: `bad-switch-bar.html` (a line over the tabs that is gone at once), `bad-switch-late.html` (the old fade out first), `bad-switch-wrap.html` (words that
+The known-bad pages: `bad-switch-bar.html` (a line over the tabs that is gone at once), `bad-switch-late.html` (the old fade out first), `bad-switch-empty.html` (a frame with neither the old words nor the new), `bad-switch-wrap.html` (words that
 re-wrap as they come) and `bad-switch-far.html` (from too far, and dropping into place). Zero percent is where each animation begins, a lead included.
 
 ## Navigation answers
@@ -91,6 +97,9 @@ Breaking: `S4.pages.open` answered true or false at once, so an `if` around it n
 A button group, tabs and a navigation bar each made the browser lay the page out as they were put in it. They now look with every other part,
 once a frame (`S4.util.tracks`: a highlight over what is picked), and so does a top app bar looking for what it scrolls in. `test:mount` puts
 every component's page in again and counts the layouts Orion's script forces: none for most, and a ceiling for the few that measure words.
+
+Going somewhere is held the same way: one layout in the tap, for the scroll position, where a view change asked for two and a page for three (the title asked
+whether it shows, and the focus came, after the new screen was in). Words that land together, like a site's 47 keys, are looked at together.
 
 ## Not done
 

@@ -169,7 +169,8 @@
      "page", or "window" in a desktop window (which keeps no scrollbar room). Watched by the open attribute, so a dialog an app
      opens with its own showModal() locks too; not html:has(dialog:modal), which put the whole page under every :has() change
      and restyled about a hundred elements a tap (0126) */
-  function modal() {
+  function modal(list) {
+    if (list && !list.some(function (r) { return r.target.localName === 'dialog'; })) return;   /* a <details>: no need to search the page */
     var v = document.querySelector('dialog:modal') ? document.querySelector('body > .s4-app[data-window]') ? 'window' : 'page' : null;
     put('data-s4-modal', v);
   }

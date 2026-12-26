@@ -112,7 +112,7 @@
     inset-block-start: 0;
     white-space: pre;
   }
-  .s4-swap::before { animation: s4-swap-out var(--s4-motion-state) both; }
+  .s4-swap::before { animation: s4-swap-out var(--s4-motion-state) both; max-width: var(--_tw); }   /* --_tw: a bar's old title ends where it ended (beside) */
   .s4-swap > span { animation: s4-swap-in var(--s4-motion-state) both; }
   [data-s4-rolling] { white-space: nowrap; font-variant-numeric: tabular-nums; }
   .s4-roll { --_roll: -33%; display: inline-block; clip-path: inset(0 -.25em); }

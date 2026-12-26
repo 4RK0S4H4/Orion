@@ -37,6 +37,10 @@ const PARTS = { 'a view of twelve groups, six tab rows, a nav bar and three bars
 const inside = (html) => { const d = html.slice(html.search(/<main[\s>]/), html.lastIndexOf('</main>')).replace(/^<main[^>]*>/, ''); return (html.includes('</main>') ? d : html.replace(/^[\s\S]*<body[^>]*>|<\/body>[\s\S]*$/g, '')).replace(/<script[\s\S]*?<\/script>|<iframe[\s\S]*?<\/iframe>/g, ''); };
 for (const c of readdirSync(join(root, 'components')).sort()) { const f = join(root, 'components', c, c + '.html'); if (existsSync(f)) PARTS[c] = inside(readFileSync(f, 'utf8')); }
 
+/* going somewhere, in the showcase: the layouts Orion's script forces in the tap itself. One is due: the scroll position is set, and it needs to know how tall
+   the new screen is. Anything more is laid out twice (the title used to ask whether it shows, after the new view had come in) */
+const MOVES = { 'a view change': ['.s4-nav-rail .s4-nav-item[data-view="board"]', 1], 'a page opening': ['.s4-view:not([hidden]) [data-page-open]', 1] };
+
 const browser = await pw.chromium.launch(), page = await browser.newPage({ viewport: { width: 1280, height: 800 } }), fails = [], fewer = [];
 for (const [name, html] of Object.entries(PARTS)) {
   if (only.length && !only.includes(name)) continue;
@@ -51,6 +55,19 @@ for (const [name, html] of Object.entries(PARTS)) {
   const most = HOLD[name] || 0;
   if (n > most) fails.push(`${name}: ${n} forced layouts, at most ${most}. ${Object.entries(by).map(([k, v]) => `${v} by ${k}`).join('; ')}`);
   else if (n < most) fewer.push(`${name} ${n} of ${most}`);
+}
+for (const [name, [sel, most]] of Object.entries(MOVES)) {
+  if (only.length && !only.includes(name)) continue;
+  await page.goto(ORIGIN + '/demo/index.html'); await page.evaluate(() => Promise.all([S4.ready, document.fonts.ready])); await page.waitForTimeout(400);
+  /* there and back once: the first time also reads the tokens, which are kept */
+  await page.evaluate((s) => [...document.querySelectorAll(s)].find((x) => x.getClientRects().length).click(), sel); await page.waitForTimeout(700); await page.evaluate(() => history.back()); await page.waitForTimeout(700);
+  await browser.startTracing(page, { categories: ['-*', 'devtools.timeline', 'disabled-by-default-devtools.timeline.stack'] });
+  await page.evaluate(async (s) => { /* a press takes the focus with it */ const e = [...document.querySelectorAll(s)].find((x) => x.getClientRects().length); e.focus({ preventScroll: true }); await new Promise((r) => requestAnimationFrame(r)); e.click(); await new Promise((r) => setTimeout(r)); }, sel);
+  const events = JSON.parse((await browser.stopTracing()).toString()).traceEvents, by = [];
+  const click = events.find((e) => e.name === 'EventDispatch' && e.args.data.type === 'click'); if (!click) throw new Error(`${name}: nothing was pressed`);
+  const paint = events.filter((e) => e.name === 'Paint' && e.ts > click.ts).sort((a, b) => a.ts - b.ts)[0];
+  for (const e of events) { const s = e.name === 'Layout' && e.args && e.args.beginData && e.args.beginData.stackTrace; if (s && s.length && e.ts >= click.ts && (!paint || e.ts < paint.ts)) by.push(s.slice(0, 2).map((f) => `${f.functionName || 'a function'} (${f.url.split('/').pop().split('?')[0]}:${f.lineNumber}${process.env.COL ? ':' + f.columnNumber : ''})`).join(' from ')); }
+  if (by.length > most) fails.push(`${name}: ${by.length} forced layouts, at most ${most}. ${by.join('; ')}`); else if (by.length < most) fewer.push(`${name} ${by.length} of ${most}`);
 }
 await browser.close(); server.close();
 if (fewer.length) console.log('Fewer than held (fonts and pictures can come a frame later): ' + fewer.join(', '));

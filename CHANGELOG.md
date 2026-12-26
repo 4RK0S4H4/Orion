@@ -92,6 +92,7 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 - **A resizable split stands right before its script runs** (round 152, decision 0144): its second pane was squeezed into the grip's column, one letter to a line.
 - **A chart keeps its room until it is drawn** (round 152, decision 0144), so what is under it does not jump. A chart that is still waiting for its numbers keeps it too; bar and donut charts do not.
 - **A month and a week strip keep their room until they are drawn** (round 152, decision 0144).
+- **Going to a view or a page lays the new screen out once**, not two or three times (round 149, decision 0145).
 - **The top bar's title cross-fades as a view or page changes**, and glides over when Back comes or goes (round 149, decision 0145). It faded out and in with the view.
 - **An upload keeps the place of its zone until it is drawn** (round 149): what was under it slid down 123px as the script arrived. In five templates an
   empty, error or loading state that is not the first is written `hidden`, so it no longer shows for a moment. Every component's reference page stands still

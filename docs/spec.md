@@ -1261,10 +1261,11 @@ purpose. Everything below lives in `base.css` (core, site and tokens bundles) un
   new words can be read, with and without motion; a page with the old waits must fail it. [0145]
 - **A switch changes its box in its first frame, and only its box.** The page checker leaves that box out of its snap check while the switch runs, and
   what stands under it where that moved by exactly the box's change of height. A bar, a title, the rail or the rest of the page that changes at once is a
-  snap, and so is anything in a menu, panel or question. In the box it checks that the old words are gone and the new ones are half visible 100 ms in, start
-  within Switch's travel, only come closer and never re-wrap (`bad-switch-bar`, `-late`, `-wrap`, `-far.html`). [0145]
+  snap, and so is anything in a menu, panel or question. In the box it checks that the old words are gone, that the frame without them has the new ones, and that those are half visible 100 ms in, start
+  within Switch's travel, only come closer and never re-wrap (`bad-switch-bar`, `-late`, `-empty`, `-wrap`, `-far.html`). [0145]
 - **A part put in a page asks for no layout of its own.** It looks with every other part, once a frame: `S4.util.measure`, `placed`, and
-  `tracks(box, place, attrs, more)` for a highlight that follows what is picked. `npm run test:mount` counts them. [0138, 0145]
+  `tracks(box, place, attrs, more)` for a highlight that follows what is picked. `npm run test:mount` counts them.
+  Going to a view or a page lays it out once, for the scroll position: every write comes before what asks for the layout. [0138, 0145]
 
 ## 16. Versions and upgrades [0075, 0136]
 
