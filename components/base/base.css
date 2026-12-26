@@ -119,15 +119,15 @@
        its own scrollbars: WebKit draws a ::-webkit-scrollbar pill but cannot fade it, takes the Mac's overlay bars away for a
        room that is always there, and drops that room when a modal locks the page (round 142's CI) */
     @supports (-webkit-app-region: drag) or (not selector(::-webkit-scrollbar)) {
-      :where([data-s4-scroller]) { transition: --_s4-bar var(--s4-motion-state); }   /* only what does scroll (app.js marks it, and <body> for
-         the page): written for every element, a palette's opening faded a dozen paints nobody sees, a restyle each on every frame, and a
-         modal's pass over the page cost more. Without a script, or the first time the pointer comes, the pill is there at once, and so
-         on a scroller with a transition of its own */
       /* the page's own pill reads <body> (Chromium looks there first), never <html>: the selection's tone hangs from the root, so a
          paint fading on <html> styled the whole page again on every frame, at each scroll and each opening of a dialog
          (GitHub #54, decision 0138) */
       /* what never scrolls (words, controls, rows and cells) is left out, so a pointer moving over a list changes nothing there */
       :where(:is(:hover, [data-s4-scrolling], [data-s4-scrolling] > body):not(html, a, button, span, label, input, img, svg, svg *, p, li, tr, td, th, h1, h2, h3, h4, h5, h6, b, i, em, strong, small)) { --_s4-bar: color-mix(in srgb, var(--md-sys-color-on-surface) var(--_s4-bar-mix, var(--_s4-firm, 38%)), transparent); }
+      [data-s4-scroller] { transition: --_s4-bar var(--s4-motion-state); }   /* only what does scroll (app.js marks it, and <body> for
+         the page): written for every element, a palette's opening faded a dozen paints nobody sees, a restyle each on every frame, and a
+         modal's pass over the page cost more. Without a script, or the first time the pointer comes, the pill is there at once, and so
+         on a scroller with a transition of its own */
     }
     @supports (-webkit-app-region: drag) {
       :where(:not([data-scrollbar="system"], [data-scrollbar="system"] *))::-webkit-scrollbar { width: var(--s4-size-scrollbar); height: var(--s4-size-scrollbar); background: transparent; }

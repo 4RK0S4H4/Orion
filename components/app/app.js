@@ -161,6 +161,7 @@
     var still = new WeakMap(), linger = 0, over = null, page = document.documentElement;
     /* what scrolls is marked once (data-s4-scroller, <body> for the page), and only that fades its pill (base.css): looked for under
        the pointer when the browser is idle, so nothing is laid out for it */
+    var idle = window.requestIdleCallback || function (f) { setTimeout(f, 50); };   /* Safari has none unless it is turned on, nor may a web view */
     var mark = function (x) { if (x && x.setAttribute && !x.hasAttribute('data-s4-scroller')) x.setAttribute('data-s4-scroller', ''); };
     var look = function () {
       for (var x = over; x && x !== page; x = x.parentElement) {
@@ -169,7 +170,7 @@
       }
       over = null;
     };
-    document.addEventListener('pointerover', function (e) { if (!over) requestIdleCallback(look); over = e.target; }, { capture: true, passive: true });
+    document.addEventListener('pointerover', function (e) { if (!over) idle(look); over = e.target; }, { capture: true, passive: true });
     document.addEventListener('scroll', function (e) {
       var t = e.target.nodeType === 9 ? page : e.target;
       if (!t.setAttribute) return;

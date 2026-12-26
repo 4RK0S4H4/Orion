@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-type-display="mono" data-buttons="tonal" data-energy="standard">
+<html data-rail="collapsed" lang="en" data-type-display="mono" data-buttons="tonal" data-energy="standard">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -14,10 +14,10 @@
      a finger (hold, then drag) or the keyboard; a story opens as a page; a new pitch is typed in place. -->
 <script>(function (k) { try { var t = JSON.parse(localStorage.getItem(k) || 'null'); if (t && t.mode && t.mode !== 'system') document.documentElement.dataset.theme = t.mode; } catch (e) {} })('orion-template-theme');</script>
 <link rel="preload" href="../components/assets/inter-app.woff2?v=2c7b6d7" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../components/orion.core.min.css?v=f9050c0">
-<link rel="stylesheet" href="../components/orion.commands.min.css?v=00eddb9">
-<link rel="stylesheet" href="../components/orion.direct.min.css?v=e52dedd">
-<link rel="stylesheet" href="../components/orion.charts.min.css?v=dd5863a">
+<link rel="stylesheet" href="../components/orion.core.min.css?v=7b91b0e">
+<link rel="stylesheet" href="../components/orion.commands.min.css?v=4a2cc50">
+<link rel="stylesheet" href="../components/orion.direct.min.css?v=2bb6cf1">
+<link rel="stylesheet" href="../components/orion.charts.min.css?v=4a24b63">
 <link rel="stylesheet" href="brand/kanban.css?v=cd1195b">
 <style>
   /* the app's own elements: tokens only. The board and its lanes are Orion's (.s4-board, decision 0063); the cards are Pressroom's */
@@ -119,10 +119,10 @@
   </nav>
 </div>
 <script src="../components/assets/icons-app.js?v=63f1913"></script>
-<script src="../components/orion.core.min.js?v=994b1f7"></script>
+<script src="../components/orion.core.min.js?v=97b87ff"></script>
 <script src="../components/orion.commands.min.js?v=9b9df2d"></script>
 <script src="../components/orion.direct.min.js?v=c3aabe4"></script>
-<script src="../components/orion.charts.min.js?v=ba00a9e"></script>
+<script src="../components/orion.charts.min.js?v=d3d64b8"></script>
 <script>
 /* the hub's light or dark choice carries over; Pressroom's accent is its own and is not saved over the hub's */
 S4.theme.restore('orion-template-theme', { mode: 'system', seed: '#d9480f' }, { only: ['mode'] });   /* the brand is fixed; only the visitor's light or dark choice is kept (a key the templates share) */

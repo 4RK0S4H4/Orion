@@ -37,7 +37,8 @@ Each move is announced ("Rents rise fastest, Ready, position 1 of 3"). Dragging 
 a finger holds then drags. Neither is the only way: give a card's page or menu a "Move To" action as well.
 
 **A page with a board** starts with its rail collapsed (the lanes need the width); an app can still say otherwise with
-`data-rail` or the rail's own `data-expand`.
+`data-rail` or the rail's own `data-expand`. Write `data-rail="collapsed"` on `<html>` as well: the stylesheet cannot know about the
+board before the script runs, and would keep an open rail's width free until then.
 
 **When to use what**
 - A board: things that move through stages, where seeing every stage at once matters.

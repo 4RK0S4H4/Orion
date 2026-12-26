@@ -1279,6 +1279,7 @@
   "data-energy=calm",
   "data-energy=lively",
   "data-energy=standard",
+  "data-expand=off",
   "data-fit=content",
   "data-from=me",
   "data-fullscreen=compact",

@@ -594,6 +594,7 @@ async function browserPass(r, browser, barsBrowser) {
        out again, so the first motion after it showed the scrollbar coming back as a 15px shift of the whole page (a site page
        keeps no gutter): the root's overflow is laid out once more, as it was, before anything else is looked at */
     if (scrollbars) await p.evaluate(() => { const d = document.documentElement, had = d.hasAttribute('style'), o = d.style.overflow; d.style.overflow = 'hidden'; void d.offsetWidth; d.style.overflow = o; if (!had) d.removeAttribute('style'); void d.offsetWidth; });
+    await quiet(p);   /* the picture resizes the window under the page (1px wide for a moment): what that moved is back before main's edge is read (decision 0144) */
     /* app shell views that were hidden on load get the same audit (screenshots show the first view only) */
     const views = await p.evaluate(() => window.S4 && S4.app && document.querySelector('.s4-app') ? [...document.querySelectorAll('.s4-app .s4-view[data-view][hidden]')].map((x) => x.dataset.view) : []);
     if (process.env.S4_CHECK_DEBUG) console.log(`  (${v.name}: also checked views ${views.join(", ")})`);

@@ -168,10 +168,15 @@ if (run(4)) for (const vp of [{ width: 390, height: 844 }, { width: 1280, height
     const svg = p.locator('#ch-week svg');
     await svg.focus(); await p.keyboard.press('ArrowRight');
     const tip = p.locator('#ch-week .s4-chart-tip');
+    /* it comes out of the point it reads and goes back into it (Emerge, 0091), and only moves in between: base.css's [hidden] beat a
+       transition of its own, so until round 152 it was there and gone at once (decision 0144) */
+    const glass = () => tip.evaluate((t) => ({ hidden: t.hidden, grows: t.getAnimations({ subtree: true }).filter((a) => a.effect.pseudoElement === '::after' && a.effect.getKeyframes().some((k) => k.transform && k.transform !== 'none')).length }));
+    const came = await glass(); await Q.quiet(p);
     const t1 = await tip.evaluate((t) => ({ hidden: t.hidden, text: t.textContent, h: t.getBoundingClientRect().height, bf: getComputedStyle(t).backdropFilter || getComputedStyle(t).webkitBackdropFilter }));
-    await p.keyboard.press('ArrowRight'); const t2 = await tip.textContent();
+    await p.keyboard.press('ArrowRight'); const t2 = await tip.textContent(), moved = await glass();
     await p.keyboard.press('End'); const t3 = await tip.textContent();
-    await p.keyboard.press('Escape'); const gone = await tip.evaluate((t) => t.hidden);
+    await p.keyboard.press('Escape'); const going = await glass(); await Q.quiet(p); const gone = await tip.evaluate((t) => t.hidden);
+    expect(came.grows === 1 && !moved.grows && !going.hidden, `the readout's glass grows out of its point (${came.grows} animation), moves to the next with none (${moved.grows}), and is still there as it starts to leave`, { came, moved, going });
     expect(!t1.hidden && /Mon/.test(t1.text) && /Tue/.test(t2) && /Sun/.test(t3) && gone, `arrow keys move point to point: "${t1.text}" → "${t2}" … End "${t3}", Escape hides it`, { t1, t2, t3, gone });
     note(`the readout is ${t1.h.toFixed(0)}px tall, backdrop ${t1.bf}`);
     const box = await svg.boundingBox(); const mark = await p.locator('#ch-week svg text', { hasText: 'Thu' }).boundingBox();

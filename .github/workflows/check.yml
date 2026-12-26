@@ -18,9 +18,10 @@ permissions:
 #   tokens                                 npm run check (always), and the skill's scripts with no Playwright (test:static)
 #   checker-no-browser                     the page checker with Playwright but no Chromium, in a container (always; round 138)
 #   suite-chromium (1..4)                  the production suite in Chromium, a quarter each (tests/suite.mjs --shard=i/4)
-#   site-pages, site-checker, site-misc    test:pages, test:checker and test:builds, then back, regress, upgrade, network
+#   site-pages, site-checker, site-misc    test:pages, layout and lean; test:checker and test:builds; then back, regress, upgrade, network
 #   suite-webkit (1..4), suite-firefox     the production suite and the reach passes, a quarter each (round 0120: four, and
 #                                          WebKit's dial presets shared out among its four; slider and motion frames in its 4th)
+#   speed (phone, desktop, grown app)      test:speed and test:desktop
 #   labs                                   the quick path's own checks (changed lab pages and the lab answers)
 #   pages, browsers (webkit), browsers (firefox)   aggregates: one name each for branch protection; they pass only when
 #                                          everything behind them passed (or, on the quick path, was skipped on purpose);
@@ -183,6 +184,8 @@ jobs:
         with:
           browser: chromium
       - run: npm run test:pages
+      - run: npm run test:layout   # columns, alignment and one title a screen, 390 to 1920 wide (in CI since round 152)
+      - run: npm run test:lean     # core and its packs draw a page exactly as the full bundle does (in CI since round 152)
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
@@ -222,6 +225,7 @@ jobs:
           browser: chromium
       - run: npm run test:back
       - run: npm run test:navigate  # the last call wins: random clicks, calls and Back (decision 0141)
+      - run: npm run test:scroller  # the scrollbar's mark, with and without requestIdleCallback (round 148)
       - run: npm run test:regress
       - run: npm run test:upgrade
       - run: npm run test:network   # one fetch per file, transfers inside the budgets (issue 107)
@@ -244,18 +248,27 @@ jobs:
   # Interaction speed (round 117, issue 24): input to next paint, long tasks, layouts and forced layouts per interaction, at 390
   # wide with a 4x and a 6x slower CPU and at 1280; the tables are in the log. It fails an interaction over its budget
   # (BUDGETS in tests/speed.mjs, decision 0116) and fails if the known-bad thrash page passes. Chromium only (DevTools protocol).
+  # Three side by side since round 152: a phone (both throttles together, its budgets need both), a desktop window with the
+  # scrollbar's cost, and a grown app. As one job it was the longest of the run.
   speed:
     needs: plan
     if: needs.plan.outputs.full == 'true'
+    name: speed (${{ matrix.part.name }})
     runs-on: ubuntu-24.04
     timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        part:
+          - { name: phone, run: 'npm run test:speed -- --conditions=390x4,390x6' }
+          - { name: desktop, run: 'npm run test:speed -- --conditions=1280' }
+          - { name: grown app, run: 'npm run test:desktop -- --repeats=3' }   # by counts (decision 0138)
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/playwright
         with:
           browser: chromium
-      - run: npm run test:speed
-      - run: npm run test:desktop -- --repeats=3   # a grown app, by counts (decision 0138)
+      - run: ${{ matrix.part.run }}
 
   # The quick path (labs, docs and markdown only): the checks that can fail on such a change. "npm run check" is the
   # job "tokens", which always runs.
@@ -313,6 +326,9 @@ jobs:
       - name: Navigation, the last call wins (webkit)
         if: always() && matrix.shard == 1
         run: node tests/navigate.mjs --browser=webkit
+      - name: What scrolls is marked, with and without requestIdleCallback (webkit)
+        if: always() && matrix.shard == 1
+        run: node tests/scroller.mjs --browser=webkit
       # Safari is the owner's browser: the dial presets at 390 dark in WebKit too (round 0068, E1), a quarter in each shard
       - name: Dial presets at 390 dark (webkit)
         if: always()
@@ -356,6 +372,9 @@ jobs:
       - name: Navigation, the last call wins (firefox)
         if: always() && matrix.shard == 1
         run: node tests/navigate.mjs --browser=firefox
+      - name: What scrolls is marked, with and without requestIdleCallback (firefox)
+        if: always() && matrix.shard == 1
+        run: node tests/scroller.mjs --browser=firefox
       - uses: actions/upload-artifact@v4
         if: always()
         with:
