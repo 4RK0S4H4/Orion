@@ -45,7 +45,8 @@ const MOVES = { 'a view change': ['.s4-nav-rail .s4-nav-item[data-view="board"]'
 const browser = await pw.chromium.launch(), page = await browser.newPage({ viewport: { width: 1280, height: 800 } }), fails = [], fewer = [];
 for (const [name, html] of Object.entries(PARTS)) {
   if (only.length && !only.includes(name)) continue;
-  await page.goto(ORIGIN + '/components/mount/blank.html'); await page.evaluate(() => Promise.all([S4.ready, document.fonts.ready])); await page.waitForTimeout(80);
+  await page.goto(ORIGIN + '/components/mount/blank.html'); await page.evaluate(() => Promise.all([S4.ready, ...[...document.fonts].map((f) => f.load())]));   /* the faces first: one that came in the middle of the count made every FAB measure itself again, one run in twelve */
+  await page.waitForTimeout(80);
   await browser.startTracing(page, { categories: ['-*', 'devtools.timeline', 'disabled-by-default-devtools.timeline.stack'] });
   await page.evaluate(async (h) => { document.getElementById('m').innerHTML = h; await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); }, html);
   const events = JSON.parse((await browser.stopTracing()).toString()).traceEvents, by = {}; let n = 0;

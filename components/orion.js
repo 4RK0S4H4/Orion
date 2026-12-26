@@ -4616,7 +4616,9 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
     values: function () { this.grips.forEach(function (g) { var n = g._s4at[0], i = g._s4at[1], a = n.z[i], v = Math.round(100 * a / (a + n.z[i + 1])); g.setAttribute('aria-valuenow', v); g.setAttribute('aria-valuetext', v + '%'); }); },
     mark: function () {
       var w = this, id = w.current(), a = document.activeElement;   /* what has the focus beside the panes is in one, for F6: its tabs, a divider */
-      leaves(w.view).forEach(function (l) { l.bar.toggleAttribute('data-s4-current', l.a === id); l.bar.toggleAttribute('data-s4-in', l.bar.contains(a) || w.pane.get(l.a).contains(a)); if (l.bar.contains(a)) a._s4in = w.pane.get(l.a); });
+      /* a menu is opened from a pane and goes back to it: the pane keeps its mark meanwhile. Pressing the pane's own button with a mouse gives it none */
+      var menu = a.closest('.s4-menu'), press = a.matches('.s4-workspace-more:not(:focus-visible)');
+      leaves(w.view).forEach(function (l) { l.bar.toggleAttribute('data-s4-current', l.a === id); if (!menu) l.bar.toggleAttribute('data-s4-in', !press && l.bar.contains(a) || w.pane.get(l.a).contains(a)); if (l.bar.contains(a)) a._s4in = w.pane.get(l.a); });
       if (a._s4at) a._s4in = w.pane.get(leaves(a._s4at[0].c[a._s4at[1]])[0].a);
     },
     current: function () { return this.best(leaves(this.view).map(function (l) { return l.a; })); },
@@ -4837,7 +4839,7 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
     var here = function (e) { var p = e.target.closest && e.target.closest(PANE + ', .s4-doc-tabs'), id; if (w.busy) return; if (!p || p.parentNode !== el) { w.mark(); return; } id = p.dataset.pane || (leaves(w.view).filter(function (l) { return l.bar === p; })[0] || {}).a; if (id && w.at(id) && (last !== w || w.current() !== id)) { w.touch(id); S4.commands.refresh(); } w.mark(); };
     var main = el.closest('main, [role="main"]');   /* "Skip to Content", and whatever else lands on main, lands in the pane last used */
     if (main) main.addEventListener('focusin', function (e) { var p = e.target === main && w.pane.get(w.current()); if (p && el.getClientRects().length) S4.desktop.enter(p); }, on);
-    el.addEventListener('focusout', function (e) { if (!el.contains(e.relatedTarget)) w.bars.forEach(function (b) { b.removeAttribute('data-s4-in'); }); }, on);
+    el.addEventListener('focusout', function (e) { var to = e.relatedTarget; if (!el.contains(to) && !(to && to.closest('.s4-menu'))) w.bars.forEach(function (b) { b.removeAttribute('data-s4-in'); }); }, on);
     el.addEventListener('focusin', here, on); el.addEventListener('pointerdown', here, on);
     el.addEventListener('contextmenu', function (e) { var t = e.target.closest('.s4-doc-tab'); if (t && t.closest('.s4-doc-tabs').parentNode === el) S4.docTabs.select(t); }, { signal: signal, capture: true });
     el.addEventListener('pointerdown', function (e) {
