@@ -105,7 +105,7 @@ const find = (p, sel, n = 0) => p.evaluate(([sel, n]) => {
 const NAV = '.s4-nav-bar .s4-nav-item[data-view], .s4-nav-rail .s4-nav-item[data-view]', HERE = '.s4-view:not([hidden]) ';
 const go = (view) => (p) => p.evaluate((v) => { S4.app.go(document.querySelector('.s4-app'), v); }, view).then(() => sleep(800));
 const esc = (p) => p.keyboard.press('Escape').then(() => sleep(700));
-const DEMO = 'demo/index.html', DESK = 'templates/desktop-app.html', DASH = 'templates/dashboard.html';
+const DEMO = 'demo/index.html', DESK = 'templates/desktop-app.html', DASH = 'templates/dashboard.html', ROOM = 'templates/workspace.html';
 /* in the page: a table too narrow for its columns (under 600 it is cards, with none hidden); the table makes the button that says how many are hidden, and its menu (decision 0146) */
 const narrow = () => {
   const box = document.createElement('div'), names = { name: 'Name', place: 'Place', packed: 'Packed On', state: 'State', grams: 'Grams', price: 'Price' };
@@ -129,6 +129,8 @@ const ACTIONS = [
   { id: 'question, a paste', page: 'components/cells/cells.html', target: (p) => find(p, '#paste'), words: () => 'dialog.s4-cell-paste[open]', after: esc },
   { id: 'menu, hidden columns', page: 'components/table/table.html', setup: (p) => p.evaluate(narrow).then(() => sleep(600)), target: (p) => find(p, '#words-fit-box .s4-table-more'), words: () => '.s4-menu[data-table-columns="#words-fit"]', after: esc },
   { id: 'palette', page: DESK, key: 'ControlOrMeta+k', words: () => 'dialog.s4-palette[open]', after: esc },
+  { id: 'pane, its tab', page: ROOM, setup: (p) => p.evaluate(() => { const w = S4.workspace(document.querySelector('.s4-workspace')); if (w.at('sky').n !== w.at('frame').n) w.move('sky', 'in', 'frame'); }).then(() => sleep(600)), target: (p) => find(p, '.s4-workspace > .s4-doc-tabs [aria-controls][aria-selected="false"]'), words: (a) => '#' + a.panel },
+  { id: 'pane, by its key', page: ROOM, before: (p) => p.evaluate(() => { const w = S4.workspace(document.querySelector('.s4-workspace')); if (w.phone) w.show('plan'); else w.bottom(false); }).then(() => sleep(600)), key: 'ControlOrMeta+j', words: () => '[data-pane="console"]' },
   { id: 'known bad: words that wait', page: 'tests/fixtures/bad-late-words.html', bad: true, target: (p) => find(p, NAV, 1), words: (a) => `.s4-view[data-view="${a.view}"]`, after: go('home') },
 ].filter((x) => !ONLY || x.bad || ONLY.split(',').some((o) => x.id.includes(o)));
 

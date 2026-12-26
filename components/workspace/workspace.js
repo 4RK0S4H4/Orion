@@ -260,7 +260,7 @@
     keep: function (n) { n.c.forEach(function (c, i) { if (c.o.s) c.o.s = n.z[i]; else c.o.w = n.z[i] / 100; }); },
     even: function (g) { var n = g._s4at[0], i = g._s4at[1]; this.push(n, i, (n.z[i] + n.z[i + 1]) / 2); this.keep(n); this.values(); this.tell('resize'); },
     /* ---------- moves ---------- */
-    change: function (why, id, say) { var w = this; w.draw(); w.tell(why); if (say) S4.util.say(say); if (id) S4.transition.fade(w.pane.get(id), true); },
+    change: function (why, id, say) { var w = this; w.draw(); w.tell(why); if (say) S4.util.say(say); if (id) S4.transition.enter(w.pane.get(id), 0); },
     group: function (id) { return leaves(this.view).filter(function (l) { return l.t.indexOf(id) >= 0; })[0]; },
     beside: function (id, side) {   /* the group next to a pane on that side of the screen */
       var g = this.group(id), r = g.r, rtl = this.rtl(), s = rtl && side === 'left' ? 'right' : rtl && side === 'right' ? 'left' : side, k = s === 'up' || s === 'down' ? 1 : 0, back = s === 'left' || s === 'up', best = null, most = 0;
@@ -307,7 +307,7 @@
       else w.pane.forEach(function (p, id) { if (p.dataset.place === 'bottom' && !w.at(id)) { w.gone = w.gone.filter(function (g) { return g.id !== id; }); w.put(id); } });
       w.root = tidy(w.root); var a = document.activeElement, lost = !on && leaves(n).some(function (l) { return l.t.some(function (id) { var p = w.pane.get(id); return p.contains(a) || p._s4tab.contains(a); }); });
       if (lost) leaves(n).forEach(function (l) { l.t.forEach(function (id) { w.used[id] = 0; }); });
-      w.one = null; w.draw(); if (lost) w.land(); if (on && w.low()) S4.transition.fade(w.pane.get(leaves(w.low())[0].a), true); w.tell('bottom');
+      w.one = null; w.draw(); if (lost) w.land(); if (on && w.low()) S4.transition.enter(w.pane.get(leaves(w.low())[0].a), 0); w.tell('bottom');
     },
     resize: function (id, by) {   /* the nearest divider that has room to give, else the next one out */
       var w = this, n = w.group(id), up, i, was; if (!n) return false;

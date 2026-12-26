@@ -26,6 +26,11 @@ the divider, the sheet in the frame (0143) is the pane, `S4.commands` is every a
 - **Arrangements are plain data**, kept by the browser or the app, safe to load when a pane is gone. Save gives a name by itself and offers it in a field in place, the
   way a filter's view is named; the person's own key or click asked for it, so the cursor is in it (0049).
 
+## Words at once (0145)
+
+A tab shows its pane in the next frame. A pane that opens or moves fades in from two frames in, so its first frame has its words (3 frames before, 1 now, at 1280). When only
+the window's size changes, nothing is animated. `test:words` holds both.
+
 ## Moving panes is not undo history
 
 `S4.undo` is for what people do to their work. After an edit and a look at another pane, mod+Z must take back the edit, not shuffle the window: no desktop tool does that. Reset,
