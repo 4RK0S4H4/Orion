@@ -372,6 +372,13 @@ function before() {
        frame that takes longer than the fade (the heavy pages, on a slow runner) found it over, a title that seemed to change at once */
     new MutationObserver((l) => { if (window.__s4arm) for (const r of l) for (const n of r.addedNodes) if (n.nodeType === 1 && n.matches('.s4-swap, .s4-roll')) n.getAnimations({ subtree: true }).forEach((x) => { try { x.pause(); } catch (e) { /* gone */ } }); })
       .observe(document.documentElement, { childList: true, subtree: true });
+    /* and every transition as soon as the page has asked for it, before any frame (issue 227): a fade the grab above waits
+       for has run out when that first frame takes longer than the fade, in an engine that counts it from the press (the rail's
+       tree, 90ms, drawn whole in the "0%" picture) */
+    new MutationObserver(() => {
+      if (!window.__s4arm) return;
+      for (const a of document.getAnimations()) if (!window.__s4before.has(a) && a.transitionProperty && a.transitionProperty !== '--_s4-bar' && a.playState === 'running') { try { a.pause(); } catch (e) { /* gone */ } }
+    }).observe(document.documentElement, { attributes: true, childList: true, subtree: true });   /* hold at the press */
   }
   window.__s4arm = true;
 }
@@ -740,6 +747,8 @@ async function report(page, out, what, at, list, text, note = '') {
 }
 /* the rails' widths: a rail snap names them at rest and held at 0%, so a report says whether the edge had already moved (a
    Firefox-only flake since 2026-12-13, 7 to 34px, never reproduced in Chromium) or something else changed at once */
+/* and what its tree is doing, for a report that has to say why it showed at once (issue 227) */
+const railTree = () => { const t = document.querySelector('.s4-nav-rail .s4-tree'); if (!t) return ''; const c = getComputedStyle(t), r = t.closest('.s4-nav-rail'); return `; tree ${c.display}, opacity ${c.opacity}, ${t.getAnimations().map((a) => `${a.transitionProperty || a.animationName || 'script'} ${a.playState}${a.pending ? ' pending' : ''} at ${Math.round(a.currentTime)}`).join(' and ') || 'no fade'}, rail ${r.hasAttribute('data-expanded') ? 'expanded' : 'collapsed'}${r.hasAttribute('data-s4-moving') ? ' moving' : ''}, ${(window.__s4mid || []).length} held`; };
 const railWidths = () => [...document.querySelectorAll('.s4-nav-rail')].map((r) => { const i = r.querySelector('.s4-nav-rail-items'); return Math.round(r.getBoundingClientRect().width * 10) / 10 + (i && i.scrollHeight > i.clientHeight + 1 ? ` (items scroll ${i.scrollHeight}/${i.clientHeight})` : '') + (r.hasAttribute('data-s4-moving') ? ' moving' : '') + r.getAnimations().filter((a) => a.transitionProperty).map((a) => { const k = a.effect.getKeyframes(), p = a.transitionProperty.replace(/-([a-z])/g, (m, c) => c.toUpperCase()), v = (f) => (f && (f[p] || f.width || f.inlineSize)) || '?'; return ` ${a.transitionProperty} ${a.playState} at ${Math.round(a.currentTime || 0)}ms from ${v(k[0])} to ${v(k[k.length - 1])}`; }).join('') + ` (computed ${getComputedStyle(r).width})`; }).join('/');
 
 /* the rail's rows (GitHub #20): where each shown destination stands in its rail, from the rail's top. A rail that expands or
@@ -814,7 +823,7 @@ export async function midMotion(page, { moves = MOVES, glitches = true } = {}) {
           const B = await steady(page, `${m.kind} ${step} ${half} 0%`, 3), fb = await page.evaluate(focusBox), sig = await page.evaluate(scrolls), spoken = await page.evaluate(said);
           const swap = SWITCHES.test(m.kind) ? await page.evaluate(switched) : [];
           if (m.kind === 'rail' && typeof process !== 'undefined' && process.env.S4_MID_DEBUG) console.log(`    ${what} ${half}: rail widths ${railsA} at rest, ${await page.evaluate(railWidths)} held; ${blocks(last, B, { skip: [fb, fb0] }).map((x) => `${x.x},${x.y} ${x.w}x${x.h}`).join('; ') || 'no change'}${sig === lastSig ? '' : ' (scrolled)'}`);
-          if (sig === lastSig) await report(page, out, what, half ? 'between its halves' : '0%', blocks(last, B, { skip: [fb, fb0, ...swap] }).filter((x) => !inside(x, fb) && !inside(x, fb0) && !(half === 0 && inside(x, pressed)) && !touches(x, tipsSeen) && !touches(x, spoken)), 'something changes at once, before the motion moves (snap)', m.kind === 'rail' ? ` [rail widths ${railsA} at rest, ${await page.evaluate(railWidths)} held]` : '');
+          if (sig === lastSig) await report(page, out, what, half ? 'between its halves' : '0%', blocks(last, B, { skip: [fb, fb0, ...swap] }).filter((x) => !inside(x, fb) && !inside(x, fb0) && !(half === 0 && inside(x, pressed)) && !touches(x, tipsSeen) && !touches(x, spoken)), 'something changes at once, before the motion moves (snap)', m.kind === 'rail' ? ` [rail widths ${railsA} at rest, ${await page.evaluate(railWidths)} held${await page.evaluate(railTree)}]` : '');
         }
         if (m.kind === 'rail' && !half) { await page.evaluate(seek, 0); const j = await page.evaluate(railJumps); if (j.length) out.push(`mid-motion (${what}, 0%): the rail's rows jump at once, before its edge moves: ${j.join(', ')}; what moves them glides with the edge (row jump)`); }
         const switches = SWITCHES.test(m.kind) && !half;
