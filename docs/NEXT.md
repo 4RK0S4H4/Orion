@@ -13,8 +13,8 @@ The owner asked for it on 2026-12-24: a full, unbiased review of the design lang
 fixed, and whatever would make Orion the best base for any app, any desktop app and any website, whether used as it comes
 or pushed into something unique. The session leading it decides; the owner gives opinions.
 
-The plan, its promises and the state of every round: [`plans/3.0.md`](plans/3.0.md). Now: 148's palette and
-teardown, and 152 (the checker) beside it; then 149 and 157.
+The plan, its promises and the state of every round: [`plans/3.0.md`](plans/3.0.md). Now: 148's
+teardown, and 152 (the checker's new sight; its first part is on `main`) beside it; then 149 and 157.
 
 ## Open issues
 
