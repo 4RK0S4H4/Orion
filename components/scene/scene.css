@@ -89,6 +89,7 @@
     letter-spacing: var(--s4-site-hero-tracking);
     font-weight: var(--s4-site-hero-weight);
     font-stretch: var(--s4-cover-title-stretch, normal);
+    font-variation-settings: "opsz" 32;   /* the letters Inter draws for large sizes, said outright: an engine that does not pick them by itself sets the title 8% wider */
     padding-block-end: var(--s4-cover-title-tail, 0.1em);   /* room for the tails of g, p and y, which such tight lines let out of the box: each character carries its face's own */
   }
   /* from 840 the picture is a wide one with its subject on the end side, and the words are a column on the other */
