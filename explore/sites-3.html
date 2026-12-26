@@ -28,7 +28,7 @@ body { margin: 0; background: var(--md-sys-color-surface); color: var(--md-sys-c
 /* a phone: a frame 390 wide, scaled to the room it has */
 .rv-preview.sl-preview { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; gap: var(--s4-space-3); margin: 0 calc(-1 * var(--s4-space-2)) calc(-1 * var(--s4-space-2)); background: none; }
 .rv-preview.sl-preview::before { content: none; }
-.sl-phone { position: relative; inline-size: 100%; max-inline-size: 390px; margin-inline: auto; aspect-ratio: 390 / var(--sl-h, 780); overflow: hidden; border-radius: var(--sl-r, var(--md-sys-shape-corner-extra-large)); background: var(--md-sys-color-surface-container-high); isolation: isolate; }
+.sl-phone { position: relative; inline-size: 100%; max-inline-size: 390px; margin-inline: auto; aspect-ratio: 390 / var(--sl-h, 780); overflow: hidden; clip-path: inset(0 round var(--sl-r, var(--md-sys-shape-corner-extra-large))); border-radius: var(--sl-r, var(--md-sys-shape-corner-extra-large)); background: var(--md-sys-color-surface-container-high); isolation: isolate; }
 .sl-frame { position: absolute; inset-block-start: 0; left: 0; inline-size: 390px; block-size: calc(var(--sl-h, 780) * 1px); border: 0; transform: scale(var(--sl-k, 0.4)); transform-origin: 0 0; opacity: 0; transition: opacity var(--s4-motion-state); }
 .sl-frame[data-ready] { opacity: 1; }
 .sl-open { position: absolute; inset: 0; display: block; inline-size: 100%; padding: 0; border: 0; border-radius: inherit; background: none; cursor: zoom-in; -webkit-tap-highlight-color: transparent; }

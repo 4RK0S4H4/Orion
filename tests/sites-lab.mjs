@@ -40,9 +40,22 @@ const card = (q, n) => `#g-${q} .rv-card:nth-child(${n})`;
 const inside = (p, sel, fn, a) => p.evaluate(([s, f, a]) => { const w = document.querySelector(s + ' iframe').contentWindow; return new Function('w', 'a', 'return (' + f + ')(w, a)')(w, a); }, [sel, String(fn), a]);
 const shot = (p, n) => (shots ? p.screenshot({ path: join(shots, `${name}-${n}.png`) }) : null);
 
+/* the color just inside each bottom corner's box must be the lab's own, beside the phone */
+async function corners(p) {
+  const at = await p.evaluate(() => [...document.querySelectorAll('#sl-four .sl-phone')].map((e) => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, b: r.bottom }; }).filter((r) => r.b < innerHeight - 8));
+  const shot = (await p.screenshot({ scale: 'css' })).toString('base64');
+  return p.evaluate(async ([shot, at]) => {
+    const i = new Image(); i.src = 'data:image/png;base64,' + shot; await i.decode(); const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const g = c.getContext('2d'); g.drawImage(i, 0, 0);
+    const px = (x, y) => [...g.getImageData(Math.round(x), Math.round(y), 1, 1).data].slice(0, 3), far = (a, b) => a.some((v, n) => Math.abs(v - b[n]) > 6);
+    return at.length ? at.flatMap((r, n) => [r.l + 2, r.r - 3].filter((x) => far(px(x, r.b - 3), px(r.l - 4, r.b + 4))).map(() => `phone ${n + 1}`)) : ['no phone was whole on the screen'];
+  }, [shot, at]);
+}
 const p = await open('no-preference');
 /* alive */
 await at(p, '#q-four'); await shot(p, '1-four');
+/* the corners: seen once, for a moment, white squares outside the dark site's round corners (round 154) */
+await p.waitForTimeout(400);
+const square = await corners(p); ok(!square.length, `square corners on the four sites: ${square.join(', ')}`);
 for (const q of ['open', 'edge', 'follow', 'change', 'reach']) { await at(p, `#g-${q}`); await shot(p, '2-' + q); }
 const frames = await p.evaluate(() => document.querySelectorAll('.lab iframe').length), phones = await p.evaluate(() => document.querySelectorAll('.lab .sl-phone').length);
 ok(await p.evaluate(() => !document.querySelector('#sl-four iframe')), 'the four sites are still loaded with the last question on screen');
