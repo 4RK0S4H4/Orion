@@ -149,7 +149,8 @@
         "comment": "chat-square-line",
         "mention": "mention-circle",
         "emoji": "smile-circle",
-        "tick": "check"
+        "tick": "check",
+        "stop": "stop-whole"
       },
       "extra": "components/icons/solar-text.json"
     },
@@ -294,7 +295,8 @@
         "comment": "chat-text",
         "mention": "at",
         "emoji": "smiley",
-        "tick": "check"
+        "tick": "check",
+        "stop": "stop"
       }
     },
     "phosphor-bold-duotone": {
@@ -438,7 +440,8 @@
         "comment": "chat-text",
         "mention": "at",
         "emoji": "smiley",
-        "tick": "check"
+        "tick": "check",
+        "stop": "stop"
       }
     }
   }

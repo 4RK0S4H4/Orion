@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Known Bad: An Approval That Names Nothing</title>
+<!-- Known-bad fixture (decision 0149). tests/checker.mjs expects the page checker to FAIL this page: the question before a payment is answered with Approve and No, which say nothing of what happens. Never "fix" it. -->
+<link rel="stylesheet" href="../../components/orion.css">
+</head>
+<body>
+<div class="s4-app"><div class="s4-app-body"><main class="s4-content">
+  <h1 class="s4-visually-hidden">Helper</h1>
+  <section class="s4-assistant" id="helper" aria-label="Assistant">
+    <ol class="s4-thread" aria-label="Conversation"></ol>
+    <div class="s4-assistant-foot"><form class="s4-composer s4-glass"><div class="s4-text-field"><textarea rows="1" aria-label="Question" placeholder="Ask"></textarea></div><button class="s4-icon-button" data-variant="filled" type="submit" aria-label="Send"><span class="s4-icon" data-icon="send"></span></button></form></div>
+  </section>
+</main></div></div>
+<script src="../../components/assets/icons.js"></script>
+<script src="../../components/orion.js"></script>
+<script>S4.assistant('#helper', { ask: function (q, answer) { answer.write('Here it is.'); return answer.approve({ title: 'Pay 3 invoices?', text: 'It leaves the account today.', yes: 'Approve', no: 'No' }); } }).ask('Pay them');</script>
+</body>
+</html>

@@ -20,7 +20,9 @@
    evenly between their neighbours, the first at 0% and the last at 100%, so it is the same curve (tests/regress.mjs samples
    both). A linear() with any other spacing is left as written. Round 153: back-to-back @media, @container or @supports blocks
    with the same condition are one block; so are two rules in a row with the same selector, or with the same declarations; ::before and ::after
-   take one colon (the same boxes), and a width or height condition loses its spaces. */
+   take one colon (the same boxes), and a width or height condition loses its spaces. Round 155 (to make room, decision 0149): the
+   declarations of a rule stand in one order, so gzip finds the same runs again and again. A line never passes another that could
+   override it or be overridden by it (FAMILIES below), and the build stops if one did. */
 import { Script } from 'node:vm';
 import { mangle } from './mangle.mjs';
 
@@ -48,7 +50,160 @@ export function minCss(css) {
     .replace(/#([0-9a-f])\1([0-9a-f])\2([0-9a-f])\3(?![\w-])/gi, '#$1$2$3')
     .replace(/::(before|after)\b/g, ':$1').replace(/\((width|height) ([<>]=?) /g, '($1$2').replace(/@media \(/g, '@media(');   /* the same values, shorter (round 125) */
   css = css.replace(/--_[a-zA-Z][\w-]*/g, (m) => short.get(m) || m);
-  return mergeRules(mergeSame(mergeLayers(css))).replace(/(=?)\u0000(\d+)\u0000(\]?)/g, (m, eq, i, end) => eq + (eq && end && /^["']-?[A-Za-z_][\w-]*["']$/.test(keep[+i]) ? keep[+i].slice(1, -1) : keep[+i]) + end);
+  const plain = mergeSame(mergeLayers(css)).replace(/\{([^{}]*)\}/g, (m, body) => '{' + declarations(body).map(tight).join(';') + '}'), ordered = proven(plain, inOrder(plain));
+  return mergeRules(ordered).replace(/(=?)\u0000(\d+)\u0000(\]?)/g, (m, eq, i, end) => eq + (eq && end && /^["']-?[A-Za-z_][\w-]*["']$/.test(keep[+i]) ? keep[+i].slice(1, -1) : keep[+i]) + end);
+}
+/* One order for the declarations of a rule. Order decides which of two declarations wins, so a line may only pass another when neither can
+   touch what the other sets, in any browser and any state. Each property is in one FAMILY below, with everything it can override, reset or
+   stand in for: a shorthand and its parts, logical and physical, a prefixed name and its own, a line and the fallback above it. A family's
+   lines keep the sequence they were written in, whole; so whichever lines a browser drops, the same one wins. A property that is in no
+   family, or in two, leaves its rule as it was written. The families themselves stand in the order that gzips best (tests/minify.mjs holds
+   all of this: known-bad rules, every rule of the stylesheet read again, and every family against what three browsers say a property sets). */
+/* font, all, grid, columns and line-clamp are left out on purpose: they set what several families hold */
+export const FAMILIES = `text-wrap white-space
+appearance
+font-variant-caps font-variant-ligatures font-variant-numeric
+font-feature-settings
+src
+font-smoothing
+content
+table-layout
+caret-color
+font-weight
+font-family
+scroll-snap-type
+font-size
+line-height
+letter-spacing
+text-size-adjust
+user-select user-drag
+osx-font-smoothing
+color
+clip clip-path
+rotate
+scale
+position
+translate
+clear
+inset inset-block inset-block-start inset-block-end inset-inline inset-inline-start inset-inline-end top right bottom left
+isolation
+font-style
+shape-rendering
+order
+tab-size
+initial-value
+scroll-margin-block
+app-region
+overflow-wrap
+text-fill-color
+overflow-anchor
+text-align
+z-index
+outline outline-color outline-offset
+flex flex-basis flex-direction flex-flow flex-grow flex-shrink flex-wrap
+color-scheme
+syntax
+vertical-align
+display
+caption-side
+grid-area grid-auto-columns grid-auto-flow grid-auto-rows grid-column grid-row grid-template grid-template-areas grid-template-columns grid-template-rows
+align-content align-items align-self justify-content justify-items justify-self place-content place-items
+gap row-gap column-gap
+font-synthesis-small-caps
+scroll-padding-block scroll-padding-block-start scroll-padding-block-end scroll-padding-inline
+resize
+box-sizing
+direction
+vector-effect
+width height inline-size block-size min-width min-height min-inline-size min-block-size max-width max-height max-inline-size max-block-size
+text-underline-offset
+object-fit
+border-radius border-end-end-radius border-end-start-radius border-start-end-radius border-start-start-radius
+mask mask-composite mask-image mask-position mask-repeat mask-size
+font-display
+transform-box
+background background-clip background-color background-image background-position background-repeat background-size
+list-style list-style-type
+padding padding-block padding-block-start padding-block-end padding-inline padding-inline-start padding-inline-end padding-top padding-right padding-bottom padding-left
+backdrop-filter
+border-spacing
+tap-highlight-color
+inherits
+aspect-ratio
+border border-block border-block-end border-block-end-width border-block-start border-block-start-color border-color border-inline-color border-inline-end border-inline-end-width border-inline-start border-width
+box-shadow
+container container-name container-type
+text-indent
+margin margin-block margin-block-start margin-block-end margin-inline margin-inline-start margin-inline-end margin-top
+forced-color-adjust
+filter
+border-collapse
+opacity
+float
+fill
+stroke stroke-dasharray stroke-dashoffset stroke-linecap stroke-linejoin stroke-opacity stroke-width
+transition transition-delay
+transform-origin
+transform
+scroll-behavior
+overscroll-behavior overscroll-behavior-x
+text-decoration text-decoration-thickness
+accent-color
+scrollbar-width
+scroll-snap-align
+touch-action
+animation animation-timing-function
+fill-opacity
+scrollbar-color
+visibility
+contain
+pointer-events
+overflow overflow-x overflow-y
+break-after break-inside
+will-change
+text-overflow
+scrollbar-gutter
+cursor
+text-transform
+touch-callout`.split('\n').map((l) => l.split(' '));
+const CUSTOM = 30.5;   /* where a rule's own custom properties stand among them; in the sequence they were written in */
+const PLACE = new Map(); FAMILIES.forEach((f, i) => f.forEach((p) => PLACE.set(p, PLACE.has(p) ? -1 : i)));
+/* its family's place; a custom property is a family by itself; -1 is one nothing is known about */
+export function familyOf(p) { if (p.startsWith('--')) return p; const i = PLACE.get(p.replace(/^-(webkit|moz)-/, '')); return i == null ? -1 : i; }
+export function declarations(body) {   /* 'a:b;c:d(;)' -> ['a:b', 'c:d(;)'] */
+  const d = []; let deep = 0, from = 0;
+  for (let i = 0; i <= body.length; i++) { const c = body[i]; if (c === '(') deep++; else if (c === ')') deep--; else if ((c === ';' && !deep) || i === body.length) { if (i > from) d.push(body.slice(from, i)); from = i + 1; } }
+  return d;
+}
+/* in a value (never a custom property's, which a script may read, nor a selector) no space is needed after a closing bracket unless a + or - of
+   its own follows, and -1 times something is that times -1, the way it is mostly written */
+export function tight(d) {
+  const i = d.indexOf(':'); if (d.startsWith('--')) return d;
+  return d.slice(0, i) + d.slice(i).replace(/\) (?=[a-z#\d.%\u0000]|-[\w-])/gi, ')').replace(/calc\(-1\*(var\(--[\w-]+\))\)/g, 'calc($1*-1)');
+}
+const nameOf = (x) => x.slice(0, x.indexOf(':')).trim();
+export function inOrder(css) {
+  return css.replace(/\{([^{}]*)\}/g, (m, body) => {
+    const d = declarations(body), f = d.map((x) => familyOf(nameOf(x)));
+    if (d.length < 2 || f.includes(-1)) return m;
+    const at = f.map((x) => (typeof x === 'string' ? CUSTOM : x)), out = d.map((x, i) => i).sort((a, b) => at[a] - at[b] || a - b);
+    return '{' + out.map((i) => d[i]).join(';') + '}';
+  });
+}
+/* what must hold for one rule before and after: the same lines, and every family's in the same sequence. Says what does not */
+export function sameWinners(before, after) {
+  const by = (list) => { const o = new Map(); for (const x of list) { const f = familyOf(nameOf(x)), k = f === -1 ? 'unknown' : f; o.set(k, [...(o.get(k) || []), x]); } return o; };
+  if (before.some((x) => familyOf(nameOf(x)) === -1) && before.join(';') !== after.join(';')) return 'a rule with an unknown property was moved around: ' + before.join(';');
+  const a = by(before), b = by(after); if (before.length !== after.length || a.size !== b.size) return 'lines were lost or added: ' + before.join(';');
+  for (const [k, v] of a) if (v.join(';') !== (b.get(k) || []).join(';')) return `${v.join('; ')} became ${(b.get(k) || []).join('; ')}`;
+  return '';
+}
+/* the build stops on any of these (minCss runs it on every stylesheet it writes) */
+function proven(before, after) {
+  const read = (css) => [...css.matchAll(/([^{}]*)\{([^{}]*)\}/g)].map((m) => [m[1], declarations(m[2])]), a = read(before), b = read(after);
+  if (a.length !== b.length) throw new Error('minify: the order of declarations changed the number of rules');
+  a.forEach(([sel, d], i) => { const why = sel !== b[i][0] ? 'the rules changed places' : sameWinners(d, b[i][1]); if (why) throw new Error(`minify: ${sel.trim()}: ${why}`); });
+  return after;
 }
 /* linear(0, a 2.5%, b 5%, ..., 1) -> linear(0,a,b,...,1) when every stop sits exactly at i/n of the way (decision 0127) */
 function evenLinear(m, inner) {

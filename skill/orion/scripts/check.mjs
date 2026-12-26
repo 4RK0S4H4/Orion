@@ -349,6 +349,16 @@ function audit() {
     const vague = [...q.querySelectorAll('[data-close], [data-confirm-close]')].map((b) => b.textContent.trim()).filter((t) => /^(ok|okay|yes|no|sure|confirm)[.!]?$/i.test(t));
     if (vague.length || /\bare you sure\b/i.test(head)) issues.roles.push(`the question "${head}" ${vague.length ? 'answers ' + vague.map((t) => `"${t}"`).join(' and ') : 'asks "Are you sure?"'}: ask about the thing ("Delete this bill?") and name each answer by what it does (Cancel, Delete, Discard, Allow), never OK, Yes or No (decision 0120)`);
   }
+  /* decision 0149: an assistant's thread is said in batches by the pack; its approvals name what they do, as every question */
+  for (const a of document.querySelectorAll('.s4-assistant')) {
+    const live = [...a.querySelectorAll('.s4-thread, .s4-message, .s4-assistant-text')].concat(a.parentElement.closest('[aria-live="polite"], [aria-live="assertive"], [role="log"], [role="status"]') || []).find((e) => /^(polite|assertive)$/.test(e.getAttribute('aria-live')) || /^(log|status|alert)$/.test(e.getAttribute('role')));
+    if (live) issues.roles.push(`an assistant's thread is in a live region (${live.className || live.localName}): a screen reader would read every word as it is written; the pack says whole sentences by itself, so take the attribute off (decision 0149)`);
+    if (!a.querySelector('.s4-composer textarea, .s4-composer input') || !a.querySelector('.s4-composer [type="submit"]')) issues.roles.push('an assistant has no composer with a field and a submit button: Stop stands where Send was, so without one an answer cannot be stopped (decision 0149)');
+    for (const q of a.querySelectorAll('.s4-assistant-ask')) {
+      const vague = [...q.querySelectorAll('button')].map((b) => b.textContent.trim()).filter((t) => /^(ok|okay|yes|no|sure|confirm|allow|deny|approve|reject|continue|proceed)[.!]?$/i.test(t));
+      if (vague.length) issues.roles.push(`the approval "${(q.querySelector('.s4-card-title') || q).textContent.trim().slice(0, 40)}" answers ${vague.map((t) => `"${t}"`).join(' and ')}: name each answer by what it does ("Send Email", "Do Not Send") (decision 0149)`);
+    }
+  }
   /* glass on content */
   for (const g of document.querySelectorAll('.s4-glass')) if (g.matches('.s4-card, .s4-pane, .s4-list, .s4-table, .s4-text-field, main, article, p, li, td') || (g.closest('.s4-content') && /^(static|relative)$/.test(getComputedStyle(g).position)))
     issues.glassContent.push(path(g));

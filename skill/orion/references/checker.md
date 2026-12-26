@@ -33,6 +33,7 @@ not checked).
   on images. What a script hides at once is written `hidden`. On a page with a board write `data-rail="collapsed"` on `<html>`, or `data-expand="off"` on the rail;
 - a line of the app's own script that makes the browser lay the page out more than 12 times when the page's content is put in: it reads a size
   right after something was written, once for each copy. The message names the line. Read every size first, then write (`S4.util.measure`);
+- an assistant's thread in a live region, an approval answered OK, Yes, Allow or Approve, a composer with no submit button to be Stop (decision 0149; `app-rules.md`, "An assistant in a tool");
 - a pane of a split under 200 px wide beside another, which is what a split inside a split comes to (decision 0147): use a workspace;
 - a view that fills the window (`data-fill-view`, decision 0146) with more in it than fits and no part of it that scrolls: give the long part
   `data-fill-view` too;

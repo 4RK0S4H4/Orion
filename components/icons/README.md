@@ -8,7 +8,7 @@ default; arrows, chevrons and search Linear), Phosphor Duotone and Phosphor Bold
 |---|---|
 | `names.json` | name -> icon id, per set. Every name exists in every set (the build fails on a gap). |
 | `solar.json` | the whole Solar set, vendored. |
-| `solar-text.json` | glyphs Solar lacks for text editing (left, centre and right alignment, justify, bullets, indent, outdent, text colour), drawn in Solar's own linear duotone style (1.5 stroke, round caps, a half-opacity middle) like Solar's `menu`. Merged into the Solar set by `build-icons.mjs` (`"extra"` in `names.json`). |
+| `solar-text.json` | glyphs Solar lacks for text editing (left, centre and right alignment, justify, bullets, indent, outdent, text colour) and a whole stop square (Solar's is two halves with a seam), drawn in Solar's own linear duotone style (1.5 stroke, round caps, a half-opacity middle) like Solar's `menu`. Merged into the Solar set by `build-icons.mjs` (`"extra"` in `names.json`). |
 | `phosphor-*.json` | the two Phosphor sets, only the ids the vocabulary uses. |
 
 **Adding a name:** `npm pack @phosphor-icons/core@2.1.1`, untar it, then

@@ -92,6 +92,8 @@
      bad-chip-selected.html  a selected chip under 3:1 from an unselected one (decision 0105, 2026-12-16)
      bad-row-tint.html  a list row, tree row and checked table row selected in the old soft accent tint (decision 0124)
      bad-cells-faint.html  a table worked in cell by cell whose block of picked cells is a pale gray, 1.3:1 from its row (decision 0146)
+     bad-assistant-live.html, bad-assistant-answers.html, bad-assistant-send.html  an assistant read aloud word by word, an approval answered
+                              Approve or No, one that cannot be stopped (decision 0149)
      bad-split-in-split.html  a split inside a split beside an inspector: its first pane has 0 px at 1280 (decision 0147)
      bad-fill-view.html  a view that fills the window with a long list no part of it scrolls (decision 0146)
      bad-menu-instant.html  a menu whose radio items change their fill at once, with no State (decisions 0124, 0093)
@@ -254,6 +256,9 @@ const CASES = [
   ['bad-nav-faint.html', /the selected tab "Due" is only [\d.]+:1 from its page \(at least 1\.8:1[^\n]*decision 0113/, 'a tab indicator that barely stands from its page (decision 0113)'],
   ['bad-all-chip.html', /a pressed "Everything" chip in [^\n]*no chip for everything \(decision 0070\)/, 'a pressed chip for everything'],
   ['bad-cells-faint.html', /the selected cell of a block "[^"]*" is only 1\.\d+:1 from what it sits on/, 'a block of picked cells in a pale gray (decision 0146)'],
+  ['bad-assistant-live.html', /an assistant's thread is in a live region[^\n]*decision 0149/, 'an assistant read aloud as it is written (decision 0149)'],
+  ['bad-assistant-answers.html', /the approval "Pay 3 invoices\?" answers "No" and "Approve"[^\n]*decision 0149/, 'an approval whose answers name nothing (decision 0149)'],
+  ['bad-assistant-send.html', /an assistant has no composer with a field and a submit button[^\n]*decision 0149/, 'an answer that cannot be stopped (decision 0149)'],
   ['bad-split-in-split.html', /the pane "Draft A" is \d+ px wide: a split keeps no smallest size[^\n]*decision 0147/, 'a pane squeezed by splits inside splits (decision 0147)'],
   ['bad-fill-view.html', /a view that fills the window hides its end: \d+px of "Seed Lots"/, 'a view that fills the window and cannot be scrolled (decision 0146)'],
   ['bad-row-tint.html', /the selected list row "Iron Mountain" is tinted with the accent[^\n]*decision 0124|the selected list row "Iron Mountain" is tinted with the accent/, 'a list row selected in the soft accent tint (decision 0124)'],
