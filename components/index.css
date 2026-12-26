@@ -29,6 +29,7 @@
 @import url("menubar/menubar.css");
 @import url("statusbar/statusbar.css");
 @import url("doc-tabs/doc-tabs.css");
+@import url("workspace/workspace.css");
 @import url("tree/tree.css");
 /* containment and data */
 @import url("card/card.css");

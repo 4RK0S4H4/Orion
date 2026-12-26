@@ -386,7 +386,9 @@
   "s4-view",
   "s4-visually-hidden",
   "s4-window-control",
-  "s4-window-controls"
+  "s4-window-controls",
+  "s4-workspace",
+  "s4-workspace-pane"
  ],
  "tokens": [
   "--md-ref-typeface-brand",
@@ -896,6 +898,7 @@
   "--s4-tree-guides",
   "--s4-type-caps-tracking",
   "--s4-window-control-tone",
+  "--s4-workspace-pad",
   "--s4-z-app-bar",
   "--s4-z-content",
   "--s4-z-dialog",
@@ -914,6 +917,7 @@
   "data-access",
   "data-adapt",
   "data-align",
+  "data-arrange",
   "data-at",
   "data-autofocus",
   "data-autosave",
@@ -924,11 +928,13 @@
   "data-bleed",
   "data-brand-dial",
   "data-buttons",
+  "data-can-split",
   "data-cards",
   "data-category",
   "data-cells",
   "data-check",
   "data-clearable",
+  "data-closable",
   "data-close",
   "data-cmd",
   "data-cmd-plain",
@@ -1103,6 +1109,7 @@
   "data-page-step",
   "data-page-title",
   "data-palette",
+  "data-pane",
   "data-period",
   "data-period-",
   "data-period-scope",
@@ -1187,6 +1194,7 @@
   "data-surfaces",
   "data-swipe",
   "data-swipe-primary",
+  "data-tab-icon",
   "data-table",
   "data-table-columns",
   "data-table-skeleton",
@@ -1225,6 +1233,7 @@
   "data-window-action",
   "data-window-blurred",
   "data-window-state",
+  "data-workspace-key",
   "data-wrap",
   "data-x-format",
   "data-x-name",
@@ -1515,6 +1524,7 @@
   "copy.toHTML",
   "copy.toTSV",
   "copy.write",
+  "desktop.enter",
   "desktop.format",
   "desktop.inspector",
   "desktop.matches",
@@ -1661,9 +1671,12 @@
   "util.release",
   "util.say",
   "util.win",
-  "version"
+  "version",
+  "workspace",
+  "workspace.menu"
  ],
  "events": [
+  "s4-arrange",
   "s4-change",
   "s4-close",
   "s4-command",
@@ -1867,6 +1880,8 @@
   "orion.spark.min.css",
   "orion.spark.min.js",
   "orion.tokens.min.css",
+  "orion.workspace.min.css",
+  "orion.workspace.min.js",
   "packs.json"
  ],
  "packs": [
@@ -1884,7 +1899,8 @@
   "imagecolor",
   "inputs",
   "sitekit",
-  "spark"
+  "spark",
+  "workspace"
  ],
  "table": [
   "table..current",

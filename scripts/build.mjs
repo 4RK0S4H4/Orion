@@ -122,6 +122,7 @@ const PACKS = {
   inputs: ['date-picker', 'combobox', 'tag-input', 'upload', 'color-field', 'number-field', 'code-field', 'time-field', 'rating', 'password', 'inline-edit', 'jump-pill', 'media-overlay', 'fast-index', 'picture'],
   sitekit: ['site'],
   cells: ['cells'],   /* decision 0146: a data table worked in cell by cell (data-cells): the keyboard, values parsed or refused, paste, fill */
+  workspace: ['workspace'],   /* decision 0147: several panes in one window, in rows and columns, folding into tabs */
   copy: ['copy'],   /* decision 0099: copy boxes, a field's Copy, Copy All, batches, generated text, tables that copy */
   fit: ['fit'],   /* decision 0109: pieces laid out by their box (data-adapt cards and description lists, data-wide-only) */
   imagecolor: ['image-color'],   /* decision 0108: color from a picture (S4.theme.fromImage, .s4-image-color) */
@@ -133,7 +134,7 @@ const PACKS = {
 /* a file two packs both need ships in each of them (decision 0140: the selection bar of a table and of a list): the same
    rules in the same layer, so a page that links both reads them twice to no effect, and its script marks each bar it has; a class of it asks for a pack only when neither is there */
 const PACK_SHARED = { 'direct/selection-bar.css': ['data', 'direct'], 'direct/selection-bar.js': ['data', 'direct'] };
-const PACK_NEEDS = { desktop: ['commands'], cells: ['data'] };   /* a pack whose script calls another pack's: a page that links it links that one too */
+const PACK_NEEDS = { desktop: ['commands'], cells: ['data'], workspace: ['commands', 'desktop'] };   /* a pack whose script calls another pack's: a page that links it links that one too */
 /* the attributes that switch a pack's behaviour on (a page that writes one needs the pack); the build fails if a pack no longer knows one */
 const PACK_ATTRS = {
   data: ['data-column-menu', 'data-pin', 'data-virtual', 'data-filter-panel', 'data-filter-views', 'data-row-expand', 'data-row-actions', 'data-facet', 'data-today', 'data-marks', 'data-table-columns'],
@@ -143,6 +144,7 @@ const PACK_ATTRS = {
   inputs: ['data-fallback'],
   sitekit: ['data-site-panel'],
   cells: ['data-cells', 'data-dense-rows', 'data-fit-columns'],
+  workspace: ['data-arrange'],
   copy: ['data-copy', 'data-copy-all', 'data-copy-cells', 'data-copy-range', 'data-copy-rows', 'data-copy-selection', 'data-copy-new', 'data-generate'],
   fit: ['data-adapt', 'data-wide-only'],
   imagecolor: ['data-image-pick'],
@@ -198,7 +200,7 @@ const packFiles = {};   /* name -> { css, js } as written */
   /* a class belongs to the component whose name it starts with (longest match: s4-code-field is the code field's, not code's); a
      class that carries no component name belongs to a pack when only that pack styles it */
   const compDirs = readdirSync(comp).filter((d) => existsSync(join(comp, d, d + '.css'))), ownerDir = (c) => compDirs.filter((d) => c === 's4-' + d || c.startsWith('s4-' + d + '-')).sort((a, b) => b.length - a.length)[0];
-  const ownedBy = (pk, c) => { const d = ownerDir(c); return d ? packOf[d] === pk : !cls.core.includes(c); };
+  const ownedBy = (pk, c) => { const d = ownerDir(c); return d ? packOf[d] === pk : ![].concat('core', PACK_NEEDS[pk] || []).some((n) => cls[n].includes(c)); };   /* one it styles of a pack it needs is that pack's */
   for (const pk of Object.keys(PACKS)) index.packs[pk] = { classes: cls[pk].filter((c) => ownedBy(pk, c) && !shared[c]), attrs: PACK_ATTRS[pk], ...(PACK_SCOPED[pk] ? { scoped: PACK_SCOPED[pk] } : {}), names: nam[pk].filter((n) => !nam.core.includes(n)) };
   outputs['components/packs.json'] = JSON.stringify(index, null, 1) + '\n';
   outputs['skill/orion/assets/packs.json'] = outputs['components/packs.json'];
@@ -258,7 +260,7 @@ const iconPacks = {};   /* file -> { names, of } for the report and the checks b
       const out = new Set();
       for (const p of files) {
         const src = readFileSync(join(root, p), 'utf8');
-        for (const x of src.matchAll(/data-icon[\w-]*="([a-z0-9-]+)"/g)) if (s.icons[x[1]]) out.add(x[1]);
+        for (const x of src.matchAll(/data-(?:tab-)?icon[\w-]*="([a-z0-9-]+)"/g)) if (s.icons[x[1]]) out.add(x[1]);
         for (const b of src.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)) for (const x of b[1].matchAll(/["']([a-z0-9-]+)["']/g)) if (s.icons[x[1]]) out.add(x[1]);
       }
       for (const f of scripts) for (const x of readFileSync(join(comp, f), 'utf8').matchAll(/["']([a-z0-9-]+)["']/g)) if (s.icons[x[1]] && !(NOT_ICONS[f] || []).includes(x[1])) out.add(x[1]);
@@ -460,7 +462,7 @@ for (const f of Object.keys(outputs).filter((f) => /^templates\/brand\//.test(f)
 const refs = {};
 const GROUPS = [
   ['Actions', ['button', 'icon-button', 'button-group', 'fab']],
-  ['Navigation and Shell', ['app', 'layout', 'page', 'top-app-bar', 'nav-bar', 'nav-rail', 'tabs', 'toolbar', 'search', 'desktop', 'menubar', 'doc-tabs', 'statusbar', 'commands', 'breadcrumbs', 'pagination', 'stepper']],
+  ['Navigation and Shell', ['app', 'layout', 'page', 'top-app-bar', 'nav-bar', 'nav-rail', 'tabs', 'toolbar', 'search', 'desktop', 'menubar', 'doc-tabs', 'workspace', 'statusbar', 'commands', 'breadcrumbs', 'pagination', 'stepper']],
   ['Containment and Data', ['card', 'pane', 'fit', 'list', 'table', 'cells', 'stat', 'amount', 'meter', 'board', 'description-list', 'divider', 'avatar', 'picture', 'accordion', 'expand', 'empty-state', 'states', 'direct', 'filter', 'tree', 'chart', 'spark', 'ring', 'milestones', 'timeline', 'month']],
   ['Content', ['prose', 'message', 'code', 'copy']],
   ['Websites', ['site']],

@@ -21,6 +21,7 @@
                       data-selectable) that Orion's selection model does not drive (no data-s4-multiselect, which only the
                       model writes): Shift+click, Shift with the arrows, Ctrl+A and Escape do nothing there (decision 0078).
                       A combobox's popup listbox is not one: focus stays in its field, typing and Enter pick
+       squeezed       a pane of a split under 200 px wide with others beside it: splits inside splits (decision 0147)
        unreached      a view that fills the window with more in it than fits, and no part that scrolls (decision 0146)
      edgeAudit()      glass whose edge is not one even line (decision 0088): floating glass with a rim, a glow, a shade or a
                       line on only some sides; a docked bar with more than its one line on the content-facing edge
@@ -44,11 +45,17 @@ export async function knownClasses() {
 }
 
 export function silentAudit() {
-  const out = { unknown: [], broken: [], clipped: [], container: [], loud: [], nav: [], overfull: [], reach: [], select: [], copy: [], sharp: [], shape: [], chip: [], rows: [], icons: [], unreached: [] };
+  const out = { unknown: [], broken: [], clipped: [], container: [], loud: [], nav: [], overfull: [], reach: [], select: [], copy: [], sharp: [], shape: [], chip: [], rows: [], icons: [], unreached: [], squeezed: [] };
   /* a view that fills the window (data-fill-view, decision 0146) does not scroll as a page: what is taller than it cannot be reached */
   document.querySelectorAll('.s4-content > [data-fill-view]').forEach((v) => {
     const body = v.closest('.s4-app-body'); if (!body || !v.getClientRects().length || getComputedStyle(body).overflowY !== 'hidden') return;
     const past = v.scrollHeight - v.clientHeight; if (past > 1) out.unreached.push(`${past}px of ${v.getAttribute('aria-label') ? `"${v.getAttribute('aria-label')}"` : 'the view'} are below the window and nothing scrolls to them`);
+  });
+  /* panes side by side that squeeze one of them (decision 0147): a split in a split has no room of its own to keep */
+  document.querySelectorAll('.s4-split > .s4-split-pane').forEach((v) => {
+    const split = v.parentElement, w = v.getBoundingClientRect().width, c = getComputedStyle(v);
+    if (w >= 200 || !v.getClientRects().length || c.visibility === 'hidden' || split.hasAttribute('data-collapsed') || !split.getBoundingClientRect().height) return;
+    if ([...split.children].some((x) => x !== v && x.matches('.s4-split-pane') && x.getClientRects().length && Math.abs(x.getBoundingClientRect().left - v.getBoundingClientRect().left) > 1)) out.squeezed.push(`the pane "${v.getAttribute('aria-label') || v.textContent.trim().slice(0, 30)}" is ${Math.round(w)} px wide`);
   });
   const TRUNCATES = '.s4-timeline-label, .s4-app-bar-title, .s4-app-bar-collapsed-title, .s4-titlebar-title, .s4-date-picker-value';   /* the five places of decision 0058 (a doc tab's label, the sixth, 0062, ends in an ellipsis on one line and is never split) */
   const known = new Set(window.__s4known || []);

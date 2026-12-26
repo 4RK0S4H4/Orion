@@ -5,6 +5,10 @@
   ],
   "cells": [
    "data"
+  ],
+  "workspace": [
+   "commands",
+   "desktop"
   ]
  },
  "shared": {
@@ -168,6 +172,7 @@
    "names": [
     "commands",
     "desktop",
+    "desktop.enter",
     "desktop.inspector",
     "desktop.regions",
     "palette"
@@ -176,7 +181,6 @@
   "desktop": {
    "classes": [
     "s4-doc-tab-close",
-    "s4-doc-tab-label",
     "s4-doc-tab-panel",
     "s4-doc-tab-text",
     "s4-doc-tabs",
@@ -459,6 +463,23 @@
     "tableFit.more",
     "tableFit.share",
     "undo.on"
+   ]
+  },
+  "workspace": {
+   "classes": [
+    "s4-workspace",
+    "s4-workspace-drop",
+    "s4-workspace-input",
+    "s4-workspace-more",
+    "s4-workspace-name",
+    "s4-workspace-pane"
+   ],
+   "attrs": [
+    "data-arrange"
+   ],
+   "names": [
+    "workspace",
+    "workspace.menu"
    ]
   },
   "copy": {

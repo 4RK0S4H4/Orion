@@ -14,8 +14,8 @@ The owner asked for it on 2026-12-24: a full, unbiased review of the design lang
 fixed, and whatever would make Orion the best base for any app, any desktop app and any website, whether used as it comes
 or pushed into something unique. The session leading it decides; the owner gives opinions.
 
-The plan, its promises and the state of every round: [`plans/3.0.md`](plans/3.0.md). Now: 157's second
-part (the workspace). 149 (content first, 0145) and the working table (0146) are on `main`;
+The plan, its promises and the state of every round: [`plans/3.0.md`](plans/3.0.md). Now: 154 (the sites pack)
+and 155 (the assistant pack). The workspace (0147), 149 (content first, 0145) and the working table (0146) are on `main`;
 the owner chose "words at once". How menus close is issue 226, a motion lab before the release (round 161).
 
 ## Open issues

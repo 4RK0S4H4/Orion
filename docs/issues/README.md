@@ -41,6 +41,8 @@ here, numbered, with their image in `img/`; a GitHub issue stays on GitHub until
   shows the same snap without it, but only with Chromium's clock put forward, so it may not be this one), and it changes no other result. The report now says what the tree was doing: its opacity,
   its animations and the rail's state. **When it comes back:** read that line first.
 
+- **228.** Open (found 2026-12-26, round 157). One seed of `test:navigate` (1516) failed once in Firefox in CI and passed in later runs. No cause found.
+
 ## From the Bank Reconciliation app, and two small items (2026-12-19, round 116, GitHub `from-app` issues #18 to #23 and #33)
 
 The owner's React app (no orion.js, Orion 1.2.0 when filed) logged #18 to #23; #33 is the owner's own small item. Triaged for
