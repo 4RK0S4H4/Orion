@@ -804,7 +804,7 @@ Do, then offer Undo, instead of "Are you sure?".
   (`S4.amount.set`; reduced motion: no fade, it still shows for the same time; the value is said through `S4.util.say`).
 - Tables at scale, filters, tree, selection: §10.
 
-### Content (prose, message, code, copy)
+### Content (prose, message, assistant, code, copy)
 - `.s4-code` with fixed `--s4-syntax-*` colors. [0061]
 - **Copy [0099]:** a copy box (`button.s4-copy`: label, value, icon) is one button: tap, click, Enter, Space or (focused,
   nothing selected on the page) Ctrl/⌘ C copies; solid, neutral (`surface-container-high`), never glass, no control inside.
@@ -815,6 +815,15 @@ Do, then offer Undo, instead of "Are you sure?".
   opt-in; **the same rule for any export (CSV, Excel): one format by default, a format menu only as a rare opt-in.** A batch is
   `.s4-copy-list` with Copy All; generated text has a neutral New beside the box (`.s4-copy-gen`, `data-copy-new`,
   `data-generate`). The page checker fails a `.s4-copy` that is not a button or has no value or name.
+
+- **An assistant** [0149]: `.s4-assistant` around the chat's own thread and composer, `S4.assistant(el, { ask })`; the app hands in text, steps and sources, Orion knows no service. The end stays
+  in view while the person is at it and is let go at the first scroll up; one way back, Latest. Formatted text is read again as it grows and only what changed is touched. **Text from a model is never
+  HTML:** a small part of Markdown becomes a few known elements, links are `https:`, `http:` and `mailto:` only, a picture is its words.
+- Stop stands where Send was. A stopped or failed answer keeps its words, says which, and offers Try Again; an earlier try is kept as a version. [0149]
+- **Before it sends, pays, deletes or publishes it asks in the thread** (`answer.approve`), never in a dialog: the whole message or consequence in the normal text color, two answers named by what they do,
+  the choice and its time kept as a record. While it waits nothing runs, the line says "Waiting for your answer", and a new message leaves the question undone. Enter in the composer never answers. A pointer's
+  press counts only when it began after the card had stood still for half a second, and one that did not says so, in words and aloud; a key counts at once. [0149]
+- The thread is no live region: whole sentences are said every three seconds, code and tables by their size, the end once; an answer never moves the focus. State is said in words: no sparkle, no glow. [0149]
 
 ### Websites (site): §14.
 
@@ -1169,7 +1178,7 @@ purpose. Everything below lives in `base.css` (core, site and tokens bundles) un
   month, timeline, amount), `commands` (commands, desktop, palette), `desktop` (menubar, statusbar, doc-tabs, tree; needs
   `commands`), `direct` (direct, board), `inputs` (date-picker, combobox, tag-input, upload, color-field, number-field,
   code-field, time-field, rating, password, inline-edit, jump-pill, media-overlay, fast-index, picture), `cells` (cell by cell work, dense rows and columns that fit;
-  needs `data`; 0146), `workspace` (several panes in one window; needs `desktop` and `commands`; 0147), `sitekit` (site), `copy`
+  needs `data`; 0146), `workspace` (several panes in one window; needs `desktop` and `commands`; 0147), `assistant` (answers written while they are read; 0149), `sitekit` (site), `copy`
   (copy boxes, a field's Copy, Copy All, batches, generated text, tables that copy; 0099), `fit` (`data-wide-only`, `data-adapt`;
   0109), `imagecolor` (`S4.theme.fromImage`, `.s4-image-color`; 0108), `charts` (every chart;
   0118, 0140), `spark` (`.s4-spark`; 0140), `code` (`.s4-code`; 0140), `extras` (ring, milestones, slider, accordion, toolbar, reward: the parts few apps use, out of core; 0122). A pack never relies on another except through core, apart from `desktop` (needs `commands`), `workspace` (needs `desktop`) and `cells` (needs `data`); a stylesheet two packs need is shipped in both (`PACK_SHARED`: the selection bar, in `data` and `direct`; 0140). `node scripts/packs.mjs page.html` lists them; the page checker and `npm run check` fail too few or too many. [0069]
@@ -1385,6 +1394,10 @@ reference holds each rule [0117].
   sources, the filling view, dense and fitting columns. [0146]
 - `test:workspace` (`tests/workspace.mjs`): folding at 38 widths, every command and where the focus is after it, what a pane holds, drags, dividers by a count of layouts, arrangements that are
   not what they should be, F6, a phone, right-to-left, forced colors, zoom, paper. [0147]
+- `test:assistant` (`tests/assistant.mjs`): 1,500 words arriving, following and letting go, the formatter cut at every letter, hostile text, Stop and errors, approval, what is said, a page, a pane and
+  a panel, 500 messages by a count of nodes and layouts, a plain chat unchanged. [0149]
+- `test:minify` (`tests/minify.mjs`): the .min files write a rule's declarations in one order, and none can win that did not before: known-bad swaps, every rule read again, each family of
+  properties against what the browser says it sets. The build itself stops on a rule that breaks it. [0149]
 - `test:reach`: `rtl`, `print`, `zoom`, `reflow`, `reflowz`, `longtext`, `long320`, `dirflip`, `forced`, `motion`, `keys`,
   `contrast` (`prefers-contrast: more`).
 - `test:pages` (the page checker over templates, the Showcase, the hub, the gallery and the two examples, brand trial and installed web app, and every component's reference page), `test:layout`, `test:checker`

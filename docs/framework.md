@@ -55,6 +55,7 @@ touch laptop keeps touch sizes in a wide layout, a narrow desktop window keeps p
 | One calculation or transformation | `tool.html` | nothing; keep it one screen |
 | Reading | `article.html` | a list of articles (list-detail) for a help center |
 | Talking | `chat.html` | a list-detail of conversations on wide screens |
+| Asking about data the tool holds, and having it do things with it | `assistant.html` | the same assistant in a small side sheet where it is rarely used |
 | A front door | `landing.html`, `sign-in.html` | `pricing.html`, `blog.html`, `docs.html` from the website kit |
 | A website (marketing, studio, portfolio, docs) | `landing.html` or `site.html` | sections from `components/site/`; posts open `article.html` |
 | Settings for any of the above | `settings.html` | — |
@@ -105,9 +106,9 @@ sets by its long name does nothing there; the upgrade points at each place (`3.0
   `S4.init(scope)`, `S4.destroy(el)`, `S4.start()` (with `<html data-s4-start="manual">`), `S4.register(name, selector, init)` (and the older `S4.register(name, init(scope))`), `S4.ready` (a promise: every component is set up, decision 0133), `S4.util.css/emit/copy/release/land/onLayoutChange/measure/live/once/follow/own/inkCopies/say/multiselect`, `S4.desktop.platform/format/matches/inspector/regions`,
   `S4.commands.add/remove/run/get/list/enabled/checked/menu/refresh/native/accelerator`, `S4.menubar.render/focus`,
   `S4.docTabs.add/select/close/reopen/move/modified/tabs/current`, `S4.tree.render/load/select/open/rename/selected/cut/paste/reveal/focus`,
-  `S4.menu.open/close` (with submenus: `data-submenu`), `S4.palette.*`, `S4.undo`, `S4.undo.add/redo/clear/holds/on/can/canRedo`, `S4.cells.parse` (decision 0146), `S4.workspace(el, options)`, `S4.workspace.menu` (decision 0147), `S4.desktop.enter`.
+  `S4.menu.open/close` (with submenus: `data-submenu`), `S4.palette.*`, `S4.undo`, `S4.undo.add/redo/clear/holds/on/can/canRedo`, `S4.cells.parse` (decision 0146), `S4.workspace(el, options)`, `S4.workspace.menu` (decision 0147), `S4.assistant(el, options)`, `S4.assistant.words/format` (decision 0149), `S4.desktop.enter`.
   A table's own methods, options and events are in one list, [`components/table/README.md`](../components/table/README.md#every-method-option-and-event), held against the code.
-- **Events** (bubbling `CustomEvent`s): `s4-change`, `s4-select`, `s4-toggle`, `s4-open`, `s4-close`, `s4-theme`, `s4-context`, `s4-window`, `s4-command`, `s4-commands`, `s4-reorder`, `s4-resize`, `s4-rename`, `s4-move`, `s4-copy` (the code block's Copy and the copy pack, decision 0099), `s4-undo` (`type`: `add`, `undo`, `redo`, `clear`; decision 0146), `s4-arrange` (a workspace changed; decision 0147).
+- **Events** (bubbling `CustomEvent`s): `s4-change`, `s4-select`, `s4-toggle`, `s4-open`, `s4-close`, `s4-theme`, `s4-context`, `s4-window`, `s4-command`, `s4-commands`, `s4-reorder`, `s4-resize`, `s4-rename`, `s4-move`, `s4-copy` (the code block's Copy and the copy pack, decision 0099), `s4-undo` (`type`: `add`, `undo`, `redo`, `clear`; decision 0146), `s4-arrange` (a workspace changed; decision 0147), `s4-ask`, `s4-answer`, `s4-decide`, `s4-source` (an assistant; decision 0149).
 - **Icon names** in `components/icons/names.json`.
 - **The version** (decision 0075): `S4.version`, the bundle banners and the app's `<meta name="orion" content="…">` stamp,
   all from `package.json`; the shipped file names and pack names. `components/api.json` is this list as built

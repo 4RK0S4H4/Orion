@@ -37,11 +37,12 @@ They show their data in place: a list, table or pane your app loads or can empty
 | `list-detail.html` | mail, CRM, tickets, orders, contacts, any CRUD | `.s4-split` list-detail, reply composer in place (`.s4-expand`), compose panel, FAB |
 | `desktop-app.html` | anything that ships as a desktop app or lives in a desktop window all day (a desktop install, Electron, Tauri; a phone app people install starts from its own kind of template, plus `setup.md`, "An app people install") | `data-window`, title bar with menu bar, source-list rail with trees, document tabs, list-detail, inspector, status bar, settings view, all from `S4.commands` |
 | `workspace.html` | a window that is a room of panes kept in view together and arranged by the person: control rooms, dispatch, monitoring, editors | `data-window`, menu bar, `.s4-workspace` (panes in rows and columns that fold into tabs, a console at the bottom, arrangements by name), status bar; no rail, on a phone one pane and tabs |
+| `assistant.html` | a tool with an assistant beside its data (when one belongs and when not: `app-rules.md`, "An assistant in a tool") | supporting split: the records, `.s4-assistant` in a sticky pane; on a phone its own pane |
 | `data-table.html` | registers, inventories, admin tables, anything with hundreds or thousands of records compared, filtered and changed in bulk | filter bar and saved views, a virtual `S4.table` with pinned and resizable columns, editing in place, bulk actions, a page per record |
 | `settings.html` | any app's settings | reading width; theme controls, segmented lists, danger pane |
 | `sign-in.html` | sign-in, sign-up, onboarding, one-task screens | no navigation, reading width, centered pane |
 | `article.html` | help, release notes, legal, long reading inside an app (a site's post is `sites.md`, "A post") | reading width, breadcrumbs, `.s4-prose` |
-| `chat.html` | messaging, support, comments, AI assistants (a list of conversations beside the thread: `patterns.md`, "Messages beside their conversations") | thread + glass composer |
+| `chat.html` | messaging, support, comments between people (a list of conversations beside the thread: `patterns.md`, "Messages beside their conversations") | thread + glass composer |
 | `tool.html` | calculators, converters, generators, editors | supporting-pane split: inputs + sticky result |
 | `landing.html` | a product or app home page | site: split hero with the real product, logos, feature rows, bento, quote, numbers, FAQ, one accent band, footer |
 | `pricing.html` | plans and prices | site: period switch, plans with one featured, comparison table, FAQ |
