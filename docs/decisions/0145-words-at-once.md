@@ -1,6 +1,6 @@
 # 0145: Words at once (2026-12-26)
 
-**Status:** Accepted (round 149)
+**Status:** Accepted (round 149). The owner tried it on `explore/feel-content-first.html` and answered A, After: Words at Once (2026-12-26)
 
 The owner, on apps built with Orion and desktop apps most of all: they feel laggy, even on fast machines. The clicks were quick by every
 number we had. What people wait for is the words, and Orion made them wait.
