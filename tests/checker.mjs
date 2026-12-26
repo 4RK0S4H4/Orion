@@ -21,6 +21,7 @@
      bad-confirm-words.html  a dialog that asks "Are you sure?" with No and Yes, an inline confirm that answers OK (decision 0120)
      bad-fab-fold.html  an extended FAB whose label wraps letter by letter as it unfolds (issue 190)
      bad-switch-clip.html  tabs whose panels slide outside their card during Switch (issue 192)
+     bad-switch-bar.html   a line over the tabs that goes at once as they switch (decision 0145)
      bad-select-place.html  a select whose list starts 12px in from its field (issue 193)
      bad-fab-rest.html  an extended FAB whose label wraps at rest, "New / Note" beside its icon (issue 200)
      bad-leave-glass.html  a menu whose glass shrinks and fades while its words still show (issue 202)
@@ -268,6 +269,7 @@ const CASES = [
   ['bad-window-inset.html', /the hover layer of window control "Minimize" is inset differently from Close's/, 'a control inset differently from Close'],  ['bad-press-seam.html', /the hover and press layer of .*"Photos"\) has a square corner/, 'a fused option\'s press layer with a square seam (issue 118)'],
   ['bad-fab-fold.html', /mid-motion \(FAB (folding or unfolding|moving back), (25|50|75)%\): ("Note" breaks across lines in [^\n]*span\.s4-fab-label|words re-wrap: [^\n]*New Note)/, 'an extended FAB whose label re-wraps as it unfolds (issue 190)'],
   ['bad-switch-clip.html', /mid-motion \(tab switching( back)?, (25|50|75)%\): switch outside its box: "Step 1: Your Details" paints \d+px outside [^\n]*div\.bw-panels/, 'a Switch whose views paint outside the box they switch in (issue 192)'],
+  ['bad-switch-bar.html', /mid-motion \(tab switching, 0%\): something changes at once, before the motion moves \(snap\) at [^\n]*Two minutes left/, 'a line outside the box Switch works in that is gone at once, with no part in its fade (decision 0145)'],
   ['bad-fab-rest.html', /the extended FAB "New Note" lays its label on 2 lines at rest though it fits on one[^\n]*\(fab rest\)/, 'an extended FAB whose label wraps at rest (issue 200)'],
   ['bad-leave-glass.html', /mid-motion \(menu closing, (25|50|75)%\): words outlive their glass: "Newest First" in div#bl-sort still shows [^\n]*\(leave order\)/, 'a menu whose glass leaves before its words (issue 202)'],
   ['bad-tap-ring.html', /ring after a tap: "Newest First" \(div#bt-sort > button\.s4-menu-item\) draws a focus ring when a tap on "Sort Notes" opened its popup[^\n]*\(tap ring\)/, 'a menu item that rings after a tap opened its menu (issue 201)'],

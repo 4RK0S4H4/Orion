@@ -535,6 +535,12 @@ function focusBox() {
   const r = (f.closest('.s4-text-field') || f).getBoundingClientRect();   /* a field draws the ring of the control inside it round its whole box */
   return { x: r.left - 6, y: r.top - 6, r: r.right + 6, b: r.bottom + 6 };
 }
+/* in the page, held at 0%: the box Switch works in and all below it, and what outside it fades in from nothing with it */
+function switched() {
+  const b = document.querySelector('[data-s4-switching]'); if (!b) return { box: null, along: [] };
+  const from0 = (a) => { try { return a.effect.getKeyframes()[0].opacity === '0' && getComputedStyle(a.effect.target).opacity === '0'; } catch (e) { return false; } };
+  return { box: { x: 0, y: b.getBoundingClientRect().top, r: 1e6, b: 1e6 }, along: (window.__s4mid || []).filter((a) => a.effect && a.effect.target && !b.contains(a.effect.target) && from0(a)).map((a) => { const r = a.effect.target.getBoundingClientRect(); return { x: r.left - 2, y: r.top - 2, r: r.right + 2, b: r.bottom + 2 }; }) };
+}
 /* in the page: tooltips that show (a tooltip rising after its delay under a pointer that stayed put is not a glitch) */
 function tips() {
   return [...document.querySelectorAll('[role="tooltip"], .s4-tooltip')].filter((t) => t.getClientRects().length && t.checkVisibility({ opacityProperty: true })).map((t) => { const r = t.getBoundingClientRect(); return { x: r.left - 2, y: r.top - 2, r: r.right + 2, b: r.bottom + 2 }; });
@@ -732,11 +738,12 @@ export async function midMotion(page, { moves = MOVES, glitches = true } = {}) {
         if (glitches) {
           await page.evaluate(seek, 0);
           const B = await steady(page, `${m.kind} ${step} ${half} 0%`, 3), fb = await page.evaluate(focusBox), sig = await page.evaluate(scrolls), spoken = await page.evaluate(said);
-          /* between Switch's halves the new view takes the box at once (Switch moves no size): what sits below the box moves
-             with its height, and is not a snap (issue 192) */
-          const below = half ? await page.evaluate(() => { const b = document.querySelector('[data-s4-switching]'); if (!b) return null; const r = b.getBoundingClientRect(); return { x: 0, y: r.top, r: 1e6, b: 1e6 }; }) : null;
+          /* Switch: the new view takes the box at once (it moves no size), at the first frame since decision 0145: what is in the box
+             and what sits below it is the switch, not a snap (issue 192), and so is what fades in along with it (a bar's title).
+             Anything else that changes in that frame still is one */
+          const swaps = await page.evaluate(switched), below = swaps.box;
           if (m.kind === 'rail' && typeof process !== 'undefined' && process.env.S4_MID_DEBUG) console.log(`    ${what} ${half}: rail widths ${railsA} at rest, ${await page.evaluate(railWidths)} held; ${blocks(last, B, { skip: [fb, fb0] }).map((x) => `${x.x},${x.y} ${x.w}x${x.h}`).join('; ') || 'no change'}${sig === lastSig ? '' : ' (scrolled)'}`);
-          if (sig === lastSig) await report(page, out, what, half ? 'between its halves' : '0%', blocks(last, B, { skip: [fb, fb0] }).filter((x) => !inside(x, fb) && !inside(x, fb0) && !(half === 0 && inside(x, pressed)) && !inside(x, below) && !touches(x, tipsSeen) && !touches(x, spoken)), 'something changes at once, before the motion moves (snap)', m.kind === 'rail' ? ` [rail widths ${railsA} at rest, ${await page.evaluate(railWidths)} held]` : '');
+          if (sig === lastSig) await report(page, out, what, half ? 'between its halves' : '0%', blocks(last, B, { skip: [fb, fb0] }).filter((x) => !inside(x, fb) && !inside(x, fb0) && !(half === 0 && inside(x, pressed)) && !inside(x, below) && !swaps.along.some((t) => inside(x, t)) && !touches(x, tipsSeen) && !touches(x, spoken)), 'something changes at once, before the motion moves (snap)', m.kind === 'rail' ? ` [rail widths ${railsA} at rest, ${await page.evaluate(railWidths)} held]` : '');
         }
         if (m.kind === 'rail' && !half) { await page.evaluate(seek, 0); const j = await page.evaluate(railJumps); if (j.length) out.push(`mid-motion (${what}, 0%): the rail's rows jump at once, before its edge moves: ${j.join(', ')}; what moves them glides with the edge (row jump)`); }
         for (const f of FRACTIONS) {

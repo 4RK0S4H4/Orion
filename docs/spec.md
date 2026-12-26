@@ -1257,6 +1257,8 @@ purpose. Everything below lives in `base.css` (core, site and tokens bundles) un
   input to next paint too. [0116, 0126]
 - **What is measured is words, not a frame:** `npm run test:words` (CI job `speed (words)`) counts the frames from a release until the
   new words can be read, with and without motion; a page with the old waits must fail it. [0145]
+- **A switch changes its box in its first frame,** so the page checker reads that box, what is below it and what fades in with it as the
+  switch, not as a snap. Anything else that changes at once still is one. [0145]
 - **A part put in a page asks for no layout of its own.** It looks with every other part, once a frame: `S4.util.measure`, `placed`, and
   `tracks(box, place, attrs, more)` for a highlight that follows what is picked. `npm run test:mount` counts them. [0138, 0145]
 

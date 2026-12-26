@@ -79,6 +79,8 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 ### Fixed
 
 - **`--s4-motion-emerge-delay: 0ms` is no delay** (round 149): a 0 was read as the default, 80 ms.
+- **The desktop template's inspector opens again under 1440 wide**, and takes its room from the sidebar, which steps back to its icons under 1200
+  and returns when the inspector closes (round 149). The pane being worked on was squeezed to about 110px at 1024.
 - **Controls show what a script sets** (round 148): a slider, a select, a date, a number, a table's checkboxes after `.value`, `.checked` or `form.reset()`; an icon after its `data-icon` changes; a tooltip added late.
 - **An open dialog or menu that is taken out of the page** no longer leaves the page unable to scroll and the focus nowhere (round 148).
 - **A filter made again hears its menus once** (round 148). Every filter that had been in the page before still answered, and could write the address and the saved views.

@@ -38,6 +38,30 @@ last call wins ([0141](0141-small-faults.md)). An app that wants its glass to co
 `npm run test:words` holds it by frames, on a phone with a 4x slower CPU and on a desktop at 1x and 4x, with and without motion. It counts frames because
 a slow machine draws fewer of them in the same time, so it fails only when Orion waited. A page with the old wait must fail it.
 
+### Timed in a real app
+
+A private desktop app of about 8,000 elements, on `main` before this round and after it, in turn on a quiet machine at 1440 wide, medians of
+seven, in ms from the release:
+
+| | Full speed | 4x slower CPU | Reduced motion |
+|---|---|---|---|
+| A view with a table | 206, now 69 | 343, now 204 | 181, now 34 |
+| A view with a split | 202, now 74 | 373, now 243 | 182, now 36 |
+| A page over a view | 267, now 153 | 397, now 272 | 267, now 157 |
+| Back | 181, now 60 | 337, now 203 | 169, now 28 |
+| The command palette | 141, now 32 | 296, now 165 | 148, now 36 |
+| A row, its details beside it | 23, still 23 | 114, now 117 | 32, now 25 |
+
+**The price.** The view is drawn in the frame that answers the tap, not in one 100 ms later, so that frame is heavier: 40 to 56 ms from input to paint
+at full speed, 96 to 152 with a CPU four times slower (200 is where the web calls it slow). A touch screen does not pay it.
+
+### What the page checker sees now
+
+A picture taken as a motion begins must look like the page before it; what changes at once is a snap. A switch now changes its box in that first
+frame, by this decision, so the box it works in, what sits below it and what fades in along with it are the switch and no snap, as they already were between
+its two halves. Everything else that changes in that frame still is one: `bad-switch-bar.html`, a line over the tabs that is gone at once, must fail.
+Zero percent is where each animation begins, a lead included.
+
 ## Navigation answers
 
 `S4.app.go`, `S4.pages.open`, `S4.pages.back` and `S4.pages.home` return a promise: true once the screen can be used, false when it will not come (a later call

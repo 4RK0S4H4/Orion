@@ -1124,6 +1124,16 @@ if (!STEADY) {
     say(!r.off.length && !r.over.length && r.step >= 1.1 && r.round >= 12 && r.end >= 8 && String(r.tab) === String(r.white) && (m[0] === 'dark' || r.white.every((v) => v === 255)), `${m[0]}${m[1] ? ' ' + m[1] : ' Mono'}: a window's bars are one frame${r.off.length ? ' (not ' + r.off + ')' : ''} and its content a rounded sheet in it (${r.step}:1, corners ${r.round}, ${r.end} of frame)${r.over.length ? ', under ' + r.over : ''}, the current tab the sheet's color`);
     await close();
   }
+  /* the inspector opened by hand takes its room from the sidebar, never from the line being worked on (round 149: 104px were left at 1024; and for a while it
+     never showed under 1440, its marker gone from the component) */
+  for (const w of [960, 1024, 1180, 1280]) {
+    const { page, close } = await open('templates/desktop-app.html', MODES[0], { viewport: { width: w, height: 800 } });
+    const at = () => page.evaluate(() => ({ detail: Math.round(document.querySelector('.s4-split > .s4-split-pane:last-child').getBoundingClientRect().width), list: Math.round(document.querySelector('.s4-split > .s4-split-pane').getBoundingClientRect().width), rail: document.getElementById('rail').hasAttribute('data-expanded'), shown: document.getElementById('inspector').getBoundingClientRect().width > 0 }));
+    const flip = async () => { await page.evaluate(() => S4.commands.run('view.inspector')); await page.waitForTimeout(700); };
+    const a = await at(); await flip(); const b = await at(); await flip(); const c = await at();
+    say(!a.shown && b.shown && b.detail >= 220 && b.list >= 220 && !c.shown && c.rail === a.rail, `${w} wide: with the inspector open the detail keeps ${b.detail}px and the list ${b.list}px, and closing it gives the sidebar back`);
+    await close();
+  }
   /* 9. a section's heading outranks the rows under it: larger and heavier than their names, no quieter, and still under the page's title */
   for (const m of MODES.slice(0, 2)) {
     const { page, close } = await open('demo/index.html', m, { viewport: { width: 390, height: 844 } });
