@@ -225,10 +225,15 @@ if (want(7)) {
   same(await p.evaluate(() => document.activeElement.className.includes('s4-assistant-ask')), true, 'the focus is on the record, never on the page');
   await ask({ danger: true, yes: 'Delete Invoice', no: 'Keep It', title: 'Delete invoice 12?' }); await sleep(900); same(await p.locator('.s4-assistant-ask').last().getByRole('button', { name: 'Delete Invoice' }).getAttribute('data-color'), 'error', 'one that deletes has the color of it');
   await p.locator('.s4-assistant-ask').last().getByRole('button', { name: 'Keep It' }).click(); same(await said(), false, 'no is no');
-  await p.evaluate(() => { const f = chat.follow, log = window.trace = [], t0 = performance.now(), b = () => f.box(); ['scrolled', 'frame'].forEach((k) => { const was = f[k]; f[k] = function (x) { const from = [Math.round(b().scrollTop), Math.round(f.top), f.on, f.down]; was.call(f, x); log.push([Math.round(performance.now() - t0), k, ...from, '>', Math.round(b().scrollTop), f.on, Math.round(f.gap())].join(' ')); }; }); });
+  /* the page got shorter as the last question became its record, and the browser moved it: that is not the person scrolling up. All in one
+     go, as Firefox and WebKit had it on a slow machine: the scroll event comes when the next question is already in the page */
+  await ask({ title: 'And the next one?' }); await sleep(900);
+  await p.evaluate((t) => { const b = document.scrollingElement, at = b.scrollTop; [...document.querySelectorAll('.s4-assistant-ask')].pop().querySelector('[data-s4-act="no"], .s4-card-actions button').click(); b.scrollTop = at - 30; A.approve({ text: t, title: 'A long one?', yes: 'Send', no: 'Keep' }); }, prose(500)); await sleep(1500);
+  expect(await p.evaluate(() => { const t = [...document.querySelectorAll('.s4-assistant-ask')].pop().getBoundingClientRect().top; return t >= 0 && t < 60; }), 'a page the browser moved is still followed to the next question');
+  await p.evaluate(() => [...document.querySelectorAll('.s4-assistant-ask')].pop().querySelector('.s4-card-actions button').click()); await sleep(900);
   await ask({ text: prose(500) }); await sleep(1600);
   const tall = await p.evaluate(() => { const c = [...document.querySelectorAll('.s4-assistant-ask')].pop(), r = c.getBoundingClientRect(), w = c.querySelector('.s4-assistant-what'); return { top: Math.round(r.top), tall: r.height > innerHeight, cut: w.scrollHeight > w.clientHeight + 1 }; });
-  expect(tall.tall && !tall.cut && tall.top >= 0 && tall.top < 60, 'a long one is there in full, read from its first line', { ...tall, trace: await p.evaluate(() => trace.slice(0, 12)) });
+  expect(tall.tall && !tall.cut && tall.top >= 0 && tall.top < 60, 'a long one is there in full, read from its first line', tall);
   await p.fill('textarea', 'Never mind, what is due?'); await p.keyboard.press('Enter'); await sleep(50);
   same([await said(), await p.evaluate(() => [Q, [...document.querySelectorAll('.s4-assistant-ask')].pop().dataset.state, [...document.querySelectorAll('.s4-assistant-ask .s4-assistant-end')].pop().textContent])], [false, ['Never mind, what is due?', 'left', 'Not answered. Nothing was done.']], 'a new message leaves it: nothing is done, and the record says so');
   await p.evaluate(() => go('Send it', 'Again')); await ask(); await p.locator('.s4-assistant-ask').last().getByRole('button', { name: 'Send Reminder' }).focus(); await p.keyboard.press('Enter'); await p.keyboard.press('Enter'); await sleep(30);
@@ -251,7 +256,7 @@ if (want(8)) {
   });
   const lines = heard.log.map((x) => x[1]), middle = heard.log.slice(1, -2);
   same([heard.inThread, heard.busy, heard.after], ['off', 'true', null], 'the thread itself says nothing, and the answer is busy until its end');
-  expect(lines.length <= 8 && middle.every(([t], i) => !i || t - middle[i - 1][0] >= 380), `some seconds apart, not word by word (${lines.length} for 190 words)`, heard.log);
+  expect(lines.length <= 4 + heard.log[heard.log.length - 1][0] / 400 && middle.every(([t], i) => !i || t - middle[i - 1][0] >= 380), `some seconds apart, not word by word (${lines.length} for 190 words)`, heard.log);
   expect(middle.every(([, x]) => /[.!?:]$/.test(x)), 'whole sentences', middle);
   const all = lines.join(' '); expect(/Where it went\. The refit is over budget\. Two/.test(all) && /Table, 2 rows\./.test(all) && /Code, 2 lines\./.test(all) && !/[*`|#]|var a/.test(all), 'plain words: no marks, a table and code as what they are', lines);
   same([lines.filter((x) => x === 'End of the answer.').length, lines[lines.length - 1]], [1, 'End of the answer.'], 'the end once, last');

@@ -367,18 +367,19 @@
         view = box === document.scrollingElement ? 0 : box.getBoundingClientRect().top; step = p.el.getBoundingClientRect().top - view - (parseFloat(getComputedStyle(box).scrollPaddingTop) || 0) - 16; if (step < g) { g = Math.max(0, step); f.cap = true; }
       }
       if (f.on && !f.down && g > 0.5) {
-        step = S4.motion.reduced() || g > box.clientHeight ? g : Math.max(1, g * 0.22); view = box.scrollTop; box.scrollTop = view + step; f.top = box.scrollTop; if (f.top !== view) { if (p) p.hold(); if (g - step > 0.5) f.look(); }   /* at the end of what scrolls: that is the end */
+        step = S4.motion.reduced() || g > box.clientHeight ? g : Math.max(1, g * 0.22); view = box.scrollTop; box.scrollTop = view + step; if (box.scrollTop !== view) { if (p) p.hold(); if (g - step > 0.5) f.look(); }   /* at the end of what scrolls: that is the end */
       }
-      if (f.cap && f.on && g <= 0.5) f.on = false; f.cap = false; f.pill(f.gap());
+      if (f.cap && f.on && g <= 0.5) f.on = false; f.cap = f.took = false; f.top = box.scrollTop; f.pill(f.gap());
     },
     pill: function (g) { var show = !this.on && g > 96; if (show !== this.shown && this.c.pill) { this.shown = show; if (!show) S4.util.release(this.c.pill, this.c.last()); S4.transition && pill(this.c.pill, show); } },
     /* the person scrolled: up lets go at once, back at the end takes hold again */
     scrolled: function (box) {
-      var up = box.scrollTop < this.top - 1, g; this.top = box.scrollTop; g = this.gap();
+      var up = !this.took && box.scrollTop < this.top - 1, g;   /* just told to go to the end: what moved the page was the browser, as it got shorter */
+      this.top = box.scrollTop; g = this.gap();
       if (up && g > 2) this.on = false; else if (g < 32 && !this.down) this.on = true;
       this.pill(g);
     },
-    toEnd: function () { var f = this; f.on = true; f.down = false; f.look(); }
+    toEnd: function () { var f = this; f.on = f.took = true; f.down = false; f.look(); }
   };
   function pill(el, show) {
     if (show) { el.hidden = false; S4.transition.emerge(el, { from: 'bottom' }); }
