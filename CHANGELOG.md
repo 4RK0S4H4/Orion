@@ -38,6 +38,10 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 - **`explore/sites-3.html`** asks how far sites may go in 3.0: five questions on four invented one-page sites. Nothing in Orion changes until it is answered.
 - The motion scrubber (`explore/lib/scrub.js`) can freeze motion inside a lab's frames: `S4Scrub.watch(frame.contentWindow)`.
 
+### Checks
+
+- The page checker holds a motion at the press instead of at the first frame, and says what a rail's tree was doing when it reports one (`npm run test:held`). Issue 227 stays open: it was not reproduced.
+
 ### The working table (round 157, decision 0146)
 
 - **Work in a table cell by cell** (`data-cells`, the new cells pack): arrows move, typing edits, Enter and Tab save and go on, Escape puts back. A value the app refuses keeps its words and what was typed on the cell.

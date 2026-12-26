@@ -178,7 +178,7 @@ export function declarations(body) {   /* 'a:b;c:d(;)' -> ['a:b', 'c:d(;)'] */
 /* in a value (never a custom property's, which a script may read, nor a selector) no space is needed after a closing bracket unless a + or - of
    its own follows, and -1 times something is that times -1, the way it is mostly written */
 export function tight(d) {
-  const i = d.indexOf(':'); if (d.startsWith('--')) return d;
+  const i = d.indexOf(':'); if (/^(--|animation)/.test(d)) return d;   /* an animation's pattern keeps its spaces: check:motion reads it as written */
   return d.slice(0, i) + d.slice(i).replace(/\) (?=[a-z#\d.%\u0000]|-[\w-])/gi, ')').replace(/calc\(-1\*(var\(--[\w-]+\))\)/g, 'calc($1*-1)');
 }
 const nameOf = (x) => x.slice(0, x.indexOf(':')).trim();

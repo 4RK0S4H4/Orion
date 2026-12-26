@@ -15,7 +15,7 @@ const root = resolve(process.env.SPEED_ROOT || join(dirname(fileURLToPath(import
 let pw;
 try { pw = await import('playwright'); } catch { try { pw = createRequire(resolve('x.js'))('playwright'); } catch { pw = createRequire(import.meta.url)('playwright'); } }
 /* what still measures words or a picture of its own as it is set up */
-const HOLD = { 'a view of twelve groups, six tab rows, a nav bar and three bars': 1, 'top-app-bar': 1, tabs: 2,   /* one for everything a page of parts asks as it is set up */
+const HOLD = { assistant: 1 /* its field's height, as in message */, 'a view of twelve groups, six tab rows, a nav bar and three bars': 1, 'top-app-bar': 1, tabs: 2,   /* one for everything a page of parts asks as it is set up */
   board: 4, cells: 10  /* a table's own word measuring, as in table */, chart: 20, copy: 5, desktop: 5, 'doc-tabs': 2, expand: 1, fab: 5, 'image-color': 5, 'jump-pill': 1, message: 1, month: 4, motion: 4, 'nav-rail': 7, rating: 4, site: 4, table: 12, 'tag-input': 1, 'text-field': 2,
   workspace: 3 /* its own size, a tab bar's height, and the one for everything (decision 0147) */ };
 const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg' };

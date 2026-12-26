@@ -226,6 +226,7 @@ jobs:
       - run: npm run test:back
       - run: npm run test:navigate  # the last call wins: random clicks, calls and Back (decision 0141)
       - run: npm run test:lifecycle # what comes and goes: parents, 50 mounts, a real React app (decision 0138)
+      - run: npm run test:held      # the mid-motion check holds a motion at the press, on a machine that loses time (issue 227)
       - run: npm run test:scroller  # the scrollbar's mark, with and without requestIdleCallback (round 148)
       - run: npm run test:regress
       - run: npm run test:upgrade
@@ -266,6 +267,7 @@ jobs:
         with:
           browser: ${{ matrix.browser }}
       - run: npm run test:lifecycle -- --browser=${{ matrix.browser }}
+      - run: npm run test:held -- --browser=${{ matrix.browser }}   # the mid-motion check holds a motion at the press, on a machine that loses time (issue 227)
       - run: npm run test:table -- --browser=${{ matrix.browser }} --only=1,2,3,4,9,10,14   # cells, refusals, undo, the palette and the clipboard's keys (decision 0146)
       - run: npm run test:workspace -- --browser=${{ matrix.browser }} --only=1,2,3,4,7,8,9,12   # folding, commands, focus, what a pane holds, arrangements (decision 0147)
       - run: npm run test:assistant -- --browser=${{ matrix.browser }} --only=1,2,3,4,5,6,7,8,9,11,14   # all but what needs the DevTools protocol (decision 0149)

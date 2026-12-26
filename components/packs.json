@@ -12,6 +12,10 @@
   ]
  },
  "shared": {
+  "s4-jump-pill": [
+   "inputs",
+   "assistant"
+  ],
   "s4-selection-bar": [
    "data",
    "direct"
@@ -273,7 +277,6 @@
     "s4-inline-edit",
     "s4-inline-edit-hint",
     "s4-inline-edit-message",
-    "s4-jump-pill",
     "s4-media-overlay",
     "s4-media-time",
     "s4-number-field",

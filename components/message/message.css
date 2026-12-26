@@ -99,7 +99,7 @@
      pill): the text field inside has no box of its own, and the buttons are centered on the first line and stay round
      when pressed, so they always follow the pill's curve (decision 0043). */
   .s4-composer {
-    --_row: max(var(--s4-size-touch-target), calc(var(--md-sys-typescale-body-large-line-height) + 2 * var(--s4-space-3)));   /* one line of the field as it is drawn: in compact it is taller than a target, and Send sat low */
+    --_row: calc(var(--md-sys-typescale-body-large-line-height) + 2 * var(--s4-space-3));   /* one line of the field as it is drawn, 48 and in compact 44: taller than a target there, and Send sat low */
     position: sticky;
     inset-block-end: calc(var(--s4-app-inset-bottom, 0px) + var(--s4-space-2));
     z-index: var(--s4-z-sticky);

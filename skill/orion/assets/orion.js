@@ -13421,7 +13421,7 @@ S4.register('jump-pill', '.s4-jump-pill[data-jump]', function (el) {
     c.voice = S4.util.own(h('div', 's4-visually-hidden')); c.voice.setAttribute('aria-live', 'polite'); c.voice.setAttribute('aria-relevant', 'additions'); el.append(c.voice);
     c.pill = S4.util.own(h('button', 's4-jump-pill')); c.pill.type = 'button'; c.pill.hidden = true; c.pill.setAttribute('data-s4-act', 'end'); c.pill.setAttribute('aria-label', c.words.toLatest); c.pill.append(icon('chevron-down'), h('span', '', c.words.latest)); c.foot.prepend(c.pill);
     c.icon = c.send && c.send.querySelector('.s4-icon'); c.sends = c.icon && c.icon.dataset.icon;
-    c.follow = new Follow(c); c.follow.top = c.follow.box().scrollTop;
+    c.follow = new Follow(c);
   }
   Chat.prototype = {
     last: function () { var l = this.thread.lastElementChild; if (l && !l.hasAttribute('tabindex')) l.tabIndex = -1; return l; },
