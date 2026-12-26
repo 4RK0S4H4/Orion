@@ -30,6 +30,7 @@ with an optional menu button and FAB. Uses the same `.s4-nav-item` as the [navig
 |---|---|
 | `data-expanded` | Expanded rail: wider (`--s4-nav-rail-expanded-width`, default 240), labels beside icons, label-large, a 56dp pill spanning icon and label, surface-container. |
 | `[data-rail-toggle]` | Button that flips `data-expanded`; `aria-expanded` and the optional `data-label-expand/collapse` labels follow. |
+| `data-expand` | `auto` (the default) opens the rail from 1200 wide, `off` leaves it as the markup has it. From 1200 the open rail's width is kept free from the first paint, so the page never slides sideways as it loads: an app whose rail starts collapsed there says so, with `data-expand="off"` here or `data-rail="collapsed"` on `<html>`. |
 | `data-s4-moving` (set by the script) | While the edge moves (Morph), the contents keep the expanded layout and the edge clips them, so no label wraps or reflows mid-motion (issue 70); cleared when the width arrives. Don't set it yourself. |
 | `.s4-nav-rail-header` | Menu button and FAB slot. In the collapsed rail the FAB's label is hidden (icon FAB); expanded it shows (extended FAB). |
 | `.s4-nav-rail-items` | The destinations (`.s4-nav-item`, see nav bar). |
