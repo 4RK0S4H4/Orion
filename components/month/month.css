@@ -9,6 +9,8 @@
     min-inline-size: 0;
     color: var(--md-sys-color-on-surface);
   }
+  .s4-month:empty { min-block-size: calc(var(--_cell) * 7); }   /* its room until month.js has drawn it: a month, and a week (0144) */
+  .s4-month[data-week]:empty { min-block-size: calc(var(--_cell) * 3); }
   .s4-month-head { display: flex; align-items: center; gap: var(--s4-space-1); }
   .s4-month-title {
     flex: 1;

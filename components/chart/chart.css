@@ -47,6 +47,8 @@
   .s4-chart-title > .s4-chart-subtitle { margin-inline-end: calc(var(--s4-space-16) * -1); }
   .s4-chart-note { font-size: var(--md-sys-typescale-body-small-size); line-height: var(--md-sys-typescale-body-small-line-height); }
 
+  /* the room its drawing will take, until it is drawn (0144) */
+  .s4-chart[data-type]:not([data-drawn], [data-type="bar"], [data-type="donut"])::after { content: ""; aspect-ratio: 2; max-block-size: 264px; }
   .s4-chart-plot { position: relative; min-inline-size: 0; line-height: 0; }
   /* laid out left to right and mirrored as a whole in right-to-left (chart.js), so its text anchors read the same in every browser */
   .s4-chart-plot > svg { display: block; direction: ltr; overflow: visible; border-radius: var(--md-sys-shape-corner-small); touch-action: pan-y; }   /* a finger drawn across reads the points; up and down still scrolls */

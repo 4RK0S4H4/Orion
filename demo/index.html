@@ -9,7 +9,7 @@
 (function (k) { try { var t = JSON.parse(localStorage.getItem(k) || 'null'); if (t && t.mode && t.mode !== 'system') document.documentElement.dataset.theme = t.mode; } catch (e) {} })('orion-showcase-theme');
 </script>
 <link rel="preload" href="inter-variable.woff2?v=2edaa7b" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="orion.min.css?v=6078823">
+<link rel="stylesheet" href="orion.min.css?v=dbb14ee">
 <link rel="stylesheet" href="demo.css">
 </head>
 <body>
@@ -86,7 +86,7 @@
           <!-- every list has its states (decision 0051): loading first, then the notes; swipe a row to archive it, hold one (or tap its picture) to pick several -->
           <div class="s4-states" id="note-states" data-state="loading" data-offline="auto">
             <div data-when="loading" data-rows="5"></div>
-            <div data-when="offline" class="s4-banner" role="status"><span class="s4-icon" data-icon="cloud"></span><span class="s4-banner-text">You’re offline. Notes you change are kept and sent when you’re back.</span></div>
+            <div data-when="offline" class="s4-banner" role="status" hidden><span class="s4-icon" data-icon="cloud"></span><span class="s4-banner-text">You’re offline. Notes you change are kept and sent when you’re back.</span></div>
             <ul class="s4-list" data-style="segmented" id="note-list" aria-labelledby="week-h" data-when="ready offline" data-selectable data-selection-bar="#note-bar">
               <li data-tag="shared" data-swipe><button class="s4-list-item" type="button" data-page-open="note" data-page-id="design-review" data-page-title="Design review notes"><span class="s4-list-leading"><span class="s4-avatar" data-select-toggle>MC</span></span><span class="s4-list-content"><span class="s4-list-headline">Design review notes</span><span class="s4-list-supporting">Maya Chen · Today</span></span><span class="s4-list-trailing"><span class="s4-status" data-tone="primary">Shared</span></span></button>
                 <div class="s4-swipe-actions"><button class="s4-icon-button" data-variant="tonal" type="button" aria-label="Archive Design review notes" data-swipe-primary data-archive><span class="s4-icon" data-icon="archive"></span></button></div></li>
