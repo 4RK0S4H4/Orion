@@ -13773,7 +13773,7 @@
 }
 
 /* ---- assistant/assistant.css ---- */
-/* Assistant (decision 0148): a conversation whose answers are written while they are read. See README. The thread, the bubbles and the
+/* Assistant (decision 0149): a conversation whose answers are written while they are read. See README. The thread, the bubbles and the
    composer are the chat's own (message.css); here is what an answer adds. Nothing in it says "AI": no glow, no sparkle, the state is words. */
 @layer s4.components {
   .s4-assistant { flex: 999 1 auto; display: flex; flex-direction: column; min-inline-size: 0; padding-block-end: var(--s4-space-2); }

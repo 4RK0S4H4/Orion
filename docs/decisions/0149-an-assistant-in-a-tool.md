@@ -50,8 +50,8 @@ Writing `inline-size` as `width` would have saved more. It was tried and dropped
 
 ## Size
 
-The pack is @PACK@ KB (@PCSS@ css, @PJS@ js), budget @PBUD@ (plus 10%, as every pack). The full script's limit grew by what the pack adds to it (0099), 157.6 to @FJS@. The full stylesheet's limit stayed at 71.4;
-core and site became smaller.
+The pack is 13.7 KB (2.1 css, 11.5 js), budget 15 (plus 10%, as every pack). The full script's limit grew by what the pack adds to it (0099), 10.9 KB, from 157.6 to 168.5. The full stylesheet's limit stayed at 71.4;
+core (css 41.8 to 41.5) and site (43.8 to 43.4) became smaller.
 
 ## Not done
 

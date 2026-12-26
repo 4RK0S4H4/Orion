@@ -123,7 +123,7 @@ const PACKS = {
   sitekit: ['site'],
   cells: ['cells'],   /* decision 0146: a data table worked in cell by cell (data-cells): the keyboard, values parsed or refused, paste, fill */
   workspace: ['workspace'],   /* decision 0147: several panes in one window, in rows and columns, folding into tabs */
-  assistant: ['assistant'],   /* decision 0148: a chat whose answers are written while they are read: live formatted text, Stop, steps, sources, approval in the thread */
+  assistant: ['assistant'],   /* decision 0149: a chat whose answers are written while they are read: live formatted text, Stop, steps, sources, approval in the thread */
   copy: ['copy'],   /* decision 0099: copy boxes, a field's Copy, Copy All, batches, generated text, tables that copy */
   fit: ['fit'],   /* decision 0109: pieces laid out by their box (data-adapt cards and description lists, data-wide-only) */
   imagecolor: ['image-color'],   /* decision 0108: color from a picture (S4.theme.fromImage, .s4-image-color) */

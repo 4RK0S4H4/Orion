@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* The assistant (decision 0148): a chat whose answers are written while they are read. On small pages of its own:
+/* The assistant (decision 0149): a chat whose answers are written while they are read. On small pages of its own:
    1. the fault it answers: 1,500 words in small pieces. A plain chat stays at its top; the assistant's last words are on the screen at every look, and what was read keeps its lines;
    2. following: a scroll up lets go at once, the thread then never moves by itself, one button goes back; a finger that is down is not pulled away;
    3. the formatter: what each mark becomes, any text cut anywhere ends as the same elements, and no word shown is ever taken back;

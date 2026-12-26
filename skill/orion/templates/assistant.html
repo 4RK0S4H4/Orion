@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="orion" content="2.3.0">
 <title>Sorrel · Supplier Invoices</title>
-<!-- Orion template, lean bundle (decision 0069). Copy next to it from the skill's assets/: orion.core.min.css, orion.data.min.css, orion.assistant.min.css, icons-app.js, orion.core.min.js, orion.data.min.js, orion.assistant.min.js; and icons-solar.js and m3color.js beside them (fetched on demand); and brand/assistant.css from templates/brand/. The same list for every way of loading Orion: references/setup.md, "Which files to copy". Add a pack only when the page uses it: node scripts/packs.mjs page.html. a Tool with an Assistant, as a product (decision 0148). Sorrel keeps the supplier invoices of three cafés in
+<!-- Orion template, lean bundle (decision 0069). Copy next to it from the skill's assets/: orion.core.min.css, orion.data.min.css, orion.assistant.min.css, icons-app.js, orion.core.min.js, orion.data.min.js, orion.assistant.min.js; and icons-solar.js and m3color.js beside them (fetched on demand); and brand/assistant.css from templates/brand/. The same list for every way of loading Orion: references/setup.md, "Which files to copy". Add a pack only when the page uses it: node scripts/packs.mjs page.html. a Tool with an Assistant, as a product (decision 0149). Sorrel keeps the supplier invoices of three cafés in
      Leeds. The invoices are the page; the assistant stands beside them (on a phone it is a pane of its own, one tap away) and
      works on the same rows: a number in its answer shows the row it came from, and what it does shows in the table.
      For any tool with data people ask about. Nothing here needs the assistant: every invoice can be read, found and paid
@@ -61,8 +61,8 @@
               <p>Ask about the invoices beside this. It reads what you can see here, and asks before it pays or sends.</p>
               <button class="s4-chip" type="button" data-ask>Which are overdue?</button>
               <button class="s4-chip" type="button" data-ask>Where did December’s money go?</button>
-              <button class="s4-chip" type="button" data-ask>Pay what is due this week</button>
-              <button class="s4-chip" type="button" data-ask>Send Ouseburn a question about 2291</button>
+              <button class="s4-chip" type="button" data-ask="Pay what is due this week">Pay This Week’s Bills</button>
+              <button class="s4-chip" type="button" data-ask="Send Ouseburn a question about 2291">Write to Ouseburn About 2291</button>
             </div>
             <ol class="s4-thread" aria-label="Conversation"></ol>
             <div class="s4-assistant-foot">
