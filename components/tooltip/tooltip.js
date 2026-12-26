@@ -45,7 +45,10 @@
       S4.transition.emerge(tip, { open: false }).then(function (done) { if (done && !owner) tip.hidden = true; });
     }, now ? 0 : 100);
   }
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && tip && !tip.hidden) hide(true); });
+  /* after Escape no focus shows a tip until the next key: closing a menu gives the focus back to its button, whose tip came and
+     went in the same moment, a flash of its words (decision 0144) */
+  var esc;
+  document.addEventListener('keydown', function (e) { esc = e.key === 'Escape'; if (esc && tip && !tip.hidden) hide(true); }, true);
   /* S4.tooltip.show(el, words, { icon, ms }): a short word that answers an act, from el, gone after ms (1.5s): the Copied
      pill of a table that copies (decision 0099). The one tooltip, so one at a time; the caller says it in the live region
      too (it does not describe el) */
@@ -57,7 +60,7 @@
       var press = null;
       el.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') { clearTimeout(showTimer); showTimer = setTimeout(function () { show(el); }, delay()); } });
       el.addEventListener('pointerleave', function () { hide(); });
-      el.addEventListener('focus', function () { if (el.matches(':focus-visible')) show(el); });
+      el.addEventListener('focus', function () { if (!esc && el.matches(':focus-visible')) show(el); });
       el.addEventListener('blur', function () { hide(true); });
       el.addEventListener('pointerdown', function (e) { if (e.pointerType !== 'mouse') press = setTimeout(function () { show(el); setTimeout(function () { hide(true); }, LONG_PRESS); }, delay()); });
       el.addEventListener('pointerup', function () { clearTimeout(press); });
@@ -75,7 +78,7 @@
       anchor.addEventListener('pointerleave', function () { clearTimeout(t); if (!pinned) t = setTimeout(close, 300); });
       rt.addEventListener('pointerenter', function () { clearTimeout(t); });
       rt.addEventListener('pointerleave', function () { if (!pinned) t = setTimeout(close, 300); });
-      anchor.addEventListener('focus', function () { if (anchor.matches(':focus-visible')) open(); });
+      anchor.addEventListener('focus', function () { if (!esc && anchor.matches(':focus-visible')) open(); });
       anchor.addEventListener('click', function (e) { e.preventDefault(); pinned = !pinned; pinned ? open() : close(); });
       rt.addEventListener('s4-anchor-out', close);   /* core keeps it on its anchor while anything scrolls */
       rt.addEventListener('toggle', function (e) { if (e.newState === 'closed') { anchor.setAttribute('aria-expanded', 'false'); pinned = false; } });

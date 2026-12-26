@@ -1410,11 +1410,12 @@
 
   /* ---------- the readout, the legend, the table ---------- */
   function show(el, tip, head, rows, ev, same, top) {
+    var came = !same && (tip.hidden || tip._s4out);   /* it comes out of the point it reads, and goes back into it (Emerge, 0091); from point to point it only moves */
     if (!same) {
       tip.textContent = '';
       if (head) h('b', '', head, tip);
       rows.forEach(function (r) { var s = h('span', '', null, tip); if (r.key != null) h('i', '', null, s).setAttribute('data-s', r.key); if (r.name) s.append(r.name + ' '); h('em', '', r.value, s); });
-      tip.removeAttribute('aria-hidden'); tip.hidden = false;
+      tip.removeAttribute('aria-hidden'); tip.hidden = tip._s4out = false;
       tip.style.left = 0;   /* measured with the chart's whole width to wrap in */
       tip._s4box = [tip.offsetWidth, tip.offsetHeight];   /* its own size, not as scaled while it Emerges */
     }
@@ -1423,8 +1424,10 @@
     if (y < 0) y = ev.clientY - box.top + 16;
     if (top != null) { x = ev.clientX - box.left - tw / 2; y = Math.max(0, top - box.top - th); }   /* read along an axis: it stands over the point and above the marks, so it never covers what is being read */
     tip.style.left = clamp(x, 0, Math.max(0, box.width - tw)) + 'px'; tip.style.top = y + 'px';   /* inside the chart, so never past the screen's edge */
+    if (came) S4.transition.emerge(tip, { from: { getBoundingClientRect: function () { return { left: ev.clientX, top: ev.clientY, width: 0, height: 0 }; } } });
   }
   function hide(tip) { tip.hidden = true; tip.setAttribute('aria-hidden', 'true'); }
+  function leaves(tip) { tip._s4out = true; tip.setAttribute('aria-hidden', 'true'); S4.transition.emerge(tip, { open: false }).then(function (done) { if (done && tip._s4out) tip.hidden = true; }); }
   function legend(el, items, kind) {
     var lg = own(el, 's4-chart-legend');
     if (!items.length) { if (lg) lg.remove(); return; }
@@ -1852,7 +1855,7 @@
         if (!same) { cur = i; if (fill && !q.rows) fill(q); hot.textContent = ''; q.hot(); marks.setAttribute('data-dim', ''); }
         var r = svg.getBoundingClientRect(); show(el, tip, q.head, same ? null : q.rows(), ev && over0 == null ? ev : { clientX: r.left + mirror(q.ax), clientY: r.top + q.ay }, same, over0 == null ? null : r.top + over0);
       }
-      function leave() { if (cur < 0) return; cur = -1; hot.textContent = ''; marks.removeAttribute('data-dim'); hide(tip); }
+      function leave() { if (cur < 0) return; cur = -1; hot.textContent = ''; marks.removeAttribute('data-dim'); leaves(tip); }
       var move = function (e) { var r = svg.getBoundingClientRect(); point(find(mirror(e.clientX - r.left), e.clientY - r.top), e); };
       svg.addEventListener('pointermove', move);
       svg.addEventListener('pointerdown', move);
@@ -11733,7 +11736,10 @@ S4.register('fast-index', function (scope) {
       S4.transition.emerge(tip, { open: false }).then(function (done) { if (done && !owner) tip.hidden = true; });
     }, now ? 0 : 100);
   }
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && tip && !tip.hidden) hide(true); });
+  /* after Escape no focus shows a tip until the next key: closing a menu gives the focus back to its button, whose tip came and
+     went in the same moment, a flash of its words (decision 0144) */
+  var esc;
+  document.addEventListener('keydown', function (e) { esc = e.key === 'Escape'; if (esc && tip && !tip.hidden) hide(true); }, true);
   /* S4.tooltip.show(el, words, { icon, ms }): a short word that answers an act, from el, gone after ms (1.5s): the Copied
      pill of a table that copies (decision 0099). The one tooltip, so one at a time; the caller says it in the live region
      too (it does not describe el) */
@@ -11745,7 +11751,7 @@ S4.register('fast-index', function (scope) {
       var press = null;
       el.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') { clearTimeout(showTimer); showTimer = setTimeout(function () { show(el); }, delay()); } });
       el.addEventListener('pointerleave', function () { hide(); });
-      el.addEventListener('focus', function () { if (el.matches(':focus-visible')) show(el); });
+      el.addEventListener('focus', function () { if (!esc && el.matches(':focus-visible')) show(el); });
       el.addEventListener('blur', function () { hide(true); });
       el.addEventListener('pointerdown', function (e) { if (e.pointerType !== 'mouse') press = setTimeout(function () { show(el); setTimeout(function () { hide(true); }, LONG_PRESS); }, delay()); });
       el.addEventListener('pointerup', function () { clearTimeout(press); });
@@ -11763,7 +11769,7 @@ S4.register('fast-index', function (scope) {
       anchor.addEventListener('pointerleave', function () { clearTimeout(t); if (!pinned) t = setTimeout(close, 300); });
       rt.addEventListener('pointerenter', function () { clearTimeout(t); });
       rt.addEventListener('pointerleave', function () { if (!pinned) t = setTimeout(close, 300); });
-      anchor.addEventListener('focus', function () { if (anchor.matches(':focus-visible')) open(); });
+      anchor.addEventListener('focus', function () { if (!esc && anchor.matches(':focus-visible')) open(); });
       anchor.addEventListener('click', function (e) { e.preventDefault(); pinned = !pinned; pinned ? open() : close(); });
       rt.addEventListener('s4-anchor-out', close);   /* core keeps it on its anchor while anything scrolls */
       rt.addEventListener('toggle', function (e) { if (e.newState === 'closed') { anchor.setAttribute('aria-expanded', 'false'); pinned = false; } });

@@ -174,7 +174,7 @@ function nestAudit(minR) {
   const out = [];
   minR = typeof minR === 'number' ? minR : 12;      /* the dial presets pass 8: a firm container's corner is 10 */
   const px = (v) => (/%/.test(v) ? 0 : parseFloat(v) || 0);
-  const solid = (cs) => { const c = cs.backgroundColor; return c && c !== 'transparent' && !/rgba?\([^)]*,\s*0\)$|\/\s*0\)$/.test(c) || cs.backgroundImage !== 'none' || cs.backdropFilter && cs.backdropFilter !== 'none'; };
+  const solid = (cs) => { const c = cs.backgroundColor; return c && c !== 'transparent' && !/^rgba\([^)]*,\s*0\)$|\/\s*0\)$/.test(c) || cs.backgroundImage !== 'none' || cs.backdropFilter && cs.backdropFilter !== 'none'; };
   const tag = (el) => { let s = el.tagName.toLowerCase(); if (el.id) s += '#' + el.id; else if (el.className && typeof el.className === 'string') s += '.' + el.className.trim().split(/\s+/).slice(0, 2).join('.'); return s; };
   const seen = new Set();
   for (const el of document.querySelectorAll('body *')) {
