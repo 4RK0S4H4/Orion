@@ -166,6 +166,11 @@ its function in `motion.js`: every component follows.
 - Slide anything in from a screen edge as a sheet, or dock it (decision 0043).
 - Run two transitions on one element, or a transition longer than 300ms outside Loop.
 
+## Led by the scroll (sites only, decision 0148)
+A site with the scene pack may let the scroll itself move things: a picture that holds, words that arrive (`data-arrive`), a small drift (`data-drift`). These have no time of
+their own, so they are not one of the eight patterns. Only [`components/scene/scene.css`](https://github.com/4RK0S4H4/Orion/blob/main/components/scene/scene.css) uses them. The page is still and whole with less motion and in a browser
+without scroll timelines, and nothing ever takes the scroll away from the person.
+
 ## Energy
 `data-energy="calm|standard|lively"` on `<html>` or any container (or `S4.theme({ energy })`) changes the amounts of
 the patterns, never the patterns, and the same for all of them alike. **Calm**: Ink, Emerge, Morph, Bend and Switch take

@@ -239,6 +239,7 @@ jobs:
       - run: npm run test:face      # a custom heading face (decision 0104)
       - run: npm run test:fit       # pieces fit their box, and color from a picture (decisions 0108, 0109)
       - run: npm run test:charts    # charts: colors, look, keys, table, Reveal, roll, right-to-left, honest data, work counts (decisions 0118, 0140)
+      - run: npm run test:scene     # sites with a scene: covers, the held picture, less motion, page to page (decision 0148)
       - run: npm run test:sitephone # the website layouts as an iPhone at 390 and 430, safe areas simulated: header, menu, taps, text, tables, footer (issue #32)
       - uses: actions/upload-artifact@v4
         if: failure()
@@ -345,6 +346,9 @@ jobs:
         if: always() && matrix.shard == 2
         run: node tests/site-phone.mjs --browser=webkit
       # The open lab of round 154 as an iPhone opens it: goes when the lab is answered and built
+      - name: Sites with a scene (webkit)
+        if: matrix.shard == 1
+        run: node tests/scene.mjs --browser=webkit
       - name: The sites lab on a phone (webkit)
         if: always() && matrix.shard == 2
         run: node tests/sites-lab.mjs --browser=webkit --shots=tests/out/sites-lab

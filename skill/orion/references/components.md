@@ -9,7 +9,7 @@ Every component has a live reference page at https://4rk0s4h4.github.io/Orion/co
 - **Navigation and Shell:** [app](#app), [layout](#layout), [page](#page), [top-app-bar](#top-app-bar), [nav-bar](#nav-bar), [nav-rail](#nav-rail), [tabs](#tabs), [toolbar](#toolbar), [search](#search), [desktop](#desktop), [menubar](#menubar), [doc-tabs](#doc-tabs), [statusbar](#statusbar), [commands](#commands), [breadcrumbs](#breadcrumbs), [pagination](#pagination), [stepper](#stepper)
 - **Containment and Data:** [card](#card), [pane](#pane), [fit](#fit), [list](#list), [table](#table), [cells](#cells), [stat](#stat), [amount](#amount), [meter](#meter), [board](#board), [description-list](#description-list), [divider](#divider), [avatar](#avatar), [picture](#picture), [accordion](#accordion), [expand](#expand), [empty-state](#empty-state), [states](#states), [direct](#direct), [filter](#filter), [tree](#tree), [chart](#chart), [spark](#spark), [ring](#ring), [milestones](#milestones), [timeline](#timeline), [month](#month)
 - **Content:** [prose](#prose), [message](#message), [code](#code), [copy](#copy)
-- **Websites:** [site](#site)
+- **Websites:** [site](#site), [scene](#scene), [characters](#characters)
 - **Inputs:** [form](#form), [text-field](#text-field), [combobox](#combobox), [tag-input](#tag-input), [number-field](#number-field), [code-field](#code-field), [upload](#upload), [time-field](#time-field), [rating](#rating), [date-picker](#date-picker), [chip](#chip), [switch](#switch), [checkbox](#checkbox), [radio](#radio), [slider](#slider), [swatches](#swatches), [image-color](#image-color), [color-field](#color-field), [password](#password), [inline-edit](#inline-edit)
 - **Feedback:** [badge](#badge), [status](#status), [progress](#progress), [banner](#banner), [skeleton](#skeleton), [reward](#reward), [snackbar](#snackbar), [tooltip](#tooltip)
 - **Overlays:** [jump-pill](#jump-pill), [media-overlay](#media-overlay), [fast-index](#fast-index), [map-overlay](#map-overlay), [menu](#menu), [dialog](#dialog), [sheet](#sheet), [palette](#palette)
@@ -3810,6 +3810,147 @@ below the first screen.
 `surface-container-low|high|highest`, the accent `primary-container` / `on-primary-container`, selection
 `secondary-container`; shapes `corner-extra-large`, `corner-extra-extra-large`, `--s4-shape-control`, `--s4-shape-sheet`;
 motion `--s4-motion-state`, `--s4-motion-bend`, `S4.transition.emerge` (the phone panel comes out of its button).
+
+---
+
+<a id="scene"></a>
+
+## Scene
+
+For a site that shows one big picture instead of a page of cards (decision 0148): a cover, pictures and color from edge to
+edge, a picture that holds while the words pass, and a soft change from page to page. It is a pack of its own beside the
+site bundle, works on plain Orion with any seed, and needs no character. A site that does not link it is unchanged.
+
+```html
+<link rel="stylesheet" href="orion.site.min.css">
+<link rel="stylesheet" href="orion.scene.min.css">
+…
+<script src="orion.site.min.js" defer></script>
+<script src="orion.scene.min.js" defer></script>
+```
+
+### A cover with a screen of the app
+
+```html
+<header class="s4-site-header" data-over="name">…</header>
+<section class="s4-cover" data-layout="screen">
+  <picture class="s4-cover-picture">
+    <source media="(width >= 600px) and (prefers-color-scheme: dark)" srcset="screen-wide.webp">
+    <source media="(width >= 600px)" srcset="screen-wide-dark.webp">
+    <source media="(prefers-color-scheme: dark)" srcset="screen-phone.webp">
+    <img src="screen-phone-dark.webp" width="780" height="1100" alt="What the screen shows">
+  </picture>
+  <div class="s4-cover-words">
+    <div class="s4-cover-head"><h1 class="s4-hero-title">Know What You Can Spend</h1><p class="s4-site-lead">…</p></div>
+    <div class="s4-cover-foot"><a class="s4-button" data-size="m" href="/start">Start Free</a></div>
+  </div>
+</section>
+```
+
+Take the screen in the other mode than the page: dark on the light page, light on the dark one. It stands clearly off it
+without a shadow or a line.
+
+### A cover with a photo
+
+```html
+<header class="s4-site-header" data-over>…</header>
+<section class="s4-cover" data-place="end">
+  <picture class="s4-cover-picture"><source media="(width >= 840px)" srcset="wide.webp"><img src="tall.webp" width="900" height="1600" alt="…"></picture>
+  <div class="s4-cover-words">
+    <div class="s4-cover-head"><h1 class="s4-cover-title" style="--s4-fit: 2.82">Ashpan</h1><p class="s4-site-lead">…</p></div>
+    <div class="s4-cover-foot">…</div>
+  </div>
+</section>
+```
+
+### A picture that holds
+
+```html
+<section class="s4-story" aria-label="The Overview, Top to Bottom">
+  <div class="s4-story-picture" data-long><img src="screen-long.webp" width="1360" height="5016" alt="…" loading="lazy"></div>
+  <div class="s4-story-steps">
+    <div class="s4-story-step">
+      <picture class="s4-story-shot"><img src="step-1.webp" width="780" height="880" alt="…" loading="lazy"></picture>
+      <div data-arrive><h2 class="s4-site-title">Months, Not Just Money</h2><p class="s4-site-lead">…</p></div>
+    </div>
+  </div>
+</section>
+```
+
+### Edges
+
+```html
+<figure class="s4-bleed" data-drift><img src="embers.webp" width="1600" height="900" alt="…" loading="lazy"></figure>
+<section class="s4-site-section" data-tone="strong" data-edge="full">…</section>
+<div class="s4-edge-pair"><figure class="s4-bleed">…</figure><section class="s4-site-section" data-tone="low" data-edge="full">…</section></div>
+```
+
+### Parts and attributes
+
+| Part | What it does | Options |
+|---|---|---|
+| `.s4-site-header` | lies on the cover, then is glass once the page has moved | `data-over` (the bar's name waits for the scroll, because the cover says it), `data-over="name"` (shown from the start); a `data-keep` button waits until the cover's own button has gone |
+| `.s4-cover` | the first screen | `data-layout="screen"` (a screen of an app beside or under the words), `data-layout="beside"` (any picture, the words on the page), or neither (the words on the picture); `data-place="end | start | spread"` (where the words are); `data-shade="low | medium | high"` (one even tone over the picture) |
+| `.s4-cover-title` | a title that fills its column | `--s4-fit`: the width of its longest line in em; the page checker names it when it is wrong. A line you want kept whole is a `<span>` |
+| `.s4-story` | a picture that holds while the steps pass | `data-long` on the picture: a tall one that travels with the steps; `.s4-story-shot`: a closer picture for each step on a phone, for anything with small words in it |
+| `.s4-bleed` | a picture from edge to edge | `data-drift` (it settles from slightly larger as it passes); `--s4-bleed-ratio`, `--s4-bleed-ratio-wide`, `--s4-bleed-at` |
+| `.s4-edge-pair` | a picture and a color, side by side from 840 | |
+| `.s4-site-section[data-tone]` | a band of color | `data-edge="full"` (to both edges); `data-tone="strong"` (the accent itself, once a page) |
+| `[data-arrive]` | words that fade in and rise a little as they come onto the screen | |
+| `<html>` | a soft change between two pages that both link this pack; the header stays still | `data-page-change="plain"` turns it off |
+
+### Do and do not
+
+- **Words on a picture are measured** by the page checker at eight widths, icons too. When they fail it names the
+  least `data-shade` that passes. Use two pictures, a tall one and a wide one with its subject at the end side; one
+  picture stretched over both puts the words on the subject. What is cropped is cropped on the far side of the words.
+- **Never a gradient** as a shade, and never a shadow or an outline round a screen.
+- **What moves follows the scroll and never steers it.** No snapping, no wheel handlers. With less motion, or in a browser
+  without scroll timelines, the page is still and every word shows; there is no script in place of it.
+- **A screen with small words** needs `.s4-story-shot` pictures at phone size. A whole desktop screen on a phone cannot be read.
+- One filled action on the first screen. The bar's copy of it takes `data-keep`.
+
+### Accessibility
+
+The picture's `alt` says what it shows. The words are ordinary headings and paragraphs in reading order. The bar's waiting
+button can always be reached by key, and shows when it has the focus. `npm run test:scene` holds all of this in three browsers.
+
+---
+
+<a id="characters"></a>
+
+## Characters
+
+A character is a complete look for a brand: a typeface for its titles, its colors in light and in dark, its corners, its
+title spacing (decision 0148). It is one file and one attribute. **Plain Orion is the default.** Use a character only when the
+person asks for a brand look or the site plainly calls for one, such as a restaurant or an event. Never on an app, a tool or a dashboard.
+
+```html
+<html data-character="ember">
+<link rel="stylesheet" href="orion.site.min.css">
+<link rel="stylesheet" href="orion.scene.min.css">
+<link rel="stylesheet" href="characters/ember.css">
+```
+
+The typeface is loaded by the character's file, so only the site that picks it pays for it.
+
+| Name | What it is | Suits |
+|---|---|---|
+| `ember` | Warm and dark, with a sharp broken-letter face; firm corners | A restaurant, a bar, a cellar |
+| `poster` | One flat color with two more beside it, very wide letters, round corners | A festival, a show, a launch |
+| `workshop` | A soft paper ground, a sturdy face, soft corners | A maker, a shop, a market |
+| `field` | Black and white with very large titles in Inter; no typeface of its own | Research, an archive, an exhibition |
+
+`data-ground="second"` and `"third"` on a section use the character's other flat colors, where it has them (`poster`).
+
+Each one is a `.json` file here. `scripts/characters.mjs` writes the stylesheet from it, and refuses to when words, icons or
+buttons do not reach their contrast on every surface in light and in dark, when the dark side has no color of its own, or
+when the corners are sharp. To make another: the skill's `references/characters.md`.
+
+### Accessibility
+
+The colors are proven when the file is written, not by eye. A character changes no size of a control, no focus ring rule and
+no motion.
 
 ---
 

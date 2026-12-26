@@ -1,0 +1,42 @@
+# 0148: Sites that can be anything (2026-12-26)
+
+**Status:** the owner's answers to the sites lab (`explore/sites-3.html`, round 154), built in the same round. Amends 0046, 0055, 0057 and 0066.
+
+| Question | Answer |
+|---|---|
+| How a site opens | A: one picture, edge to edge |
+| What may touch the edge of the screen | A: edge to edge |
+| What moves as you scroll | A: the picture holds |
+| From page to page | A: a soft change |
+| How far a brand may go | A: a whole character |
+
+The owner on the first real page, 2026-12-26: "the main purpose of Orion is more for tools and dashboards and websites, not necessarily for
+branding. Although we definitely want this to be able to be used for any type of website."
+
+## What was decided
+
+1. **Plain Orion stays the default** for every app, dashboard and ordinary site. A character is used only when the person asks for a brand look or
+   the site plainly calls for one, and never on a tool. The skill's `sites.md` opens with this.
+2. **A pack of its own, `scene`** (`orion.scene.min.css` and `.js`), linked beside the site bundle. A site that does not link it is byte for byte as before.
+3. **The cover** has three forms: a screen of the app beside or under the words, any picture beside the words, or a photo with the words on it. A photo comes as two pictures,
+   a tall one and a wide one; what is cropped is cropped on the far side of the words. The shade is one even tone, never a gradient.
+4. **Words and icons on a picture are measured** at eight widths, and the checker names the least shade that passes.
+5. **What moves follows the scroll and never steers it.** It is written in CSS inside `prefers-reduced-motion: no-preference` and `@supports`. An
+   older browser gets the still page, whole. A script in its place was not built: it would run on every scroll to give the same words a small movement.
+6. **A phone gets its own picture for each step** when the picture has small words in it. A whole desktop screen cannot be read there.
+7. **Four characters** (`ember`, `poster`, `workshop`, `field`), each one file and one attribute, proven when they are written: every pair a page can put
+   together, in light and dark, at standard and high contrast. A fifth is made by the written way in the skill's `characters.md`, with the same proof.
+
+## What it amends
+
+- **0046 (motion):** the eight patterns have times of their own. What is led by the scroll has none, so it is not one of them: it may be used only by the scene
+  pack, only on transform and opacity, and `check:motion` allows it in that one file. The change from page to page is Switch.
+- **0055 and 0057 (dials, sites):** a brand's own title typeface and colors are one proven set on the whole page, not dials. A toned band may reach both edges with
+  `data-edge="full"`; without it, it is an inset rounded block as before.
+- **0066 (light sites):** "never a pack beside the site bundle" has one exception, this pack, which is written against the site bundle. It has its own
+  budget, and so have a character's file and its typeface. No other limit changed.
+
+## Not done, and why
+
+- Giant words with no picture, and a site's own typeface without a character: both still work with what is there, and need nothing new.
+- A third branded template: the owner's note above. The second template is a site for a tool.

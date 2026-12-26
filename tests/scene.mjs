@@ -34,7 +34,7 @@ const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': '
 const server = createServer((req, res) => { const f = join(root, decodeURIComponent(new URL(req.url, 'http://x').pathname)); if (!f.startsWith(root) || !existsSync(f) || statSync(f).isDirectory()) { res.writeHead(404); return res.end(); } res.writeHead(200, { 'content-type': MIME[extname(f)] || 'application/octet-stream' }); res.end(readFileSync(f)); });
 await new Promise((r) => server.listen(0, '127.0.0.1', r));
 const BASE = `http://127.0.0.1:${server.address().port}/`, browser = await pw[name].launch();
-const PAGES = ['templates/restaurant.html', 'templates/product.html', 'components/scene/scene.html', 'components/characters/poster.html'];
+const PAGES = ['templates/restaurant.html', 'templates/product.html', 'components/scene/scene.html', 'components/characters/characters.html'];
 async function open(path, o = {}) {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, colorScheme: 'light', ...o }), p = await ctx.newPage();
   p.on('pageerror', (e) => ok(false, `${path}: ${e.message}`)); await p.goto(BASE + path); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(250); return p;

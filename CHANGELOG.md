@@ -8,10 +8,17 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 
 ## [Unreleased]
 
-### Review lab: sites that can be anything (round 154, open)
+### Sites that can be anything (round 154, decision 0148)
 
-- **`explore/sites-3.html`** asks how far sites may go in 3.0: five questions on four invented one-page sites. Nothing in Orion changes until it is answered.
-- The motion scrubber (`explore/lib/scrub.js`) can freeze motion inside a lab's frames: `S4Scrub.watch(frame.contentWindow)`.
+- **Plain Orion stays the default.** Nothing below changes a site that does not ask for it.
+- **The scene pack** (`orion.scene.min.css`, `orion.scene.min.js`) beside the site bundle: a cover with a screen of the app or a photo, pictures and color from edge to edge, a picture that holds while the words
+  pass, words that arrive, and a soft change from page to page with the header still. No script moves anything; with less motion the page is still and whole.
+- **Two new site templates:** `product.html` (a tool's site: home, features, pricing, sign in, with real Orion screens as its pictures) and `restaurant.html` (home, menu, visit).
+- **Four characters** (`ember`, `poster`, `workshop`, `field`): a brand's title typeface, colors and corners in one file and one attribute, proven in light and dark. `scripts/characters.mjs` writes and proves a new one; the skill's
+  `characters.md` says how.
+- **The page checker** measures icons on pictures, names the least shade that passes on a cover, and fails a title that is cut, a gradient as a shade, a character that is not loaded, a page that takes the scroll, and words that never
+  come with less motion.
+- The review lab is `explore/sites-3.html`. The motion scrubber can freeze motion inside a lab's frames: `S4Scrub.watch(frame.contentWindow)`.
 
 ### The working table (round 157, decision 0146)
 

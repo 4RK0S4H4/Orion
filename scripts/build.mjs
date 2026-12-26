@@ -482,7 +482,7 @@ const GROUPS = [
   ['Navigation and Shell', ['app', 'layout', 'page', 'top-app-bar', 'nav-bar', 'nav-rail', 'tabs', 'toolbar', 'search', 'desktop', 'menubar', 'doc-tabs', 'statusbar', 'commands', 'breadcrumbs', 'pagination', 'stepper']],
   ['Containment and Data', ['card', 'pane', 'fit', 'list', 'table', 'cells', 'stat', 'amount', 'meter', 'board', 'description-list', 'divider', 'avatar', 'picture', 'accordion', 'expand', 'empty-state', 'states', 'direct', 'filter', 'tree', 'chart', 'spark', 'ring', 'milestones', 'timeline', 'month']],
   ['Content', ['prose', 'message', 'code', 'copy']],
-  ['Websites', ['site']],
+  ['Websites', ['site', 'scene', 'characters']],
   ['Inputs', ['form', 'text-field', 'combobox', 'tag-input', 'number-field', 'code-field', 'upload', 'time-field', 'rating', 'date-picker', 'chip', 'switch', 'checkbox', 'radio', 'slider', 'swatches', 'image-color', 'color-field', 'password', 'inline-edit']],
   ['Feedback', ['badge', 'status', 'progress', 'banner', 'skeleton', 'reward', 'snackbar', 'tooltip']],
   ['Overlays', ['jump-pill', 'media-overlay', 'fast-index', 'map-overlay', 'menu', 'dialog', 'sheet', 'palette']],
@@ -542,7 +542,7 @@ for (const [f, c] of Object.entries(refs)) outputs['skill/orion/references/' + f
    GitHub #40: app sessions with only the skill followed components/app/README.md and examples/ to nothing). Generated
    references only; the hand-written ones are their own source. scripts/check-skill-links.mjs fails any pointer left. */
 {
-  const HAND = ['patterns.md', 'setup.md', 'dials.md', 'app-rules.md', 'sites.md', 'checker.md'];
+  const HAND = ['patterns.md', 'setup.md', 'dials.md', 'app-rules.md', 'sites.md', 'characters.md', 'checker.md'];
   const inSkill = (u) => typeof outputs['skill/orion/' + u] === 'string' || existsSync(join(root, 'skill/orion', u));
   const COMPS = new Set(GROUPS.flatMap(([, v]) => v));
   const point = (u, file) => {
@@ -662,7 +662,7 @@ if (CHECK) {
 } else {
   mkdirSync(skillAssets, { recursive: true }); mkdirSync(join(root, 'skill/orion/references'), { recursive: true });
   for (const [f, c] of Object.entries(outputs)) { mkdirSync(dirname(join(root, f)), { recursive: true }); writeFileSync(join(root, f), c); }
-  for (const [to, from] of Object.entries(copies)) copyFileSync(join(root, from), join(root, to));
+  for (const [to, from] of Object.entries(copies)) { mkdirSync(dirname(join(root, to)), { recursive: true }); copyFileSync(join(root, from), join(root, to)); }
   for (const [f, b] of Object.entries(binaries)) if (b.stale) writeFileSync(join(root, f), b);
   const kb = (s) => (Buffer.byteLength(s) / 1024).toFixed(0) + ' KB';
   console.log(`Built components/orion.css (${kb(cssRepo)}) and orion.js (${kb(js)}) from ${imports.length} stylesheets and ${jsOrder.length} scripts; copied assets to skill/orion/assets/; ${siteReport}; ${appReport}`);

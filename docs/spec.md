@@ -465,6 +465,8 @@ dial value in markup (`S4.theme.audit()`). Never invent a value. [0055, 0067, 00
 - **Eight named patterns, nothing else**: State, Ink, Morph, Bend, Reveal, Emerge, Switch, Loop. CSS uses only pattern
   tokens (`--s4-motion-<pattern>`); script only `S4.transition.<pattern>()`; components never call `element.animate()` or
   pick a spring. `npm run check:motion` rejects anything else. Never add a pattern without the owner. [0046, 0091]
+- **What the scroll leads** has no time of its own and is not a ninth pattern: only the scene pack uses it (`animation-timeline: view()`), only on transform and opacity, inside `prefers-reduced-motion:
+  no-preference` and `@supports`, and the page is whole without it. It never takes the scroll: no snapping, no wheel handler. [0148]
 - **Only transform and opacity animate** a surface: never its size (width, height, inset, padding), clip-path, blur or
   backdrop-filter; nothing is cloned. [0022, 0091] **A fill, an ink or a highlight that slides changes size by transform
   alone** (Ink and calm Ink take transform, translate, scale and rotate, nothing else; `check:motion` fails a size or an
@@ -1145,17 +1147,22 @@ purpose. Everything below lives in `base.css` (core, site and tokens bundles) un
   check` fails a site template that uses one). [0066, 0068]
 - A page that needs a part the site bundle leaves out links the full bundle instead (what `packs.mjs` says, round 138), or
   the lean core, the `sitekit` pack and that part's pack (lighter; the checker accepts both); never a pack beside the site
-  bundle (round 139, the skill's `sites.md`).
+  bundle (round 139, the skill's `sites.md`), with one exception: the scene pack, which is written against it. [0148]
 - A site's post is a site page (text hero with the one `h1`, `.s4-prose` in a reading-width column of the page's own);
   `article.html` is an app's reading page. The newsletter signup is `novalidate` with Orion's field error, never the
   browser's bubble (round 139). [0057, 0127]
+- **Plain Orion is the default.** A character is an opt-in for a brand look the person asked for or the site plainly needs (a restaurant, an event), never for a tool. [0148]
+- **The scene pack** (`orion.scene.min.css`, `.js`) beside the site bundle: `.s4-cover` (a screen, a picture beside the words, or a photo under them), `.s4-bleed`, `.s4-edge-pair`,
+  `data-edge="full"`, `.s4-story`, `[data-arrive]`, `[data-drift]` and a soft change from page to page. Words and icons on a cover are measured at every width the checker uses; the shade
+  is one even tone (`data-shade`). A screen on the cover is in the other mode than the page. A picture with small words brings a phone-size one for each step. The bar's `data-keep` button waits while the cover's own can be seen. [0148]
+- **Characters** (`<html data-character>`, `components/characters/*.json`): title typeface, colors in light and dark, corners. `scripts/characters.mjs` proves every pair before it writes the file. [0148]
 - `data-density="roomy"` is for sites only (§5). [0056]
 - On a phone [0121]: the header carries the top safe area (an announcement above it takes it instead); the side padding
   includes the side safe area; the menu and the docs panel open under the header and the button that opened them
   (`--_below`), never over them, and stop short of the home indicator and the sides; everything you tap is at least 44 by
   44 (a link in running text aside: footer links a full target under 840 or on a coarse pointer, the announcement's link and headings that are links a 48px layer); fields
   have 16px text or more (Safari zooms into a smaller one). `npm run test:sitephone`; the page checker's `phone.mjs`.
-- Five site templates: landing, pricing, blog, docs, site (studio). [0057]
+- Site templates: landing, pricing, blog, docs, site (studio) [0057]; product (a tool's site, four pages) and restaurant (three pages) with the scene pack [0148].
 
 ## 15. Bundles, packs and budgets
 
@@ -1290,6 +1297,8 @@ purpose. Everything below lives in `base.css` (core, site and tokens bundles) un
 - **A part put in a page asks for no layout of its own.** It looks with every other part, once a frame: `S4.util.measure`, `placed`, and
   `tracks(box, place, attrs, more)` for a highlight that follows what is picked. `npm run test:mount` counts them.
   Going to a view or a page lays it out once, for the scroll position: every write comes before what asks for the layout. [0138, 0145]
+
+- The scene pack has its own budget (`SCENE_BUDGET`), and so have a character's file and its typeface. The site bundle's limits did not change. [0148]
 
 ## 16. Versions and upgrades [0075, 0136]
 

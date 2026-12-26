@@ -16,7 +16,8 @@
    Story    the picture holds while the words pass; a tall one ([data-long]) travels with them
      <section class="s4-story"><div class="s4-story-picture" [data-long]><img …></div>
        <div class="s4-story-steps"><div class="s4-story-step">…</div></div></section>
-                     with small words in the picture (a screen of an app), a step starts with its own closer picture for a phone:
+                     with small words in the picture (a screen of an app), <section class="s4-story" data-shots> and each step starts with its own closer
+                     picture for a phone:
        <div class="s4-story-step"><picture class="s4-story-shot">…</picture><div>words</div></div>
    [data-arrive]   words that fade in and rise a little as they come onto the screen
    Page to page    a soft change on every link between two pages that load this pack; the header stays still.
@@ -173,10 +174,10 @@
      it stands above the step's words as wide as the screen, and the shared picture is left out; from 840 it is the other way round */
   .s4-story-shot { display: none; }
   @media (width < 840px) {
-    .s4-story:has(.s4-story-shot) { grid-template-columns: minmax(0, 1fr); }
-    .s4-story:has(.s4-story-shot) > .s4-story-picture { display: none; }
-    .s4-story:has(.s4-story-shot) > .s4-story-steps { gap: 0; padding: 0; }
-    .s4-story-step:has(> .s4-story-shot) { gap: 0; max-inline-size: none; }
+    .s4-story[data-shots] { grid-template-columns: minmax(0, 1fr); }
+    .s4-story[data-shots] > .s4-story-picture { display: none; }
+    .s4-story[data-shots] > .s4-story-steps { gap: 0; padding: 0; }
+    .s4-story[data-shots] .s4-story-step { gap: 0; max-inline-size: none; }
     .s4-story-shot { display: block; block-size: 46svh; overflow: clip; z-index: 1; }
     .s4-story-shot img { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; object-position: 0 0; }
     .s4-story-shot:dir(rtl) img { object-position: 100% 0; }
@@ -188,7 +189,7 @@
   .s4-story-step > .s4-story-shot + * > * { margin: 0; }
   @media (width >= 840px) {
     .s4-story { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-    .s4-story:not(:has(.s4-story-shot)):has(> .s4-story-picture[data-long]) { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }   /* a tall picture is a narrow one */
+    .s4-story:not([data-shots]):has(> .s4-story-picture[data-long]) { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }   /* a tall picture is a narrow one */
     .s4-story-steps { padding-inline: var(--s4-space-16) var(--s4-site-margin); --_far: 20svh; }
   }
 
@@ -199,12 +200,12 @@
       :root:not([data-motion="reduced"]) .s4-story-picture { position: sticky; inset-block-start: 0; align-self: start; block-size: 100svh; min-block-size: 0; }
       :root:not([data-motion="reduced"]) .s4-story-steps { padding-block: 34svh 44svh; gap: var(--_far, 44svh); }
       @media (width < 840px) {
-        :root:not([data-motion="reduced"]) .s4-story:has(.s4-story-shot) > .s4-story-steps { padding: 0; gap: 0; }
+        :root:not([data-motion="reduced"]) .s4-story[data-shots] > .s4-story-steps { padding: 0; gap: 0; }
         :root:not([data-motion="reduced"]) .s4-story-shot { position: sticky; inset-block-start: var(--_bar); }
         /* the words pass under the picture, and are gone before their first line meets its edge: never half a letter */
         :root:not([data-motion="reduced"]) .s4-story-shot + * { padding-block-end: 34svh; }
         :root:not([data-motion="reduced"]) .s4-story-shot + * > * {
-          animation: s4-story-leave linear forwards;
+          animation: s4-story-leave linear both;
           animation-timeline: view(block calc(var(--_bar) + 46svh) 0px);
           animation-range: exit calc(0% - var(--s4-space-16)) exit 0%;
         }

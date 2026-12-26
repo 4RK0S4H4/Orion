@@ -1,6 +1,6 @@
 ---
 name: orion
-description: "Orion, the user's own design language for web apps and sites: one seed color drives the accent roles on a neutral base, with Inter, Solar icons, Title Case labels, round filled shapes, eight named springy motion patterns and a very clear, contrast-guaranteed glass layer on what floats (monochrome by default). Ships orion.css + orion.js with 89 components (app shell, navigation, cards, lists, data tables, filters, fields, menus, dialogs, desktop menu bar…), 15 app templates (dashboard, data table, desktop app, board, chat…), five site templates, tokens, and a page checker. Use it whenever the user wants a web app, tool, dashboard, page, prototype or mockup built or restyled in Orion or in \"my design system\". Also use it to upgrade an app that already uses Orion or the older S4 Orion or S4 Material skills, or when the user says \"update to latest Orion\". Not for S4 Glass or S4 Flat, and not for documents, slides or charts on their own."
+description: "Orion, the user's own design language for web apps and sites: one seed color drives the accent roles on a neutral base, with Inter, Solar icons, Title Case labels, round filled shapes, eight named springy motion patterns and a very clear, contrast-guaranteed glass layer on what floats (monochrome by default). Ships orion.css + orion.js with 91 components (app shell, navigation, cards, lists, data tables, filters, fields, menus, dialogs, desktop menu bar…), 15 app templates (dashboard, data table, desktop app, board, chat…), five site templates, tokens, and a page checker. Use it whenever the user wants a web app, tool, dashboard, page, prototype or mockup built or restyled in Orion or in \"my design system\". Also use it to upgrade an app that already uses Orion or the older S4 Orion or S4 Material skills, or when the user says \"update to latest Orion\". Not for S4 Glass or S4 Flat, and not for documents, slides or charts on their own."
 ---
 
 # Orion
@@ -46,6 +46,8 @@ They show their data in place: a list, table or pane your app loads or can empty
 | `pricing.html` | plans and prices | site: period switch, plans with one featured, comparison table, FAQ |
 | `blog.html` | a blog, news or changelog index (each post: `sites.md`, "A post") | site: featured post, post list |
 | `docs.html` | product documentation | site: sidebar, prose at reading width, On This Page, previous and next |
+| `product.html` | a site for a tool or an app: home, features, pricing, sign in (`product-*.html`) | site with the scene pack: the app's own screen on the cover, a held picture, edge to edge screens |
+| `restaurant.html` | a place with a brand look: home, menu, visit (`restaurant-*.html`) | site with the scene pack and a character; only when asked for a brand look |
 | `site.html` | a studio, portfolio or personal site | site: hero, work, quotes, contact |
 | `kanban.html` | tasks, pipelines, hiring, orders, anything that moves through stages | columns with `data-reorder-group`, add in place, a card page, charts view |
 | `calendar.html` | schedules, bookings, shifts, content plans | month grid (a table of buttons) + day agenda in a resizable supporting split, event page |
@@ -201,10 +203,11 @@ Open one when a step or a rule names it. One line per file; `components.md` is l
 | `templates/*.html` | complete starter pages, one per kind of app or site | starting any new app or page (step 1) |
 | `references/setup.md` | the files and bundles (lean packs, site, tokens only, single file, brand file, fonts, icon files), the page shape, the shell, phone and desktop from one page | copying Orion in, linking files, writing the shell or laying out for both sizes |
 | `references/dials.md` | every brand dial and its values, pairings, energy, themes on a region, app defaults | giving an app its character (step 2) |
-| `references/components.md` | markup, attributes, events and do/don't for all 89 components | writing markup for any component (search for the class) |
+| `references/components.md` | markup, attributes, events and do/don't for all 91 components | writing markup for any component (search for the class) |
 | `references/patterns.md` | screens (dashboard, list and detail, settings, forms, states, theme controls, saving data) and recipes for pieces an app makes | laying out a screen or drawing an app's own piece |
 | `references/app-rules.md` | the full decision rules (color, actions, data, desktop, places, behaviours, placement, motion, glass, words), common mistakes, a worked example | choosing between components or deciding how a behaviour works |
 | `references/sites.md` | websites: order, type, accent, pictures, files | building a marketing page, product home, portfolio, pricing, blog or docs |
+| `references/characters.md` | making a brand's own look and proving it | a person asked for a brand look and none of the four characters fits |
 | `references/checker.md` | what the page checker fails and warns on, its options, what it cannot see | running the checker or reading its report (steps 4 and 5) |
 | `references/upgrading.md` | `orion.json`, the upgrade script, migrations, releases | updating an app to a newer Orion |
 | `references/tokens.md` | every token name and value (roles, type, shape, spacing, sizes, z-index, springs, glass) | you need a token name |
