@@ -63,12 +63,12 @@
   .s4-workspace-drop { z-index: 2; border-radius: var(--s4-space-4); background: color-mix(in srgb, var(--md-sys-color-primary) 28%, transparent); pointer-events: none; }
 
   /* in the app: the window is the workspace's, edge to edge in the frame, and each pane is a sheet */
-  .s4-app-body:has(> .s4-content > :is(.s4-workspace, .s4-view:not([hidden]) > .s4-workspace)) { block-size: calc(100dvh - var(--s4-app-inset-bottom, 0px)); min-block-size: 0; border-radius: 0; background: var(--md-sys-color-surface-container); }
-  .s4-app[data-window] > .s4-app-body:has(> .s4-content > :is(.s4-workspace, .s4-view:not([hidden]) > .s4-workspace)) { block-size: auto; border-radius: 0; background: var(--md-sys-color-surface-container); }
-  .s4-content:has(> :is(.s4-workspace, .s4-view:not([hidden]) > .s4-workspace)) { flex: 1 1 0; box-sizing: border-box; inline-size: 100%; max-inline-size: none; min-block-size: 0; margin: 0; padding: 0; }
+  .s4-app-body:has(> .s4-content > :is(.s4-workspace:not([hidden]), .s4-view:not([hidden]) > .s4-workspace:not([hidden]))) { block-size: calc(100dvh - var(--s4-app-inset-bottom, 0px)); min-block-size: 0; border-radius: 0; background: var(--md-sys-color-surface-container); }
+  .s4-app[data-window] > .s4-app-body:has(> .s4-content > :is(.s4-workspace:not([hidden]), .s4-view:not([hidden]) > .s4-workspace:not([hidden]))) { block-size: auto; border-radius: 0; background: var(--md-sys-color-surface-container); }
+  .s4-content:has(> :is(.s4-workspace:not([hidden]), .s4-view:not([hidden]) > .s4-workspace:not([hidden]))) { flex: 1 1 0; box-sizing: border-box; inline-size: 100%; max-inline-size: none; min-block-size: 0; margin: 0; padding: 0; }
   .s4-view:not([hidden]):has(> .s4-workspace) { block-size: 100%; }
   :is(.s4-content, .s4-content > .s4-view) > .s4-workspace[class] { margin: 0; }
-  @container s4-app (600px <= width < 840px) { .s4-app[data-window] > .s4-app-body:has(> .s4-content > :is(.s4-workspace, .s4-view:not([hidden]) > .s4-workspace)) { margin: 0 var(--s4-space-2) var(--s4-space-2); } }
+  @container s4-app (600px <= width < 840px) { .s4-app[data-window] > .s4-app-body:has(> .s4-content > :is(.s4-workspace:not([hidden]), .s4-view:not([hidden]) > .s4-workspace:not([hidden]))) { margin: 0 var(--s4-space-2) var(--s4-space-2); } }
   @container s4-app (width < 600px) {
     .s4-workspace > .s4-doc-tabs { --_h: var(--s4-size-touch-target); padding-inline: var(--s4-space-2); }
     .s4-workspace .s4-doc-tab-close { display: none; }   /* Close Pane is in the menu beside the tabs */

@@ -4386,7 +4386,7 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
         if (Array.isArray(v[d])) { n = { d: d, c: v[d].map(function (x) { return take(x, deep + 1); }).filter(Boolean) }; if (!n.c.length) return null; }
         else {
           var t = (Array.isArray(v.tabs) ? v.tabs : []).filter(function (id) { return w.pane.has(id) && !seen[id] && (seen[id] = 1); }); if (!t.length) return null;
-          n = w.leaf(t); if (t.indexOf(v.show) >= 0) n.a = v.show; if (!v.own) { n.b = false; if (v.size || v.share) n.s = 0; }
+          n = w.leaf(t); if (t.indexOf(v.show) >= 0) n.a = v.show; if (!v.own) { n.b = false; n.s = 0; }   /* a name alone takes the pane's own size and place; an object says them */
         }
         if (num(v.size)) n.s = num(v.size); if (num(v.share)) n.w = num(v.share); if (v.bottom === true) n.b = true; if (v.away === true) n.x = true;
         return n;
@@ -4525,7 +4525,7 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
       var view = w.view = w.fit(W, H), ls = leaves(view), keep = new Set(), count = 0, held = document.activeElement;
       w.busy = true; el.setAttribute('data-s4-placed', '');
       ls.forEach(function (l) {
-        var bar = l.bar = w.bar(l), list = bar.firstChild, at = list.firstChild; keep.add(l.k);
+        var bar = l.bar = w.bar(l), list = bar.firstChild, at = list.firstChild; keep.add(l.k); bar.removeAttribute('data-empty');
         l.t.forEach(function (id) { var t = w.tab(id, bar); if (t === at) at = at.nextSibling; else list.insertBefore(t, at); });
       });
       w.bars.forEach(function (bar, k) { if (!keep.has(k)) { w.bars.delete(k); bar.remove(); } });
@@ -4684,7 +4684,7 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
   /* ---------- commands: one set, for the workspace last used ---------- */
   function use() { if (last && last.el.isConnected && last.el.getClientRects().length) return last; last = null; all.forEach(function (w) { if (!last && w.el.isConnected && w.el.getClientRects().length) last = w; }); return last; }
   function on(fn) { return function () { var w = use(); return !!w && !!w.view && fn(w, w.current()); }; }
-  function cmd(id, label, run, can, more) { return Object.assign({ id: id, label: label, group: 'Panes', run: function (ctx) { var w = use(); if (w) run(w, w.current(), ctx); }, enabled: on(can || function () { return true; }) }, more); }
+  function cmd(id, label, run, can, more) { return Object.assign({ id: id, label: label, group: 'Panes', run: function (ctx) { var w = use(); if (!w) return; run(w, w.current(), ctx); later(function () { var a = document.activeElement; if ((a === document.body || a.closest('.s4-menu')) && w.el.isConnected && !document.querySelector('dialog[open]')) w.land(); }); }, enabled: on(can || function () { return true; }) }, more); }
   function many(w) { return leaves(w.view).length > 1; }
   function stacked(w, id) { return !w.phone && w.at(id).n.t.length > 1; }
   function mine(w) { return !!w.sets[w.name]; }
@@ -4724,7 +4724,7 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
       var x = ev.clientX - box.left, y = ev.clientY - box.top; if (rtl) x = box.width - x; now = null;
       if (x < 0 || y < 0 || x > box.width || y > box.height) return show();
       var edge = x < 12 ? 'left' : x > box.width - 12 ? 'right' : y > box.height - 12 ? 'down' : '', W = box.width, H = box.height;
-      if (edge && many(w)) { now = { side: phys(edge), to: null, r: edge === 'down' ? [0, H * 0.7, W, H * 0.3] : [edge === 'left' ? 0 : W * 0.7, 0, W * 0.3, H] }; return show(); }
+      if (edge && many(w) && !leaves(w.view).some(function (l) { var r = l.r; return x >= r[0] && x <= r[0] + r[2] && y >= r[1] && y < r[1] + w.barH; })) { now = { side: phys(edge), to: null, r: edge === 'down' ? [0, H * 0.7, W, H * 0.3] : [edge === 'left' ? 0 : W * 0.7, 0, W * 0.3, H] }; return show(); }
       leaves(w.view).forEach(function (l) {
         var r = l.r, a = (x - r[0]) / r[2], b = (y - r[1]) / r[3]; if (a < 0 || b < 0 || a > 1 || b > 1) return;
         if (y - r[1] < w.barH) { var i = 0; l.t.forEach(function (t) { var q = w.pane.get(t)._s4tab.getBoundingClientRect(); if (rtl ? ev.clientX < q.left + q.width / 2 : ev.clientX > q.left + q.width / 2) i++; }); now = { side: 'in', to: l, i: i, r: [r[0], r[1], r[2], w.barH] }; return; }
