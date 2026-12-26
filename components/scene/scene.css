@@ -165,28 +165,29 @@
   }
 
   /* ================= story ================= */
-  .s4-story { --_bar: calc(var(--s4-size-top-app-bar) + env(safe-area-inset-top, 0px)); display: grid; grid-template-columns: minmax(0, 38fr) minmax(0, 62fr); position: relative; }
+  .s4-story { display: grid; grid-template-columns: minmax(0, 38fr) minmax(0, 62fr); position: relative; }
   .s4-story-picture { position: relative; overflow: clip; min-block-size: 100%; }
   .s4-story-picture img { position: absolute; inset: 0; display: block; inline-size: 100%; block-size: 100%; max-inline-size: none; object-fit: cover; }
   .s4-story-picture[data-long] img { object-position: 50% 0; }
   .s4-story-steps { display: grid; gap: var(--s4-site-section-gap); padding: var(--s4-site-section-gap) var(--s4-site-margin) var(--s4-site-section-gap) var(--s4-space-6); }
   /* a screen of an app, or anything with small words: each step brings its own closer picture for a phone (.s4-story-shot). There
-     it stands above the step's words as wide as the screen, and the shared picture is left out; from 840 it is the other way round */
+     it goes with the step's words, right above them and as wide as the screen, so the two are always seen together; the shared
+     picture is left out. From 840 it is the other way round */
   .s4-story-shot { display: none; }
   @media (width < 840px) {
     .s4-story[data-shots] { grid-template-columns: minmax(0, 1fr); }
     .s4-story[data-shots] > .s4-story-picture { display: none; }
     .s4-story[data-shots] > .s4-story-steps { gap: 0; padding: 0; }
     .s4-story[data-shots] .s4-story-step { gap: 0; max-inline-size: none; }
-    .s4-story-shot { display: block; block-size: 46svh; overflow: clip; z-index: 1; }
-    .s4-story-shot img { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; object-position: 0 0; }
-    .s4-story-shot:dir(rtl) img { object-position: 100% 0; }
+    .s4-story-shot { display: block; overflow: clip; background: var(--md-sys-color-surface-container); }
+    .s4-story-shot img { display: block; inline-size: 100%; block-size: auto; }
     .s4-story-shot + * { padding: var(--s4-space-8) var(--s4-site-margin) var(--s4-site-section-gap); }
   }
   .s4-story-step { display: grid; gap: var(--s4-space-3); align-content: start; max-inline-size: var(--s4-site-measure); }
   .s4-story-step > * { margin: 0; }
   .s4-story-step > .s4-story-shot + * { display: grid; gap: var(--s4-space-3); }
   .s4-story-step > .s4-story-shot + * > * { margin: 0; }
+  @media (480px <= width < 840px) { .s4-story-step > .s4-story-shot { inline-size: calc(var(--s4-space-16) * 7); margin-inline: var(--s4-site-margin); border-radius: var(--s4-shape-card); } }
   @media (width >= 840px) {
     .s4-story { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
     .s4-story:not([data-shots]):has(> .s4-story-picture[data-long]) { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }   /* a tall picture is a narrow one */
@@ -199,17 +200,7 @@
       :root:not([data-motion="reduced"]) .s4-story { view-timeline: --s4-story block; }
       :root:not([data-motion="reduced"]) .s4-story-picture { position: sticky; inset-block-start: 0; align-self: start; block-size: 100svh; min-block-size: 0; }
       :root:not([data-motion="reduced"]) .s4-story-steps { padding-block: 34svh 44svh; gap: var(--_far, 44svh); }
-      @media (width < 840px) {
-        :root:not([data-motion="reduced"]) .s4-story[data-shots] > .s4-story-steps { padding: 0; gap: 0; }
-        :root:not([data-motion="reduced"]) .s4-story-shot { position: sticky; inset-block-start: var(--_bar); }
-        /* the words pass under the picture, and are gone before their first line meets its edge: never half a letter */
-        :root:not([data-motion="reduced"]) .s4-story-shot + * { padding-block-end: 34svh; }
-        :root:not([data-motion="reduced"]) .s4-story-shot + * > * {
-          animation: s4-story-leave linear both;
-          animation-timeline: view(block calc(var(--_bar) + 46svh) 0px);
-          animation-range: exit calc(0% - var(--s4-space-16)) exit 0%;
-        }
-      }
+      @media (width < 840px) { :root:not([data-motion="reduced"]) .s4-story[data-shots] > .s4-story-steps { padding: 0; gap: 0; } }
       :root:not([data-motion="reduced"]) .s4-story-picture[data-long] img { inset-block-end: auto; block-size: auto; min-block-size: 100%; animation: s4-story-travel linear both; animation-timeline: --s4-story; animation-range: contain 15% contain 100%; }   /* it waits for the first step, then keeps pace with the words */
       /* whole once the whole of it is on the screen, so nothing at the foot of a page is left half there */
       :root:not([data-motion="reduced"]) [data-arrive] { animation: s4-scene-arrive linear both; animation-timeline: view(); animation-range: entry; }
@@ -217,7 +208,6 @@
     }
   }
   @keyframes s4-story-travel { to { transform: translateY(min(0px, calc(-100% + 100svh))); } }
-  @keyframes s4-story-leave { to { opacity: 0; } }
   @keyframes s4-scene-arrive { from { opacity: 0; transform: translateY(var(--s4-space-5)); } }
   @keyframes s4-scene-drift { from { transform: scale(1.08); } }
   @media print {

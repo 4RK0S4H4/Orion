@@ -1160,7 +1160,7 @@ purpose. Everything below lives in `base.css` (core, site and tokens bundles) un
 - **Plain Orion is the default.** A character is an opt-in for a brand look the person asked for or the site plainly needs (a restaurant, an event), never for a tool. [0148]
 - **The scene pack** (`orion.scene.min.css`, `.js`) beside the site bundle: `.s4-cover` (a screen, a picture beside the words, or a photo under them), `.s4-bleed`, `.s4-edge-pair`,
   `data-edge="full"`, `.s4-story`, `[data-arrive]`, `[data-drift]` and a soft change from page to page. Words and icons on a cover are measured at every width the checker uses; the shade
-  is one even tone (`data-shade`). A screen on the cover is in the other mode than the page. A picture with small words brings a phone-size one for each step. The bar's `data-keep` button waits while the cover's own can be seen. [0148]
+  is one even tone (`data-shade`). A screen on the cover is in the other mode than the page. A picture with small words brings a phone-size one for each step, whole, which goes with its words. The bar's `data-keep` button waits while the cover's own can be seen. [0148]
 - **Characters** (`<html data-character>`, `components/characters/*.json`): title typeface, colors in light and dark, corners. `scripts/characters.mjs` proves every pair before it writes the file. [0148]
 - `data-density="roomy"` is for sites only (§5). [0056]
 - On a phone [0121]: the header carries the top safe area (an announcement above it takes it instead); the side padding

@@ -90,7 +90,7 @@ without a shadow or a line.
 - **Never a gradient** as a shade, and never a shadow or an outline round a screen.
 - **What moves follows the scroll and never steers it.** No snapping, no wheel handlers. With less motion, or in a browser
   without scroll timelines, the page is still and every word shows; there is no script in place of it.
-- **A screen with small words** needs `.s4-story-shot` pictures at phone size. A whole desktop screen on a phone cannot be read.
+- **A screen with small words** needs `.s4-story-shot` pictures at phone size: one whole piece of the app each, with its round corners, never cut. On a phone they go with their words. A whole desktop screen on a phone cannot be read.
 - One filled action on the first screen. The bar's copy of it takes `data-keep`.
 
 ## Accessibility

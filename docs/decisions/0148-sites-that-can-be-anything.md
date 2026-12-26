@@ -24,6 +24,7 @@ branding. Although we definitely want this to be able to be used for any type of
 5. **What moves follows the scroll and never steers it.** It is written in CSS inside `prefers-reduced-motion: no-preference` and `@supports`. An
    older browser gets the still page, whole. A script in its place was not built: it would run on every scroll to give the same words a small movement.
 6. **A phone gets its own picture for each step** when the picture has small words in it. A whole desktop screen cannot be read there.
+   It is one whole piece of the app at real size, never cut, and it goes with its words instead of holding: a picture that held above them left screens with no words on them.
 7. **Four characters** (`ember`, `poster`, `workshop`, `field`), each one file and one attribute, proven when they are written: every pair a page can put
    together, in light and dark, at standard and high contrast. A fifth is made by the written way in the skill's `characters.md`, with the same proof.
 

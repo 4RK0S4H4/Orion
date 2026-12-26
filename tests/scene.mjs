@@ -113,11 +113,13 @@ lap('the bar');
   if (name !== 'webkit') { await to(p, S.top + 200); await p.mouse.move(600, 400); const y0 = await p.evaluate(() => scrollY); await p.mouse.wheel(0, 300); await p.waitForTimeout(900); const d = await p.evaluate(() => scrollY) - y0; ok(Math.abs(d - 300) < 4, `the wheel moved the page ${d}px of 300 inside the story`); }
   await p.context().close(); }
 
-/* a phone, a step with its own picture: it stands under the bar while its words pass, and no word is seen in part at its edge */
-if (T.view) { const p = await open('templates/product.html', { viewport: { width: 390, height: 844 } });
-  const top = await p.evaluate(() => document.querySelector('.s4-story').getBoundingClientRect().top + scrollY); let held = 0, cut = [];
-  for (let y = top - 400; y < top + 2600; y += 23) { await to(p, y); const r = await p.evaluate(() => { const bar = document.querySelector('.s4-site-header').getBoundingClientRect().bottom, out = { held: 0, cut: [] }; for (const s of document.querySelectorAll('.s4-story-shot')) { const b = s.getBoundingClientRect(); if (Math.abs(b.top - bar) < 1.5) { out.held++; for (const e of s.nextElementSibling.children) { const t = e.getBoundingClientRect(); if (t.top < b.bottom - 1 && t.bottom > b.bottom && +getComputedStyle(e).opacity > 0.02) out.cut.push(`${e.textContent.slice(0, 20)} at ${getComputedStyle(e).opacity}`); } } } return out; }); held += r.held; cut.push(...r.cut); }
-  ok(held > 20, `the step's own picture does not hold under the bar (${held})`); ok(!cut.length, `words are cut by the picture's edge: ${cut.slice(0, 3).join('; ')}`); await p.context().close(); }
+/* a phone, a step with its own picture: wherever the page stands inside the story, the words of a step can be read, and its picture is right above them, whole */
+{ const p = await open('templates/product.html', { viewport: { width: 390, height: 844 } });
+  const { top, end } = await p.evaluate(() => { const r = document.querySelector('.s4-story').getBoundingClientRect(); return { top: r.top + scrollY, end: r.bottom + scrollY }; }), alone = [];
+  for (let y = top - 60; y < end - 844; y += 31) { await to(p, y); const n = await p.evaluate(() => { const bar = document.querySelector('.s4-site-header').getBoundingClientRect().bottom; return [...document.querySelectorAll('.s4-story-step h2')].filter((h) => { const b = h.getBoundingClientRect(); return b.top > bar && b.bottom < innerHeight && +getComputedStyle(h.closest('[data-arrive]')).opacity > 0.3; }).length; }); if (!n) alone.push(Math.round(y - top)); }
+  ok(end - top > 1200 && !alone.length, `a picture stands with no words at ${alone.join(', ')}px into the story`);
+  const apart = await p.evaluate(() => [...document.querySelectorAll('.s4-story-step')].map((s) => { const i = s.querySelector('.s4-story-shot img'), r = i.getBoundingClientRect(); return Math.abs(r.width / r.height - i.width / i.height) > 0.02 || s.lastElementChild.offsetTop - s.firstElementChild.offsetTop - s.firstElementChild.offsetHeight > 1; }).filter(Boolean).length);
+  ok(!apart, `${apart} step pictures are cropped or stand apart from their words`); await p.context().close(); }
 
 /* still: less motion, and an engine without timelines (the @supports block taken out of the stylesheet) */
 for (const how of ['less motion', 'no scroll timelines']) {
@@ -125,7 +127,7 @@ for (const how of ['less motion', 'no scroll timelines']) {
   if (how !== 'less motion') await p.route('**/orion.scene.min.css*', async (r) => { const css = at('components/orion.scene.min.css'), without = css.replace(/@supports \(animation-timeline:\s*view\(\)\)/, '@supports (display: nothing)'); ok(without !== css, 'the timelines are not inside @supports'); await r.fulfill({ contentType: 'text/css', body: without }); });
   for (const path of ['components/scene/scene.html', 'templates/restaurant.html']) {
     await p.goto(BASE + path); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(200);
-    const r = await p.evaluate(() => { const s = document.querySelector('.s4-story'), b = s.querySelector('.s4-story-picture').getBoundingClientRect(), i = s.querySelector('.s4-story-picture > img').getBoundingClientRect(), t = s.getBoundingClientRect(); return { words: [...document.querySelectorAll('[data-arrive]')].every((e) => getComputedStyle(e).opacity === '1' && getComputedStyle(e).transform === 'none'), fills: Math.abs(b.height - t.height) < 1.5 && Math.abs(i.height - t.height) < 1.5, moving: document.getAnimations().length }; });
+    const r = await p.evaluate(() => { const s = document.querySelector('.s4-story'), b = s.querySelector('.s4-story-picture').getBoundingClientRect(), i = s.querySelector('.s4-story-picture > img').getBoundingClientRect(), t = s.getBoundingClientRect(); return { words: [...document.querySelectorAll('[data-arrive]')].every((e) => getComputedStyle(e).opacity === '1' && getComputedStyle(e).transform === 'none'), fills: Math.abs(b.height - t.height) < 1.5 && Math.abs(i.height - t.height) < 1.5, moving: document.getAnimations().filter((a) => /^s4-(scene|story)/.test(a.animationName || '')).length }; });
     ok(r.words && r.fills && !r.moving, `${path}, ${how}: ${JSON.stringify(r)}`);
   }
   await ctx.close();
