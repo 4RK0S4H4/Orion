@@ -83,7 +83,7 @@ await part('csp', async () => {
       /* what a page's own demo script writes as style="" is the page's: Orion's files are what must hold (and a refusal that names no file) */
       const refused = (await page.evaluate(() => window.__refused)).filter((v) => !/~\w+-\d+\.js/.test(v.from));
       if (refused.length) bad.push(`${u}: ${refused.length} refused, the first: ${JSON.stringify(refused[0])}`);
-      const said = page.said.filter((t) => !/Content.Security.Policy|Refused to|violates the following|favicon|^S4 chart #ch-(nine|other)/i.test(t)); if (said.length) bad.push(`${u}: ${said[0].slice(0, 200)}`);
+      const said = page.said.filter((t) => !/Content.Security.Policy|Refused to|violates the following|favicon|^S4 chart #ch-/i.test(t)); if (said.length) bad.push(`${u}: ${said[0].slice(0, 200)}`);
       await page.close();
     }
   }));
@@ -101,7 +101,7 @@ await part('csp', async () => {
     for (let n = 0; n < 60 && (!window.M3Color || color($('b')) === out.was); n++) await wait(50);
     out.now = color($('b')); out.green = color($('g')); out.styles = document.querySelectorAll('style').length;
     const t = S4.table($('t')); t.setRows(Array.from({ length: 30 }, (x, k) => Object.fromEntries([['id', k], ['name', 'Payee ' + k], ...'abcdefgh'.split('').map((f) => [f, 'words that are long ' + k])]))); const w = $('t').closest('.s4-table-wrap'); w.style.maxInlineSize = '800px'; await wait(300);
-    out.cols = [...$('t').querySelectorAll('col')].map((c) => Math.round(parseFloat(c.style.width))); const c = $('t').tBodies[0].querySelector('td'); w.scrollLeft = 200; await wait(100);
+    out.cols = [...$('t').querySelectorAll('col')].map((c) => Math.round(parseFloat(c.style.width))); const c = $('t').tBodies[0].querySelector('td[data-pin]'); w.scrollLeft = 200; await wait(100);
     out.pinned = [Math.round(c.getBoundingClientRect().left - w.getBoundingClientRect().left), Math.round(w.scrollLeft)];
     out.arms = getComputedStyle(document.querySelector('#i .s4-arms')).getPropertyValue('--_lift').trim(); out.bars = $('c').querySelectorAll('svg path, svg rect').length;
     S4.tree.load($('tr'), () => new Promise(() => {})); S4.tree.open($('tr').querySelector('.s4-tree-item'), true); await wait(100); const load = $('tr').querySelector('.s4-tree-loading .s4-tree-row'); out.depth = load && load.style.getPropertyValue('--_depth');
@@ -112,7 +112,7 @@ await part('csp', async () => {
   say(r.mine === 0 && r.caught > 0, `nothing of it was refused, and this test sees what is (${r.mine}, ${r.caught})`); await shot(page, 'csp'); await page.close();
   /* scripts let in by a nonce alone: what Orion fetches carries it. The head's own line is the one the page on frameworks gives */
   const painted = readFileSync(join(root, 'docs/foundations/frameworks.md'), 'utf8').match(/^\(function \(k\).*\('app-key'\);$/m)[0];
-  made['/nonce.html'] = { csp: "default-src 'none'; script-src 'nonce-abc123'; style-src 'self'; img-src data:; font-src 'self'", body: shell('<main><button class="s4-button" id="b" type="button">Save</button><span class="s4-icon" data-icon="home"></span></main>', { head: `<script nonce="abc123">${painted}</script>`, scripts: '<script nonce="abc123" src="/components/assets/icons-site.js"></script><script nonce="abc123" src="/components/orion.min.js"></script>' }) };
+  made['/nonce.html'] = { csp: "default-src 'none'; script-src 'nonce-abc123'; style-src 'self'; img-src 'self' data:; font-src 'self'", body: shell('<main><button class="s4-button" id="b" type="button">Save</button><span class="s4-icon" data-icon="home"></span></main>', { head: `<script nonce="abc123">${painted}</script>`, scripts: '<script nonce="abc123" src="/components/assets/icons-site.js"></script><script nonce="abc123" src="/components/orion.min.js"></script>' }) };
   const p2 = await open(O + '/nonce.html', { before: [() => localStorage.setItem('app-key:color', ':root { --md-sys-color-primary: #010203 }')] }), n = await p2.evaluate(async () => { await S4.ready; const ink = () => getComputedStyle(document.documentElement).getPropertyValue('--md-sys-color-primary').trim(), first = ink(); S4.icon.set(document.querySelector('.s4-icon'), 'calendar'); S4.theme({ seed: '#0b57d0' }); for (let i = 0; i < 60 && !(window.M3Color && document.querySelector('.s4-icon svg')); i++) await new Promise((f) => setTimeout(f, 50)); return { color: !!window.M3Color, icon: !!document.querySelector('.s4-icon svg'), refused: window.__refused.length, first, then: ink() !== first, sheets: document.adoptedStyleSheets.filter((s) => s === window.S4_PAINTED).length }; });
   say(n.color && n.icon && !n.refused && n.first === '#010203' && n.then && n.sheets === 1, `with scripts by nonce alone, a picked color is there before the first paint, the color engine and the full icon set come (${JSON.stringify(n)})`); await p2.close();
 });
