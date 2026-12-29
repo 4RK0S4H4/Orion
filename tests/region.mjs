@@ -97,7 +97,7 @@ const open = async (path) => {
 }
 {
   console.log('digits');
-  const p = await open('/digits.html'), type = async (id, text) => { await p.locator('#' + id).fill(text); await p.locator('#' + id).blur(); }, value = (id) => p.locator('#' + id).inputValue();
+  const p = await open('/digits.html'), type = async (id, text) => { await p.locator('#' + id).focus(); /* a slider's field shows the plain number first */ await p.locator('#' + id).fill(text); await p.locator('#' + id).blur(); }, value = (id) => p.locator('#' + id).inputValue();
   for (const [what, text, want] of [['Arabic', '٤٢٩١٠٧', '429107'], ['Persian', '۴۲۹۱۰۷', '429107'], ['Hindi', '४२९१०७', '429107'], ['Bengali', '৪২৯১০৭', '429107'], ['full-width', '４２９ １０７', '429107']]) { await type('code', text); same(await value('code'), want, `a code in ${what} digits`); }
   await type('mix', 'a٧-۳b'); same(await value('mix'), 'A73B', 'a code of letters and digits');
   await type('tel', '٠٥٥ ١٢٣ ٤٥٦٧'); await type('card', '１２３４ ５６７８'); await type('note', '٢٠٢٦');
