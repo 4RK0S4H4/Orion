@@ -3,7 +3,7 @@
    mangled and must answer the same; what the renamer cannot read it must refuse, never guess. No browser. */
 import { runInNewContext } from 'node:vm';
 import { mangle, shortMarks } from '../scripts/mangle.mjs';
-import { minJs } from '../scripts/minify.mjs';
+import { minCss, minJs } from '../scripts/minify.mjs';
 let fail = 0; const say = (ok, what) => { if (!ok) fail = 1; console.log((ok ? 'ok   ' : 'FAIL ') + what); };
 const CASES = {
   'a var in a block is the function\'s': '(function(){function f(value){if(value){var inner=value*2}return inner}return [f(2),f(0)]})()',
@@ -31,14 +31,20 @@ const CASES = {
   'a method that reads this, with a name the language uses too': '(function(){var o={n:3,get:function(){return this.n},delete:function(k){this.n-=k;return arguments.length},f:function(){return this}.bind({z:8}),two:0?1:function(){return typeof this}};return [o.get(),o.delete(1),o.n,o.f().z,o.get.name,(0,o.two)()].join()})()',
   'no parameter: the one it is given hides nothing it reads': '(function(e,t,n,r){var f=function(){return [e,t,n,r].join()},g=function(){var e;return e},h=function(){return function(x){return x+t}};return f(9)+g(5)+h(7)(1)})(1,2,3,4)',
   'numbers below one': '(function(on){return [on?0.5:0.25,1-0.5,-0.1,10.5].join()})(1)',
+  /* round 158: what an independent reading of the renamer found */
+  'a line break after a function that is a value, and an operator on the next line': '(function(on){var f=on&&function(){return 5}\n||function(){return 6}\nvar g=function(){return 1}\n&&3\nvar h=function(){return 1}\n+"b"\nvar k=function(){return 2}\n?7:8\nvar m=[function(x){return x}\n,2].length\nvar n=function(){return 4}\nvar o={a:1}\nif("call" in function(){return 1}\n&&n)m++\nreturn [f(),g,typeof h,k,m,n(),o.a].join()})(0)',
+  'made with new, with nothing in it that says so': '(function(){var P=function(k){return {k:k}},Q;Q=function(){return {k:2}};var o={R:function(){return {k:3}}};o.S=function(){return {k:4}};return [new P(1).k,new Q().k,new Q.prototype.constructor().k,new o.R().k,new o.S().k].join()})()',
   'made with new': '(function(){var P=function(){this.w=1};P.prototype.v=7;return new P().v})()',
 };
 /* round 156: selectors, and Orion's private marks on an element */
 const answers = (src) => { const m = mangle(src); return [String(runInNewContext(src)), String(runInNewContext(m)), m]; };
 for (const [src, to, what] of [
-  ['var s=\'[role="tab"], .a > .b, :scope > button\'', "var s='[role=tab],.a > .b,:scope > button'", 'a selector loses the quotes round a plain name and the space before a sign'],
-  ['var s=\'input[type="date"][data-x], .s4-a[data-n="3"], [title="a b"], [c=""]\'', 'var s=\'input[type=date][data-x],.s4-a[data-n="3"],[title="a b"],[c=""]\'', 'a value that is no plain name keeps its quotes'],
-  ["var s='button, a[href], select'", "var s='button, a[href], select'", 'a space before a letter stays (a script may split a list there)'],
+  ['e.closest(\'[role="tab"], .a > .b, :scope > button\')', "e.closest('[role=tab],.a > .b,:scope > button')", 'a selector loses the quotes round a plain name and the space before a sign'],
+  ['e.matches(\'input[type="date"][data-x], .s4-a[data-n="3"], [title="a b"], [c=""]\')', 'e.matches(\'input[type=date][data-x],.s4-a[data-n="3"],[title="a b"],[c=""]\')', 'a value that is no plain name keeps its quotes'],
+  ['e.closest(on?\'.a[title="b, .c"], .d\':\'.e, [k="f, .g\'+x)', 'e.closest(on?\'.a[title="b, .c"],.d\':\'.e, [k="f, .g\'+x)', 'what stands in quotes stays, and a string with a quote left open'],
+  ["var L='.a, .b, .c'.split(', '),K=['.a, .b'],t={x:'.md, .txt'}", "var L='.a, .b, .c'.split(', '),K=['.a, .b'],t={x:'.md, .txt'}", 'a string that is handed to nothing that reads a selector stays (a script may split it, or a person read it)'],
+  ["f('.pdf, .csv',q(e.closest(g('.a, .b'))))", "f('.pdf, .csv',q(e.closest(g('.a, .b'))))", 'nor one inside another call'],
+  ["e.closest('button, a[href], select')", "e.closest('button, a[href], select')", 'a space before a letter stays (a script may split a list there)'],
   ['var s=\'<a class="x" data-b="[k="v"], .c">\'', 'var s=\'<a class="x" data-b="[k="v"], .c">\'', 'markup stays'],
   ["var s='Press Tab, .5 or [Esc], [Home]. Choose {n}, .a'", "var s='Press Tab, .5 or [Esc], [Home]. Choose {n}, .a'", 'words a person reads stay'],
 ]) say(mangle(src) === to, `${what}${mangle(src) === to ? '' : ': ' + mangle(src)}`);
@@ -49,11 +55,16 @@ for (const [src, to, what] of [
   say(/_s4keep\b/.test(m) && !map.has('_s4keep'), 'one that a page, a checker or a test reads stays');
   say(!map.has('_s4in') && /\._s4in=4/.test(m), 'one that a script writes in a string stays');
   say(new Set(map.values()).size === map.size && ![...map.values()].some((x) => /^_s4(e|t|in|keep)$/.test(x)), `no short name is another's, nor one that is there already: ${[...map.values()]}`);
+  for (const x of ["el['_s4'+name]", "el['_s4key'+n]", "var p='_s4';el[p+n]"]) { let threw = false; try { shortMarks(`(function(el,name,n){${x}=1})`); } catch { threw = true; } say(threw, `a mark put together from pieces stops the build: ${x}`); }
   shortMarks(''); say(/_s4key/.test(mangle('(function(el){el._s4key=1})({})')), 'with no list every one stays');
 }
 for (const [what, src] of Object.entries(CASES)) { let a, b, m = ''; try { m = mangle(src); a = String(runInNewContext(src)); b = String(runInNewContext(m)); } catch (e) { b = e.message; } say(a !== undefined && a === b, `${what}${a === b ? '' : `: ${a} became ${b} (${m})`}`); }
-for (const src of ['let a=1', 'const f=1', 'var f=(a)=>a', 'function f({a}){}', 'var s=`x`', 'var o={get a(){return 1}}', 'class A{}', 'var{a}=b', 'function f(of){return of}', 'var of=1']) { let threw = false; try { mangle(src); } catch { threw = true; } say(threw, `refuses ${src}`); }
+for (const src of ['let a=1', 'const f=1', 'var f=(a)=>a', 'function f({a}){}', 'var s=`x`', 'var o={get a(){return 1}}', 'class A{}', 'var{a}=b', 'function f(of){return of}', 'var of=1', 'function g(){var P=on?function(){return {}}:function(){return []};return new P()}', 'function g(P){return new P()}']) { let threw = false; try { mangle(src); } catch { threw = true; } say(threw, `refuses ${src}`); }
 say(!/function/.test(minJs('(function(){window.a=[1].map(function(x){return x.id})})()')), 'a function with no name is an arrow in the .min files');
 const m = minJs('(function () { var several = 1, letters = 2; window.answer = several + letters; })();'); say(!/several|letters/.test(m) && /window\.answer/.test(m), 'the build\'s minifier uses it: ' + m.trim());
 say(/S4\.table/.test(minJs('(function(){var S4=window.S4;S4.table=1})()')), 'S4 keeps its name: scripts/packs.mjs reads what a file writes');
+{
+  const css = minCss('.z{gap:0}.a:dir(rtl){top:0}.b{top:0}.c:dir(rtl){left:0}.d:dir(rtl){left:0}.e{right:0}.f{right:0}');
+  say(css === '.z{gap:0}.a:dir(rtl){top:0}.b{top:0}.c:dir(rtl),.d:dir(rtl){left:0}.e,.f{right:0}', 'a rule with :dir() is joined only to another with it: a browser that does not know it would drop both: ' + css);
+}
 process.exit(fail);

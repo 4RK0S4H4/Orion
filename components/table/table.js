@@ -284,7 +284,7 @@
       this.cols.forEach(function (c) {
         if (c.kind !== 'field' || c.th.querySelector(':scope > .s4-table-grip')) return;
         var g = S4.util.el('span', 's4-table-grip'); g.tabIndex = 0;
-        g.setAttribute('role', 'separator'); g.setAttribute('aria-orientation', 'vertical'); self.W.to(g, 'aria-label', 'Resize {name}', { name: c.label });
+        self.W.to(g, 'aria-label', 'Resize {name}', { name: c.label });
         g.setAttribute('aria-valuemin', Math.round(self.min(c)));
         g.setAttribute('aria-valuemax', '960');
         c.th.appendChild(g); c.grip = g;
@@ -310,16 +310,12 @@
         });
         g.addEventListener('blur', function () { g.removeAttribute('data-resizing'); });
         g.addEventListener('dblclick', function (e) { e.preventDefault(); self.fit(c.field); });
-        g.addEventListener('pointerdown', function (e) {
-          if (e.button) return;
-          e.preventDefault(); e.stopPropagation();
-          g.setPointerCapture(e.pointerId);
-          var x0 = e.clientX, w0 = c.width, dir = rtl(g) ? -1 : 1, raf = 0, next = w0;
-          g.setAttribute('data-active', '');
-          function move(ev) { next = w0 + (ev.clientX - x0) * dir; if (!raf) raf = requestAnimationFrame(function () { raf = 0; self.width(c.field, next, true); }); }
-          function up() { g.removeEventListener('pointermove', move); g.removeEventListener('pointerup', up); g.removeEventListener('pointercancel', up); g.removeAttribute('data-active'); cancelAnimationFrame(raf); self.width(c.field, next); }
-          g.addEventListener('pointermove', move); g.addEventListener('pointerup', up); g.addEventListener('pointercancel', up);
-        });
+        var raf = 0, next;
+        S4.util.grip(g, function (e) {
+          e.stopPropagation(); g.setAttribute('data-active', '');
+          var x0 = e.clientX, w0 = next = c.width, dir = rtl(g) ? -1 : 1;
+          return function (ev) { next = w0 + (ev.clientX - x0) * dir; raf = raf || requestAnimationFrame(function () { raf = 0; self.width(c.field, next, true); }); };
+        }, function () { g.removeAttribute('data-active'); cancelAnimationFrame(raf); raf = 0; self.width(c.field, next); });
         g.addEventListener('click', function (e) { e.stopPropagation(); });
       });
       this.syncGrips();

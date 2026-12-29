@@ -168,7 +168,6 @@
     var w = key && parseFloat(stored(key + '-width'));
     if (w) el.style.setProperty('--s4-inspector-width', w + 'px');
     var grip = S4.util.own(S4.util.el('button', 's4-inspector-grip'));
-    grip.setAttribute('role', 'separator'); grip.setAttribute('aria-orientation', 'vertical');
     S4.util.words(el, function (W) { grip.setAttribute('aria-label', W('Resize {name}', { name: el.getAttribute('aria-label') || W('Inspector') })); });
     grip.setAttribute('aria-valuemin', min); grip.setAttribute('aria-valuemax', max);
     el.insertBefore(grip, el.firstChild);
@@ -186,15 +185,10 @@
       else return;
       e.preventDefault();
     });
-    grip.addEventListener('pointerdown', function (e) {
-      if (e.button) return;
-      e.preventDefault();
+    S4.util.grip(grip, function (e) {
       var x0 = e.clientX, w0 = el.getBoundingClientRect().width, rtl = S4.util.rtl(el);
-      grip.setAttribute('data-dragging', ''); grip.setPointerCapture(e.pointerId);
-      function mv(ev) { size(w0 + (rtl ? ev.clientX - x0 : x0 - ev.clientX)); }
-      function up() { grip.removeAttribute('data-dragging'); grip.removeEventListener('pointermove', mv); grip.removeEventListener('pointerup', up); grip.removeEventListener('pointercancel', up); }
-      grip.addEventListener('pointermove', mv); grip.addEventListener('pointerup', up); grip.addEventListener('pointercancel', up);
-    });
+      return function (ev) { size(w0 + (rtl ? ev.clientX - x0 : x0 - ev.clientX)); };
+    }, function () {});
     grip.addEventListener('dblclick', function () { el.style.removeProperty('--s4-inspector-width'); if (key) store(key + '-width', null); });
     /* groups open and close in place (Reveal), like the accordion */
     el.addEventListener('click', function (e) {

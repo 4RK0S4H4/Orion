@@ -39,9 +39,9 @@
   function write(text, o) {
     o = o || {};
     if (o.rows) { text = toTSV(o.rows); o.html = toHTML(o.rows); }
-    var C = window.ClipboardItem; o.silent = o.silent !== false;
-    if (o.html && C) {
-      try { o.items = [new C({ 'text/plain': new Blob([String(text)], { type: 'text/plain' }), 'text/html': new Blob([o.html], { type: 'text/html' }) })]; } catch (e) { /* the text alone */ }
+    o.silent = o.silent !== false;
+    if (o.html) {
+      try { o.items = [new ClipboardItem({ 'text/plain': new Blob([String(text)], { type: 'text/plain' }), 'text/html': new Blob([o.html], { type: 'text/html' }) })]; } catch (e) { /* no ClipboardItem here: the text alone */ }
     }
     return S4.util.copy(text, o);
   }

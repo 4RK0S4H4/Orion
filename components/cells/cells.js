@@ -509,8 +509,8 @@
         fn(n, v); if (dy || dx) raf = requestAnimationFrame(look);
       };
       var move = function (ev) { x = ev.clientX; y = ev.clientY; if (!raf) raf = requestAnimationFrame(look); };
-      var ac = new AbortController(), o = { signal: ac.signal, capture: true }, finish = function (ok) { return function (ev) { if (ev.type === 'keydown' && ev.key !== 'Escape') return; if (ev.type === 'keydown') { ev.preventDefault(); ev.stopPropagation(); } else if (raf) { cancelAnimationFrame(raf); look(); cancelAnimationFrame(raf); } ac.abort(); drag = null; done(ok); }; };
-      addEventListener('pointermove', move, o); addEventListener('pointerup', finish(true), o); addEventListener('pointercancel', finish(false), o); addEventListener('keydown', finish(false), o);
+      var c = S4.util.drag(window, move, end); addEventListener('keydown', end, { signal: c.signal, capture: true });
+      function end(ev) { if (ev.type === 'keydown') { if (ev.key !== 'Escape') return; ev.preventDefault(); ev.stopPropagation(); } else if (raf) { cancelAnimationFrame(raf); look(); cancelAnimationFrame(raf); } c.abort(); drag = null; done(ev.type === 'pointerup'); }
     }
     t.addEventListener('pointerdown', function (e) {
       touch = e.pointerType !== 'mouse';

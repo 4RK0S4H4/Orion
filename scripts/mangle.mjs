@@ -91,11 +91,13 @@ export function analyze(src) {
 /* Orion's private marks on an element (el._s4key) are properties only its own scripts read: in the .min files they are _s4e, _s4t, ... one list for
    every bundle, so the packs of a lean app agree (round 156, to make room, as --_name in the stylesheets). src: every script of Orion with its
    comments out; keep: the text of everything else that may read one (pages, checkers, tests, READMEs). A name found there stays, and so does one
-   that a script writes any other way than after a dot or as a key: in a string, or as a variable */
+   that a script writes any other way than after a dot or as a key: in a string, or as a variable. A name put together from pieces ('_s4' + x) is
+   one nobody can find: the build stops */
 let marks = new Map();
 export function shortMarks(src, keep = '') {
   const T = tokens(src), kept = new Set(keep.match(/\b_s4\w+/g) || []), n = new Map();
   T.forEach((x, i) => {
+    if (x.k === 's' && /_s4\w*['"]$/.test(x.t) && (x.t.slice(1, -1) === '_s4' || T[i + 1]?.t === '+')) throw new Error('mangle: a private mark put together from pieces: ' + x.t);
     for (const m of x.t.match(/\b_s4\w+/g) || []) if (x.k === 'w' && T[i - 1] && marked(T, i)) n.set(m, (n.get(m) || 0) + 1); else kept.add(m);
   });
   let at = 0; const next = () => { let to; do to = '_s4' + nameAt(at++); while (kept.has(to) || n.has(to)); return to; };
@@ -105,9 +107,19 @@ export function shortMarks(src, keep = '') {
 const marked = (T, i) => (T[i - 1].k === 'p' && /^\??\.$/.test(T[i - 1].t)) || (T[i - 1].k === 'p' && /^[{,]$/.test(T[i - 1].t) && T[i + 1].t === ':');
 
 /* a selector in a string says the same without the quotes round a plain name and the space after a comma (round 156): '.a, [role="tab"]' is
-   '.a,[role=tab]'. Only a string that begins like one, and only before what begins the next one with a sign, so never in words a person reads */
-const SELECTOR = /^['"] *(?:, *)?(?:[.#[]|:[a-z]|\w+[.#[:,])[^<{}]*['"]$/;
-const tightSelector = (t) => t.replace(/\[([\w-]+)([~|^$*]?=)"([A-Za-z_][\w-]*)"\]/g, '[$1$2$3]').replace(/([\w\])]), (?=[.[:])/g, '$1,');
+   '.a,[role=tab]'. Only a string that begins like one and is handed, where it stands, to something that reads a selector: a word a person reads, and
+   one a script splits at ', ', is never touched. A value in quotes keeps what is in it, and a string with a quote left open stays as it is */
+const SELECTOR = /^['"] *(?:, *)?(?:[.#[]|:[a-z]|\w+[.#[:,])[^<{}]*['"]$/, ASKS = /^(querySelector(All)?|matches|closest|all|register)$/;
+const tightSelector = (t) => ((t.slice(1, -1).match(/["']/g) || []).length % 2 ? t : t.replace(/\[([\w-]+)([~|^$*]?=)"([A-Za-z_][\w-]*)"\]/g, '[$1$2$3]').replace(/(?<!^)(["']).*?\1(?!$)|([\w\])]), (?=[.[:])/g, (m, q, a) => (a ? a + ',' : m)));
+/* the strings that stand in the brackets of one of ASKS: el.closest('.a, .b'), all(box, on ? '.a' : '.b' + x) */
+function asked(T) {
+  const at = new Set(), open = [];
+  T.forEach((x, i) => {
+    if (x.k === 'p' && /^[([{]$/.test(x.t)) open.push(x.t === '(' && T[i - 1]?.k === 'w' && ASKS.test(T[i - 1].t)); else if (x.k === 'p' && /^[)\]}]$/.test(x.t)) open.pop();
+    else if (x.k === 's' && open[open.length - 1] && SELECTOR.test(x.t)) at.add(i);
+  });
+  return at;
+}
 
 const LETTERS = 'etnriaoscludpfhmvgybwxkEATNRIOSCLUDPFHMVGYBWX_$jqzKJQZ', nameAt = (i) => (i < LETTERS.length ? LETTERS[i] : LETTERS[(i / LETTERS.length | 0) - 1] + LETTERS[i % LETTERS.length]);
 export function mangle(src) {
@@ -126,8 +138,8 @@ export function mangle(src) {
   for (const r of refs) { const x = T[r.i]; if (r.def && r.def.to && r.def.to !== x.t) put.set(r.i, (r.short ? x.t + ':' : '') + r.def.to); }
   for (const x of T) if (x.scope) { const s = x.scope, own = [...s.names.values()].map((d) => d.to || d.name); x.free = ['t', 'e', 'n', 'r'].find((n) => !taken.get(s).has(n) && !own.includes(n)); }   /* a name nothing in it reads */
   if (marks.size) T.forEach((x, i) => { if (x.k === 'w' && marks.has(x.t) && marked(T, i)) put.set(i, marks.get(x.t)); });
-  arrows(T, put);
-  T.forEach((x, i) => { if (x.k === 's' && SELECTOR.test(x.t)) { const to = tightSelector(x.t); if (to !== x.t) put.set(i, to); } });
+  arrows(T, put, made(T, refs));
+  for (const i of asked(T)) { const to = tightSelector(T[i].t); if (to !== T[i].t) put.set(i, to); }
   T.forEach((x, i) => { if (x.k === 'n' && /^0\.\d/.test(x.t)) put.set(i, x.t.slice(1)); });   /* 0.5 is .5 */
   let out = '', from = 0;
   T.forEach((x, i) => { out += (x.nl ? broken(T[i - 1], x) : x.tight ? '' : null) ?? src.slice(from, x.at); out += put.has(i) ? put.get(i) : x.t; from = x.at + x.t.length; });
@@ -143,12 +155,29 @@ function broken(p, x) {
   return p.value ? ';' : '';
 }
 
+/* what is made with new: an arrow cannot be. new a name: every function with no name that is put in that name (or a property of that name) stays one.
+   A local name that gets none that can be seen (var P = pick(); new P()) stops the build, unless it is a function with a name of its own */
+function made(T, refs) {
+  const names = new Set(), whole = new Set(), of = new Map(refs.map((r) => [r.i, r.def]));
+  T.forEach((x, i) => { if (x.k === 'w' && x.t === 'function' && T[i + 1].k === 'w') whole.add(T[i + 1].t); });
+  T.forEach((x, i) => {
+    if (x.k !== 'w' || x.t !== 'new' || T[i + 1].k !== 'w' || (T[i - 1]?.k === 'p' && /^\??\.$/.test(T[i - 1].t))) return;
+    let j = i + 1; while (T[j + 1]?.t === '.') j += 2;
+    const name = T[j].t, d = of.get(i + 1); names.add(name);
+    if (j === i + 1 && d && !whole.has(name)) {
+      const gets = T.flatMap((y, k) => (y.k === 'w' && y.t === name && T[k + 1]?.t === '=' ? [T[k + 2].t] : []));
+      if (!gets.length || gets.some((t) => t !== 'function')) throw new Error('mangle: new ' + name + ': what it is cannot be seen, so it may have become an arrow');
+    }
+  });
+  return names;
+}
+
 /* Round 156 (to make room, decision 0150): a function with no name that reads neither this nor arguments is written as an arrow, and one that
    only returns something as that something: function (x) { return x.id; } is x=>x.id. The same function to everyone who calls it: an arrow
    differs only in this, arguments, new and prototype, so one that has a name, is made with new, is called where it stands without brackets
    round it, or reads this or arguments (itself or in an arrow inside it) stays a function. One with no parameter is given one that nothing
    reads: t=> is shorter than ()=>, and gzip has seen it before (0.2 KB of the full bundle); only the function's length says 1. */
-function arrows(T, put) {
+function arrows(T, put, made) {
   const close = new Map(), open = [];
   T.forEach((x, i) => { if (x.k !== 'p') return; if (/^[([{]$/.test(x.t)) open.push(i); else if (/^[)\]}]$/.test(x.t)) close.set(open.pop(), i); });
   const word = (i) => T[i] && T[i].k === 'w', is = (i, t) => T[i] && T[i].k === 'p' && T[i].t === t;
@@ -156,6 +185,7 @@ function arrows(T, put) {
     if (!word(i) || T[i].t !== 'function' || !is(i + 1, '(') || (i && T[i - 1].k === 'p' && /^\??\.$/.test(T[i - 1].t))) continue;
     const pe = close.get(i + 1), b = pe + 1, e = close.get(b), p = T[i - 1], q = T[e + 1];
     if (word(i - 1) && p.t !== 'return' || !p || q && q.k === 'p' && /^(\(|\[|\.|\?\.)$/.test(q.t)) continue;
+    if (p.k === 'p' && /^[=:]$/.test(p.t) && made.has(T[i - 2].t)) continue;
     let own = true;
     for (let j = b; j < e && own; j++) { if (!word(j) || is(j - 1, '.') || is(j - 1, '?.')) continue; if (T[j].t === 'function' && !T[j].arrow) j = close.get(close.get(T[j + 1].t === '(' ? j + 1 : j + 2) + 1); else if (/^(this|arguments)$/.test(T[j].t)) own = false; }
     if (!own) {
@@ -164,8 +194,9 @@ function arrows(T, put) {
       if (p.key && q && /^[,}]$/.test(q.t)) { put.set(i - 1, ''); put.set(i, ''); }
       continue;
     }
-    /* an arrow binds less than any operator: brackets round it beside one */
-    const free = p.k === 'w' || /^([(,=:?[{};]|=>)$/.test(p.t), after = !q || q.nl || (q.k === 'p' && /^[),;\]}:]$/.test(q.t)), wrap = !(free && after);
+    /* an arrow binds less than any operator: brackets round it beside one. A line break after it ends it only where what follows cannot go on: an
+       operator on the next line does */
+    const free = p.k === 'w' || /^([(,=:?[{};]|=>)$/.test(p.t), after = !q || (q.k === 'p' ? /^[),;\]}:]$/.test(q.t) || q.nl && /^(\{|!|~|\+\+|--)$/.test(q.t) : q.nl && !/^(in|instanceof|of)$/.test(q.t)), wrap = !(free && after);
     T[i].arrow = true;
     const none = pe - i === 2 && T[i].free, one = pe - i === 3 || none;   /* one parameter needs no brackets */
     put.set(i, wrap ? '(' : ''); if (one) put.set(i + 1, none || '');

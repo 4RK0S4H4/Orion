@@ -267,12 +267,13 @@ function mergeSame(css) {
 }
 
 /* two rules in a row: the same selector takes both bodies, in order; the same declarations take both selectors. A selector with a
-   vendor's or a new pseudo-element or class is left alone, since a browser that does not know one part drops the whole list */
+   vendor's or a new pseudo-element or class is left alone, since a browser that does not know one part drops the whole list; so :dir() is only
+   joined to another with :dir() */
 function mergeRules(css) {
-  const known = (s) => !/::|:-|:(?:state|open|popover-open|user-)/.test(s), rule = /([{}])([^{}@;]+)\{([^{}]*)\}(?=([^{}@;]+)\{([^{}]*)\})/g;
+  const known = (s) => !/::|:-|:(?:state|open|popover-open|user-)/.test(s), sided = (s) => s.includes(':dir('), rule = /([{}])([^{}@;]+)\{([^{}]*)\}(?=([^{}@;]+)\{([^{}]*)\})/g;
   for (let m; (m = rule.exec(css));) {
     const [, open, a, one, b, two] = m, at = m.index, end = at + m[0].length + b.length + two.length + 2;
-    const joined = a === b ? `${a}{${one}${one && two ? ';' : ''}${two}}` : one === two && known(a) && known(b) ? `${a},${b}{${one}}` : '';
+    const joined = a === b ? `${a}{${one}${one && two ? ';' : ''}${two}}` : one === two && known(a) && known(b) && sided(a) === sided(b) ? `${a},${b}{${one}}` : '';
     if (joined) css = css.slice(0, at) + open + joined + css.slice(end);
     rule.lastIndex = joined ? at : end - b.length - two.length - 3;
   }

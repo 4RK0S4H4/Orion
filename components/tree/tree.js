@@ -318,13 +318,13 @@
         if (f !== over) { if (over) rowOf(over).removeAttribute('data-drop'); over = f; if (over) rowOf(over).setAttribute('data-drop', ''); }
       }
       function upH() {
-        window.removeEventListener('pointermove', moveH, true); window.removeEventListener('pointerup', upH, true); window.removeEventListener('pointercancel', upH, true);
+        d.abort();
         if (!drag) return;
         drag.items.forEach(function (x) { x.removeAttribute('data-dragging'); });
         if (over) { rowOf(over).removeAttribute('data-drop'); moveInto(drag.items, over); }
         setTimeout(function () { document.documentElement.removeAttribute('data-s4-dragging'); });
       }
-      window.addEventListener('pointermove', moveH, true); window.addEventListener('pointerup', upH, true); window.addEventListener('pointercancel', upH, true);
+      var d = S4.util.drag(window, moveH, upH);
     });
   });
 })();

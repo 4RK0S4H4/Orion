@@ -12,6 +12,25 @@
     clearTimeout(liveT); live.textContent = ''; liveT = setTimeout(function () { live.textContent = text; }, 60);
   };
 
+  /* a drag that has begun: move(event) for each step and end(event) when it is let go or taken away, heard on el, or on the window before anything else
+     hears it. still: while it answers true the page does not scroll under a finger. Returns the AbortController that ends it all: end() calls abort() */
+  S4.util.drag = function (el, move, end, still) {
+    var c = new AbortController(), on = function (t, f) { el.addEventListener(t, f, { signal: c.signal, capture: true, passive: false }); };
+    on('pointermove', move); on('pointerup', end); on('pointercancel', end);
+    if (still) on('touchmove', function (e) { if (still() && e.cancelable) e.preventDefault(); });
+    return c;
+  };
+  /* a divider that is dragged: start(event) notes where it stands and returns move(event); done() when it is let go */
+  S4.util.grip = function (g, start, done) {
+    g.setAttribute('role', 'separator'); g.setAttribute('aria-orientation', 'vertical');
+    g.addEventListener('pointerdown', function (e) {
+      if (e.button) return;
+      e.preventDefault();
+      var d = S4.util.drag(g, start(e), function () { d.abort(); g.removeAttribute('data-dragging'); done(); });
+      g.setPointerCapture(e.pointerId); g.setAttribute('data-dragging', '');
+    });
+    return g;
+  };
   /* the day a week starts on where el's language is spoken: 0 is Sunday, 1 Monday, 6 Saturday (decision 0150) */
   S4.util.weekStart = function (el) {
     var l = S4.util.intl(el, 'DateTimeFormat').resolvedOptions().locale, i;

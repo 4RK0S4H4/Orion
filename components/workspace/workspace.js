@@ -237,14 +237,12 @@
     },
     /* ---------- dividers ---------- */
     grip: function () {
-      var w = this, g = S4.util.own(S4.util.el('div', 's4-split-grip')); g.tabIndex = 0; g.setAttribute('role', 'separator'); w.el.append(g);
-      g.addEventListener('pointerdown', function (e) {
-        if (e.button) return; e.preventDefault(); g.setPointerCapture(e.pointerId); g.setAttribute('data-dragging', '');
-        var n = g._s4at[0], i = g._s4at[1], row = n.d === 'row', rtl = w.rtl(), from = row ? e.clientX : e.clientY, first = n.z[i], now = from, frame = 0;
-        var step = function () { frame = 0; w.push(n, i, first + (row && rtl ? from - now : now - from)); }, move = function (ev) { now = row ? ev.clientX : ev.clientY; if (!frame) frame = requestAnimationFrame(step); };
-        var up = function () { if (frame) { cancelAnimationFrame(frame); step(); } g.removeEventListener('pointermove', move); g.removeEventListener('lostpointercapture', up); g.removeAttribute('data-dragging'); w.keep(n); w.values(); w.tell('resize'); };
-        g.addEventListener('pointermove', move); g.addEventListener('lostpointercapture', up);
-      });
+      var w = this, g = S4.util.own(S4.util.el('div', 's4-split-grip')); g.tabIndex = 0; w.el.append(g); var n, i, frame = 0, step;
+      S4.util.grip(g, function (e) {
+        n = g._s4at[0]; i = g._s4at[1]; var row = n.d === 'row', rtl = w.rtl(), from = row ? e.clientX : e.clientY, first = n.z[i], now = from;
+        step = function () { frame = 0; w.push(n, i, first + (row && rtl ? from - now : now - from)); };
+        return function (ev) { now = row ? ev.clientX : ev.clientY; if (!frame) frame = requestAnimationFrame(step); };
+      }, function () { if (frame) { cancelAnimationFrame(frame); step(); } w.keep(n); w.values(); w.tell('resize'); });
       g.addEventListener('dblclick', function () { w.even(g); });
       g.addEventListener('keydown', function (e) {
         var n = g._s4at[0], i = g._s4at[1], row = n.d === 'row', by = e.shiftKey ? 64 : 16, k = { ArrowRight: row ? 1 : 0, ArrowLeft: row ? -1 : 0, ArrowDown: row ? 0 : 1, ArrowUp: row ? 0 : -1, Home: -1e5, End: 1e5 }[e.key];
@@ -426,13 +424,12 @@
     function move(ev) { if (ev.pointerId === held) { ev.preventDefault(); at(ev); } }
     function end(ev) {
       if (ev.type === 'keydown') { if (ev.key !== 'Escape') return; ev.preventDefault(); ev.stopPropagation(); now = null; } else if (ev.pointerId !== held) return; else if (ev.type === 'pointercancel') now = null;
-      ['pointermove', 'pointerup', 'pointercancel', 'keydown'].forEach(function (t) { window.removeEventListener(t, t === 'pointermove' ? move : end, true); }); window.removeEventListener('touchmove', stop, true);
-      var go = now; now = null; show(); tab.removeAttribute('data-s4-dragging');
+      d.abort(); var go = now; now = null; show(); tab.removeAttribute('data-s4-dragging');
       window.addEventListener('click', eat, true); setTimeout(function () { window.removeEventListener('click', eat, true); });
       if (go) w.move(id, go.side, go.to ? go.to.a === id ? go.to.t.filter(function (t) { return t !== id; })[0] || id : go.to.a : null, go.i);
     }
-    function eat(ev) { ev.preventDefault(); ev.stopPropagation(); } function stop(ev) { if (ev.cancelable) ev.preventDefault(); }
-    window.addEventListener('pointermove', move, true); window.addEventListener('pointerup', end, true); window.addEventListener('pointercancel', end, true); window.addEventListener('keydown', end, true); window.addEventListener('touchmove', stop, { capture: true, passive: false }); at(e);
+    function eat(ev) { ev.preventDefault(); ev.stopPropagation(); }
+    var d = S4.util.drag(window, move, end, function () { return true; }); window.addEventListener('keydown', end, { signal: d.signal, capture: true }); at(e);
   }
 
   S4.workspace = function (el, o) {
@@ -456,10 +453,10 @@
     el.addEventListener('pointerdown', function (e) {
       var t = !e.button && e.target.closest('.s4-doc-tab-label'); if (!t) return; t = t.parentNode; var id; w.pane.forEach(function (p, k) { if (p._s4tab === t) id = k; }); if (!id) return;
       /* a mouse drags at once; a finger holds first, so that the row of tabs still scrolls; the menu a longer hold opens ends it */
-      var sx = e.clientX, sy = e.clientY, armed = e.pointerType === 'mouse', timer = armed || setTimeout(function () { armed = true; }, 350), stop = function (ev) { if (armed && ev.cancelable) ev.preventDefault(); };
-      var off = function () { clearTimeout(timer); ['pointermove', 'pointerup', 'pointercancel'].forEach(function (k) { window.removeEventListener(k, k === 'pointermove' ? pre : off, true); }); window.removeEventListener('touchmove', stop, true); document.removeEventListener('s4-context', off); };
+      var sx = e.clientX, sy = e.clientY, armed = e.pointerType === 'mouse', timer = armed || setTimeout(function () { armed = true; }, 350);
+      var off = function () { clearTimeout(timer); d.abort(); };
       var pre = function (ev) { if (Math.abs(ev.clientX - sx) + Math.abs(ev.clientY - sy) < 7) return; off(); if (armed) drag(w, id, ev); };
-      window.addEventListener('pointermove', pre, true); window.addEventListener('pointerup', off, true); window.addEventListener('pointercancel', off, true); window.addEventListener('touchmove', stop, { capture: true, passive: false }); document.addEventListener('s4-context', off);
+      var d = S4.util.drag(window, pre, off, function () { return armed; }); document.addEventListener('s4-context', off, { signal: d.signal });
     }, on);
     return function () {   /* S4.destroy: the panes stand side by side as they were written, and what was arranged waits for S4.init */
       all.delete(el); if (last === w) last = null; el._s4plan = w.arrangement(); el.removeAttribute('data-s4-placed');

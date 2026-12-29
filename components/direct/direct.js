@@ -95,15 +95,12 @@
       if (sc) { window.scrollBy(0, sc); raf = requestAnimationFrame(step); }
     }
     function move(ev) { if (ev.pointerId !== pid) return; ev.preventDefault(); x = ev.clientX; y = ev.clientY; if (!raf) raf = requestAnimationFrame(step); }
-    /* once a drag has begun the page must not scroll under the finger (touch-action cannot be changed mid-touch) */
-    function noScroll(ev) { if (ev.cancelable) ev.preventDefault(); }
     function finish(cancel) {
       if (ended) return;
       if (!cancel) { settleGap(); follow(); }   /* the last movement may not have been drawn yet */
       ended = true;
       if (raf) cancelAnimationFrame(raf);
-      window.removeEventListener('pointermove', move, true); window.removeEventListener('pointerup', up, true); window.removeEventListener('pointercancel', stop, true); window.removeEventListener('keydown', key, true);
-      window.removeEventListener('touchmove', noScroll, { capture: true });
+      d.abort();
       var shown = item.getBoundingClientRect();
       if (!cancel) gap.parentElement.insertBefore(item, gap);   /* the touch is over: now the item really moves */
       gap.remove();
@@ -119,11 +116,9 @@
         say(W(item)('{name} moved to position {i} of {total}', { name: label(item), i: to + 1, total: kids(toList).length }));
       }
     }
-    function up(ev) { if (ev.pointerId === pid) finish(false); }
-    function stop(ev) { if (ev.pointerId === pid) finish(true); }
-    function key(ev) { if (ev.key === 'Escape') { ev.preventDefault(); finish(true); } }
-    window.addEventListener('pointermove', move, true); window.addEventListener('pointerup', up, true); window.addEventListener('pointercancel', stop, true); window.addEventListener('keydown', key, true);
-    window.addEventListener('touchmove', noScroll, { capture: true, passive: false });
+    /* once a drag has begun the page must not scroll under the finger (touch-action cannot be changed mid-touch) */
+    var d = S4.util.drag(window, move, function (ev) { if (ev.pointerId === pid) finish(ev.type === 'pointercancel'); }, function () { return true; });
+    window.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') { ev.preventDefault(); finish(true); } }, { signal: d.signal, capture: true });
     follow();
   }
   function moveTo(item, toIndex, toList) {
@@ -156,14 +151,14 @@
     if (!hasHandle && e.target.closest('input, textarea, select, [contenteditable], .s4-swipe-actions')) return;
     var sx = e.clientX, sy = e.clientY, started = false, timer = null;
     var begin = function (ev) { if (started) return; started = true; cleanup(); drag(list, item, ev || e); };
-    var cleanup = function () { clearTimeout(timer); window.removeEventListener('pointermove', pre, true); window.removeEventListener('pointerup', cleanup, true); window.removeEventListener('pointercancel', cleanup, true); };
+    var cleanup = function () { clearTimeout(timer); d.abort(); };
     var pre = function (ev) {
       var far = Math.abs(ev.clientX - sx) + Math.abs(ev.clientY - sy) > 6;
       if (handle || e.pointerType === 'mouse') { if (far) { ev.preventDefault(); begin(ev); } }
       else if (far) cleanup();   /* a finger that moves before the hold ends is scrolling */
     };
     if (handle) e.preventDefault();   /* the handle never selects text or scrolls */
-    window.addEventListener('pointermove', pre, true); window.addEventListener('pointerup', cleanup, true); window.addEventListener('pointercancel', cleanup, true);
+    var d = S4.util.drag(window, pre, cleanup);
     if (!handle && e.pointerType !== 'mouse') timer = setTimeout(function () { if (navigator.vibrate) try { navigator.vibrate(8); } catch (x) {} begin(e); }, 350);
   }, true);
   /* a drag must not end as a click on what was dragged */
@@ -239,12 +234,9 @@
       p.face.style.transform = 'translateX(' + dx + 'px)';
     }
     function end() {
-      window.removeEventListener('pointermove', move, true); window.removeEventListener('pointerup', up, true); window.removeEventListener('pointercancel', up, true);
-      window.removeEventListener('touchmove', hold, { capture: true });
+      d.abort();
       if (!active) row.removeAttribute('data-swiping');
     }
-    /* once the row is following the finger, the page must not also scroll or go back a page */
-    function hold(ev) { if (active && ev.cancelable) ev.preventDefault(); }
     function up(ev) {
       if (ev.pointerId !== pid) return; end(); if (!active) return;
       if (ev.type === 'pointercancel') { row.removeAttribute('data-swipe-commit'); swipeSet(row, row.hasAttribute('data-swiped')); return; }
@@ -254,8 +246,7 @@
       if (far && primary) { row.removeAttribute('data-swipe-commit'); swipeSet(row, false); setTimeout(function () { primary.click(); }, 0); }
       else swipeSet(row, Math.abs(dx) > w / 2);
     }
-    window.addEventListener('pointermove', move, { capture: true, passive: false }); window.addEventListener('pointerup', up, true); window.addEventListener('pointercancel', up, true);
-    window.addEventListener('touchmove', hold, { capture: true, passive: false });
+    var d = S4.util.drag(window, move, up, function () { return active; });   /* once the row is following the finger, the page must not also scroll or go back a page */
   });
   /* Tab onto an action opens its row (a keyboard has no swipe; decision 0076), and Tab away closes what the keyboard opened */
   document.addEventListener('focusin', function (e) { var a = e.target.closest ? e.target.closest('.s4-swipe-actions') : null; if (a && !a.parentElement.hasAttribute('data-swiped')) { a.parentElement._s4key = true; swipeSet(a.parentElement, true); } });
@@ -337,8 +328,8 @@
     var sx = e.clientX, sy = e.clientY;
     var t = setTimeout(function () { off(); holdDone = true; if (navigator.vibrate) try { navigator.vibrate(8); } catch (x) {} toggle(el, item, true); }, 450);
     function mv(ev) { if (Math.abs(ev.clientX - sx) + Math.abs(ev.clientY - sy) > 8) off(); }
-    function off() { clearTimeout(t); window.removeEventListener('pointermove', mv, true); window.removeEventListener('pointerup', off, true); window.removeEventListener('pointercancel', off, true); }
-    window.addEventListener('pointermove', mv, true); window.addEventListener('pointerup', off, true); window.addEventListener('pointercancel', off, true);
+    function off() { clearTimeout(t); d.abort(); }
+    var d = S4.util.drag(window, mv, off);
   }, true);
   document.addEventListener('contextmenu', function (e) { if (holdDone) e.preventDefault(); }, true);
   /* while selecting, a tap on a row adds or removes it instead of opening it */

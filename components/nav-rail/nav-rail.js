@@ -137,7 +137,6 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
   var saved = key && parseFloat(read(key + '-width'));
   if (saved) rail.style.setProperty('--s4-nav-rail-expanded-width', saved + 'px');
   var grip = S4.util.own(S4.util.el('button', 's4-nav-rail-grip'));
-  grip.setAttribute('role', 'separator'); grip.setAttribute('aria-orientation', 'vertical');
   S4.util.words(rail, function (W) { grip.setAttribute('aria-label', W('Resize {name}', { name: rail.getAttribute('aria-label') || W('Sidebar') })); });
   grip.setAttribute('aria-valuemin', MIN); grip.setAttribute('aria-valuemax', MAX);
   rail.appendChild(grip);
@@ -161,18 +160,14 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
     else return;
     e.preventDefault();
   });
-  grip.addEventListener('pointerdown', function (e) {
-    if (e.button) return;
-    e.preventDefault();
+  S4.util.grip(grip, function (e) {
     var x0 = e.clientX, w0 = now(), rtl = S4.util.rtl(rail);
-    rail.setAttribute('data-resizing', ''); grip.setAttribute('data-dragging', ''); grip.setPointerCapture(e.pointerId);
-    function mv(ev) {
+    rail.setAttribute('data-resizing', '');
+    return function (ev) {
       var w = w0 + (rtl ? x0 - ev.clientX : ev.clientX - x0);
       if (w < SNAP) { if (rail.hasAttribute('data-expanded')) setOpen(false); }
       else { if (!rail.hasAttribute('data-expanded')) setOpen(true); size(w); }
-    }
-    function up() { rail.removeAttribute('data-resizing'); grip.removeAttribute('data-dragging'); grip.removeEventListener('pointermove', mv); grip.removeEventListener('pointerup', up); grip.removeEventListener('pointercancel', up); }
-    grip.addEventListener('pointermove', mv); grip.addEventListener('pointerup', up); grip.addEventListener('pointercancel', up);
-  });
+    };
+  }, function () { rail.removeAttribute('data-resizing'); });
   grip.addEventListener('dblclick', function () { setOpen(!rail.hasAttribute('data-expanded')); });
 });

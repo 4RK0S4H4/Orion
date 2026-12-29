@@ -68,25 +68,19 @@
   function resizable(split) {
     var panes = split.querySelectorAll(':scope > .s4-split-pane'); if (panes.length < 2) return;
     var g = S4.util.own(S4.util.el('div', 's4-split-grip')); g.tabIndex = 0;
-    g.setAttribute('role', 'separator'); g.setAttribute('aria-orientation', 'vertical'); if (split.getAttribute('data-resize-label')) g.setAttribute('aria-label', split.getAttribute('data-resize-label')); else S4.util.words(split).to(g, 'aria-label', 'Resize panes');
+    if (split.getAttribute('data-resize-label')) g.setAttribute('aria-label', split.getAttribute('data-resize-label')); else S4.util.words(split).to(g, 'aria-label', 'Resize panes');
     split.insertBefore(g, panes[1]);
     var saved = store(split);
     if (saved && saved.size) { split.style.setProperty(side(split), saved.size + 'px'); split._s4size = saved.size; if (saved.collapsed) split.setAttribute('data-collapsed', ''); }
     var supporting = split.getAttribute('data-layout') === 'supporting';
-    g.addEventListener('pointerdown', function (e) {
-      if (e.button) return;
-      e.preventDefault(); g.setPointerCapture(e.pointerId); g.setAttribute('data-dragging', '');
+    S4.util.grip(g, function () {
       var rtl = S4.util.rtl(split);
-      var move = function (ev) {
+      return function (ev) {
         var r = split.getBoundingClientRect(), fromStart = rtl ? r.right - ev.clientX : ev.clientX - r.left;
         resize(split, supporting ? r.width - fromStart : fromStart, true);
       };
-      var up = function () {
-        g.removeEventListener('pointermove', move); g.removeEventListener('pointerup', up); g.removeEventListener('pointercancel', up);
-        g.removeAttribute('data-dragging');
-        if (!split.hasAttribute('data-collapsed')) { var v = Math.round(current(split)); store(split, { size: v, collapsed: false }); S4.util.emit(split, 's4-resize', { size: v, collapsed: false }); }
-      };
-      g.addEventListener('pointermove', move); g.addEventListener('pointerup', up); g.addEventListener('pointercancel', up);
+    }, function () {
+      if (!split.hasAttribute('data-collapsed')) { var v = Math.round(current(split)); store(split, { size: v, collapsed: false }); S4.util.emit(split, 's4-resize', { size: v, collapsed: false }); }
     });
     g.addEventListener('dblclick', function () { collapse(split); });
     g.addEventListener('keydown', function (e) {
