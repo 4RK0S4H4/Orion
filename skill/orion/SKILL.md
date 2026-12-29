@@ -29,11 +29,13 @@ reference when a step names it, not up front.
 Every new app or page starts from the closest file in this skill's `templates/` folder: copy it, the files its first
 comment names (from `assets/`) and its `brand/<name>.css` (from `templates/brand/`) into one folder, rename, replace
 the content. They are complete, checker-clean pages; keep their structure and swap the words and data.
+The app is in the language of the person's request: replace every English word and follow `references/languages.md`; ask
+when the request is in one language and its people speak another.
 They show their data in place: a list, table or pane your app loads or can empty goes in `.s4-states` (rule 7).
 
 | Template | For | Layout |
 |---|---|---|
-| `dashboard.html` | analytics, finance, admin, status, trackers | shell + views; stats, chart pane, attention list, table view |
+| `dashboard.html` | analytics, finance, admin, status, trackers | shell + views; stats, chart pane, attention list, table view; in English, German and Arabic (its first comment says what an app in one language takes out) |
 | `list-detail.html` | mail, CRM, tickets, orders, contacts, any CRUD | `.s4-split` list-detail, reply composer in place (`.s4-expand`), compose panel, FAB |
 | `desktop-app.html` | anything that ships as a desktop app or lives in a desktop window all day (a desktop install, Electron, Tauri; a phone app people install starts from its own kind of template, plus `setup.md`, "An app people install") | `data-window`, title bar with menu bar, source-list rail with trees, document tabs, list-detail, inspector, status bar, settings view, all from `S4.commands` |
 | `workspace.html` | a window that is a room of panes kept in view together and arranged by the person: control rooms, dispatch, monitoring, editors | `data-window`, menu bar, `.s4-workspace` (panes in rows and columns that fold into tabs, a console at the bottom, arrangements by name), status bar; no rail, on a phone one pane and tabs |
@@ -152,7 +154,8 @@ is in `references/app-rules.md` unless another file is named.
    settings save as they change; reversible actions just happen and offer Undo in a snackbar. Confirm only what can't
    be undone.
 8. **Words** (0065). Title Case for labels (buttons, tabs, headings, column headers, menu items, chips, nav labels);
-   sentence case for sentences (helper text, snackbars, dialog questions, empty states). Name actions by what happens
+   sentence case for sentences (helper text, snackbars, dialog questions, empty states). Title Case is for English: other
+   languages use their own case (0150). Name actions by what happens
    ("Pay Bill") and keep the word through the flow ("Bill archived"). A status is a tinted pill with a word, never
    color alone and never a filled pill.
 9. **Sections you can see; one page for phone and desktop** (0106, 0109). Group rows in a `.s4-pane` (headed `h2.s4-pane-title`)
@@ -219,4 +222,5 @@ Open one when a step or a rule names it. One line per file; `components.md` is l
 | `references/spacing.md` | spacing, sizes, layout widths, site rhythm | spacing a layout |
 | `references/elevation.md` | why nothing has a shadow and how surfaces step | raising a surface |
 | `references/accessibility.md` | what Orion guarantees and what the app must still do | checking an app's accessibility |
+| `references/languages.md` | an app in another language or in several: which language to pick, `lang` and `dir`, the language files, `S4.words`, plural forms, right to left, long words | the request is not in English, names another language or country, or asks for a language switch |
 | `references/writing.md` | the words: Title Case labels, empty states, errors, loading, success snackbars, a question's named answers | writing any words on screen |

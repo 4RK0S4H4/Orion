@@ -20,6 +20,7 @@ Each component lives in `components/<name>/`:
 - Native elements underneath every custom control (real `<button>`, `<input type="checkbox">`, `<dialog>`, `<a>`).
 - Icons: `<span class="s4-icon" data-icon="search"></span>` with names from `icons/names.json`. Icon-only controls need `aria-label`.
 - Labels in Title Case; sentences (helper text, messages) in sentence case.
+- Sides are named by the direction of the text (`margin-inline-start`, never `margin-left`), in every language (`npm run check:logical`).
 
 ## CSS
 - **Tokens only.** Colors are `--md-sys-color-*` roles; sizes `--s4-size-*`, spacing `--s4-space-*`, corners `--s4-shape-*` / `--md-sys-shape-corner-*`, type `--md-sys-typescale-*`, elevation `--md-sys-elevation-*`, motion `--md-sys-motion-spring-*` (and `-duration`), state `--md-sys-state-*`. No hex, rgb, raw ms or cubic-bezier. Raw px only for 0, 1px hairlines and 2px/3px indicator strokes specifies; if you need another dimension, compute it from tokens with `calc()` or ask for a token.
@@ -45,6 +46,9 @@ A page's markup belongs to the page, or to the framework that wrote it. An init:
 - **asks for sizes in `S4.util.measure` or `S4.util.placed(el, look)`**, so a hundred parts cost one layout.
 
 ## Behaviour (JS)
+- **Ask for every word** a person sees, hears or hovers: `var W = S4.util.words(el)`, then `W('Remove {name}', { name: x })`, `W(['{n} Row', '{n} Rows'], { n: 3 })` or `W.to(node, 'aria-label', 'Close')`; a part that draws
+  itself does it in `S4.util.words(el, function (W) { … })`, which runs again when the language changes. A whole sentence each time, never pieces. Dates, numbers, lists and sorting go through
+  `S4.util.intl(el, …)`, never `toLocaleString()`. All of it: [words/README.md](words/README.md), "For component authors" (decision 0150, `npm run check:language`).
 - Use `S4.motion.animate(el, keyframes, 'spatial')` for animations and `S4.motion.spring(name)` for timings: never hard-code durations.
 - Fire bubbling `CustomEvent`s with `S4.util.emit(el, 's4-change', detail)`: `s4-change`, `s4-select`, `s4-toggle`, `s4-open`, `s4-close`.
 - Keyboard: follow the WAI-ARIA Authoring Practices pattern for the component (tabs: arrows + Home/End; radio-like groups: arrows; menus: arrows, Escape).

@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: invoices-in-german
+expected_outcome: |
+  An invoice app in rechnungen/, all of it in German: html lang="de", the lean core with its packs, the words pack and orion.words.de.min.js after it, the app's own words, tooltips, messages, title and sample records in German, labels in German case, amounts in euros and dates written by Intl or by Orion from plain data, plural forms for every count, no language switch and none of the dashboard template's language code left, and the page checker run with its errors fixed. The answer is in German and says that no native speaker has read the words.

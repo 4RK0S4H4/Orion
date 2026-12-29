@@ -25,6 +25,7 @@ export const SOFT = { 'doc-tabs': 'direct' };
 /* elements a pack upgrades by what they are, not by a class or attribute (round 138: the date picker) */
 export const MARKUP = [
   { pack: 'inputs', test: /<input\b[^>]*\btype\s*=\s*["']?date(?=["'\s/>])/i, scope: 's4-text-field', why: '<input type="date"> in a text field (the date picker)' },
+  { pack: 'words', test: /orion\.words\.[\w-]+\.min\.js/, why: 'a language file, orion.words.<lang>.min.js (decision 0150)' },
 ];
 
 /* JavaScript or CSS with its comments blanked (strings, template literals and regular expressions kept as they are) */
@@ -118,7 +119,7 @@ export function siteGaps(src, dir) {
   const classes = [...new Set(text.match(/\bs4-[a-z0-9-]+/g) || [])].filter((c) => inFull.has(c) && !inSite.has(c));
   const namesOf = (js) => new Set([...(js || '').matchAll(/\bS4\.([A-Za-z]+)\s*=[^=]/g)].map((m) => m[1]));
   const siteNames = namesOf(siteJs), fullNames = namesOf(fullJs);
-  const names = siteJs ? [...new Set([...text.matchAll(/\bS4\.([A-Za-z]+)\b/g)].map((m) => m[1]))].filter((n) => fullNames.has(n) && !siteNames.has(n)) : [];
+  const names = siteJs ? [...new Set([...text.matchAll(/\bS4\.([A-Za-z]+)\b/g)].map((m) => m[1]))].filter((n) => fullNames.has(n) && !siteNames.has(n) && !(n === 'words' && /orion\.words\.min\.js/.test(text))) : [];   /* the words pack stands beside the site bundle too (decision 0150) */
   return { classes, names: names.map((n) => 'S4.' + n) };
 }
 

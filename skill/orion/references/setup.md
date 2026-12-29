@@ -21,6 +21,7 @@ the project's static folder), all in one folder, and link them as in "Page shape
 
 - `icons-solar.js`: fetched the first time the page draws an icon its icon file lacks.
 - `m3color.js`: fetched only when the page works out a seed's colors at run time (an accent the person picks, or a seed with no brand file); a page with a fixed brand file never fetches it.
+- `orion.words.<lang>.min.js`: Orion's own words in one language, for an app that is not in English: linked after the `words` pack (or after `orion.js`), or fetched when the person picks the language.
 - A template with a brand also links `brand/<name>.css` (in the skill's `templates/brand/`): copy it with the template, or write your own with `scripts/brand.mjs`. Every file is in the skill's `assets/` folder; the skill templates name theirs in their first comment.
 <!-- /FILES -->
 
@@ -28,7 +29,7 @@ What each way is for:
 
 - **Lean app (decision 0069, prefer it for a finished app):** instead of `orion.css` and `orion.js`, link
   `orion.core.min.css` / `orion.core.min.js` and one pair per pack the page uses (`data`, `cells`, `commands`, `desktop`, `workspace`, `assistant`, `direct`,
-  `inputs`, `sitekit`, `copy`, `fit`, `imagecolor`, `charts`, `spark`, `code`, `extras`), core first, packs after it. `node <skill>/scripts/packs.mjs page.html` lists exactly which and
+  `inputs`, `sitekit`, `copy`, `fit`, `imagecolor`, `charts`, `spark`, `code`, `words`, `extras`), core first, packs after it. `node <skill>/scripts/packs.mjs page.html` lists exactly which and
   prints the tags; the page checker fails a lean page that links too few. Core is about 80 KB gzip, everything 180 KB.
   Icons: a lean page loads `icons-app.js` (25 KB, the icons the templates draw; copy `icons-solar.js` beside it, fetched
   once for any other name), never `icons.js` (every set, 60 KB) unless it switches sets with `S4.icon.use` (decision 0081).
@@ -40,6 +41,8 @@ What each way is for:
   figures and small caps kept); an app that needs a character it lacks follows `typography.md` ("Inter for apps") and loads `inter-variable.woff2`.
   Most templates already use it (see their header comment). Prototypes and one-file pages keep the full bundle: `orion.css`/`orion.js`
   are its readable source; a page people load links `orion.min.css`/`orion.min.js`, the same code without comments (about 196 KB gzip against 344).
+- **An app in another language** (decision 0150): the `words` pack and, after it, that language's file `orion.words.<lang>.min.js` (about 8 KB; the pack is in `orion.css`/`orion.js` already, and stands beside the
+  site bundle too). `lang` and `dir`, the app's own words, several languages at once: `languages.md`.
 - **An app that brings its own elements** (a framework app moving to Orion in steps, GitHub #6, #12): `orion.tokens.min.css`
   (tokens, modes, dials and base only, about 16 KB gzip) and `orion.input.min.js` (the keyboard-or-pointer attributes
   focus rings read, for a page without orion.js); core replaces the tokens file once components arrive (see "An app on its own framework" below).

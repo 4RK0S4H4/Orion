@@ -440,10 +440,12 @@ const FILESETS = [
   ['An app that brings its own elements (tokens only; its brand file sets the accent)', ['orion.tokens.min.css', 'orion.input.min.js'], []],
 ];
 const LAZY = { 'icons-solar.js': 'fetched the first time the page draws an icon its icon file lacks', 'm3color.js': 'fetched only when the page works out a seed\'s colors at run time (an accent the person picks, or a seed with no brand file); a page with a fixed brand file never fetches it' };
+/* a language's own file (decision 0150): linked, not fetched, by an app in that language, so it is a line under the table and in no row */
+const LANGUAGE = '- `orion.words.<lang>.min.js`: Orion\'s own words in one language, for an app that is not in English: linked after the `words` pack (or after `orion.js`), or fetched when the person picks the language.';
 const tick = (f) => '`' + f + '`';
 const filesTable = () => ['| Way of loading | Link these | Copy beside them (fetched on demand) |', '|---|---|---|']
   .concat(FILESETS.map(([w, l, z]) => `| ${w} | ${l.map(tick).join(', ')} | ${z.map(tick).join(', ') || 'none'} |`))
-  .concat(['', ...Object.entries(LAZY).map(([f, why]) => `- ${tick(f)}: ${why}.`), '- A template with a brand also links `brand/<name>.css` (in the skill\'s `templates/brand/`): copy it with the template, or write your own with `scripts/brand.mjs`. Every file is in the skill\'s `assets/` folder; the skill templates name theirs in their first comment.']).join('\n');
+  .concat(['', ...Object.entries(LAZY).map(([f, why]) => `- ${tick(f)}: ${why}.`), LANGUAGE, '- A template with a brand also links `brand/<name>.css` (in the skill\'s `templates/brand/`): copy it with the template, or write your own with `scripts/brand.mjs`. Every file is in the skill\'s `assets/` folder; the skill templates name theirs in their first comment.']).join('\n');
 /* ---------- templates: starter pages for each kind of app, copied into the skill with flat asset paths ---------- */
 for (const page of htmlIn('templates')) {
   const name = page.split('/').pop();

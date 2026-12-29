@@ -74,6 +74,21 @@
 | body-* | Running text, list supporting text |
 | label-* | Buttons, chips, tabs, badges, captions |
 
+## Other scripts (decision 0150)
+
+Inter draws Latin. A letter the page's cut of it lacks is drawn by the system's own face for that script, which comes after Inter by itself: Orion ships no more font files. What changes with it hangs on
+`lang` and comes with the words pack (`orion.words.min.css`):
+
+| Language | What changes |
+|---|---|
+| Arabic, Persian, Urdu, Bengali, Hindi, Marathi, Thai, Japanese, Korean, Chinese | no letter spacing (it pulls joined letters apart); headings and the smallest labels on a line of 1.5 times their size, so no mark is cut or meets the next line; no slant or weight the face does not have |
+| Japanese, Korean, Chinese | the browser's own face for the language after Inter, so characters the three share are drawn in its forms on any computer |
+| German, Dutch, Swedish, Danish, Finnish | a word of 12 letters or more may end a line with a hyphen in text, headings, labels, rows, buttons and chips |
+
+- Without the right `lang` none of this happens: set it on the page, and on a part in another language.
+- A heading face of your own that lacks a script falls back to the system's for it. Look at both together: a Latin serif beside a plain Arabic face reads as two voices.
+- No Title Case, small caps or extra letter spacing for emphasis in a script without capitals. Weight does it.
+
 ## Faces on a container
 `data-type-display` and `data-type-text` work on any element and nest (`inter` brings Inter and its letter spacing back
 inside a branded page). An element with `data-type-text` sets its own font, since the font is inherited from `<body>`.

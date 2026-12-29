@@ -13,7 +13,9 @@
      is a chart of the charts pack (decision 0118): two series side by side, in the brand's own series colors.
      In three languages (decision 0150): English is what the markup says, and More > Language writes it in German or Arabic. The words
      are at the end of the page, Orion's own come from its language files. Neither the German nor the Arabic has been read by a native speaker.
-     An app in one language needs none of this: write its words in the markup, set lang and dir, and link that language's file. -->
+     An app in one language needs none of this. Write its words in the markup, and take out: the part of the script marked "three languages", the
+     line on tally-language and the rule on data-tl-wait up here, the Language item and its menu, and every data-say and data-say-name. English
+     then needs no words pack; another language keeps it, links its own file after it, and says so in lang and dir. -->
 <script>(function (k) { try { var t = JSON.parse(localStorage.getItem(k) || 'null'); if (t && t.mode && t.mode !== 'system') document.documentElement.dataset.theme = t.mode; } catch (e) {} })('orion-template-theme');
 /* the language picked here last time, before the first paint; the page shows itself once its words are in (speak, below) */
 (function (r) { try { var l = localStorage.getItem('tally-language'); if (/^(de|ar)$/.test(l)) { r.lang = l; r.dir = l === 'ar' ? 'rtl' : 'ltr'; r.setAttribute('data-tl-wait', ''); } } catch (e) {} })(document.documentElement);</script>
@@ -300,7 +302,14 @@ S4.theme.restore('orion-template-theme', { mode: 'system', seed: '#1d6b52', vari
 /* the data (a real app loads this) */
 var MONTHS = ['2025-12', '2026-01', '2026-02', '2026-03', '2026-04', '2026-05', '2026-06', '2026-07', '2026-08', '2026-09', '2026-10', '2026-11'];   /* dates as dates: the chart writes them in the page's language */
 var IN = [18, 22, 19, 26, 24, 31, 28, 27, 33, 29, 35, 38], OUT = [20, 19, 21, 22, 23, 24, 25, 24, 26, 27, 27, 29];
-var W = S4.util.words(document.body), root = document.documentElement;
+/* W says a word in the page's language (decision 0150): the English itself where nothing else is given */
+var W = S4.util.words(document.body);
+function chart() {   /* money in and out, a month a pair (the charts pack; the chart's Table button has the same numbers as rows) */
+  S4.chart(document.getElementById('tl-flow-chart'), { labels: MONTHS, series: [{ name: W('Money In'), values: IN.map(function (v) { return v * 1000; }) }, { name: W('Money Out'), values: OUT.map(function (v) { return v * 1000; }) }] });
+}
+
+/* ---------- three languages: from here … ---------- */
+var root = document.documentElement;
 /* the page's own words, by their English: the key is what the markup says, {usd} and {day} stand for what is written the language's own way, and
    between two stars stands what the markup sets apart. A counted word has every form its language chooses between. Not yet read by a native speaker. */
 var late = { zero: 'متأخرة {n} يوم', one: 'متأخرة يومًا واحدًا', two: 'متأخرة يومين', few: 'متأخرة {n} أيام', many: 'متأخرة {n} يومًا', other: 'متأخرة {n} يوم' };
@@ -381,15 +390,12 @@ document.querySelectorAll('.s4-app, .s4-menu, .s4-side-sheet').forEach(function 
     el.childNodes.forEach(function (n) { var was = n.data, t = n.nodeType === 3 && was.trim(); if (t) parts.push(function (en) { n.data = en ? was : was.replace(t, W(t)); }); });
   });
 });
-/* what is written by script: the money chart, the hero number, the title and what depends on where the person is */
+/* what is written by script: the hero number, the title and what depends on where the person is */
 var bar = document.querySelector('.s4-app-bar-title'), cash = document.querySelector('.tl-cash-value'), toggle = document.querySelector('[data-rail-toggle]'), title = document.title;
-function chart() {   /* a month a pair (the charts pack; the chart's Table button has the same numbers as rows) */
-  S4.chart(document.getElementById('tl-flow-chart'), { labels: MONTHS, series: [{ name: W('Money In'), values: IN.map(function (v) { return v * 1000; }) }, { name: W('Money Out'), values: OUT.map(function (v) { return v * 1000; }) }] });
-}
 function speak(lang) {
   var en = lang === 'en', cur = cash.querySelector('.s4-amount-cur'), whole = cash.querySelector('.s4-amount-whole'), amount, at;
   root.lang = lang; root.dir = lang === 'ar' ? 'rtl' : 'ltr';
-  if (FILES[lang] && !fetched[lang]) { var s = document.createElement('script'); s.src = FILES[lang]; fetched[lang] = document.head.appendChild(s); }   /* Orion's words follow by themselves when they are in; without them it says its few in English */
+  if (FILES[lang] && !fetched[lang]) { var s = document.createElement('script'); s.src = FILES[lang]; s.onload = function () { if (root.lang === lang) speak(lang); }; fetched[lang] = document.head.appendChild(s); }   /* Orion's own words follow when they are in, and what the page shares with it (Close, Cancel) is written again; without the file they stay English */
   parts.forEach(function (write) { write(en); });
   /* the hero number is in parts, and the language says on which side of it the currency stands */
   amount = money('usd').formatToParts(84320); at = function (type) { return amount.findIndex(function (x) { return x.type === type; }); };
@@ -398,11 +404,13 @@ function speak(lang) {
   cash.querySelector('.s4-amount-mark').setAttribute('aria-label', W('Up^change'));
   toggle.setAttribute('aria-label', toggle.getAttribute(toggle.getAttribute('aria-expanded') === 'true' ? 'data-label-collapse' : 'data-label-expand'));
   bar.textContent = document.querySelector('.s4-view:not([hidden])').dataset.title; document.title = en ? title : W(title);
-  chart(); root.removeAttribute('data-tl-wait');
+  root.removeAttribute('data-tl-wait');
 }
 var menu = document.getElementById('tl-language');
-if (/^(de|ar)$/.test(root.lang)) { menu.querySelectorAll('[role="menuitemradio"]').forEach(function (x) { x.setAttribute('aria-checked', String(x.value === root.lang)); }); speak(root.lang); } else chart();
-menu.addEventListener('s4-select', function (e) { speak(e.detail.value); try { localStorage.setItem('tally-language', e.detail.value); } catch (x) {} });
+if (/^(de|ar)$/.test(root.lang)) { menu.querySelectorAll('[role="menuitemradio"]').forEach(function (x) { x.setAttribute('aria-checked', String(x.value === root.lang)); }); speak(root.lang); }
+menu.addEventListener('s4-select', function (e) { speak(e.detail.value); chart(); try { localStorage.setItem('tally-language', e.detail.value); } catch (x) {} });
+/* ---------- … to here ---------- */
+chart();
 
 document.getElementById('tl-remind').addEventListener('click', function () { S4.snackbar({ text: W('Reminders sent to {n} clients', { n: 3 }), action: W('Undo') }); });
 document.getElementById('tl-reconnect').addEventListener('click', function () { S4.snackbar(W('Reconnecting Savings…')); });
