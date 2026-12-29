@@ -104,7 +104,7 @@ A script with taller or joined letters that is not Arabic, Bengali, Devanagari, 
 ## Don't
 
 - Don't write over Orion's words after it has drawn them: say them with `S4.words`.
-- Don't name a language by a flag, or only in the language the page is in now. Write Deutsch, العربية, 日本語, each with its own `lang`.
+- Don't name a language by a flag, or only in the language the page is in now. Write Deutsch, العربية, 日本語, each with its own `lang` and `dir`.
 - Don't format a date or an amount by hand.
 
 **Accessibility:** a screen reader chooses its voice by `lang`; words in another language than the page need one of their own. Everything announced goes through the same tables as what is seen.

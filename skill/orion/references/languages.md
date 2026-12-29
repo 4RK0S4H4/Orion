@@ -65,7 +65,7 @@ W('{n} invoices', { n: 1204 });                                                /
 Copy how `dashboard.html` does it; the part of its script marked "three languages" is short.
 
 - **English, or the app's first language, is in the markup.** The others are tables of its own words, and every number and date is written from its value, never translated as text.
-- **A quiet switch in a menu or in the settings** (in the More menu there; a row with a select on a settings page), never an accent button, never a flag. Each language is written in its own words, each with its `lang`: English, Deutsch, العربية.
+- **A quiet switch in a menu or in the settings** (in the More menu there; a row with a select on a settings page), never an accent button, never a flag. Each language is written in its own words, each with its `lang` and `dir`: English, Deutsch, العربية.
 - **On a pick:** set `lang` and `dir` on `<html>`, write the app's words again, fetch Orion's file for that language once. Dates, figures, sorting, plural forms and Orion's words follow by themselves, and what is half typed stays.
 - **Keep the choice,** and set `lang` and `dir` in the head before the first paint. A first visit may offer the browser's language; it does not switch by itself.
 - A single self-contained file (`inline.mjs`) holds only the scripts the page links: link each language's file in the page, where the template fetches it.
