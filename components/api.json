@@ -1683,6 +1683,7 @@
   "util.say",
   "util.win",
   "version",
+  "words",
   "workspace",
   "workspace.menu"
  ],
@@ -1898,6 +1899,7 @@
   "orion.spark.min.css",
   "orion.spark.min.js",
   "orion.tokens.min.css",
+  "orion.words.de.min.js",
   "orion.words.min.css",
   "orion.words.min.js",
   "orion.workspace.min.css",
