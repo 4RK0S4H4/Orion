@@ -185,7 +185,7 @@ const copied = async (p) => { await p.evaluate(() => { const h = document.queryS
 
 /* and these tests notice: the same page with each fault put back (the first five: review of round 154) fails its measurement */
 for (const [what, o, file, from, back, wrong] of [
-  ['a cover taller than a short phone', { viewport: { width: 390, height: 664 } }, 'orion.scene.min.css', 'min-block-size:100svh;', 'min-block-size:max(100svh,208vi);', async (p) => p.evaluate(() => document.querySelector('.s4-cover-foot .s4-button').getBoundingClientRect().bottom > innerHeight)],
+  ['a cover taller than a short phone', { viewport: { width: 390, height: 664 } }, 'orion.scene.min.css', 'min-height:100svh', 'min-height:max(100svh,208vi)', async (p) => p.evaluate(() => document.querySelector('.s4-cover-foot .s4-button').getBoundingClientRect().bottom > innerHeight)],
   ['a button below the screen that counts as gone', { viewport: { width: 390, height: 160 } }, 'orion.scene.min.js', '999999px', '0px', async (p) => switches(await copyComes(p, 900)) > 1],
   ['words that change sides with the page', {}, 'orion.scene.min.css', '.s4-cover-words:dir(rtl)', '.s4-cover-words:not(*)', async (p) => { await p.evaluate(() => { document.documentElement.dir = 'rtl'; }); return p.evaluate(() => document.querySelector('.s4-cover-head').getBoundingClientRect().right > innerWidth / 2); }],
   ['no styles for paper', {}, 'orion.scene.min.css', '@media print', '@media not all', async (p) => { await p.emulateMedia({ media: 'print' }); return p.evaluate(() => document.querySelector('.s4-cover-head').getBoundingClientRect().top < document.querySelector('.s4-cover-picture').getBoundingClientRect().bottom); }],
