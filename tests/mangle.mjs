@@ -30,6 +30,7 @@ const CASES = {
   'line breaks that go on: a bracket after a value, in, and two signs': '(function(){var s=0,g=function(h){return h}\n(5),k={a:1}\n["a"],q="a" in {a:1}\n,n=1+\n+2,t=n+\n"b"\nfor(var i=0;i<2;i++){s++}\n[s].forEach(function(v){s+=v})\nreturn [g,k,q,n,t,s].join()})()',
   'a method that reads this, with a name the language uses too': '(function(){var o={n:3,get:function(){return this.n},delete:function(k){this.n-=k;return arguments.length},f:function(){return this}.bind({z:8}),two:0?1:function(){return typeof this}};return [o.get(),o.delete(1),o.n,o.f().z,o.get.name,(0,o.two)()].join()})()',
   'no parameter: the one it is given hides nothing it reads': '(function(e,t,n,r){var f=function(){return [e,t,n,r].join()},g=function(){var e;return e},h=function(){return function(x){return x+t}};return f(9)+g(5)+h(7)(1)})(1,2,3,4)',
+  'numbers below one': '(function(on){return [on?0.5:0.25,1-0.5,-0.1,10.5].join()})(1)',
   'made with new': '(function(){var P=function(){this.w=1};P.prototype.v=7;return new P().v})()',
 };
 for (const [what, src] of Object.entries(CASES)) { let a, b, m = ''; try { m = mangle(src); a = String(runInNewContext(src)); b = String(runInNewContext(m)); } catch (e) { b = e.message; } say(a !== undefined && a === b, `${what}${a === b ? '' : `: ${a} became ${b} (${m})`}`); }

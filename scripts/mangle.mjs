@@ -105,6 +105,7 @@ export function mangle(src) {
   for (const r of refs) { const x = T[r.i]; if (r.def && r.def.to && r.def.to !== x.t) put.set(r.i, (r.short ? x.t + ':' : '') + r.def.to); }
   for (const x of T) if (x.scope) { const s = x.scope, own = [...s.names.values()].map((d) => d.to || d.name); x.free = ['t', 'e', 'n', 'r'].find((n) => !taken.get(s).has(n) && !own.includes(n)); }   /* a name nothing in it reads */
   arrows(T, put);
+  T.forEach((x, i) => { if (x.k === 'n' && /^0\.\d/.test(x.t)) put.set(i, x.t.slice(1)); });   /* 0.5 is .5 */
   let out = '', from = 0;
   T.forEach((x, i) => { out += (x.nl ? broken(T[i - 1], x) : null) ?? src.slice(from, x.at); out += put.has(i) ? put.get(i) : x.t; from = x.at + x.t.length; });
   return out + src.slice(from);
