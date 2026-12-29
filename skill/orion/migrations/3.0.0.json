@@ -3,7 +3,7 @@
  "from": "2.3.0",
  "date": null,
  "major": true,
- "summary": "Orion 3.0.0: every chart is drawn by the charts pack and says only what the data says (decision 0140); large apps stay quick, and Orion adds nothing around an app's markup and lets go of what leaves the page (decision 0138); the last click, call or Back wins; in a question the safe answer is neutral and a destructive one is the filled error; a pressed toggle is a pick in Mono; a number is never split across lines (decision 0141); white cards on a soft page in every app, and where you are in the accent at full strength (decision 0143).",
+ "summary": "Orion 3.0.0: every chart is drawn by the charts pack and says only what the data says (decision 0140); large apps stay quick, and Orion adds nothing around an app's markup and lets go of what leaves the page (decision 0138); the last click, call or Back wins; in a question the safe answer is neutral and a destructive one is the filled error; a pressed toggle is a pick in Mono; a number is never split across lines (decision 0141); white cards on a soft page in every app, and where you are in the accent at full strength (decision 0143); dates, sorting and the first day of the week follow the page's lang, and every word Orion writes can be in another language (decision 0150).",
  "wraps": true,
  "renames": [],
  "rewrites": [
@@ -462,6 +462,29 @@
     "text": [
      "--s4-motion-emerge-delay",
      "S4\\.transition\\.(?:sharedAxis|enter|emerge)\\("
+    ]
+   }
+  },
+  {
+   "id": "3.0.0-page-language",
+   "decision": "0150",
+   "title": "Dates, sorting and the week follow the page's lang",
+   "what": "Date fields, calendars, sorted columns, numbers and the first day of the week go by the nearest lang, no longer by the browser's language. Look at each page's <html lang>: it must name the language the page is written in, with the country where that decides the date or the week (en-GB: 20 Nov, the week from Monday; en: Nov 20, from Sunday). data-week-start still wins. An app that writes its own dates and numbers with toLocaleString() and no language writes them in the browser's, beside Orion's in the page's: use S4.util.intl(el, 'DateTimeFormat', options).format(date), 'NumberFormat' for numbers. Orion's own counts have a thousands separator now (1,204 selected), which a test that reads them may have to know.",
+   "find": {
+    "text": [
+     "toLocale(?:Date|Time)?String\\(\\s*(?:\\)|\\[\\]|undefined|navigator)",
+     "new Intl\\.\\w+\\(\\s*(?:\\)|\\[\\]|undefined|navigator)"
+    ]
+   }
+  },
+  {
+   "id": "3.0.0-other-languages",
+   "decision": "0150",
+   "title": "Orion's words in another language",
+   "what": "Only for an app that is not in English, or in more than one language. Link orion.words.min.css and orion.words.min.js (the full bundle holds them) and the language's file, orion.words.<lang>.min.js, and set lang, and dir=\"rtl\" for Arabic: Orion's words, figures, dates and plural forms are then in that language. Remove code that writes over Orion's words after it has drawn them, and say any word you want otherwise with S4.words. Labels are no longer held to Title Case outside English. The language files have not been read by a native speaker yet: have one read what your people will see. references/languages.md has the whole path.",
+   "find": {
+    "text": [
+     "<html[^>]*\\slang=[\"']?(?!en\\b)[a-z]{2}"
     ]
    }
   }
