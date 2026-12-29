@@ -283,6 +283,7 @@
   {"event":"s4-change","from":"core","on":".s4-checkbox, .s4-switch","detail":"{ value: boolean }"},
   {"event":"s4-change","from":"core","on":".s4-radio","detail":"{ value: string }"},
   {"event":"s4-change","from":"core","on":".s4-text-field","detail":"{ value: string }"},
+  {"event":"s4-change","from":"core","on":".s4-text-field with a multiple select","detail":"{ value: string[] }"},
   {"event":"s4-change","from":"button","on":".s4-button[data-toggle]","detail":"{ value: boolean }"},
   {"event":"s4-change","from":"icon-button","on":".s4-icon-button[data-toggle]","detail":"{ value: boolean }"},
   {"event":"s4-change","from":"button-group","on":".s4-button-group[data-select]","detail":"{ value: string | string[]; values: string[]; button: HTMLElement }"},
@@ -380,7 +381,7 @@
   {"event":"s4-anchor-out","from":"core","on":"a menu or a tip","detail":"undefined"}
  ],
  "renamed": [
-  {"event":"s4-toggle","from":["button","icon-button"],"detail":{"pressed":"value"},"to":"s4-change"},
-  {"event":"s4-select","from":["month"],"detail":{"date":"value"},"to":"s4-change"}
+  {"event":"s4-toggle","from":["button","icon-button"],"detail":{"pressed":"value"},"was":"{ pressed: boolean }","to":"s4-change"},
+  {"event":"s4-select","from":["month"],"detail":{"date":"value"},"was":"{ date: string | null; marks: string[] }","to":"s4-change"}
  ]
 }

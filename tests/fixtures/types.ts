@@ -20,7 +20,22 @@ S4.snackbar({ action: 'Undo' });
 
 /* events: known on any element and on document */
 el.addEventListener('s4-change', (e) => { const v: number = e.detail.value; void v; });
-el.addEventListener('s4-change', ((e: S4Change<'slider'>) => { e.detail.value.toFixed(1); }) as EventListener);
+el.addEventListener('s4-change', (e: S4Change<'slider'>) => { e.detail.value.toFixed(1); });
+el.addEventListener('s4-change', (e) => { void [e.detail.marks, e.detail.previous, e.detail.type]; });
+// @ts-expect-error no control says that
+el.addEventListener('s4-change', (e) => { void e.detail.vlaue; });
+// @ts-expect-error nor does anything that opens
+el.addEventListener('s4-toggle', (e) => { void e.detail.opened; });
+// @ts-expect-error a list of commands that changed says nothing more
+document.addEventListener('s4-commands', (e) => { void e.detail.command; });
+window.addEventListener('s4-theme', (e) => { const m: 'system' | 'light' | 'dark' = e.detail.mode; void m; });
+// @ts-expect-error the theme has no such name
+window.addEventListener('s4-theme', (e) => { void e.detail.moode; });
+/* the older names, until 4.0 */
+el.addEventListener('s4-toggle', (e) => { const on: boolean = e.detail.pressed; void on; });
+el.addEventListener('s4-select', (e) => { void [e.detail.date, e.detail.marks]; });
+el.addEventListener('s4-change', (e) => { void [e.detail.pressed, e.detail.seed, e.detail.files, e.detail.wrap, e.detail.shown]; });
+const many = (d: ChangeDetails['text-field-multiple']): string[] => d.value;
 document.addEventListener('s4-theme', (e) => e.detail.mode);
 document.addEventListener('s4-command', (e) => { e.preventDefault(); void e.detail.command; });
 const tabs = (d: ChangeDetails['tabs']) => d.panel?.id ?? d.value;
@@ -39,4 +54,4 @@ again.register('mine', '.mine', (node: HTMLElement, signal) => { document.addEve
 S4.words('de', { 'Clear All': 'Alles verwerfen' }); S4.words({ '{n} Rows': { one: '{n} Zeile', other: '{n} Zeilen' } });
 S4.util.words(el)('Remove {name}', { name: 'x' }).trim();
 window.S4.dialog.open('ask', { from: el });
-export { mode, tabs, words, state, ids };
+export { many, mode, tabs, words, state, ids };

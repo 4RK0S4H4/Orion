@@ -84,6 +84,8 @@ export interface ChangeDetails {
   "radio": { value: string };
   /** .s4-text-field */
   "text-field": { value: string };
+  /** .s4-text-field with a multiple select */
+  "text-field-multiple": { value: string[] };
   /** .s4-button[data-toggle] */
   "button": { value: boolean };
   /** .s4-icon-button[data-toggle] */
@@ -91,7 +93,7 @@ export interface ChangeDetails {
   /** .s4-button-group[data-select] */
   "button-group": { value: string | string[]; values: string[]; button: HTMLElement };
   /** .s4-chip[data-type="filter"] */
-  "chip": { value: boolean; pressed: boolean };
+  "chip": { value: boolean; /** @deprecated The older name of `value`, until 4.0. */ pressed: boolean };
   /** .s4-tabs */
   "tabs": { value: string | null; tab: HTMLElement; index: number; panel: HTMLElement | null };
   /** .s4-doc-tabs */
@@ -123,38 +125,42 @@ export interface ChangeDetails {
   /** .s4-color-field */
   "color-field": { value: string };
   /** .s4-swatches */
-  "swatches": { value: string; seed: string; swatch: HTMLElement };
+  "swatches": { value: string; /** @deprecated The older name of `value`, until 4.0. */ seed: string; swatch: HTMLElement };
   /** .s4-rating */
   "rating": { value: number };
   /** .s4-inline-edit */
   "inline-edit": { value: string; previous: string; undo?: boolean };
   /** .s4-upload */
-  "upload": { value: UploadFile[]; files: UploadFile[] };
+  "upload": { value: UploadFile[]; /** @deprecated The older name of `value`, until 4.0. */ files: UploadFile[] };
   /** .s4-month */
   "month": { value: string | null; marks: string[] };
   /** .s4-image-color */
   "image-color": { value: PictureColor[]; suggestions: PictureColor[] };
   /** .s4-code */
-  "code": { value: boolean; wrap: boolean };
+  "code": { value: boolean; /** @deprecated The older name of `value`, until 4.0. */ wrap: boolean };
   /** .s4-copy */
   "copy": { value: string };
   /** .s4-chart */
-  "chart": { type: 'series'; name: string; value: boolean; shown: boolean };
+  "chart": { type: 'series'; name: string; value: boolean; /** @deprecated The older name of `value`, until 4.0. */ shown: boolean };
   /** .s4-filter */
   "filter": { value: FilterState; state: FilterState; count: number | null; total: number | null; view: string | null };
   /** .s4-table */
   "table": TableChangeDetail;
 }
+/** What any control may say: the names of all of them, and no other. */
+export type AnyChange = { [K in Exclude<Names<ChangeDetails[keyof ChangeDetails]>, keyof OlderNames>]: any } & OlderNames;
+type Names<T> = T extends unknown ? keyof T : never;
+interface OlderNames { /** @deprecated The older name of `value`, until 4.0. */ pressed: any; /** @deprecated The older name of `value`, until 4.0. */ seed: any; /** @deprecated The older name of `value`, until 4.0. */ files: any; /** @deprecated The older name of `value`, until 4.0. */ wrap: any; /** @deprecated The older name of `value`, until 4.0. */ shown: any }
 /** `S4Change<'slider'>` is the event of a slider; without a name, any control's. */
-export type S4Change<K extends keyof ChangeDetails | 'any' = 'any'> = CustomEvent<K extends keyof ChangeDetails ? ChangeDetails[K] : { value?: any; type?: string; [more: string]: any }>;
+export type S4Change<K extends keyof ChangeDetails | 'any' = 'any'> = CustomEvent<K extends keyof ChangeDetails ? ChangeDetails[K] : AnyChange>;
 
 /** The other events, with the detail of each. */
 export interface S4Events {
   's4-change': S4Change;
   /** .s4-menu; [role="option"]; .s4-tree; .s4-table tr */
-  "s4-select": CustomEvent<Any<{ value: string; item: HTMLElement } & { item: HTMLElement; value: string; selected: boolean } & { item: HTMLElement } & { row: HTMLTableRowElement; data?: TableRow }>>;
+  "s4-select": CustomEvent<Any<{ value: string; item: HTMLElement } & { item: HTMLElement; value: string; selected: boolean } & { item: HTMLElement } & { row: HTMLTableRowElement; data?: TableRow } & { /** @deprecated The older name of `s4-change`'s `value`, until 4.0. */ date: string | null; marks: string[] }>>;
   /** .s4-accordion details; .s4-nav-rail; .s4-split; .s4-inspector; .s4-tree; .s4-table */
-  "s4-toggle": CustomEvent<Any<{ open: boolean } & { expanded?: boolean; group?: HTMLElement; open?: boolean } & { item: HTMLElement; open: boolean } & { id: string; open: boolean; row: TableRow }>>;
+  "s4-toggle": CustomEvent<Any<{ open: boolean } & { expanded?: boolean; group?: HTMLElement; open?: boolean } & { item: HTMLElement; open: boolean } & { id: string; open: boolean; row: TableRow } & { /** @deprecated The older name of `s4-change`'s `value`, until 4.0. */ pressed: boolean }>>;
   /** .s4-dialog, .s4-bottom-sheet, .s4-side-sheet; .s4-expand; .s4-subpage; .s4-menu; .s4-combobox; the calendar */
   "s4-open": CustomEvent<Any<{ from: Element | null } & { id: string | null; from: Element | null }>>;
   /** .s4-dialog, .s4-bottom-sheet, .s4-side-sheet; .s4-expand; .s4-subpage; .s4-doc-tabs; .s4-menu; .s4-combobox; the calendar; .s4-banner */
@@ -168,7 +174,7 @@ export interface S4Events {
   /** document */
   "s4-command": CustomEvent<{ command: Command | PaletteItem; context?: CommandContext }>;
   /** document */
-  "s4-commands": CustomEvent<Record<string, never>>;
+  "s4-commands": CustomEvent<null>;
   /** the list */
   "s4-reorder": CustomEvent<{ item: HTMLElement; from: number; to: number; fromList: HTMLElement; toList: HTMLElement; undo: boolean }>;
   /** .s4-split; .s4-nav-rail */
@@ -222,10 +228,10 @@ export interface S4Events {
   /** document */
   "s4-icon-set": CustomEvent<{ set: string }>;
   /** a menu or a tip */
-  "s4-anchor-out": CustomEvent<undefined>;
+  "s4-anchor-out": CustomEvent<null>;
 }
 /** An event that several parts send: each says some of these. */
-type Any<T> = { [K in keyof T]?: any };
+type Any<T> = { [K in keyof T]-?: any };
 
 export interface S4Api {
   amount: {
@@ -518,4 +524,5 @@ declare global {
   interface Window { S4: S4Api }
   interface ElementEventMap extends S4Events {}
   interface DocumentEventMap extends S4Events {}
+  interface WindowEventMap extends S4Events {}
 }

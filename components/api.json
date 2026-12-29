@@ -2304,6 +2304,12 @@
   },
   {
    "event": "s4-change",
+   "from": "core",
+   "on": ".s4-text-field with a multiple select",
+   "detail": "{ value: string[] }"
+  },
+  {
+   "event": "s4-change",
    "from": "button",
    "on": ".s4-button[data-toggle]",
    "detail": "{ value: boolean }"
@@ -2906,6 +2912,7 @@
    "detail": {
     "pressed": "value"
    },
+   "was": "{ pressed: boolean }",
    "to": "s4-change"
   },
   {
@@ -2916,6 +2923,7 @@
    "detail": {
     "date": "value"
    },
+   "was": "{ date: string | null; marks: string[] }",
    "to": "s4-change"
   }
  ]

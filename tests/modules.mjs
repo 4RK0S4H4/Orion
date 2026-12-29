@@ -32,19 +32,29 @@ say(pkg.private === true, 'the package stays private');
 for (const [m, j] of [['orion.mjs', 'orion.min.js'], ['orion.core.mjs', 'orion.core.min.js'], ['orion.data.mjs', 'orion.data.min.js'], ['orion.words.de.mjs', 'orion.words.de.min.js']])
   say(readFileSync(join(C, m), 'utf8').includes(readFileSync(join(C, j), 'utf8').replaceAll('document.currentScript', 'orionTag').trimEnd()), `${m} holds ${j}`);
 
+/* TypeScript, for the types below */
+const tsc = join(root, 'tests/frameworks/node_modules/typescript/bin/tsc'), check = (file, ...more) => { const r = spawnSync(process.execPath, [tsc, '--noEmit', '--strict', '--target', 'es2023', '--lib', 'es2023,dom,dom.iterable,dom.asynciterable', '--types', '', ...more, file], { encoding: 'utf8' }); return r.status ? '\n' + (r.stdout + r.stderr).split('\n').slice(0, 12).join('\n') : ''; };
 /* an app that has the skill's files makes them itself */
 const dir = mkdtempSync(join(tmpdir(), 's4-modules-')), A = join(root, 'skill/orion/assets');
 try {
   writeFileSync(join(dir, 'package.json'), '{"type":"module"}'); for (const f of ['orion.core.min.js', 'orion.data.min.js', 'icons-app.js', 'icons-solar.js', 'packs.json']) copyFileSync(join(A, f), join(dir, f));
   const r = spawnSync(process.execPath, [join(root, 'skill/orion/scripts/modules.mjs'), dir], { encoding: 'utf8' }), made = await import(join(dir, 'orion.data.mjs')).then(() => true, (e) => e.message);
   say(r.status === 0 && made === true && existsSync(join(dir, 'orion.d.ts')) && existsSync(join(dir, 'icons-app.mjs')) && !existsSync(join(dir, 'orion.mjs')), `modules.mjs writes them beside an app's own copies (${r.stdout.trim() || r.stderr.trim()}${made === true ? '' : '; ' + made})`);
+  /* the types come with them, for each file by its path, and again after an upgrade */
+  const lacks = readdirSync(dir).filter((f) => f.endsWith('.mjs') && !existsSync(join(dir, f.replace(/\.mjs$/, '.d.mts')))), now = readFileSync(join(dir, 'orion.d.ts'), 'utf8');
+  for (const f of ['orion.d.ts', 'orion.core.d.mts', 'orion.core.mjs']) writeFileSync(join(dir, f), 'export const old = 1;\n');
+  spawnSync(process.execPath, [join(root, 'skill/orion/scripts/modules.mjs'), dir]); say(!lacks.length && readFileSync(join(dir, 'orion.d.ts'), 'utf8') === now && ['orion.core.d.mts', 'orion.core.mjs'].every((f) => !/old = 1/.test(readFileSync(join(dir, f), 'utf8'))), `with types beside each${lacks.length ? ', but for ' + lacks.join(', ') : ''}, and a second run writes all of it again`);
+  if (existsSync(tsc)) {
+    writeFileSync(join(dir, 'app.mts'), `import { S4, type S4Change } from './orion.core.mjs';\nimport again from './orion.data.mjs';\nimport './icons-app.mjs';\nS4.start().then((o) => o.version.trim());\nagain.theme({ mode: 'dark' });\nconst size = (e: S4Change<'slider'>): number => e.detail.value;\n// @ts-expect-error a mode that is not one\nS4.theme({ mode: 'dim' });\nwindow.addEventListener('s4-theme', (e) => e.detail.mode);\nexport { size };\n`);
+    const bad = check(join(dir, 'app.mts'), '--module', 'esnext', '--moduleResolution', 'bundler') + check(join(dir, 'app.mts'), '--module', 'nodenext', '--moduleResolution', 'nodenext'); say(!bad, `a strict program imports the copied files by their path, for a bundler and for Node${bad}`);
+  }
 } finally { rmSync(dir, { recursive: true, force: true }); }
 
 /* the types */
-const tsc = join(root, 'tests/frameworks/node_modules/typescript/bin/tsc');
 if (existsSync(tsc)) {
-  const r = spawnSync(process.execPath, [tsc, '--noEmit', '--strict', '--target', 'es2023', '--lib', 'es2023,dom,dom.iterable,dom.asynciterable', '--module', 'esnext', '--moduleResolution', 'bundler', '--types', '', join(root, 'tests/fixtures/types.ts')], { encoding: 'utf8', cwd: root });
-  say(r.status === 0, `orion.d.ts holds a strict program, and refuses what is wrong in it${r.status ? ':\n' + (r.stdout + r.stderr).split('\n').slice(0, 12).join('\n') : ''}`);
+  const bad = check(join(root, 'tests/fixtures/types.ts'), '--module', 'esnext', '--moduleResolution', 'bundler'); say(!bad, `orion.d.ts holds a strict program, and refuses what is wrong in it${bad}`);
+  /* a name that goes with 4.0 is crossed out where it is used */
+  const dts = readFileSync(join(C, 'orion.d.ts'), 'utf8'), gone = ['pressed', 'seed', 'files', 'wrap', 'shown', 'date'].filter((n) => !new RegExp(`@deprecated [^*]*\\*/ ${n}: (?!any)`).test(dts)); say(!gone.length, `the names that go with 4.0 are marked so${gone.length ? ', but not ' + gone.join(', ') : ''}`);
 } else if (process.env.S4_EXPECT_TYPES) say(false, 'TypeScript is not installed: npm install --prefix tests/frameworks');
 else console.log('  - the types: not checked here (npm install --prefix tests/frameworks)');
 

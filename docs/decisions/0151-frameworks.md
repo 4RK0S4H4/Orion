@@ -46,35 +46,31 @@ Every event and every public name has its types in one hand-written file, `compo
 
 ## Three: modules that touch nothing until asked
 
-`orion.mjs`, `orion.core.mjs` and one for each pack, language and icon file. Each holds the finished script file as it is, so there is one Orion and not two. Importing one does nothing to a page and does not fail on a
-server; the first use of `S4` runs the scripts, `S4.start()` sets the page up. `orion/auto` does both, as the plain script does, and the plain script is unchanged.
+`orion.mjs`, `orion.core.mjs` and one for each pack, language and icon file. Each holds the finished script file as it is, so there is one Orion and not two. Importing one does nothing to a page (an icon module fills
+`window.S4_ICONS`, no more) and does not fail on a server; the first use of `S4` runs the scripts, `S4.start()` sets the page up. `orion/auto` does both, as the plain script does, and the plain script is unchanged.
 
 `orion.d.ts` is generated from `api.json`. `package.json` names all of it, so a folder or a git install works. The package stays private and is published nowhere: that is the owner's to decide.
-The skill does not carry the modules (they would double its scripts): it carries the script that makes them beside an app's files, and the types.
+The skill does not carry the modules (they would double its scripts): it carries the script that makes them beside an app's files, each with its types.
+A listener for any control knows the names any of them says and no other, so a mistyped one fails; the names that go with 4.0 are marked deprecated.
 
 ## Four: a React example that is a test
 
-`examples/react/`: a form, a table, a dialog, a chart and a theme switch, plain modules, no bundler, under a strict policy, drawn in the browser and written by a server. Three helpers of a few lines are all it needed.
+`examples/react/`: a form, a table, a dialog, a chart and a theme switch, plain modules, no bundler, under a strict policy, drawn in the browser and written by a server. Four helpers of a few lines are all it needed.
 React is in no commit; CI installs it at fixed versions. It found two faults: a menu copied while it moved broke the next press, and a dialog whose opener was gone left the focus nowhere in the example.
+
+**What the framework takes over late.** A server's page can hold parts that are taken over after the rest: a lazy import, a streamed part. React's first effect, where `S4.start()` is, runs before them, and a part Orion has
+drawn in by then no longer is what the server wrote. Orion can't see which parts wait without reading React's own marks, so the part says it: `data-s4-skip` on its outermost element until the framework has it. Orion sets a part up when
+that attribute goes. The example has such a part, streamed on the server's first answer.
 
 A press on a button whose menu or dialog is not in the page now says which one in the console.
 
-## Five: one token prefix, measured and not done
+## Five: two token prefixes stay
 
-The 191 `--md-*` names would become `--s4-*`, the old ones aliases until 4.0. `scripts/rename-tokens.mjs` does it in one run (551 files, the migration entries included; all checks pass on a copy), and with no option it measures. Bytes free, gzipped:
+3.0 keeps both: `--md-*` for the roles of color, type and shape, `--s4-*` for the rest. A new token is `--s4-*`. One prefix was built and measured (191 names) and is not worth it:
 
-| Stylesheet | now | renamed, no aliases | with aliases on `:root` |
-|---|---|---|---|
-| full (71.4 KB) | 1 | 554 | **838 over** |
-| site (44 KB) | 805 | 1,168 | **235 over** |
-| core (44 KB) | 2,742 | 3,063 | 1,659 |
-| tokens only (17 KB) | 1,724 | 1,870 | 481 |
-
-Aliases on `:root` alone are also wrong in a themed region, where a color must be read again; in every region they cost 50 to 70 bytes more. They don't fit, and no limit is raised for them. Three ways on, for the owner:
-
-1. **Aliases in a file of their own** (about 1.5 KB) that only an app not yet upgraded links. The bundles get smaller. *Suggested.*
-2. **No aliases.** `upgrade.mjs` renames every use, which is all 0136 asks for. A color in an app's own script text that it can't see goes missing.
-3. **Leave the names.** They work; new ones are `--s4-*`.
+- **A renamed bundle ignores, without a word, what an app or a brand file sets under the old names.** The upgrade can't see a name an app puts together in a script.
+- **Aliases don't fit and can't work both ways.** They are 838 bytes over the full stylesheet's limit and 235 over the site's; an alias lets an app read the old name, not set it, and in a themed region it must be written again.
+- **Nobody gains anything they would see.**
 
 ## Costs
 
