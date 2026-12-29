@@ -246,9 +246,9 @@
   .s4-icon:not([data-mirror="off"]):dir(rtl) [data-f] { transform: scaleX(-1); transform-box: fill-box; transform-origin: 50%; }
 
   /* code, keys and what a computer printed are read left to right in every language, dots, slashes and signs included; a phone number in a link
-     and an amount go by what they hold: −$12.50 keeps its sign first, an Arabic amount reads its own way (decision 0150) */
+     and a unit beside a field go by what they hold: +44 keeps its sign first, US$ and °C stay whole (decision 0150) */
   :where(pre, code, kbd, samp):dir(rtl) { direction: ltr; unicode-bidi: isolate; }
-  a[href^="tel:"], .s4-amount { unicode-bidi: plaintext; }
+  a[href^="tel:"], .s4-text-field-affix { unicode-bidi: plaintext; }
 
   /* ---------- the shared state layer: a content-colored overlay at the state-layer opacity ----------
      Every interactive S4 component is listed here once, so hover, focus and press look identical everywhere.

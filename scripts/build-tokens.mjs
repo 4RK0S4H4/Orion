@@ -311,6 +311,7 @@ const scaleCss = (() => {
     for (const [n, e] of Object.entries(json)) {
       if (e.modes || typeof e.value !== 'string') continue;
       const v = e.value, p = px(v);
+      if (/-tracking$/.test(n) && p === 0) continue;   /* none is none at every size, and in every face (brand.css) */
       if (isType(n) && p != null) {
         let x = /-tracking$/.test(n) ? round(p * f.type, 0.05) : /-size$/.test(n) ? round(p * f.type, 0.5) : Math.round(p * f.type);
         if (f.floor && /-size$/.test(n)) x = Math.max(x, Math.min(p, f.floor));

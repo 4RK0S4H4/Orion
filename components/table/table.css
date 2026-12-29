@@ -137,7 +137,7 @@
   /* the header sits flush with the top of a scrolling wrap: its ring is drawn inside so the wrap never cuts it */
   .s4-table-sort:focus-visible { outline-offset: calc(var(--s4-focus-ring-width) * -1); }
   .s4-table th:is([aria-sort="ascending"], [aria-sort="descending"]) { color: var(--md-sys-color-on-surface); }
-  .s4-table th:is([aria-sort="ascending"], [aria-sort="descending"]) .s4-table-sort .s4-icon { opacity: 1; }
+  .s4-table th:is([aria-sort="ascending"], [aria-sort="descending"]) .s4-table-sort .s4-icon, .s4-table-hint[data-on] { opacity: 1; }
   .s4-table th[aria-sort="ascending"] .s4-table-sort .s4-icon { --s4-bend: 1; }   /* Bend: the chevron's arms swing at their hinge (base.css, issue 191) */
 
   /* ---------- selectable rows: a checkbox column ---------- */
@@ -184,7 +184,6 @@
     font-size: var(--md-sys-typescale-label-medium-size); line-height: var(--md-sys-typescale-label-medium-line-height);
     opacity: 0; pointer-events: none; transition: opacity var(--s4-motion-state);
   }
-  .s4-table-hint[data-on] { opacity: 1; }
   @media (pointer: coarse) { .s4-table-hint:not([data-keys]) { min-block-size: 0; margin: 0; max-block-size: 0; overflow: hidden; } }   /* a phone has no keyboard until one is used: the first navigation key inside the table sets data-keys (table.js), on any pointer (decision 0069) */
   @media print { .s4-table-hint { display: none; } }
 
@@ -291,7 +290,7 @@
   @media (forced-colors: active) {
     .s4-table-wrap { border: 1px solid CanvasText; }
     .s4-table tr[tabindex]::before { display: none; }
-    .s4-table tbody tr:has(> [data-check] input:checked) { outline: var(--s4-focus-ring-width) solid Highlight; outline-offset: calc(var(--s4-focus-ring-width) * -1); }
+    .s4-table tbody tr:has(> [data-check] input:checked), .s4-table tbody tr[data-picked] { outline: var(--s4-focus-ring-width) solid Highlight; outline-offset: calc(var(--s4-focus-ring-width) * -1); }
   }
 }
 
@@ -553,7 +552,6 @@
 
   @media (forced-colors: active) {
     .s4-table[data-fixed] [data-pin][data-pin-edge] { border-inline-color: CanvasText; }
-    .s4-table tbody tr[data-picked] { outline: var(--s4-focus-ring-width) solid Highlight; outline-offset: calc(var(--s4-focus-ring-width) * -1); }
     .s4-table-grip::before { background: CanvasText; opacity: 1; }
     .s4-table-skeleton { border: 1px solid CanvasText; }
   }

@@ -18,7 +18,6 @@
   'use strict';
   var S4 = window.S4;
   if (!S4 || S4.cells) return;
-  var slice = function (l) { return Array.prototype.slice.call(l); };
   /* n of something: the forms its sentence has in English */
   var CELLS = /* words */ ['{n} cell', '{n} cells'], ROWS = /* words */ ['{n} row', '{n} rows'], COLS = /* words */ ['{n} column', '{n} columns'];
   var str = function (v) { return v == null ? '' : String(v); };
@@ -223,7 +222,7 @@
       text = String(text).trim();
       if (x.th.getAttribute('data-edit') === 'number' && !(d.opts.parse && d.opts.parse[x.field]) && text) {
         /* as the page's language and the column's own format write it: 1.234,5 in German, $1,240.00, 25%, a true minus */
-        var f = x.th.getAttribute('data-format') || '', raw = text.replace(/\u2212/g, '-');
+        var f = x.th.getAttribute('data-format') || '', raw = S4.util.digits(text).replace(/\u2212/g, '-');
         if (/^currency/.test(f)) raw = raw.replace(/[A-Z]{0,3}\s?\p{Sc}|\b[A-Z]{3}\b/u, '');
         var pc = f === 'percent' && /[%٪]\s*$/.test(raw); if (pc) raw = raw.replace(/[%٪]/, '');
         var got = d.read(x, raw.trim(), row); if (pc && got.value != null) got.value = +(got.value / 100).toPrecision(12);

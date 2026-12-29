@@ -14,6 +14,7 @@
     font-variant-numeric: tabular-nums;
     font-feature-settings: "tnum" 1;
     letter-spacing: -0.03em;
+    unicode-bidi: isolate;   /* its parts in the order of its own language, whatever stands beside it (decision 0150) */
     max-inline-size: 100%;
     overflow-wrap: break-word;   /* a figure is never split while its line has room for it: a column or a row keeps as wide as its figures (decision 0141), and only one wider than the whole box wraps rather than running off (0073) */
   }
@@ -29,11 +30,12 @@
     font-size: .5em;
     font-weight: var(--md-sys-typescale-label-large-weight);
     letter-spacing: 0;
+    unicode-bidi: plaintext;   /* US$ and °C stay whole in text that runs from right to left */
     color: var(--md-sys-color-on-surface-variant);
   }
   .s4-amount-cur { vertical-align: .62em; margin-inline-end: .08em; }
   .s4-amount-unit { margin-inline-start: .2em; }
-  .s4-amount-mark, .s4-amount-delta { margin-inline-start: var(--s4-space-2); letter-spacing: 0; }
+  .s4-amount-mark, .s4-amount-delta { margin-inline-start: var(--s4-space-2); }
   .s4-amount-mark[hidden] { display: none; }
   .s4-amount-delta {
     opacity: 0;

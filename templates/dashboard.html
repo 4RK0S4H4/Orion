@@ -20,8 +20,8 @@
 /* the language picked here last time, before the first paint; the page shows itself once its words are in (speak, below) */
 (function (r) { try { var l = localStorage.getItem('tally-language'); if (/^(de|ar)$/.test(l)) { r.lang = l; r.dir = l === 'ar' ? 'rtl' : 'ltr'; r.setAttribute('data-tl-wait', ''); } } catch (e) {} })(document.documentElement);</script>
 <link rel="preload" href="../components/assets/inter-app.woff2?v=2c7b6d7" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../components/orion.core.min.css?v=9a6a25c">
-<link rel="stylesheet" href="../components/orion.data.min.css?v=11ac27b">
+<link rel="stylesheet" href="../components/orion.core.min.css?v=364a94a">
+<link rel="stylesheet" href="../components/orion.data.min.css?v=7122cdd">
 <link rel="stylesheet" href="../components/orion.charts.min.css?v=d9f07cc">
 <link rel="stylesheet" href="../components/orion.words.min.css?v=411cdd7">
 <link rel="stylesheet" href="brand/dashboard.css?v=e12b618">
@@ -53,7 +53,6 @@
   /* hero: the one number, then how long it lasts */
   .tl-cash { display: flex; flex-direction: column; gap: var(--s4-space-1); }
   .tl-cash-value { color: var(--md-sys-color-on-surface); font-variant-numeric: tabular-nums; }
-  .tl-cash-value > .s4-amount-whole + .s4-amount-cur { margin-inline: var(--s4-space-2) 0; }   /* where a language writes the currency after the number */
   .tl-cash-meta { margin: 0; color: var(--md-sys-color-on-surface-variant); }
   .tl-cash-meta strong { color: var(--md-sys-color-on-surface); font-weight: var(--md-sys-typescale-title-medium-weight); }
   /* runway meter: one pill a month, the months the cash covers are filled, the part month is filled in part */
@@ -137,7 +136,7 @@
           <section class="s4-pane tl-hero" aria-labelledby="cash-h">
             <div class="tl-cash">
               <h3 class="s4-pane-title" id="cash-h">Cash on Hand</h3>
-              <span class="tl-cash-value s4-amount s4-display-medium s4-emphasized" data-hero><span class="s4-amount-cur">$</span><span class="s4-amount-whole">84,320</span> <span class="s4-amount-mark s4-status" data-tone="success" role="img" aria-label="Up"><span class="s4-icon" data-icon="chevron-up"></span></span></span>
+              <span class="tl-cash-value s4-amount s4-display-medium s4-emphasized" data-hero data-value="84320" data-currency="USD" data-decimals="0"><span class="s4-amount-cur">$</span><span class="s4-amount-whole">84,320</span> <span class="s4-amount-mark s4-status" data-tone="success" role="img" aria-label="Up"><span class="s4-icon" data-icon="chevron-up"></span></span></span>
               <p class="tl-cash-meta s4-body-medium" data-say="Lasts *{n:7.2} months* at {month:2026-10}’s spend of {usd:11700}. Your safe line is {n2:6}.">Lasts <strong>7.2 months</strong> at October’s spend of $11,700. Your safe line is 6.</p>
             </div>
             <div>
@@ -292,10 +291,10 @@
   <div class="s4-sheet-actions"><button class="s4-button" data-variant="text" data-close="cancel" type="button">Cancel</button><button class="s4-button" data-variant="filled" data-close="save" type="button">Save Draft</button></div>
 </dialog>
 <script src="../components/assets/icons-app.js?v=d6cce36"></script>
-<script src="../components/orion.core.min.js?v=8e18f67"></script>
-<script src="../components/orion.data.min.js?v=7e2106e"></script>
-<script src="../components/orion.charts.min.js?v=efd4900"></script>
-<script src="../components/orion.words.min.js?v=7d35ce8"></script>
+<script src="../components/orion.core.min.js?v=30d680e"></script>
+<script src="../components/orion.data.min.js?v=69ded44"></script>
+<script src="../components/orion.charts.min.js?v=4a883f0"></script>
+<script src="../components/orion.words.min.js?v=27d790b"></script>
 <script>
 /* the hub's light or dark choice carries over; Tally's accent is its own and is not saved over the hub's */
 S4.theme.restore('orion-template-theme', { mode: 'system', seed: '#1d6b52', variant: 'tonal' }, { only: ['mode'] });   /* the brand is fixed; only the visitor's light or dark choice is kept (a key the templates share) */
@@ -386,22 +385,18 @@ document.querySelectorAll('.s4-app, .s4-menu, .s4-side-sheet').forEach(function 
     var name = el.dataset.sayName, at = el.hasAttribute('aria-valuetext') ? 'aria-valuetext' : 'aria-label', now = el.getAttribute(at);
     if (name) parts.push(function (en) { el.setAttribute(at, en ? now : said(name)); });
     NAMES.forEach(function (a) { var was = el.getAttribute(a); if (was && !(name && a === at)) parts.push(function (en) { el.setAttribute(a, en ? was : W(was)); }); });
-    if (el.lang || el.closest('[data-say], .s4-app-bar-title')) return;   /* a language's own name stays */
+    if (el.lang || el.closest('[data-say], .s4-app-bar-title, .s4-amount')) return;   /* a language's own name stays */
     el.childNodes.forEach(function (n) { var was = n.data, t = n.nodeType === 3 && was.trim(); if (t) parts.push(function (en) { n.data = en ? was : was.replace(t, W(t)); }); });
   });
 });
-/* what is written by script: the hero number, the title and what depends on where the person is */
-var bar = document.querySelector('.s4-app-bar-title'), cash = document.querySelector('.tl-cash-value'), toggle = document.querySelector('[data-rail-toggle]'), title = document.title;
+/* what is written by script: the title and what depends on where the person is. The hero number follows by itself: data-value and data-currency say what it is */
+var bar = document.querySelector('.s4-app-bar-title'), up = document.querySelector('.tl-cash-value .s4-amount-mark'), toggle = document.querySelector('[data-rail-toggle]'), title = document.title;
 function speak(lang) {
-  var en = lang === 'en', cur = cash.querySelector('.s4-amount-cur'), whole = cash.querySelector('.s4-amount-whole'), amount, at;
+  var en = lang === 'en';
   root.lang = lang; root.dir = lang === 'ar' ? 'rtl' : 'ltr';
   if (FILES[lang] && !fetched[lang]) { var s = document.createElement('script'); s.src = FILES[lang]; s.onload = function () { if (root.lang === lang) speak(lang); }; fetched[lang] = document.head.appendChild(s); }   /* Orion's own words follow when they are in, and what the page shares with it (Close, Cancel) is written again; without the file they stay English */
   parts.forEach(function (write) { write(en); });
-  /* the hero number is in parts, and the language says on which side of it the currency stands */
-  amount = money('usd').formatToParts(84320); at = function (type) { return amount.findIndex(function (x) { return x.type === type; }); };
-  whole.textContent = amount.filter(function (x) { return /^(integer|group)$/.test(x.type); }).map(function (x) { return x.value; }).join('');
-  cur.textContent = amount[at('currency')].value; whole[at('currency') < at('integer') ? 'before' : 'after'](cur);
-  cash.querySelector('.s4-amount-mark').setAttribute('aria-label', W('Up^change'));
+  up.setAttribute('aria-label', W('Up^change'));
   toggle.setAttribute('aria-label', toggle.getAttribute(toggle.getAttribute('aria-expanded') === 'true' ? 'data-label-collapse' : 'data-label-expand'));
   bar.textContent = document.querySelector('.s4-view:not([hidden])').dataset.title; document.title = en ? title : W(title);
   root.removeAttribute('data-tl-wait');

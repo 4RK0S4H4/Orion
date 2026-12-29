@@ -18,10 +18,10 @@
     to[l] = Object.assign(to[l] || {}, a[0]);
     if (started) S4.util.speak();
   };
-  /* what core asks: [the word or its forms, the language it is in, whether what is put into it needs its own direction]; nothing: English */
+  /* what core asks: [the word or its forms, the language it is in]; nothing: English */
   S4.words.find = function (el, k) {
     var l = S4.util.locale(el), tags = [l, l && l.split('-')[0], '*'], w;
-    var look = function (map) { return map && tags.some(function (x) { var v = map[x] && map[x][k]; if (v != null) { if (x === '*') x = l; w = [v, x, /^(ar|fa|he|ur)\b/.test(x)]; } return w; }); };
+    var look = function (map) { return map && tags.some(function (x) { var v = map[x] && map[x][k]; if (v != null) { if (x === '*') x = l; w = [v, x]; } return w; }); };
     for (var p = said.size && el; p && !look(said.get(p));) p = S4.util.outer(p);
     if (!w && !look(said.get(root))) look(files);
     return w;

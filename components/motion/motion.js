@@ -203,16 +203,6 @@
     return settle(el, anims, !open).then(function (done) { if (done && open) el.style.overflow = ''; return done; });
   }
 
-  /* ---------- scrim: the page behind a modal dims with it ---------- */
-  function scrim(dialog, open, opts) {
-    open = open !== false;
-    var s = M.spring(open ? 'effects' : 'fast-effects');
-    var from = opts && typeof opts.from === 'number' ? opts.from : +!open;   /* the scrim of a dragged panel leaves from where the finger left it */
-    var a = dialog.animate([{ opacity: from }, { opacity: +open }], { duration: s.duration, easing: s.easing, pseudoElement: '::backdrop', fill: open ? 'none' : 'forwards' });
-    a.id = 's4-scrim';
-    return a;
-  }
-
   /* ---------- enter: one view arriving on its own (the second half of a switch) ---------- */
   function enter(el, dir, opts) {
     var now = begin(el), l = now ? 0 : lead(el);
@@ -375,14 +365,16 @@
     if (from !== to && (a.length !== b.length || a.some(function (p, i) { return !(i % 2) && p !== b[i]; }))) return swap(el, to, from, v);
     if (from === to) return;   /* already there, or rolling there (its text is the new words from the first frame) */
     if (M.reduced() || !(v == null ? el.getClientRects().length : v)) { el.textContent = to; return; }
-    var dir = n(to) < n(from) ? 'down' : 'up', f = document.createDocumentFragment(), q = '';
+    var dir = n(to) < n(from) ? 'down' : 'up', f = document.createDocumentFragment(), q = '', right = (el.closest('[dir]') || 0).dir === 'rtl';
     b.forEach(function (p, i) {
-      var o = i % 2 ? a[i] : p, k = Math.max(o.length, p.length), x, y;
+      var o = i % 2 ? a[i] : p, k = Math.max(o.length, p.length), x, y, w = f;
+      if (right && i % 2) { w = part('', '', ''); w.dir = 'ltr'; f.append(q, w); q = ''; }   /* a rolling digit is a box, and boxes run from right to left where the text does */
       for (var j = 0; j < k; j++) {
         x = o.charAt(o.length - k + j); y = p.charAt(p.length - k + j);
         if (x === y) { q += y; continue; }
-        f.append(q, part('s4-roll', x, y)); f.lastChild.setAttribute('data-dir', dir); q = '';
+        w.append(q, part('s4-roll', x, y)); w.lastChild.setAttribute('data-dir', dir); q = '';
       }
+      if (w !== f) { w.append(q); q = ''; }
     });
     f.append(q);
     el.setAttribute('data-s4-rolling', ''); el.textContent = ''; el.appendChild(f);
@@ -408,6 +400,18 @@
 
   S4.transition = {
     chase: chase, duration: duration, shift: shift, energy: energy, swap: swap, roll: roll,
-    reveal: reveal, emerge: emerge, scrim: scrim, sharedAxis: sharedAxis, enter: enter, move: move, fade: fade, restore: restore
+    reveal: reveal, emerge: emerge, sharedAxis: sharedAxis, enter: enter, move: move, fade: fade, restore: restore
   };
+
+  /* app only: a website has no dialog, so its bundle goes without (scripts/build.mjs) */
+  /* ---------- scrim: the page behind a modal dims with it ---------- */
+  S4.transition.scrim = function (dialog, open, opts) {
+    open = open !== false;
+    var s = M.spring(open ? 'effects' : 'fast-effects');
+    var from = opts && typeof opts.from === 'number' ? opts.from : +!open;   /* the scrim of a dragged panel leaves from where the finger left it */
+    var a = dialog.animate([{ opacity: from }, { opacity: +open }], { duration: s.duration, easing: s.easing, pseudoElement: '::backdrop', fill: open ? 'none' : 'forwards' });
+    a.id = 's4-scrim';
+    return a;
+  };
+  /* end of app only */
 })();

@@ -24,7 +24,6 @@
      or panel and nothing else: the address and the view behind it stay (below). */
 (function () {
   var S4 = window.S4;
-  var FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
   function el(x) { return typeof x === 'string' ? document.getElementById(x) : x; }
   /* Decision 0043: opening never focuses a text field (on a phone that pops the keyboard up over the dialog that just
      appeared). [autofocus] or [data-autofocus] is the app asking for it explicitly; otherwise the dialog itself takes

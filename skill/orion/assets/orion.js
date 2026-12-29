@@ -44,7 +44,7 @@
   };
   var WATCH = ['data-icon'], SVG = 'http://www.w3.org/2000/svg';
   var mo = new MutationObserver(function (list) { run(changed(list)); });
-  function observe() { mo.observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: WATCH }); }
+  function observe() { mo.observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: WATCH }); }
   /* what a batch of changes leaves to do: the outermost elements that were added, and the ones whose attribute changed ([el]) */
   function changed(list) {
     var added = new Set(), one = new Set(), gone, known = new Map(), out = [];
@@ -243,7 +243,21 @@
   }
   function english(el) { return /^en\b/.test(locale(el) || 'en'); }
   /* new Intl[kind] in the language of el (or a language itself), made once for each set of options */
-  function intl(el, kind, opts) { var l = locale(el); if (kind === 'ListFormat' && english(el)) l = 'en-GB'; /* a, b and c: no comma before the and, as Orion writes */ var k = l + kind + JSON.stringify(opts); return made[k] = made[k] || new Intl[kind](l, opts); }
+  function intl(el, kind, opts) {
+    var l = locale(el); if (kind === 'ListFormat' && english(el)) l = 'en-GB'; /* a, b and c: no comma before the and, as Orion writes */
+    var k = l + kind + JSON.stringify(opts), f = made[k], g;
+    if (!f) { f = made[k] = new Intl[kind](l, opts); if (opts && /cur|unit/.test(opts.style)) { g = f.format; Object.defineProperty(f, 'format', { value: function (v) { return piece(l, g(v)); } }); } }
+    return f;
+  }
+  /* a number and what belongs to it (a sign, a currency, a unit) as one piece in text that runs from right to left: the currency whole, to the left of the
+     digits, as Arabic, Hebrew, Persian and Urdu have it ("US$ 29,100", never "$US 29,100"), and nothing round it pulled in. Intl's own marks do neither. In
+     a language written from left to right it is the text as it was */
+  function piece(el, t) {
+    if (!RTL.test(locale(el))) return t;
+    var first = /^\P{Nd}*[A-Z\p{Sc}]/iu.test(t);   /* a currency that is written before the digits: that piece runs from left to right */
+    return (first ? '\u2066' : '\u2067') + t.replace(/(\u200e.)\u200f/, '$1').replace(first ? /\p{Nd}.*/u : /(?<=\s\u200f?)[A-Z].*/i, '\u2068$&\u2069') + '\u2069';
+  }
+  var RTL = /^(ar|ckb|dv|fa|he|ps|sd|ug|ur|yi)\b/;
   function form(x, n, l) { return x[intl(l, 'PluralRules').select(n)] || x.other; }
   function words(el, fn) {
     var t = function (en, v) {
@@ -252,7 +266,7 @@
       return v ? w.replace(/\{(\w+)\}/g, function (m, k) {
         var a = v[k]; if (a == null) return m;
         if (a.toFixed) a = intl(el, 'NumberFormat').format(a);
-        return x[2] ? '\u2068' + a + '\u2069' : a;   /* a name in another script keeps its own direction and moves nothing around it */
+        return RTL.test(x[1]) ? '\u2068' + a + '\u2069' : a;   /* a name in another script keeps its own direction and moves nothing around it */
       }) : w;
     }, say = function () { fn(t); };
     t.to = function (node, a, en, v) {
@@ -287,7 +301,7 @@
     esc: function (t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); },
     /* text a person typed, with its digits as computers read them: 0 to 9 for the Arabic, Persian, Hindi, Bengali and full-width ones, no marks of
        direction. Every field that reads a number, a time or a code asks this first (round 156) */
-    digits: function (t) { return String(t).replace(/[\u200e\u200f\u061c]/g, '').replace(/[٠-٩۰-۹०-९০-৯０-９]/g, function (c) { c = c.charCodeAt(); return (c >> 8 === 9 ? c - 6 : c) & 15; }); },
+    digits: function (t) { return String(t).replace(/[\u200e\u200f\u061c\u2066-\u2069]/g, '').replace(/[٠-٩۰-۹०-९০-৯０-９]/g, function (c) { c = c.charCodeAt(); return (c >> 8 === 9 ? c - 6 : c) & 15; }); },
     css: function (name, el) { return getComputedStyle(el || root).getPropertyValue(name).trim(); },
     /* true for anything that brings up a keyboard. Decision 0049: a script never moves focus into one of these;
        only the person does, by tapping it (opening something with a key press is the one exception, see S4.palette) */
@@ -371,13 +385,12 @@
     speak: speak,
     wear: wear,
     intl: intl,
+    piece: piece,
     measure: measure,
     placed: placed,
     tracks: tracks,
     modal: modal,   /* called by the dialog script with showModal(), so the lock is part of the same style pass */
     live: link,
-    /* observer for as long as signal lasts (one that watches only its own element needs none: it goes with the element) */
-    hold: function (observer, signal) { signal.addEventListener('abort', function () { observer.disconnect(); }); return observer; },
     /* a new element with its class; a button never submits a form it happens to stand in */
     el: function (tag, cls) { var e = document.createElement(tag); if (tag === 'button') e.type = 'button'; e.className = cls; return e; },
     /* a node the component made: a copy of the page's markup, or a server's, holds it too, without what made it work, and the
@@ -583,15 +596,19 @@
     if (!S4.theme.key) return;
     try { if (css) localStorage.setItem(S4.theme.key + ':color', css); else localStorage.removeItem(S4.theme.key + ':color'); } catch (e) {}
   }
+  /* a stylesheet a script writes: made when it is first needed, taken out for no css */
+  function sheet(id, css) {
+    var el = document.getElementById(id);
+    if (!css) { if (el) el.remove(); return; }
+    if (!el) { el = document.head.appendChild(document.createElement('style')); el.id = id; }
+    el.textContent = css;
+  }
   function writeColor() {
-    var el = document.getElementById('s4-dynamic-color');
     var done = function () { writeScoped(); metaThemeColor(); S4.util.emit(document, 's4-theme', S4.theme()); };
-    if (!state.seed || brandFile()) { if (el) el.remove(); cacheColor(null); return done(); }
+    if (!state.seed || brandFile()) { sheet('s4-dynamic-color'); cacheColor(); return done(); }
     loadColor(function () {
       var css = K().pageCss(state, state.contrast);
-      el = document.getElementById('s4-dynamic-color');
-      if (!el) { el = document.createElement('style'); el.id = 's4-dynamic-color'; document.head.appendChild(el); }
-      el.textContent = css;
+      sheet('s4-dynamic-color', css);
       cacheColor(css);
       done();
     });
@@ -621,39 +638,39 @@
         used[key] = scoped[key];
       });
       Object.keys(used).forEach(function (k) { css += used[k]; });
-      var el = document.getElementById('s4-scoped-color');
-      if (!el) { el = document.createElement('style'); el.id = 's4-scoped-color'; document.head.appendChild(el); }
-      el.textContent = '@layer s4.tokens{' + css + '}';
+      sheet('s4-scoped-color', '@layer s4.tokens{' + css + '}');
     });
   }
   function metaThemeColor() {
     requestAnimationFrame(function () {
       var m = document.querySelector('meta[name="theme-color"]:not([media])');
-      if (!m) { m = document.createElement('meta'); m.name = 'theme-color'; document.head.appendChild(m); }
+      if (!m) { m = document.head.appendChild(document.createElement('meta')); m.name = 'theme-color'; }
       m.content = S4.util.css('background-color', document.body);   /* the page's own tone (0143) */
     });
   }
-  var FACES = ['serif', 'rounded', 'mono', 'system', 'geometric', 'humanist'];
-  var TYPE = ['inter'].concat(FACES, 'custom');   /* a typeface: a preset name, or any font-family ("custom") */
+  var FACES = 'serif|rounded|mono|system|geometric|humanist';
+  function face(v) { return !v || FACES.split('|').indexOf(v) >= 0; }   /* one Orion names, or none */
+  var TYPE = 'inter|' + FACES + '|custom';   /* a typeface: a preset name, or any font-family ("custom") */
+  /* [its key in S4.theme, its values, the one that is there without it when that is not the first, its attribute when it is not data- and the key, the property a typeface of one's own goes in] */
   var BRAND = [
-    { key: 'corners', attr: 'data-corners', base: 'round', v: ['round', 'soft', 'firm'] },
-    { key: 'gray', attr: 'data-gray', base: 'pure', v: ['pure', 'warm', 'cool'] },
-    { key: 'page', attr: 'data-page', base: null, v: ['plain', 'soft'] },   /* no value: an app is soft, a website plain (brand.css, 0143) */
-    { key: 'display', attr: 'data-type-display', base: 'inter', prop: '--md-ref-typeface-brand', v: TYPE },
-    { key: 'text', attr: 'data-type-text', base: 'inter', prop: '--md-ref-typeface-plain', v: TYPE },
-    { key: 'displayWeight', attr: 'data-type-display-weight', base: 'semibold', v: ['semibold', 'regular', 'medium'] },   /* regular, medium: for a display face lighter than Inter (decision 0060) */
-    { key: 'energy', attr: 'data-energy', base: 'standard', v: ['calm', 'standard', 'lively'] },   /* motion energy: calm, standard, lively (motion.css, motion.js) */
-    { key: 'scale', attr: 'data-scale', base: 'default', v: ['default', 'compact', 'large'] },   /* type and spacing together: compact, default, large (scale.css, decision 0066) */
-    { key: 'headings', attr: 'data-headings', base: 'default', v: ['default', 'tight', 'editorial'] },   /* heading style: default, tight, editorial (brand.css, decision 0066) */
+    ['corners', 'round|soft|firm'],
+    ['gray', 'pure|warm|cool'],
+    ['page', 'plain|soft', null],   /* no value: an app is soft, a website plain (brand.css, 0143) */
+    ['display', TYPE, , 'type-display', 'brand'],
+    ['text', TYPE, , 'type-text', 'plain'],
+    ['displayWeight', 'semibold|regular|medium', , 'type-display-weight'],   /* regular, medium: for a display face lighter than Inter (decision 0060) */
+    ['energy', 'calm|standard|lively', 'standard'],   /* motion energy: calm, standard, lively (motion.css, motion.js) */
+    ['scale', 'default|compact|large'],   /* type and spacing together: compact, default, large (scale.css, decision 0066) */
+    ['headings', 'default|tight|editorial'],   /* heading style: default, tight, editorial (brand.css, decision 0066) */
     /* issue 108: every dial S4.theme.dials lists is a key of S4.theme (decision 0076 (6)); density and the app defaults were
        only attributes, so S4.theme({ density: 'roomy' }) did nothing and said nothing */
-    { key: 'density', attr: 'data-density', base: 'comfortable', v: ['comfortable', 'compact', 'auto', 'roomy'] },   /* comfortable, compact, auto, roomy (density.css; roomy for content sites) */
-    { key: 'buttons', attr: 'data-buttons', base: 'filled', v: ['filled', 'tonal'] },   /* app defaults (defaults.css, decision 0056): the unmarked variant */
-    { key: 'cards', attr: 'data-cards', base: 'elevated', v: ['filled', 'elevated'] },
-    { key: 'lists', attr: 'data-lists', base: 'plain', v: ['plain', 'segmented'] },
-    { key: 'rail', attr: 'data-rail', base: 'auto', v: ['auto', 'expanded', 'collapsed'] },
-    { key: 'scrollbar', attr: 'data-scrollbar', base: 'orion', v: ['orion', 'system'] }   /* system: the browser's own scrollbars in a region (decision 0134) */
-  ];
+    ['density', 'comfortable|compact|auto|roomy'],   /* comfortable, compact, auto, roomy (density.css; roomy for content sites) */
+    ['buttons', 'filled|tonal'],   /* app defaults (defaults.css, decision 0056): the unmarked variant */
+    ['cards', 'filled|elevated', 'elevated'],
+    ['lists', 'plain|segmented'],
+    ['rail', 'auto|expanded|collapsed'],
+    ['scrollbar', 'orion|system']   /* system: the browser's own scrollbars in a region (decision 0134) */
+  ].map(function (d) { var v = d[1].split('|'); return { key: d[0], attr: 'data-' + (d[3] || d[0]), base: d[2] === undefined ? v[0] : d[2], prop: d[4] && '--md-ref-typeface-' + d[4], v: v }; });
   /* Dial values (decision 0067): each dial takes a short list of values; S4.theme warns on any other and writes nothing;
      the same list audits markup (S4.theme.audit, the page checker). A typeface may be any font-family ("custom"). */
   var COLOR = ['mode', 'seed', 'variant', 'surfaces'];
@@ -742,7 +759,7 @@
         if (!(d.key in opts)) return;
         var v = opts[d.key];
         if (!brandOk(d, v, el)) return;
-        if (!d.prop || !v || v === d.base || FACES.indexOf(v) >= 0) { attr(d.attr, v); if (d.prop) el.style.removeProperty(d.prop); return; }
+        if (!d.prop || v === d.base || face(v)) { attr(d.attr, v); if (d.prop) el.style.removeProperty(d.prop); return; }
         attr(d.attr, 'custom'); el.style.setProperty(d.prop, v);
       });
       if ('seed' in opts || 'variant' in opts || 'surfaces' in opts) writeScoped();
@@ -782,7 +799,7 @@
       var v = opts[d.key]; if (v === d.base || !v) v = null;
       state[d.key] = v;
       if (!d.prop) return put(d.attr, v);
-      var preset = !v || FACES.indexOf(v) >= 0;
+      var preset = face(v);
       put(d.attr, v && (preset ? v : 'custom'));
       if (preset) root.style.removeProperty(d.prop); else root.style.setProperty(d.prop, v);
     });
@@ -820,7 +837,7 @@
     S4.theme(o);
     return !!saved;
   };
-  function read(key) { try { return JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) { return null; } }
+  function read(key) { try { return JSON.parse(localStorage.getItem(key)); } catch (e) { return null; } }
   function save(key) {
     var t = S4.theme(), only = S4.theme.only;
     if (only) { var o = read(key) || {}; only.forEach(function (n) { o[n] = t[n]; }); t = o; }   /* other keys in a shared save stay as they were */
@@ -861,6 +878,8 @@
   'use strict';
   var S4 = window.S4;
   if (!S4 || !S4.util || S4.util.multiselect) return;
+  /* observer for as long as signal lasts (one that watches only its own element needs none: it goes with the element) */
+  S4.util.hold = function (observer, signal) { signal.addEventListener('abort', function () { observer.disconnect(); }); return observer; };
   /* ---------- saying what changed (one polite live region for the page) ---------- */
   var live = null, liveT = 0;
   S4.util.say = function (text) {
@@ -1302,16 +1321,6 @@
     return settle(el, anims, !open).then(function (done) { if (done && open) el.style.overflow = ''; return done; });
   }
 
-  /* ---------- scrim: the page behind a modal dims with it ---------- */
-  function scrim(dialog, open, opts) {
-    open = open !== false;
-    var s = M.spring(open ? 'effects' : 'fast-effects');
-    var from = opts && typeof opts.from === 'number' ? opts.from : +!open;   /* the scrim of a dragged panel leaves from where the finger left it */
-    var a = dialog.animate([{ opacity: from }, { opacity: +open }], { duration: s.duration, easing: s.easing, pseudoElement: '::backdrop', fill: open ? 'none' : 'forwards' });
-    a.id = 's4-scrim';
-    return a;
-  }
-
   /* ---------- enter: one view arriving on its own (the second half of a switch) ---------- */
   function enter(el, dir, opts) {
     var now = begin(el), l = now ? 0 : lead(el);
@@ -1474,14 +1483,16 @@
     if (from !== to && (a.length !== b.length || a.some(function (p, i) { return !(i % 2) && p !== b[i]; }))) return swap(el, to, from, v);
     if (from === to) return;   /* already there, or rolling there (its text is the new words from the first frame) */
     if (M.reduced() || !(v == null ? el.getClientRects().length : v)) { el.textContent = to; return; }
-    var dir = n(to) < n(from) ? 'down' : 'up', f = document.createDocumentFragment(), q = '';
+    var dir = n(to) < n(from) ? 'down' : 'up', f = document.createDocumentFragment(), q = '', right = (el.closest('[dir]') || 0).dir === 'rtl';
     b.forEach(function (p, i) {
-      var o = i % 2 ? a[i] : p, k = Math.max(o.length, p.length), x, y;
+      var o = i % 2 ? a[i] : p, k = Math.max(o.length, p.length), x, y, w = f;
+      if (right && i % 2) { w = part('', '', ''); w.dir = 'ltr'; f.append(q, w); q = ''; }   /* a rolling digit is a box, and boxes run from right to left where the text does */
       for (var j = 0; j < k; j++) {
         x = o.charAt(o.length - k + j); y = p.charAt(p.length - k + j);
         if (x === y) { q += y; continue; }
-        f.append(q, part('s4-roll', x, y)); f.lastChild.setAttribute('data-dir', dir); q = '';
+        w.append(q, part('s4-roll', x, y)); w.lastChild.setAttribute('data-dir', dir); q = '';
       }
+      if (w !== f) { w.append(q); q = ''; }
     });
     f.append(q);
     el.setAttribute('data-s4-rolling', ''); el.textContent = ''; el.appendChild(f);
@@ -1507,8 +1518,20 @@
 
   S4.transition = {
     chase: chase, duration: duration, shift: shift, energy: energy, swap: swap, roll: roll,
-    reveal: reveal, emerge: emerge, scrim: scrim, sharedAxis: sharedAxis, enter: enter, move: move, fade: fade, restore: restore
+    reveal: reveal, emerge: emerge, sharedAxis: sharedAxis, enter: enter, move: move, fade: fade, restore: restore
   };
+
+  /* app only: a website has no dialog, so its bundle goes without (scripts/build.mjs) */
+  /* ---------- scrim: the page behind a modal dims with it ---------- */
+  S4.transition.scrim = function (dialog, open, opts) {
+    open = open !== false;
+    var s = M.spring(open ? 'effects' : 'fast-effects');
+    var from = opts && typeof opts.from === 'number' ? opts.from : +!open;   /* the scrim of a dragged panel leaves from where the finger left it */
+    var a = dialog.animate([{ opacity: from }, { opacity: +open }], { duration: s.duration, easing: s.easing, pseudoElement: '::backdrop', fill: open ? 'none' : 'forwards' });
+    a.id = 's4-scrim';
+    return a;
+  };
+  /* end of app only */
 })();
 
 /* ---- chart/chart.js ---- */
@@ -4393,7 +4416,7 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
     var menu = S4.util.el('div', 's4-menu'); menu.id = bar.id + '-tab-menu';
     var k = function (s) { return S4.desktop ? '<kbd class="s4-kbd">' + S4.desktop.format(s) + '</kbd>' : ''; };
     var draw = function (W) {
-      var right = S4.util.rtl(bar);   /* the tab before stands on the right there */
+      var right = (bar.closest('[dir]') || 0).dir === 'rtl';   /* the tab before stands on the right there. The attribute, not the style: asked while the tabs are drawn, a style is a layout (test:mount) */
       W.to(menu, 'aria-label', 'Tab Actions');
       menu.innerHTML = '<button class="s4-menu-item" type="button" data-value="close"><span class="s4-menu-item-text">' + esc(W('Close')) + '</span>' + k('mod+w') + '</button>' +
       '<button class="s4-menu-item" type="button" data-value="others"><span class="s4-menu-item-text">' + esc(W('Close Others')) + '</span></button>' +
@@ -5095,7 +5118,6 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
   }
 
   /* ---------- selection ---------- */
-  var anchors = new WeakMap();
   function selected(tree) { return S4.util.all(tree, '.s4-tree-item[aria-selected="true"]'); }
   /* selecting is the shared model (decision 0078): the items you can see, in order, keyed by the item itself; the
      markup (aria-selected) is the data. A plain arrow or click selects the one it lands on (as in a source list). */
@@ -7465,7 +7487,6 @@ S4.register('table', 'table.s4-table', function (table) {
   'use strict';
   var S4 = window.S4;
   if (!S4 || S4.cells) return;
-  var slice = function (l) { return Array.prototype.slice.call(l); };
   /* n of something: the forms its sentence has in English */
   var CELLS = /* words */ ['{n} cell', '{n} cells'], ROWS = /* words */ ['{n} row', '{n} rows'], COLS = /* words */ ['{n} column', '{n} columns'];
   var str = function (v) { return v == null ? '' : String(v); };
@@ -7670,7 +7691,7 @@ S4.register('table', 'table.s4-table', function (table) {
       text = String(text).trim();
       if (x.th.getAttribute('data-edit') === 'number' && !(d.opts.parse && d.opts.parse[x.field]) && text) {
         /* as the page's language and the column's own format write it: 1.234,5 in German, $1,240.00, 25%, a true minus */
-        var f = x.th.getAttribute('data-format') || '', raw = text.replace(/\u2212/g, '-');
+        var f = x.th.getAttribute('data-format') || '', raw = S4.util.digits(text).replace(/\u2212/g, '-');
         if (/^currency/.test(f)) raw = raw.replace(/[A-Z]{0,3}\s?\p{Sc}|\b[A-Z]{3}\b/u, '');
         var pc = f === 'percent' && /[%٪]\s*$/.test(raw); if (pc) raw = raw.replace(/[%٪]/, '');
         var got = d.read(x, raw.trim(), row); if (pc && got.value != null) got.value = +(got.value / 100).toPrecision(12);
@@ -8493,7 +8514,9 @@ S4.register('table', 'table.s4-table', function (table) {
 /* Amount (decision 0102): S4.amount.format(n, { decimals }) -> { whole, dec }; S4.amount.set(el, value, opts) rolls a
    .s4-amount to a new value and, if asked, shows the change mark and a short-lived delta.
    opts: decimals (default el's data-decimals, else 2), delta (ready words such as '+$42', faded about two seconds later),
-   change (a number: its sign picks the mark, which stays), label (said with the value). */
+   change (a number: its sign picks the mark, which stays), label (said with the value).
+   The currency stands where the language puts it (decision 0150): before the number in English, behind it in German, and to the left of it in every
+   language written from right to left. With data-currency (USD) Orion writes the sign too, and with data-value (84320) the number, again when lang changes. */
 (function () {
   var S4 = window.S4, q = function (el, c) { return el.querySelector('.s4-amount-' + c); };
   function format(n, o) {   /* o.el: whose language it is written in (the page's without it) */
@@ -8501,19 +8524,48 @@ S4.register('table', 'table.s4-table', function (table) {
     S4.util.intl(o.el, 'NumberFormat', { minimumFractionDigits: d, maximumFractionDigits: d }).formatToParts(Math.abs(n)).forEach(function (p) { f[/^(decimal|fraction)$/.test(p.type) ? 1 : 0] += p.value; });
     return { whole: (n < 0 ? '−' : '') + f[0], dec: f[1] };
   }
+  function write(node, text) { if (node && node.textContent !== text) node.textContent = text; }
+  /* the parts in the order of the language, and one piece of them in text that runs from right to left: the number, with a sign or a unit that touches it, reads
+     from left to right in an isolate of its own (LRI to PDI, in spans Orion owns); a page in English is left as it was written */
+  function lay(el) {
+    var cur = q(el, 'cur'), whole = q(el, 'whole'), end = q(el, 'dec') || whole, unit = q(el, 'unit'), code = el.dataset.currency, first = 1, gap = '', was, p, t, c;
+    var put = function (text) { var s = S4.util.own(document.createElement('span')); s.textContent = text; el._s4lay.push(s); return s; };
+    (el._s4lay || []).forEach(function (s) { s.remove(); }); el._s4lay = [];
+    if (cur) {
+      p = S4.util.intl(el, 'NumberFormat', { style: 'currency', currency: code || 'USD' }).formatToParts(1);
+      t = p.map(function (x) { return x.type; }); c = t.indexOf('currency');
+      was = !!(cur.compareDocumentPosition(whole) & 4); if (el._s4first == null) el._s4first = was;   /* where the page wrote it: English keeps that */
+      first = code || !/^en/.test(S4.util.locale(el) || 'en') ? c < t.indexOf('integer') : el._s4first;
+      if (code) write(cur, p[c].value);
+      if (/\s/.test((p[first ? c + 1 : c - 1] || {}).value)) gap = '\u00a0';
+      if (first !== was) first ? whole.before(cur) : end.after(cur);
+    }
+    if ((el.closest('[dir]') || 0).dir === 'rtl') {
+      (cur && first ? cur : whole).before(put('\u2066'));
+      (unit && first && !/[\u0590-\u08ff]/.test(unit.textContent) ? unit : end).after(put('\u2069'));
+    }
+    if (gap) (first ? whole : cur).before(put(gap));
+  }
+  /* once for each: the number and its parts, now and again in another language */
+  function speak(el) {
+    var v = el.dataset.value;
+    if (!q(el, 'whole') || el._s4lay) return;
+    if (v && !el._s4amount) el._s4amount = [+v, el.dataset.decimals ?? 2];
+    S4.util.words(el, function () {
+      var a = el._s4amount, f; lay(el); if (!a) return;
+      f = format(a[0], { decimals: a[1], el: el }); write(q(el, 'whole'), f.whole); write(q(el, 'dec'), f.dec);
+    });
+  }
   function set(el, value, o) {
     o = o || {};
-    var whole = q(el, 'whole'), dec = q(el, 'dec'), mark = q(el, 'mark'), delta = q(el, 'delta'), cur = (q(el, 'cur') || {}).textContent || '', unit = (q(el, 'unit') || {}).textContent || '';
+    var whole = q(el, 'whole'), dec = q(el, 'dec'), mark = q(el, 'mark'), delta = q(el, 'delta'), cur = q(el, 'cur'), unit = (q(el, 'unit') || {}).textContent || '';
     var d = o.decimals ?? el.dataset.decimals ?? 2, f = format(value, { decimals: d, el: el }), W = S4.util.words(el), say, dir = o.change != null && (o.change < 0 ? 'down' : 'up');
     if (!whole) return;
-    if (!el._s4amount) S4.util.words(el, function () {   /* another language: the same number in its own figures */
-      var a = el._s4amount, g; if (!a) return;
-      g = format(a[0], { decimals: a[1], el: el }); whole.textContent = g.whole; if (dec) dec.textContent = g.dec;
-    });
-    el._s4amount = [value, d];
+    speak(el); el._s4amount = [value, d];
     S4.transition.roll(whole, f.whole);
     if (dec) S4.transition.roll(dec, f.dec);
-    say = (o.label ? o.label + ' ' : '') + cur + f.whole + f.dec + unit;
+    say = f.whole + f.dec; if (cur) say = cur.compareDocumentPosition(whole) & 4 ? cur.textContent + say : say + '\u00a0' + cur.textContent;
+    say = (o.label ? o.label + ' ' : '') + say + unit;
     if (mark && dir) {
       S4.icon.set(mark.querySelector('.s4-icon'), 'chevron-' + dir);
       mark.setAttribute('data-tone', dir === 'down' ? 'warning' : 'success'); W.to(mark, 'aria-label', dir === 'down' ? 'Down^change' : 'Up^change'); mark.hidden = false;
@@ -8526,6 +8578,7 @@ S4.register('table', 'table.s4-table', function (table) {
     S4.util.say(say);
   }
   S4.amount = { format: format, set: set };
+  S4.register('amount', '.s4-amount', speak);
 })();
 
 /* ---- ring/ring.js ---- */
@@ -11847,7 +11900,7 @@ S4.register('slider', '.s4-slider', function (s) {
   var fmt = function (v) {
     var n = Number(v), dec = (String(input.step).split('.')[1] || '').length;
     var txt = S4.util.intl(s, 'NumberFormat', { minimumFractionDigits: dec, maximumFractionDigits: dec }).format(n);
-    return (s.dataset.prefix || '') + txt + (s.dataset.suffix || '');
+    return S4.util.piece(s, (s.dataset.prefix || '') + txt + (s.dataset.suffix || ''));
   };
   /* the bubble stays on screen: measured on hold and layout changes (--_sh) */
   var fit = function () {
@@ -12679,7 +12732,6 @@ S4.register('banner', '.s4-banner [data-dismiss]', function (btn) {
      or panel and nothing else: the address and the view behind it stay (below). */
 (function () {
   var S4 = window.S4;
-  var FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
   function el(x) { return typeof x === 'string' ? document.getElementById(x) : x; }
   /* Decision 0043: opening never focuses a text field (on a phone that pops the keyboard up over the dialog that just
      appeared). [autofocus] or [data-autofocus] is the app asking for it explicitly; otherwise the dialog itself takes
@@ -13896,10 +13948,10 @@ S4.register('fast-index', '.s4-index', function (rail) {
     to[l] = Object.assign(to[l] || {}, a[0]);
     if (started) S4.util.speak();
   };
-  /* what core asks: [the word or its forms, the language it is in, whether what is put into it needs its own direction]; nothing: English */
+  /* what core asks: [the word or its forms, the language it is in]; nothing: English */
   S4.words.find = function (el, k) {
     var l = S4.util.locale(el), tags = [l, l && l.split('-')[0], '*'], w;
-    var look = function (map) { return map && tags.some(function (x) { var v = map[x] && map[x][k]; if (v != null) { if (x === '*') x = l; w = [v, x, /^(ar|fa|he|ur)\b/.test(x)]; } return w; }); };
+    var look = function (map) { return map && tags.some(function (x) { var v = map[x] && map[x][k]; if (v != null) { if (x === '*') x = l; w = [v, x]; } return w; }); };
     for (var p = said.size && el; p && !look(said.get(p));) p = S4.util.outer(p);
     if (!w && !look(said.get(root))) look(files);
     return w;

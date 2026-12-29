@@ -93,7 +93,7 @@
     --md-sys-typescale-emphasized-headline-small-weight: calc(var(--md-ref-typeface-weight-medium) + 100);
     --md-sys-typescale-emphasized-title-large-weight: calc(var(--md-ref-typeface-weight-medium) + 100);
   }
-  /* the letter spacing in the tokens is tuned for Inter (and suits the system face); any other face starts from its own */
+  /* the letter spacing in the tokens is tuned for Inter (and suits the system face); any other face starts from its own (body small and label medium have none to take back) */
   :where([data-type-display="serif"], [data-type-display="rounded"], [data-type-display="mono"], [data-type-display="geometric"], [data-type-display="humanist"], [data-type-display="custom"]) {
     --md-sys-typescale-display-large-tracking: 0px;
     --md-sys-typescale-display-medium-tracking: 0px;
@@ -108,9 +108,7 @@
     --md-sys-typescale-title-small-tracking: 0px;
     --md-sys-typescale-body-large-tracking: 0px;
     --md-sys-typescale-body-medium-tracking: 0px;
-    --md-sys-typescale-body-small-tracking: 0px;
     --md-sys-typescale-label-large-tracking: 0px;
-    --md-sys-typescale-label-medium-tracking: 0px;
     --md-sys-typescale-label-small-tracking: 0px;
   }
 

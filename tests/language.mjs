@@ -8,6 +8,9 @@
         - in Arabic every icon that points along the text is mirrored, no other is, and a figure or a check inside one is turned back;
      direction              figures, signs, amounts, code, keys, phone numbers, one-time codes and color values keep their order from left to
                             right on an Arabic page, and a side that is one thing in English is the other side in Arabic;
+     money                  an amount with its sign and currency reads as one piece in Arabic, Hebrew, Persian and Urdu, by where each character is drawn: in a sentence, a
+                            table, a chart, a slider, beside a field, in .s4-amount (which starts at the side the text starts at) and while its digits roll;
+                            Intl's own text, torn, is the known-bad case; German has its currency behind the number, English as it was;
      faces                  Japanese, Korean and Chinese are drawn by the face the browser keeps for the language, not by the computer's own; no letter
                             spacing and no slant that is not in the face; a page with its own face keeps it; English is as it was;
      live                   lang (and dir) changed on a page in use: dates, a month and numbers are written anew, words a person typed stay
@@ -27,7 +30,7 @@ import * as Q from '../skill/orion/scripts/quiet.mjs';
 const self = fileURLToPath(import.meta.url), root = join(dirname(self), '..');
 const arg = (n, d) => { const a = process.argv.find((x) => x.startsWith(`--${n}=`)); return a ? a.slice(n.length + 3) : d; };
 const BROWSER = arg('browser', 'chromium'), SHOTS = arg('shots', '');
-const PARTS = ['de', 'ar', 'bn', 'ja', 'long', 'direction', 'faces', 'live', 'switch'];
+const PARTS = ['de', 'ar', 'bn', 'ja', 'long', 'direction', 'money', 'faces', 'live', 'switch'];
 const only = arg('only', '').split(',').filter(Boolean);
 if (only.some((x) => !PARTS.includes(x)) || !['chromium', 'webkit', 'firefox'].includes(BROWSER)) { console.error(`--only: ${PARTS.join(', ')}; --browser: chromium, webkit or firefox`); process.exit(2); }
 if (only.length !== 1) {
@@ -192,7 +195,7 @@ if (PART === 'direction') {
     ${['list-numbered', 'checklist', 'back', 'play', 'clock', 'history', 'phone', 'check'].map((n) => `<span class="s4-icon" data-icon="${n}"></span>`).join('')}</div>
     <ul class="s4-list"><li><a class="s4-list-item" id="row" href="#x"><span class="s4-list-content"><span class="s4-list-headline">فاتورة</span></span></a></li></ul>`;
   const read = () => {
-    const order = (id) => { const e = document.getElementById(id), tw = document.createTreeWalker(e, NodeFilter.SHOW_TEXT), xs = []; for (let n = tw.nextNode(); n; n = tw.nextNode()) for (let i = 0; i < n.length; i++) { if (/\s/.test(n.data[i])) continue; const g = document.createRange(); g.setStart(n, i); g.setEnd(n, i + 1); const r = g.getBoundingClientRect(); xs.push(r.left + r.width / 2); } return xs.length > 1 && xs.every((x, i) => !i || x > xs[i - 1]); };
+    const order = (id) => { const e = document.getElementById(id), tw = document.createTreeWalker(e, NodeFilter.SHOW_TEXT), xs = []; for (let n = tw.nextNode(); n; n = tw.nextNode()) for (let i = 0; i < n.length; i++) { if (/[\s\p{Cf}]/u.test(n.data[i])) continue; const g = document.createRange(); g.setStart(n, i); g.setEnd(n, i + 1); const r = g.getBoundingClientRect(); xs.push(r.left + r.width / 2); } return xs.length > 1 && xs.every((x, i) => !i || x > xs[i - 1]); };
     const $ = (s) => document.querySelector(s), box = (s) => $(s).getBoundingClientRect(), cs = (s) => getComputedStyle($(s));
     const slots = [...document.querySelectorAll('.s4-code-field-slot')].map((s) => s.getBoundingClientRect().left), field = box('#code-field'), last = [...document.querySelectorAll('.s4-code-field-slot')].pop().getBoundingClientRect(), cell = box('#num'), g = document.createRange(); g.selectNodeContents($('#num'));
     return { order: Object.fromEntries(['pre', 'code', 'kbd', 'keys', 'tel', 'amount', 'num'].map((k) => [k, order(k)])), slots: slots.every((x, i) => !i || x > slots[i - 1]), slotsAt: [Math.round(field.left - slots[0]), Math.round(field.right - last.right)], label: Math.round(field.right - box('#code-field > label').right),
@@ -209,6 +212,89 @@ if (PART === 'direction') {
   expect(a.num < 40, 'a column of figures stands at the end of its cell, the left', a.num);
   const i = await ar.evaluate(icons, POINTS); expect(!i.bad.length && i.on >= 3 && i.off >= 5, 'lists and back are mirrored; play, a clock, a phone, a check and data-mirror="off" are not, nor are the figures inside a list', i);
   expect(!en.errs.length && !ar.errs.length, 'no script errors', en.errs.concat(ar.errs));
+}
+
+/* ---------- an amount is one piece, wherever the text runs ---------- */
+/* the characters of an element as they are drawn, from left to right: [character, left, right]; spaces and marks of direction are not drawn */
+function drawn(sel) {
+  const e = typeof sel === 'string' ? document.querySelector(sel) : sel, out = [], tw = document.createTreeWalker(e, NodeFilter.SHOW_TEXT), r = document.createRange();
+  for (let n = tw.nextNode(); n; n = tw.nextNode()) for (let i = 0; i < n.length; i++) {
+    if (/[\s\p{Cf}]/u.test(n.data[i])) continue;
+    r.setStart(n, i); r.setEnd(n, i + 1); const b = [...r.getClientRects()].pop(); if (b) out.push([n.data[i], b.left, b.right, b.top]);
+  }
+  return out.sort((a, b) => a[1] + a[2] - b[1] - b[2]);
+}
+const read = (row) => row.map((x) => x[0]).join('').replace(/[-−]/g, '-');
+if (PART === 'money') {
+  console.log(`money (${BROWSER})`);
+  const VALUES = [[29100, {}], [45000, { signDisplay: 'always' }], [-8600, {}], [-1284.5, { minimumFractionDigits: 2 }], [20000, { notation: 'compact' }]];
+  for (const lang of ['ar', 'he', 'fa', 'ur']) {
+    const page = await own('<p id="line">الرصيد <b id="fig"></b> الآن · Fieldline</p><div class="s4-stat"><span class="s4-stat-label">x</span><span class="s4-stat-value" id="stat"></span></div><table class="s4-table"><thead><tr><th>x</th><th class="num">y</th></tr></thead><tbody><tr><td>x</td><td class="num" id="cell"></td></tr></tbody></table>', { lang, dir: 'rtl' }, 900);
+    await page.evaluate(`window.drawn = ${drawn}`);
+    for (const [v, o] of VALUES) {
+      const got = await page.evaluate(([v, o]) => {
+        const f = S4.util.intl(document.body, 'NumberFormat', { style: 'currency', currency: 'USD', maximumFractionDigits: 2 - 2 * !o.minimumFractionDigits, ...o }), p = f.formatToParts(v), of = (re) => p.filter((x) => re.test(x.type)).map((x) => x.value.replace(/\p{Cf}/gu, '')).join('');
+        const put = (id, t) => { document.getElementById(id).textContent = t; }, text = f.format(v), raw = new Intl.NumberFormat(document.documentElement.lang, f.resolvedOptions()).format(v);
+        put('fig', text); put('stat', text); put('cell', text); const at = ['#line', '#stat', '#cell'].map((s) => drawn(s)); put('fig', raw); at.push(drawn('#line'));
+        return { at, cur: of(/currency/), num: of(/^(integer|group|decimal|fraction)$/), sign: of(/Sign/), word: of(/compact/), first: p.findIndex((x) => x.type === 'currency') < p.findIndex((x) => x.type === 'integer') };
+      }, [v, o]);
+      const sign = got.sign.replace('−', '-'), word = /[a-z]/i.test(got.word) ? got.num + got.word : [...got.word].reverse().join('') + got.num;   /* a word for thousands stands to the left of the digits */
+      const want = got.first ? sign + got.cur + word : got.cur + (/[٠-٩]/.test(got.num) ? word + sign : /[a-z]/i.test(got.word) || !got.word ? sign + word : word.replace(got.num, sign + got.num)), seen = got.at.map(read), what = `${lang}: ${v}${o.notation ? ' in thousands' : ''}`;
+      /* the letters of a word are joined, and where one begins inside a joined pair is the engine's own: a word is looked for by its place, not letter by letter */
+      const loose = (t) => t.replace(/[\u0590-\u05ff\u0620-\u065f\u066e-\u06ef]+/g, (m) => /[٠-٩۰-۹]/.test(m) ? m : 'w');
+      expect(seen.slice(0, 3).every((t) => loose(t).includes(loose(want))), `${what} is one piece in a sentence, a stat and a table: ${want}`, seen);
+      if (lang === 'ar' && !got.word) expect(!seen[3].includes(want), `${what} as Intl writes it is torn, and the measure sees it`, seen[3]);
+    }
+    expect(!page.errs.length, `${lang}: no script errors`, page.errs); await page.context().close();
+  }
+
+  const CHIP = '<span class="s4-amount-mark s4-status" data-tone="success" role="img" aria-label="Up"><span class="s4-icon" data-icon="chevron-up"></span></span>';
+  const body = `<div id="card" style="display:flex;flex-direction:column;inline-size:560px"><h3>الرصيد</h3>
+      <span class="s4-amount" data-size="hero" id="made" data-value="84320" data-currency="USD" data-decimals="0"><span class="s4-amount-cur">$</span><span class="s4-amount-whole">84,320</span> ${CHIP}</span>
+      <span class="s4-amount" data-size="hero" id="less" data-value="-1284.5" data-currency="USD"><span class="s4-amount-cur">$</span><span class="s4-amount-whole">−1,284</span><span class="s4-amount-dec">.50</span></span>
+      <span class="s4-amount" id="plain"><span class="s4-amount-cur">$</span><span class="s4-amount-whole">6,240</span></span>
+      <span class="s4-amount" id="rate"><span class="s4-amount-whole">+11.7</span><span class="s4-amount-unit">%</span></span></div>
+    <div class="s4-slider" data-value="heading" data-suffix=" km/h" id="speed"><label for="s1">x</label><input type="range" id="s1" min="0" max="200" value="120"></div>
+    <div class="s4-slider" data-value="heading" data-prefix="$" id="price"><label for="s2">x</label><input type="range" id="s2" min="-50" max="50" value="-20"></div>
+    <div class="s4-slider" data-value="heading" data-suffix="°C" id="heat"><label for="s3">x</label><input type="range" id="s3" min="0" max="90" value="20"></div>
+    <div class="s4-text-field s4-number-field"><label for="n1">x</label><input id="n1" value="40"><span class="s4-text-field-affix" data-suffix id="affix">US$</span></div>
+    <div class="s4-text-field"><label for="n2">x</label><input id="n2" value="20"><span class="s4-text-field-affix" data-suffix id="degree">°C</span></div>
+    <figure class="s4-chart" id="chart" data-type="column" data-labels="2026-09,2026-10,2026-11" data-values="8000,29000,45000" data-format="currency:USD" style="inline-size:600px"><figcaption class="s4-chart-title">x</figcaption></figure>`;
+  const look = async (opts) => {
+    const page = await own(body, opts, 900); await page.evaluate(`window.drawn = ${drawn}`); await Q.quiet(page);
+    const got = await page.evaluate(() => {
+      const box = (s) => { const b = document.querySelector(s).getBoundingClientRect(); return [b.left, b.right]; }, out = { ids: {}, card: box('#card'), chip: box('#made .s4-amount-mark') };
+      for (const id of ['made', 'less', 'plain', 'rate', 'affix', 'degree']) out.ids[id] = drawn('#' + id);
+      for (const id of ['speed', 'price', 'heat']) out.ids[id] = drawn(`#${id} output`);
+      out.axis = [...document.querySelectorAll('#chart svg text')].filter((t) => /[$]/.test(t.textContent)).map((t) => drawn(t)); return out;
+    });
+    got.text = Object.fromEntries(Object.entries(got.ids).map(([k, r]) => [k, read(r).replace(/[٠-٩]/g, (c) => c.charCodeAt() & 15).replace(/٬/g, ',').replace(/٫/g, '.')]));
+    expect(!page.errs.length, `${opts.lang}: no script errors`, page.errs); return { ...got, page };
+  };
+  const between = (row, a, b) => { const i = row.findIndex((x) => x[0] === a), j = row.findIndex((x) => x[0] === b); return row[j][1] - row[i][2]; };
+  const ar = await look({ lang: 'ar', dir: 'rtl' }), num = ar.ids.made.filter((x) => /\p{Nd}/u.test(x[0]));
+  expect(ar.text.made === 'US$84,320' && ar.text.less === 'US$-1,284.50' && ar.text.plain === '$6,240', 'ar: a big amount is one piece: the currency, then its sign and digits, with no part between', ar.text);
+  expect(ar.text.rate === '+11.7%', 'ar: a figure with a percent sign keeps both on their sides', ar.text.rate);
+  expect(ar.card[1] - num[num.length - 1][2] < 8, 'ar: it starts at the right, where its title does', [ar.card, num[num.length - 1]]);
+  expect(between(ar.ids.made, '$', num[0][0]) > 2 && ar.chip[1] < ar.ids.made[0][1], 'ar: with a space between currency and number, and the mark of its change after both, at the left', [ar.chip, ar.ids.made]);
+  expect(ar.text.speed === 'km/h120' && ar.text.price === '$-20' && ar.text.heat === '20°C', 'ar: a slider\'s value with a unit, a currency and a sign', ar.text);
+  expect(ar.text.affix === 'US$' && ar.text.degree === '°C', 'ar: a unit beside a field is whole', ar.text);
+  expect(ar.axis.length >= 3 && ar.axis.every((r) => read(r).startsWith('US$')), 'ar: every amount on the axis of a chart has its currency whole, at its left', ar.axis.map(read));
+  /* while the digits roll each is a box of its own, and boxes run the way the text does */
+  const live = await (await browser.newContext({ viewport: { width: 900, height: 844 }, reducedMotion: 'no-preference' })).newPage(); await live.goto(ORIGIN + '/blank'); await live.evaluate(() => S4.ready); await live.evaluate(`window.drawn = ${drawn}`);
+  const rolls = await live.evaluate(() => { const b = document.createElement('p'); b.textContent = '1,284'; document.querySelector('main').append(b); S4.transition.roll(b, '1,297'); const mid = drawn(b), on = b.querySelectorAll('.s4-roll').length; return new Promise((r) => setTimeout(() => r({ mid, on, end: b.innerHTML }), 1500)); });
+  expect(rolls.on === 2 && read(rolls.mid) === '1,297' && rolls.end === '1,297', 'ar: digits keep their order while they roll, and land as plain text', [read(rolls.mid), rolls.on, rolls.end]); await live.context().close();
+  /* the same page in German, in English again, and in English from the start */
+  await ar.page.evaluate(() => { document.documentElement.lang = 'de'; document.documentElement.dir = 'ltr'; }); await Q.quiet(ar.page); await ar.page.waitForTimeout(200);
+  const de = await ar.page.evaluate(() => ({ made: drawn('#made'), less: drawn('#less'), plain: drawn('#plain'), text: document.querySelector('#made').textContent, card: document.querySelector('#card').getBoundingClientRect().left, axis: [...document.querySelectorAll('#chart svg text')].map((t) => t.textContent).filter((t) => /[$]/.test(t)) }));
+  expect(read(de.made) === '84.320$' && read(de.less) === '-1.284,50$' && read(de.plain) === '6,240$' && /84\.320\u00a0\$/.test(de.text), 'de: the currency stands behind the number, a space between them that does not break', [read(de.made), read(de.less), read(de.plain), de.text]);
+  expect(between(de.made, '0', '$') > 2 && de.made[0][1] - de.card < 8, 'de: and the amount starts at the left', [de.made, de.card]);
+  expect(de.axis.length >= 3 && de.axis.every((t) => /^-?[\d.]+\u00a0(Tsd\.\u00a0)?\$$/.test(t)), 'de: so do the amounts on the axis of a chart', de.axis);
+  await ar.page.evaluate(() => { document.documentElement.lang = 'en'; }); await Q.quiet(ar.page); await ar.page.waitForTimeout(200);
+  const parts = (p) => p.evaluate(() => ['made', 'less', 'plain', 'rate'].map((i) => { const e = document.getElementById(i); return [e.textContent.trim(), [...e.children].map((c) => c.className).join(), Math.round(e.getBoundingClientRect().height)]; }));
+  const back = await parts(ar.page), en = await look({ lang: 'en' }), first = await parts(en.page);
+  expect(JSON.stringify(back) === JSON.stringify(first) && first[0][0] === '$84,320' && first[1][0] === '$−1,284.50' && first[2][0] === '$6,240' && !/s4-own/.test(await en.page.locator('#made').innerHTML()), 'en: as it was written, with nothing added, and back again the same', [back, first]);
+  await ar.page.context().close(); await en.page.context().close();
 }
 
 /* ---------- faces, spacing and slant ---------- */
@@ -271,11 +357,15 @@ if (PART === 'switch') {
     const choose = async (l) => { await page.click('[data-menu="tl-more"]'); await Q.quiet(page); await page.click('[data-submenu="tl-language"]'); await Q.quiet(page); if (SHOTS && l === 'de') await page.screenshot({ path: join(SHOTS, `${BROWSER}-switch-menu-${width}.png`) }); await page.click(`#tl-language [value="${l}"]`); await page.waitForLoadState('networkidle'); await Q.quiet(page); };
     if (SHOTS) { mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: join(SHOTS, `${BROWSER}-switch-en-${width}.png`), fullPage: true }); }
     const en = await read(); expect(en.lang === 'en' && !files.length && en.cash === '$84,320', `${width}: it opens in English, and fetches no language file`, [en.lang, files, en.cash]);
-    for (const [l, want] of [['de', { dir: 'ltr', cash: /^84\.320\s*\$$/, row: /34 Tage/, cell: '14. Okt.', label: 'Kunde', nav: 'Übersicht' }], ['ar', { dir: 'rtl', cash: /84,320|٨٤٬٣٢٠/, row: /يومًا/, cell: /أكتوبر/, label: 'العميل', nav: 'نظرة عامة' }]]) {
+    for (const [l, want] of [['de', { dir: 'ltr', cash: /^84\.320\u00a0\$$/, row: /34 Tage/, cell: '14. Okt.', label: 'Kunde', nav: 'Übersicht' }], ['ar', { dir: 'rtl', cash: /84,320|٨٤٬٣٢٠/, row: /يومًا/, cell: /أكتوبر/, label: 'العميل', nav: 'نظرة عامة' }]]) {
       await choose(l); const r = await read(), is = (a, b) => (b.test ? b.test(a) : a === b);
       expect(r.lang === l && r.dir === want.dir && is(r.cash, want.cash) && is(r.row, want.row) && is(r.cell, want.cell) && r.words.includes(want.nav), `${width} ${l}: words, amounts and dates are written in the language`, r);
       expect(r.label === want.label, `${width} ${l}: a cell is named by its column's new words where rows stack`, r.label);
       const same = r.words.filter((x, i) => x === en.words[i] && /[a-z]{3}/i.test(x) && x !== 'Status'); expect(!same.length, `${width} ${l}: no word is left in English`, same);
+      /* the hero number starts where its title starts, its currency on the side the language has it; an amount in a list is one piece */
+      const money = await page.evaluate(`(${(drawn) => { const row = (s) => drawn(s), ink = (s) => { const r = document.createRange(); r.selectNodeContents(document.querySelector(s)); return r.getBoundingClientRect(); }, a = row('.tl-cash-value'), t = ink('#cash-h'); return { cash: a.map((x) => x[0]).join(''), start: Math.round(getComputedStyle(document.body).direction === 'rtl' ? t.right - a[a.length - 1][2] : a[0][1] - t.left), rows: [...document.querySelectorAll('.tl-up-amt')].map((e) => row(e).map((x) => x[0]).join('')) }; }})(${drawn})`);
+      expect(l === 'de' ? money.cash === '84.320$' && money.rows[0] === '−8.600$' : /^US\$(84,320|٨٤٬٣٢٠)$/.test(money.cash) && /^US\$(−8,600|٨٬٦٠٠−)$/.test(money.rows[0]), `${width} ${l}: amounts are one piece, the currency on its own side`, money);
+      expect(Math.abs(money.start) <= 8, `${width} ${l}: the big one starts where its title does`, money.start);
       if (files.filter((x) => x === l).length === 1 && existsSync(join(root, `components/orion.words.${l}.min.js`))) expect(r.table && r.table !== en.table && !/Close|Cancel/.test(r.close), `${width} ${l}: and so are Orion's own (${r.table}, ${r.close})`, [r.table, r.close]);
       expect(files.filter((x) => x === l).length === 1, `${width} ${l}: its language file is fetched once`, files);
       for (const v of ['overview', 'invoices', 'accounts']) {

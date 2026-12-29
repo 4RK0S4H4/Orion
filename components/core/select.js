@@ -5,6 +5,8 @@
   'use strict';
   var S4 = window.S4;
   if (!S4 || !S4.util || S4.util.multiselect) return;
+  /* observer for as long as signal lasts (one that watches only its own element needs none: it goes with the element) */
+  S4.util.hold = function (observer, signal) { signal.addEventListener('abort', function () { observer.disconnect(); }); return observer; };
   /* ---------- saying what changed (one polite live region for the page) ---------- */
   var live = null, liveT = 0;
   S4.util.say = function (text) {

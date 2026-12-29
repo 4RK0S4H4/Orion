@@ -142,7 +142,6 @@
   }
 
   /* ---------- selection ---------- */
-  var anchors = new WeakMap();
   function selected(tree) { return S4.util.all(tree, '.s4-tree-item[aria-selected="true"]'); }
   /* selecting is the shared model (decision 0078): the items you can see, in order, keyed by the item itself; the
      markup (aria-selected) is the data. A plain arrow or click selects the one it lands on (as in a source list). */
