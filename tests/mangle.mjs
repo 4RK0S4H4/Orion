@@ -26,6 +26,8 @@ const CASES = {
   'arguments stay with their function': '(function(){var f=function(){return arguments.length},g=function(a){return (function(){return arguments.length})(1,2,3)+a};return f(1,2)+g(1)})()',
   'an object, a list with commas and nothing at all, returned': '(function(){var a=function(x){return {k:x}},b=function(x,y){return x++,x+y},c=function(){},d=function(){return};return [a(1).k,b(1,2),c(),d()].join()})()',
   'beside an operator, and called where it stands': '(function(on){var f=on||function(){return 5},g=on?function(){return 1}:function(){return 2};return f()+g()+(function(x){return x})(3)+function(x){return x*2}(4)})(0)',
+  'line breaks: a declared function and a block need nothing, a function that is a value needs its semicolon': '(function(){function a(){return 1}\nfunction b(){return 2}\nvar f=function(){return 3}\nvar o={n:4}\nif(o.n){o.n++}\nelse{o.n=0}\ndo{o.n++}\nwhile(o.n<7)\nif(!o)f=function(){return 9}\nelse f.k=1\ntry{null.x}\ncatch(e){o.n++}\nfinally{o.n++}\nreturn [a(),b(),f(),o.n,f.k].join()})()',
+  'line breaks that go on: a bracket after a value, in, and two signs': '(function(){var s=0,g=function(h){return h}\n(5),k={a:1}\n["a"],q="a" in {a:1}\n,n=1+\n+2,t=n+\n"b"\nfor(var i=0;i<2;i++){s++}\n[s].forEach(function(v){s+=v})\nreturn [g,k,q,n,t,s].join()})()',
   'made with new': '(function(){var P=function(){this.w=1};P.prototype.v=7;return new P().v})()',
 };
 for (const [what, src] of Object.entries(CASES)) { let a, b, m = ''; try { m = mangle(src); a = String(runInNewContext(src)); b = String(runInNewContext(m)); } catch (e) { b = e.message; } say(a !== undefined && a === b, `${what}${a === b ? '' : `: ${a} became ${b} (${m})`}`); }
