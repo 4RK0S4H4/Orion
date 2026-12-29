@@ -40,7 +40,13 @@
     "pressed": "value"
    },
    "decision": "0151",
-   "note": "a toggle button's s4-toggle { pressed } → s4-change { value }"
+   "note": "a toggle button's s4-toggle { pressed } → s4-change { value }",
+   "on": {
+    "pressed": [
+     ".s4-button[data-toggle]",
+     ".s4-icon-button[data-toggle]"
+    ]
+   }
   },
   {
    "from": "s4-select",
@@ -49,7 +55,15 @@
     "date": "value"
    },
    "decision": "0151",
-   "note": "a month's s4-select { date } → s4-change { value }"
+   "note": "a month's s4-select { date } → s4-change { value }",
+   "keeps": [
+    "marks"
+   ],
+   "on": {
+    "date": [
+     ".s4-month"
+    ]
+   }
   },
   {
    "from": "s4-change",
@@ -62,7 +76,24 @@
     "shown": "value"
    },
    "decision": "0151",
-   "note": "the detail of s4-change by its one name, value"
+   "note": "the detail of s4-change by its one name, value",
+   "on": {
+    "pressed": [
+     ".s4-chip[data-type=filter]"
+    ],
+    "seed": [
+     ".s4-swatches"
+    ],
+    "files": [
+     ".s4-upload"
+    ],
+    "wrap": [
+     ".s4-code"
+    ],
+    "shown": [
+     ".s4-chart"
+    ]
+   }
   }
  ],
  "removals": [
@@ -525,13 +556,9 @@
    "id": "3.0.0-one-change-event",
    "decision": "0151",
    "title": "Every control says s4-change, with its value",
-   "what": "A checkbox, switch, radio, text field, select, toggle button and month fire s4-change too now, and every s4-change has the control's value as e.detail.value. So a listener on something that holds other controls (.s4-app, a form, a table, document) hears more of them: let it ask who spoke first, if (e.target !== e.currentTarget) return; or read detail.type for a table. The upgrade moved the listeners that plainly hear one control; at the places listed, change s4-toggle { pressed } (toggle buttons) and s4-select { date } (a month) to s4-change { value }, and the old names in the detail (pressed, seed, files, wrap, shown) to value. The old names work until 4.0.",
+   "what": "A checkbox, switch, radio, text field, select, toggle button and month fire s4-change too now, and every s4-change has the control's value as e.detail.value. So a listener on something that holds other controls (.s4-app, a form, a table, document) hears more of them: let it ask who spoke first, if (e.target !== e.currentTarget) return; or read detail.type for a table. The upgrade moved a listener only where the app's own words prove that it is on the control itself and what it reads. Every other place that names one of these events is listed: there, change s4-toggle { pressed } (toggle buttons) and s4-select { date } (a month) to s4-change { value }, and the old names in the detail (pressed, seed, files, wrap, shown) to value. The old names work until 4.0.",
    "find": {
-    "text": [
-     "addEventListener\\(\\s*[\"']s4-change[\"']",
-     "[\"']s4-toggle[\"'][^\\n]*pressed",
-     "[\"']s4-select[\"'][^\\n]*detail\\.date"
-    ]
+    "listeners": true
    }
   },
   {

@@ -37,7 +37,10 @@ and `event.detail.value` is what it holds now. More may stand beside it (`previo
 - `s4-toggle { pressed }` of a toggle button, `s4-select { date }` of a month, and the names `pressed`, `seed`, `files`, `wrap` and `shown` in a detail still come, until 4.0.
 - `s4-select` stays for what is chosen and gone (a menu's item, a table's row that opens), `s4-toggle` for what opens and closes.
 - A table says many things (`type`: `sort`, `select`, `edit` …), so its detail keeps its own list.
-- **The upgrade moves a listener only when its own words prove it**: it reads exactly one old name, and is not on something that holds other controls. The rest are listed for the app's session to look at.
+- **The upgrade moves a listener only when the app's own words prove it**: it is on the control itself (an id or a class found in the app's markup), and all its handler does with its own event is read names of the detail.
+  Another object's `.detail.date` is the app's data; an event the app sends itself keeps its name. Every other place that names one of these events is listed, on any line and in any form (`skill/orion/scripts/listeners.mjs`).
+- **Once is once.** A field that writes what was typed in its own form does it in the input's own `change`, before anyone hears of it, and a browser that sends `change` again for that is not passed on:
+  a value a field has said is not said twice until the app writes one. (Before, a number typed as 1200 and a time typed as 9am were said twice, and a filter's `onChange` ran twice.)
 
 Every event and every public name has its types in one hand-written file, `components/signatures.json`. `check:api` holds it to the code both ways: an event the code sends and nobody typed fails, and so does the reverse.
 

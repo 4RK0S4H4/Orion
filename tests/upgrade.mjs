@@ -27,6 +27,8 @@
    6b. 3.0.0's one chart drawer (decision 0140): a 2.3.0 app's data-chart goes, its sparks become .s4-spark in markup and in
       a script, the charts, code and spark packs are linked, and an app's own data-chart is left alone.
    8. 3.0's four wrappers (decision 0138): written into a 2.3.0 app's page byte for byte, its scripts left alone and named.
+   9. 3.0's one event (decision 0151): a listener moves only where the app's own words prove what it hears and reads; the app's own data stays,
+      and every other listener for an older name is named, however it is written.
    Usage: node tests/upgrade.mjs (the checker part needs Playwright; without it that one assertion is skipped). */
 import { spawnSync } from 'node:child_process';
 import { readFileSync, writeFileSync, existsSync, mkdirSync, rmSync, cpSync, readdirSync, statSync } from 'node:fs';
@@ -376,20 +378,37 @@ if (cmp(version, '2.2.0') >= 0) {
 
 /* ---------- 9. one event for every control (round 158, decision 0151) ---------- */
 {
-  console.log('a 2.3.0 app upgraded to 3.0.0: listeners that plainly hear one control say s4-change and value, the others are named');
-  const app9 = join(out, 'app-events'); mkdirSync(app9); const head = '<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="orion" content="VERSION"><title>Events</title></head><body>';
-  const rows = [   /* before, after ('' = left as it is) */
+  console.log('a 2.3.0 app upgraded to 3.0.0: listeners the app\'s own words are sure of say s4-change and value, every other one is named');
+  const app9 = join(out, 'app-events'); mkdirSync(app9);
+  const page9 = (e, n) => `<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="orion" content="VERSION"><title>Events</title></head><body>\n<button class="s4-icon-button" id="fav" data-toggle aria-label="Favorite"></button><div class="s4-month" id="cal"></div><div class="s4-upload" id="drop"></div><div class="s4-swatches" id="sw"></div>\n<div class="s4-toolbar" id="bar"></div><dialog class="s4-dialog" id="ask"></dialog><div class="uploader" id="mine"></div><details id="more"></details>\n<script>document.getElementById('fav').addEventListener('${e}', (e) => { save(e.detail.${n}); });</script></body></html>\n`;
+  const rows = [   /* before, after ('' = left as it is), and the lines of it the report names */
+    [`const $ = (id) => document.getElementById(id), month = $('cal');`, ''],
     [`$('fav').addEventListener("s4-toggle", function (e) { fav = e.detail.pressed; draw(')'); });`, `$('fav').addEventListener("s4-change", function (e) { fav = e.detail.value; draw(')'); });`],
-    [`month.addEventListener('s4-select', (e) => day(e.detail.date, e.detail.marks));`, `month.addEventListener('s4-change', (e) => day(e.detail.value, e.detail.marks));`],
-    [`drop.addEventListener('s4-change', ({ detail }) => send(detail.files));`, `drop.addEventListener('s4-change', ({ detail }) => send(detail.value));`],
-    [`document.addEventListener('s4-toggle', (e) => go(e.detail.pressed));`, ''], [`bar.addEventListener('s4-toggle', (e) => go(e.target.id, e.detail.pressed));`, ''], [`rail.addEventListener('s4-toggle', (e) => wide(e.detail.expanded));`, ''],
-    [`menu.addEventListener('s4-select', (e) => run(e.detail.value));`, ''], [`form.addEventListener('s4-change', (e) => { if (e.detail.files) send(e.detail.files); });`, ''], [`app.addEventListener('s4-change', (e) => { if (e.detail.view) show(e.detail.view); });`, ''], [`const pressed = x.detail.pressed;`, '']];
-  const js = rows.map((r) => r[0]).join('\n') + '\n', want = rows.map((r) => r[1] || r[0]).join('\n') + '\n', inline = (e, n) => `${head}<script>mute.addEventListener('${e}', (e) => { save(e.detail.${n}); });</script></body></html>\n`;
-  writeFileSync(join(app9, 'index.html'), inline('s4-toggle', 'pressed').replace('VERSION', '2.3.0')); writeFileSync(join(app9, 'app.js'), js);
-  const args = [app9, '--source', join(fx, 'orion-3'), '--migrations', join(root, 'migrations'), '--no-check', '--json'], r9 = run([...args, '--write']), R9 = JSON.parse(r9.stdout || '{}'), got = text(join(app9, 'app.js'));
-  expect(r9.status === 0 && got === want, `three listeners are moved and seven left (exit ${r9.status}${got === want ? '' : `\n${got}`})`);
-  expect(text(join(app9, 'index.html')) === inline('s4-change', 'value').replace('VERSION', '3.0.0'), 'one in the page too');
-  const j9 = (R9.judgment || []).find((j) => j.id === '3.0.0-one-change-event') || { where: [] }; expect(/app\.js:.*4,5/.test(j9.where.join()), `the report names the ones it left (${j9.where.join('; ')})`);
+    [`month.addEventListener('s4-select', (e) => { if (e.detail.date) day(e.detail.date, e.detail.marks); });`, `month.addEventListener('s4-change', (e) => { if (e.detail.value) day(e.detail.value, e.detail.marks); });`],
+    [`$('drop').addEventListener('s4-change', ({ detail }) => send(detail.files));`, `$('drop').addEventListener('s4-change', ({ detail }) => send(detail.value));`],
+    [`$('fav').addEventListener('s4-toggle', ({ detail: { pressed } }) => {\n  go(pressed);\n});`, `$('fav').addEventListener('s4-change', ({ detail: { value: pressed } }) => {\n  go(pressed);\n});`],
+    [`$('sw').addEventListener('s4-change', (e) => {\n  // it's the color, don't lose it\n  const { seed } = e.detail;\n  paint(seed);\n});`, `$('sw').addEventListener('s4-change', (e) => {\n  // it's the color, don't lose it\n  const { value: seed } = e.detail;\n  paint(seed);\n});`],
+    /* the app's own data has the same names */
+    [`$('table').addEventListener('s4-select', (e) => bill(byId[e.detail.row.dataset.id].detail.date));`, ''], [`$('drop').addEventListener('s4-change', (e) => send(bill.detail.files, e.detail.files));`, `$('drop').addEventListener('s4-change', (e) => send(bill.detail.files, e.detail.value));`],
+    [`$('fav').addEventListener('s4-toggle', () => { knob.addEventListener('turn', (k) => save(k.detail.pressed)); });`, `$('fav').addEventListener('s4-change', () => { knob.addEventListener('turn', (k) => save(k.detail.pressed)); });`],
+    [`$('fav').addEventListener('s4-toggle', (e) => { save(e.detail.pressed); knob.addEventListener('turn', (e) => save(e.detail.pressed)); });`, '', [0]],
+    /* not on the control itself, or nobody can tell */
+    [`document.addEventListener('s4-toggle', (e) => go(e.detail.pressed));`, '', [0]], [`$('bar').addEventListener('s4-toggle', (e) => { n += e.detail.pressed; });`, '', [0]], [`$('ask').addEventListener('s4-change', (e) => { hue = e.detail.seed; });`, '', [0]],
+    [`$('mine').addEventListener('s4-change', (e) => send(e.detail.files));`, '', [0]], [`other.addEventListener('s4-toggle', (e) => go(e.detail.pressed));`, '', [0]],
+    [`$('bar').addEventListener('s4-toggle', (e) => {\n  const id = e.target.id;\n  go(id, e.detail.pressed);\n});`, '', [0]], [`$('bar').addEventListener(\n  's4-toggle',\n  (e) => go(e.detail.pressed));`, '', [1]],
+    /* handlers by name, and the name in other places */
+    [`function onFav(e) {\n  save(e.detail.pressed);   // the person's own\n}\n$('fav').addEventListener('s4-toggle', onFav);\n$('fav').removeEventListener('s4-toggle', onFav);`, '', [3, 4]], [`const EV = 's4-toggle'; $('fav').addEventListener(EV, onFav);`, '', [0]],
+    /* other events of the same name */
+    [`$('more').addEventListener('s4-toggle', (e) => wide(e.detail.open));`, ''], [`menu.addEventListener('s4-select', (e) => run(e.detail.value));`, ''], [`const pressed = x.detail.pressed;`, '']];
+  const js = rows.map((r) => r[0]).join('\n') + '\n', want = rows.map((r) => r[1] || r[0]).join('\n') + '\n'; let line = 1; const named = rows.flatMap((r) => { const at = line; line += r[0].split('\n').length; return (r[2] || []).map((k) => at + k); });
+  writeFileSync(join(app9, 'index.html'), page9('s4-toggle', 'pressed').replace('VERSION', '2.3.0')); writeFileSync(join(app9, 'app.js'), js);
+  const args = [app9, '--source', join(fx, 'orion-3'), '--migrations', join(root, 'migrations'), '--no-check', '--json'], r9 = run([...args, '--write']), R9 = JSON.parse(r9.stdout || '{}'), got = text(join(app9, 'app.js')), moved = rows.filter((r) => r[1]).length;
+  expect(r9.status === 0 && got === want, `${moved} listeners are moved, what is the app's own stays (exit ${r9.status}${got === want ? '' : `\n${got}`})`);
+  expect(text(join(app9, 'index.html')) === page9('s4-change', 'value').replace('VERSION', '3.0.0'), 'one in the page too');
+  const where = ((R9.judgment || []).find((j) => j.id === '3.0.0-one-change-event') || { where: [] }).where.join('; '); expect(where === `app.js:${named.join(',')}`, `the report names every one it left, and no other (${where}; expected ${named.join(',')})`);
+  const sent = join(out, 'app-events-sent'); mkdirSync(sent); writeFileSync(join(sent, 'index.html'), page9('s4-toggle', 'pressed').replace('VERSION', '2.3.0')); writeFileSync(join(sent, 'knob.js'), `knob.dispatchEvent(new CustomEvent('s4-toggle', { detail: { pressed: true } }));\n`);
+  const s9 = JSON.parse(run([sent, ...args.slice(1), '--write']).stdout || '{}'), at9 = ((s9.judgment || []).find((j) => j.id === '3.0.0-one-change-event') || { where: [] }).where.join('; ');
+  expect(text(join(sent, 'index.html')) === page9('s4-toggle', 'pressed').replace('VERSION', '3.0.0') && /index\.html:5/.test(at9) && /knob\.js:1/.test(at9), `an app that sends the event itself keeps its listeners, and they are named (${at9})`);
   expect(Object.keys(JSON.parse(run(args).stdout || '{}').files || { x: 1 }).length === 0, 'a second run finds nothing to write');
 }
 

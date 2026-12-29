@@ -33,6 +33,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { wraps } from './wraps.mjs';
+import { elements, moveListeners, oldListeners } from './listeners.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const argv = process.argv.slice(2);
@@ -261,6 +262,13 @@ function linesAfter(text, { call, read }) {
   return out;
 }
 
+/* the lines that still hear an event by an older name (find.listeners; listeners.mjs) */
+function linesHeard(text, ctx, evs) {
+  const out = []; let line = 1;
+  for (const p of ctx === 'js' ? [{ s: text }] : ctx === 'markup' ? markupSpans(text) : []) { const n = (k) => p.s.slice(0, k).split('\n').length - 1; out.push(...oldListeners(p.s, evs, world).map((k) => line + n(k))); line += p.s.split('\n').length - 1; }
+  return out;
+}
+
 /* ---------- 2..4. plan every change in memory ---------- */
 const setText = (rel, t, why) => { if (t !== textOf(rel)) { edits[rel] = t; (report.files[rel] ||= new Set()).add(why); } };
 
@@ -290,25 +298,10 @@ for (const v of steps) for (const r of migrations[v].rewrites || []) for (const 
   if (!['markup', 'js'].includes(ctxOf(rel))) continue;
   setText(rel, rewriteTags(textOf(rel), r), `${r.note} (${v}${r.decision ? ', decision ' + r.decision : ''})`);
 }
-/* events that got one shape (decision 0151): { from, to, detail: { old: new } }. A listener is moved only when its own words prove which
-   control it hears: it reads the old name of the detail, on an element of its own (not document, nor one that asks e.target who it was),
-   and does not test for it (a test says that other controls are heard there too). Every other place is listed by its judgment item */
-function moveEvents(text, ev) {
-  const re = new RegExp(`\\.addEventListener\\(\\s*(["'])${esc(ev.from)}\\1\\s*,`, 'g'); let out = '', at = 0;
-  for (let m; (m = re.exec(text));) {
-    let i = m.index + m[0].length, depth = 1, q = ''; const stop = Math.min(text.length, i + END);
-    for (; i < stop && depth; i++) { const c = text[i]; if (q) { if (c === '\\') i++; else if (c === q) q = ''; } else if (c === '"' || c === "'" || c === '`') q = c; else if ('([{'.includes(c)) depth++; else if (')]}'.includes(c)) depth--; }
-    const body = text.slice(m.index + m[0].length, i), names = Object.keys(ev.detail).filter((n) => new RegExp(`\\bdetail\\??\\.${n}(?![\\w$])`).test(body)), old = names[0];
-    if (depth || names.length !== 1 || /(?:^|[^\w.$])(?:document|window|body|document\.body|document\.documentElement)\s*$/.test(text.slice(Math.max(0, m.index - 60), m.index)) || /\.(?:currentTarget|target)\b|\bdetail\??\.value\b/.test(body)) continue;
-    const read = `\\bdetail\\??\\.${old}(?![\\w$])`; if (new RegExp(`(?:\\bif\\s*\\(\\s*|!|&&\\s*|\\|\\|\\s*)(?:[\\w$]+\\.)?${read}|${read}\\s*(?:&&|\\|\\||\\?(?!\\.))`).test(body)) continue;
-    out += text.slice(at, m.index) + m[0].replace(ev.from, ev.to) + body.replace(new RegExp(`(\\bdetail\\??\\.)${old}(?![\\w$])`, 'g'), `$1${ev.detail[old]}`); at = i;
-  }
-  return out + text.slice(at);
-}
-for (const v of steps) for (const ev of migrations[v].events || []) for (const rel of textFiles) {
-  if (!['markup', 'js'].includes(ctxOf(rel))) continue;
-  setText(rel, applyAll(rel, textOf(rel), (t, ctx) => (ctx === 'js' ? moveEvents(t, ev) : t)), `${ev.note} (${v}${ev.decision ? ', decision ' + ev.decision : ''})`);
-}
+/* events that got one shape (decision 0151): the listeners the app's own words are sure of (listeners.mjs); the rest are named by a judgment item */
+const eventMoves = steps.flatMap((v) => (migrations[v].events || []).map((ev) => ({ ...ev, version: v }))), scripts = textFiles.filter((rel) => ['markup', 'js'].includes(ctxOf(rel)));
+const world = eventMoves.length ? elements(scripts.map(textOf)) : null, appWords = eventMoves.length ? scripts.map(textOf) : [];
+for (const ev of eventMoves) for (const rel of scripts) setText(rel, applyAll(rel, textOf(rel), (t, ctx) => (ctx === 'js' ? moveListeners(t, ev, world, appWords) : t)), `${ev.note} (${ev.version}${ev.decision ? ', decision ' + ev.decision : ''})`);
 const fileRenames = renames.filter((r) => r.kind === 'file');
 const newName = (b) => fileRenames.reduce((n, r) => (n === r.from ? r.to : n), b);
 
@@ -372,8 +365,8 @@ for (const v of steps) for (const r of migrations[v].removals || []) {
    name still finds the calls the renames above just moved (a rename keeps its line) */
 for (const v of steps) for (const j of migrations[v].judgment || []) {
   const res = [].concat((j.find && j.find.classes || []).map((c) => new RegExp(`(?<![\\w-])${esc(c)}(?![\\w-])`)), (j.find && j.find.attrs || []).map((a) => new RegExp(`(?<![\\w-])${esc(a)}(?=[\\s=\\]"'>])`)), (j.find && j.find.text || []).map((t) => new RegExp(t)));
-  const after = [].concat(j.find && j.find.after || []);
-  const where = res.length || after.length ? textFiles.filter((rel) => ctxOf(rel) !== 'md' && !/\.min\.\w+$/.test(rel)).flatMap((rel) => { const ls = [...new Set([textOf(rel), read(rel)].flatMap((t) => res.flatMap((re) => linesWith(t, re)).concat(after.flatMap((a) => linesAfter(t, a)))))].sort((a, b) => a - b); return ls.length ? [`${rel}:${ls.slice(0, 6).join(',')}${ls.length > 6 ? ` (+${ls.length - 6})` : ''}`] : []; }) : [];
+  const after = [].concat(j.find && j.find.after || []), heard = j.find && j.find.listeners ? migrations[v].events || [] : [];
+  const where = res.length || after.length || heard.length ? textFiles.filter((rel) => ctxOf(rel) !== 'md' && !/\.min\.\w+$/.test(rel)).flatMap((rel) => { const ls = [...new Set([textOf(rel), read(rel)].flatMap((t) => res.flatMap((re) => linesWith(t, re)).concat(after.flatMap((a) => linesAfter(t, a)))).concat(heard.length ? linesHeard(textOf(rel), ctxOf(rel), heard) : []))].sort((a, b) => a - b); const most = heard.length ? ls.length : 6; return ls.length ? [`${rel}:${ls.slice(0, most).join(',')}${ls.length > most ? ` (+${ls.length - most})` : ''}`] : []; }) : [];
   report.judgment.push({ ...j, version: v, major: !!migrations[v].major, where });
 }
 
