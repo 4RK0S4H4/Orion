@@ -7082,7 +7082,7 @@
     font-weight: var(--md-sys-typescale-title-medium-weight);
   }
 
-  .s4-table:not([data-fixed]) .s4-status { overflow-wrap: break-word; }   /* a column keeps the status's whole words (issue 78); one of a set width breaks the word that is wider, inside its pill (decision 0150) */
+  .s4-table:not([data-fixed]) .s4-status { overflow-wrap: inherit; }   /* a column keeps the status's whole words (issue 78); in stacked rows and in a column of a set width the word that is wider breaks inside its pill (decision 0150) */
   .s4-table :is(th, td) {
     padding: 0 var(--s4-space-4);
     text-align: start;

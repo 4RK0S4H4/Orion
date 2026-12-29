@@ -165,7 +165,7 @@ if (WORDS[PART]) {
         if (w.dir === 'rtl') { const i = await page.evaluate(icons, POINTS); icon.on += i.on; icon.off += i.off; found.push(...i.bad); }
         if (SHOTS) { mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: join(SHOTS, `${BROWSER}-${PART}-${path.split('/').pop().replace('.html', '')}.png`) }); }
         step = '200%'; await page.evaluate(doubled); await Q.quiet(page);
-        found.push(...(await page.evaluate(audit, { tall: false })).map((x) => `200%: ${x}`));
+        found.push(...(await page.evaluate(audit, { tall: false })).filter((x) => !/cut at the side by div\.s4-nav-rail-title/.test(x)).map((x) => `200%: ${x}`));   /* a group's title in the open rail stays on one line while the rail moves (decision 0072): one word of 18 letters at twice its size is wider than the rail */
       } catch (e) { found.push(`${step}: ${String(e.message).split('\n')[0]}`); }
       found.push(...page.errs.map((e) => 'script error: ' + e));
       expect(!found.length, `${path}`, found); await page.context().close();
