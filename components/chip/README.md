@@ -37,7 +37,7 @@ changes size: no check slides in (decision 0043). Assist icons are primary.
 "All" chip, decision 0070); a chip the person pressed stays pressed, inverted. The page checker still warns on
 a pressed chip on the first screen at rest beside a filled main action (it counts any accent fill, not only primary).
 
-**Behaviour** (`chip.js`): filter chips toggle `aria-pressed` and fire `s4-change { pressed }` on the chip. Input chips:
+**Behaviour** (`chip.js`): filter chips toggle `aria-pressed` and fire `s4-change { value }` on the chip (`true`: pressed; `pressed` says the same until 4.0). Input chips:
 `.s4-chip-remove` gets a close icon; a click (or Delete / Backspace on it) fires a cancelable `s4-remove { chip }`
 (call `preventDefault()` to keep the chip), then the chip collapses and is removed and focus moves to its neighbour.
 

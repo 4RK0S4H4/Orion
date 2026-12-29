@@ -61,7 +61,7 @@
   window.addEventListener('resize', function () { document.querySelectorAll('dialog.s4-dialog[open]').forEach(function (d) { if (!d._s4closing) place(d); }); });
   function modeless(d) { return d.hasAttribute('data-modeless') && !d.classList.contains('s4-dialog') && !narrow(); }
   function open(id, opts) {
-    var d = el(id); if (!d || d.open) return;
+    var d = el(id); if (!d) console.warn('S4: no dialog with id "' + id + '"'); if (!d || d.open) return;
     opts = opts || {};
     /* the button that asked: given, or the one whose click is opening it (decision 0090: a question never floats free of
        it); a menu item's question hangs from the menu's own button (the item is going away) */

@@ -32,7 +32,7 @@ count), shows it and fires events; the app sends it and reports back with a smal
 The hint under the zone's title is written from `accept`, `data-max-size` and `data-max-files` (“PDF or images, up to
 10 MB each, 5 at most”). On a touch screen the zone just says “Choose Files”.
 
-**Events** (on the field): `s4-upload { id, file }` per accepted file; `s4-change { files }`; `s4-retry { id, file }`;
+**Events** (on the field): `s4-upload { id, file }` per accepted file; `s4-change { value }` (the files; `files` says the same until 4.0); `s4-retry { id, file }`;
 a cancelable `s4-remove { id, file }`; `s4-reject { file, reason }`.
 **API:** `S4.upload.progress(field, id, 0..1)` (or `null` for “Uploading…”), `S4.upload.done(field, id, text?)`,
 `S4.upload.fail(field, id, message)`, `S4.upload.files(field)`, `S4.upload.add(field, files)`, `S4.upload.clear(field)`.

@@ -37,7 +37,7 @@
 
   <section class="ex-sec">
     <h2>Picker Only</h2>
-    <p>Without <code>data-theme-seed</code> the group is a plain single choice that fires <code>s4-change { seed }</code>, for example a category color.</p>
+    <p>Without <code>data-theme-seed</code> the group is a plain single choice that fires <code>s4-change { value }</code>, for example a category color.</p>
     <div class="ex-board col">
       <div class="s4-swatches" aria-label="Category Color" id="cat-swatches">
         <button class="s4-swatch" type="button" data-seed="#0b57d0" aria-label="Blue" aria-pressed="true"></button>
@@ -72,7 +72,7 @@
 <script src="../button-group/button-group.js"></script>
 <script src="../_example/example.js"></script>
 <script>
-  document.getElementById('cat-swatches').addEventListener('s4-change', function (e) { document.getElementById('cat-out').textContent = e.detail.seed; });
+  document.getElementById('cat-swatches').addEventListener('s4-change', function (e) { document.getElementById('cat-out').textContent = e.detail.value; });
 </script>
 </body>
 </html>

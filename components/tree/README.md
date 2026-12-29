@@ -36,7 +36,7 @@ phone's file browser, in a pane.
 | `.select(item, { add, range })`, `.selected(tree)`, `.open(item, on)`, `.focus(item)`, `.reveal(item)` | Selection, opening, focus |
 | `.rename(item)` | Start renaming (F2 does it) |
 | `.cut(items)`, `.paste(folder)` | Move without dragging |
-| Events on the tree | `s4-change { items, item }`, `s4-select { item }` (chosen: Enter or double-click), `s4-toggle { item, open }`, `s4-rename { item, value, old }`, `s4-move { items, target }` (both cancelable) |
+| Events on the tree | `s4-change { value, items, item, added, removed, why }` (`value`: the picked items' `data-id`s), `s4-select { item }` (chosen: Enter or double-click), `s4-toggle { item, open }`, `s4-rename { item, value, old }`, `s4-move { items, target }` (both cancelable) |
 
 **Keys:** Up and Down move, Right opens or goes to the first child, Left closes or goes to the parent, Home and End,
 a letter jumps by name, `*` opens every sibling, Enter chooses (on a Mac it renames, as in the Finder), F2 renames.

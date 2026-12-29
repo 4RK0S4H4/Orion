@@ -41,7 +41,7 @@ inside a pane or card to divide it further. Many tabs on a phone: the row scroll
 Each label's text is wrapped in `.s4-tab-label` (`data-text` holds it) so the heavier selected weight never changes the
 tab's width or moves its neighbours. Panels switch with the shared axis pattern (Switch): the old panel slides 30px away
 and fades out, the new one slides in from the side of the newly selected tab. Keys: Left / Right (wrapping, RTL aware),
-Home / End, with automatic activation and a roving tabindex. Fires `s4-change { tab, index, panel }` on the tab list.
+Home / End, with automatic activation and a roving tabindex. Fires `s4-change { value, tab, index, panel }` on the tab list; `value` is the panel's id.
 Missing ids, roles and `aria-labelledby` are filled in. Without JS each selected tab paints its own indicator.
 
 **Do**

@@ -33,7 +33,7 @@ Four marks, all filled (nothing outlined, nothing hatched):
 | `data-disabled-days` | weekdays that can't be picked, `0` Sunday to `6` (`"0 1"`: closed Sundays and Mondays) | — |
 | `data-min`, `data-max` as `YYYY-MM-DD` | also disable the days before or after that date (paging still stops at its month) | — |
 
-Tapping a day presses it and fires `s4-select` (`{ date, marks }`); show what is on that day right below the month
+Tapping a day presses it and fires `s4-change` (`{ value, marks }`, `value` the date as `2026-11-04`; the older `s4-select { date, marks }` still comes until 4.0); show what is on that day right below the month
 (placement ladder: in place first). Paging fires `s4-month` (`{ month, week }`). `S4.month.set(el, { month, week, icons, marks, today })`,
 `S4.month.select(el, date)`; `S4.month.set(el, { disabled: [dates] })` too. Arrow keys move between days.
 

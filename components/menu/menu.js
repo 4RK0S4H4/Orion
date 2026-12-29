@@ -82,7 +82,7 @@
     var find = function () { return document.getElementById(anchor.dataset.menu); };
     anchor.setAttribute('aria-haspopup', 'menu'); anchor.setAttribute('aria-expanded', 'false'); anchor.setAttribute('aria-controls', anchor.dataset.menu);
     anchor.addEventListener('click', function (e) {
-      var menu = find(); if (!menu) return;
+      var menu = find(); if (!menu) { console.warn('S4: no menu with id "' + anchor.dataset.menu + '"'); return; }
       e.preventDefault();
       isOpen(menu) && !menu._s4closing ? close(menu) : open(menu, anchor);
     });

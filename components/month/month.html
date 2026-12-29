@@ -59,7 +59,7 @@
 <script src="../motion/motion.js"></script>
 <script src="../icon-button/icon-button.js"></script>
 <script src="month.js"></script>
-<script>document.getElementById("m1").addEventListener("s4-select", function (e) { document.getElementById("m1-out").textContent = e.detail.date ? e.detail.date + (e.detail.marks.length ? ": " + e.detail.marks.join(", ") : ": nothing planned") : "Tap a day to see what is on it."; });</script>
+<script>document.getElementById("m1").addEventListener("s4-change", function (e) { document.getElementById("m1-out").textContent = e.detail.value ? e.detail.value + (e.detail.marks.length ? ": " + e.detail.marks.join(", ") : ": nothing planned") : "Tap a day to see what is on it."; });</script>
 <script src="../_example/example.js"></script>
 </body>
 </html>

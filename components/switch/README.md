@@ -27,6 +27,8 @@ system colors in forced colors. The accent handle is proven 3:1 on the off track
 **Do:** use for settings that apply at once; label what is on ("Pay Bills Automatically").
 **Don't:** use in a form that needs Save (use a [checkbox](../checkbox/)); don't put "On/Off" in the label.
 
+**Event:** `s4-change { value }` on `.s4-switch` (`true`: on) when a person changes it, beside the input's own `change`.
+
 **Order:** the input comes before `.s4-switch-track`; the track reads the input's state as its sibling (decision 0138).
 
 **Accessibility:** native checkbox with `role="switch"` under the label, so Space toggles and screen readers announce

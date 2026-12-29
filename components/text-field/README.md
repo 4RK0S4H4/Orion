@@ -49,6 +49,8 @@ parts and a click there is a click on the label. That needs the label's `for` (o
 always does; a field with no label, a select's list and the other behaviours above need `text-field.js`. A select's glass picker follows the select: change its options (add, remove,
 disable) or set `select.value` / `selectedIndex` from script and the button and the list redraw; no `change` event needed.
 
+**Event:** `s4-change { value }` on `.s4-text-field`, for a field, a text area and a select, when a person is done with a change (as the control's own `change`, which comes too).
+
 **Do**
 - Title Case labels ("Due Date"), sentence-case helper and error text that says how to fix it.
 - Use `inputmode="decimal"` and a `$` prefix for amounts; the field already uses tabular figures.

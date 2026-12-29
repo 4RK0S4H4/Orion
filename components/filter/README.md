@@ -56,7 +56,7 @@ const filter = S4.filter(document.getElementById('records-filter'), {
 | `[data-filter-done]` | the panel's Show button: closes it (on a phone the panel covers the list); there is nothing to apply |
 
 Script: `S4.filter(el, options)` returns the controller: `.state` (`{ q, f, sort }`), `.clear()` (with Undo),
-`.useView(id)`, `.views`. Event: `s4-change { state, count, total, view }` on the element.
+`.useView(id)`, `.views`. Event: `s4-change { value, count, total, view }` (`value`, also as `state`: what is filtered) on the element.
 
 **When to use what**
 - A search alone when people look for one thing by name; the full bar when they narrow by several properties.

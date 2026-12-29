@@ -211,6 +211,7 @@ Open one when a step or a rule names it. One line per file; `components.md` is l
 | `references/app-rules.md` | the full decision rules (color, actions, data, desktop, places, behaviours, placement, motion, glass, words), common mistakes, a worked example | choosing between components or deciding how a behaviour works |
 | `references/sites.md` | websites: order, type, accent, pictures, files | building a marketing page, product home, portfolio, pricing, blog or docs |
 | `references/checker.md` | what the page checker fails and warns on, its options, what it cannot see | running the checker or reading its report (steps 4 and 5) |
+| `references/frameworks.md` | React, Vue, Svelte, server rendering, htmx and Turbo; modules, types, a strict Content-Security-Policy; every event with its detail | building in a framework or TypeScript, importing Orion, listening to an event |
 | `references/upgrading.md` | `orion.json`, the upgrade script, migrations, releases | updating an app to a newer Orion |
 | `references/tokens.md` | every token name and value (roles, type, shape, spacing, sizes, z-index, springs, glass) | you need a token name |
 | `references/icons.md` | every icon name, the common ones, the credit line | picking an icon |

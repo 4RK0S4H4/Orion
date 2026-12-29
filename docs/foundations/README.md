@@ -10,4 +10,5 @@ Written: color, typography, shape, spacing, elevation, motion (Phase 3), glass (
 - `motion.md`: springs, the calm variants, and the transition patterns (the eight named patterns: State, Ink, Morph, Bend, Reveal, Emerge, Switch, Loop; everything glass emerges out of its cause, views switch on a shared axis)
 - `glass.md`: where glass is allowed, stacking limits, contrast guarantees and fallbacks
 - `accessibility.md`: contrast, focus, targets, reduced motion and transparency, forced colors
+- `frameworks.md`: Orion in React and the like, as modules with types, in swapped markup and under a strict Content-Security-Policy; every event with its detail (the table is written by the build)
 - `writing.md`: the voice, Title Case for labels, and the words for empty states, errors, loading, success snackbars and destructive confirmations

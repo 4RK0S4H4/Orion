@@ -22,7 +22,7 @@ toggleable, with the same press morph as the [button](../button/).
 Toggle colors: in Mono every selected toggle is the inverted neutral, a pick like a chip's (decision 0141). With a seed: standard selected = primary icon; filled unselected = surface-container with
 on-surface-variant icon, selected = primary / on-primary; tonal unselected = secondary-container, selected = secondary /
 on-secondary; outlined selected = inverse-surface. A selected toggle keeps its shape (decision 0023: round stays round, square stays square) and, like every icon button, squares off only while held.
-`icon-button.js` flips `aria-pressed` and fires `s4-toggle { pressed }`; inside a selecting [button group](../button-group/)
+`icon-button.js` flips `aria-pressed` and fires `s4-change { value }` (`true`: pressed; the older `s4-toggle { pressed }` still comes until 4.0); inside a selecting [button group](../button-group/)
 the group manages it instead.
 
 **When to use what:** **standard** in toolbars, app bars and list rows; **filled** for the one key action in a compact

@@ -40,6 +40,9 @@ Starts an action. Five variants, five sizes, round or square, with a shape morph
 action; **elevated** or **text** for the rest (decisions 0068, 0070); **elevated** when a button needs to read as raised: its fill is one step above whatever it sits on (the page, a card, a
 pane, a menu), a tenth of the text color mixed into that surface, so it works in light and dark and on both a page and a card (Orion has no shadows).
 
+**A toggle** (`data-toggle`) flips `aria-pressed` and fires `s4-change { value }` (`true`: pressed; the older `s4-toggle { pressed }` still comes until 4.0). In a
+selecting [button group](#button-group) the group speaks instead.
+
 **Changing words (decision 0093):** a toggle's label never just changes. `data-label-on` labels and the copy button cross-fade by themselves; an app that changes a button's words calls `S4.transition.swap(label, 'New Words')`, and an icon changed with `S4.icon.set` cross-fades by itself. The page checker fails a toggle whose words change with nothing moving.
 
 **Do**
@@ -91,7 +94,7 @@ toggleable, with the same press morph as the [button](#button).
 Toggle colors: in Mono every selected toggle is the inverted neutral, a pick like a chip's (decision 0141). With a seed: standard selected = primary icon; filled unselected = surface-container with
 on-surface-variant icon, selected = primary / on-primary; tonal unselected = secondary-container, selected = secondary /
 on-secondary; outlined selected = inverse-surface. A selected toggle keeps its shape (decision 0023: round stays round, square stays square) and, like every icon button, squares off only while held.
-`icon-button.js` flips `aria-pressed` and fires `s4-toggle { pressed }`; inside a selecting [button group](#button-group)
+`icon-button.js` flips `aria-pressed` and fires `s4-change { value }` (`true`: pressed; the older `s4-toggle { pressed }` still comes until 4.0); inside a selecting [button group](#button-group)
 the group manages it instead.
 
 **When to use what:** **standard** in toolbars, app bars and list rows; **filled** for the one key action in a compact
@@ -312,7 +315,7 @@ needs bottom padding. Size classes are container queries on `.s4-app`, so the sh
 **Behaviour (`app.js`):** the nav bar and rail of one app stay in sync (same index). With views, a destination change
 runs Switch: the new view takes the old one's place at once and slides in from the side you're heading (decision 0145; on a
 touch screen the pressed item is drawn first and the view comes in the frame after). It scrolls to the top and fires
-`s4-change { view, previous }` on `.s4-app` just before the view shows, so what your handler fills in is drawn with it. Every other component's `s4-change` (a button group, a list, a tag input)
+`s4-change { value, view, previous }` (`value` and `view` are the same id) on `.s4-app` just before the view shows, so what your handler fills in is drawn with it. Every other component's `s4-change` (a button group, a list, a tag input)
 bubbles up to the same `.s4-app`, so a listener there reads only events that carry a view:
 `app.addEventListener('s4-change', (e) => { if (e.target === app && e.detail.view) show(e.detail.view); })`. `S4.app.go(app, 'bills')` switches from code and moves focus to the new view (a region named by its `data-title`, never a field); the last call wins (decision 0141), also with `S4.pages.open` right after it, so a shortcut such as mod+comma lands you there. It returns a promise: `true` once the view can be used, `false` when it will not come (a later call took over, a handler refused, no such view): `if (await S4.app.go(app, 'bills')) flash(row)` (decision 0145). A switch from the navigation keeps focus on the navigation item (decision 0065).
 
@@ -757,7 +760,7 @@ inside a pane or card to divide it further. Many tabs on a phone: the row scroll
 Each label's text is wrapped in `.s4-tab-label` (`data-text` holds it) so the heavier selected weight never changes the
 tab's width or moves its neighbours. Panels switch with the shared axis pattern (Switch): the old panel slides 30px away
 and fades out, the new one slides in from the side of the newly selected tab. Keys: Left / Right (wrapping, RTL aware),
-Home / End, with automatic activation and a roving tabindex. Fires `s4-change { tab, index, panel }` on the tab list.
+Home / End, with automatic activation and a roving tabindex. Fires `s4-change { value, tab, index, panel }` on the tab list; `value` is the panel's id.
 Missing ids, roles and `aria-labelledby` are filled in. Without JS each selected tab paints its own indicator.
 
 **Do**
@@ -1162,7 +1165,7 @@ Parts of one job that people look at together and arrange side by side are a [wo
 | `.s4-doc-tabs-new` | Your new-tab button (wire it to a command) |
 | Added by the script | Each tab's close button, the All Tabs menu button (shown only when the tabs don't fit), the right-click menu (Close, Close Others, Close to the Right, Move Left, Move Right) |
 | `data-keys="off"` | This row ignores the window-wide keys |
-| Events on `.s4-doc-tabs` | `s4-change { tab, index, panel }`; `s4-close { tab, panel, modified }` before closing (`preventDefault()` keeps it); `s4-reorder { item, from, to }` |
+| Events on `.s4-doc-tabs` | `s4-change { value, tab, index, panel }` (`value`: the panel's id); `s4-close { tab, panel, modified }` before closing (`preventDefault()` keeps it); `s4-reorder { item, from, to }` |
 | Script | `S4.docTabs.add(bar, { label, icon, panel, modified, select, next })`, `.select(tab)`, `.close(tab)`, `.reopen(bar)`, `.move(tab, index)`, `.modified(tab, on)`, `.tabs(bar)`, `.current(bar)` |
 
 **Keys and pointer:** click selects, middle-click closes, drag reorders (a finger: hold, then drag). On a tab: Left and
@@ -2974,7 +2977,7 @@ const filter = S4.filter(document.getElementById('records-filter'), {
 | `[data-filter-done]` | the panel's Show button: closes it (on a phone the panel covers the list); there is nothing to apply |
 
 Script: `S4.filter(el, options)` returns the controller: `.state` (`{ q, f, sort }`), `.clear()` (with Undo),
-`.useView(id)`, `.views`. Event: `s4-change { state, count, total, view }` on the element.
+`.useView(id)`, `.views`. Event: `s4-change { value, count, total, view }` (`value`, also as `state`: what is filtered) on the element.
 
 **When to use what**
 - A search alone when people look for one thing by name; the full bar when they narrow by several properties.
@@ -3046,7 +3049,7 @@ phone's file browser, in a pane.
 | `.select(item, { add, range })`, `.selected(tree)`, `.open(item, on)`, `.focus(item)`, `.reveal(item)` | Selection, opening, focus |
 | `.rename(item)` | Start renaming (F2 does it) |
 | `.cut(items)`, `.paste(folder)` | Move without dragging |
-| Events on the tree | `s4-change { items, item }`, `s4-select { item }` (chosen: Enter or double-click), `s4-toggle { item, open }`, `s4-rename { item, value, old }`, `s4-move { items, target }` (both cancelable) |
+| Events on the tree | `s4-change { value, items, item, added, removed, why }` (`value`: the picked items' `data-id`s), `s4-select { item }` (chosen: Enter or double-click), `s4-toggle { item, open }`, `s4-rename { item, value, old }`, `s4-move { items, target }` (both cancelable) |
 
 **Keys:** Up and Down move, Right opens or goes to the first child, Left closes or goes to the parent, Home and End,
 a letter jumps by name, `*` opens every sibling, Enter chooses (on a Mac it renames, as in the Finder), F2 renames.
@@ -3369,7 +3372,7 @@ Four marks, all filled (nothing outlined, nothing hatched):
 | `data-disabled-days` | weekdays that can't be picked, `0` Sunday to `6` (`"0 1"`: closed Sundays and Mondays) | — |
 | `data-min`, `data-max` as `YYYY-MM-DD` | also disable the days before or after that date (paging still stops at its month) | — |
 
-Tapping a day presses it and fires `s4-select` (`{ date, marks }`); show what is on that day right below the month
+Tapping a day presses it and fires `s4-change` (`{ value, marks }`, `value` the date as `2026-11-04`; the older `s4-select { date, marks }` still comes until 4.0); show what is on that day right below the month
 (placement ladder: in place first). Paging fires `s4-month` (`{ month, week }`). `S4.month.set(el, { month, week, icons, marks, today })`,
 `S4.month.select(el, date)`; `S4.month.set(el, { disabled: [dates] })` too. Arrow keys move between days.
 
@@ -3645,7 +3648,7 @@ table.setRows(rows);</code></pre>
 | `.s4-kbd`, `.s4-keys` | one key (from the desktop component), a combination of keys | — |
 
 Script: `S4.code.render(fig)` after you change the code; `S4.code.text(fig)` gives it as text; `S4.code.tokenize(text, lang)`
-gives `[[role, text], …]`. Events: `s4-copy { text, ok }`, `s4-change { wrap }`.
+gives `[[role, text], …]`. Events: `s4-copy { text, ok }`, `s4-change { value }` when Wrap Lines is pressed (`true`: lines wrap; `wrap` says the same until 4.0).
 
 **Colors** are tokens, `--s4-syntax-keyword | string | number | comment | function | type | property`: fixed hues, like the
 status colors, so code reads the same with any accent. Each is proven at 4.5:1 on every surface in light, dark and both
@@ -4137,6 +4140,8 @@ parts and a click there is a click on the label. That needs the label's `for` (o
 always does; a field with no label, a select's list and the other behaviours above need `text-field.js`. A select's glass picker follows the select: change its options (add, remove,
 disable) or set `select.value` / `selectedIndex` from script and the button and the list redraw; no `change` event needed.
 
+**Event:** `s4-change { value }` on `.s4-text-field`, for a field, a text area and a select, when a person is done with a change (as the control's own `change`, which comes too).
+
 **Do**
 - Title Case labels ("Due Date"), sentence-case helper and error text that says how to fix it.
 - Use `inputmode="decimal"` and a `$` prefix for amounts; the field already uses tabular figures.
@@ -4251,7 +4256,7 @@ Suggestions open in the same glass list as the [combobox](#combobox).
 | `required` on the input | At least one value; the message (`data-msg-required`) shows on blur, inside `.s4-form` or not. |
 | `S4.tagInput.source(field, fn)` | Asynchronous suggestions: `fn(query)` returns a Promise of `[{ value, label, supporting }]`. |
 | `S4.tagInput.values(field)`, `S4.tagInput.set(field, list)` | Read or replace the values from script. |
-| Events | `s4-change { values }` on the field, a cancelable `s4-remove { chip, value }` on a chip before it goes, `change` on the input. |
+| Events | `s4-change { value }` (the tags as a list, also as `values`) on the field, a cancelable `s4-remove { chip, value }` on a chip before it goes, `change` on the input. |
 
 **Typing:** a comma, a semicolon or Enter adds; pasting “Rent, Car; Gifts” (commas, semicolons, tabs or new lines) adds
 each; duplicates are ignored (case and accents too). **Removing:** each chip's remove button (also Delete or Backspace on
@@ -4420,7 +4425,7 @@ count), shows it and fires events; the app sends it and reports back with a smal
 The hint under the zone's title is written from `accept`, `data-max-size` and `data-max-files` (“PDF or images, up to
 10 MB each, 5 at most”). On a touch screen the zone just says “Choose Files”.
 
-**Events** (on the field): `s4-upload { id, file }` per accepted file; `s4-change { files }`; `s4-retry { id, file }`;
+**Events** (on the field): `s4-upload { id, file }` per accepted file; `s4-change { value }` (the files; `files` says the same until 4.0); `s4-retry { id, file }`;
 a cancelable `s4-remove { id, file }`; `s4-reject { file, reason }`.
 **API:** `S4.upload.progress(field, id, 0..1)` (or `null` for “Uploading…”), `S4.upload.done(field, id, text?)`,
 `S4.upload.fail(field, id, message)`, `S4.upload.files(field)`, `S4.upload.add(field, files)`, `S4.upload.clear(field)`.
@@ -4627,7 +4632,7 @@ changes size: no check slides in (decision 0043). Assist icons are primary.
 "All" chip, decision 0070); a chip the person pressed stays pressed, inverted. The page checker still warns on
 a pressed chip on the first screen at rest beside a filled main action (it counts any accent fill, not only primary).
 
-**Behaviour** (`chip.js`): filter chips toggle `aria-pressed` and fire `s4-change { pressed }` on the chip. Input chips:
+**Behaviour** (`chip.js`): filter chips toggle `aria-pressed` and fire `s4-change { value }` on the chip (`true`: pressed; `pressed` says the same until 4.0). Input chips:
 `.s4-chip-remove` gets a close icon; a click (or Delete / Backspace on it) fires a cancelable `s4-remove { chip }`
 (call `preventDefault()` to keep the chip), then the chip collapses and is removed and focus moves to its neighbour.
 
@@ -4679,6 +4684,8 @@ system colors in forced colors. The accent handle is proven 3:1 on the off track
 **Do:** use for settings that apply at once; label what is on ("Pay Bills Automatically").
 **Don't:** use in a form that needs Save (use a [checkbox](#checkbox)); don't put "On/Off" in the label.
 
+**Event:** `s4-change { value }` on `.s4-switch` (`true`: on) when a person changes it, beside the input's own `change`.
+
 **Order:** the input comes before `.s4-switch-track`; the track reads the input's state as its sibling (decision 0138).
 
 **Accessibility:** native checkbox with `role="switch"` under the label, so Space toggles and screen readers announce
@@ -4718,6 +4725,8 @@ table's check column it looks the same (0143; it was a dot at rest).
 **Do:** use for multi-select lists, table row selection, and "I agree" confirmations; give bare checkboxes an `aria-label`.
 **Don't:** use a checkbox for an instant setting (use a [switch](#switch)) or for one-of-many (use a [radio](#radio)).
 
+**Event:** `s4-change { value }` on `.s4-checkbox` (`true`: ticked) when a person changes it, beside the input's own `change`. A table's check column says `s4-change` with `type: 'select'` on the table instead.
+
 **Order:** the input comes before `.s4-checkbox-box`; the box reads the input's state as its sibling (decision 0138).
 
 **Accessibility:** native checkbox (Space toggles, `mixed` announced for indeterminate). The invisible input covers the
@@ -4751,11 +4760,13 @@ Picks exactly one option from a short visible list. radio button on a native inp
 
 20dp disc, no outline: empty it is a pale patch (`on-surface` at 14%), chosen it fills with primary ink with a dot in the
 middle (decision 0143, amending 0042): the ink grows in with its dot on the ink spring and drains out calmly. For high
-contrast (`data-contrast="high"`, the system setting) the empty disc is firm, 3:1 or more; forced colors draw a ring. 40dp circular state layer; 48dp hit area. No JS.
+contrast (`data-contrast="high"`, the system setting) the empty disc is firm, 3:1 or more; forced colors draw a ring. 40dp circular state layer; 48dp hit area. No script of its own.
 
 **Do:** group with `<fieldset>` + `<legend>` (or `role="radiogroup"` + `aria-label`); keep 2–7 options.
 A `<fieldset>` of radios or checkboxes is drawn by the component (issue 61): the legend is a label above, like a field's, and the options sit in one filled box with a comfortable row each, inset from every corner. Don't restyle the fieldset or the legend on the page (no padding or class overrides).
 **Don't:** use radios for a single on/off choice, or for long lists (use a select in a [text field](#text-field)).
+
+**Event:** `s4-change { value }` on the `.s4-radio` a person chose (the input's `value`), beside the input's own `change`.
 
 **Order:** the input comes before `.s4-radio-ring`; the ring reads the input's state as its sibling (decision 0138).
 
@@ -4896,7 +4907,7 @@ changes elsewhere (restored, reset, Undo), so an app's own Appearance section ne
 (browsers without it show the plain seed). The selected swatch shrinks inside an on-surface ring with a gap (fast-spatial)
 and shows a check badge.
 
-**Behaviour** (`swatches.js`): single choice, `s4-change { seed, swatch }` on the group, one tab stop with arrow keys,
+**Behaviour** (`swatches.js`): single choice, `s4-change { value, swatch }` (`value`: the color; `seed` says the same until 4.0) on the group, one tab stop with arrow keys,
 Home and End (roving tabindex).
 
 **Do:** include Mono; name every color; keep 4–10 swatches.
@@ -4945,7 +4956,7 @@ themes the page (`data-theme-seed`); `data-show-name` says the color's name.
 ```
 
 The swatches fill with the picture's suggestions (each named in words, its `aria-label`); the note says what was found,
-or why the picture could not be read. `s4-change { suggestions }` fires on `.s4-image-color`.
+or why the picture could not be read. `s4-change { value }` (the suggested colors, also as `suggestions`) fires on `.s4-image-color`.
 
 **Private by design:** the picture is drawn to a canvas in the tab at most 128 pixels a side and only its colors are
 kept; nothing is sent anywhere. Another site's picture is read only if that site allows it (CORS); otherwise `fail('cors')`

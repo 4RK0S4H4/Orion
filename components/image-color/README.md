@@ -31,7 +31,7 @@ themes the page (`data-theme-seed`); `data-show-name` says the color's name.
 ```
 
 The swatches fill with the picture's suggestions (each named in words, its `aria-label`); the note says what was found,
-or why the picture could not be read. `s4-change { suggestions }` fires on `.s4-image-color`.
+or why the picture could not be read. `s4-change { value }` (the suggested colors, also as `suggestions`) fires on `.s4-image-color`.
 
 **Private by design:** the picture is drawn to a canvas in the tab at most 128 pixels a side and only its colors are
 kept; nothing is sent anywhere. Another site's picture is read only if that site allows it (CORS); otherwise `fail('cors')`

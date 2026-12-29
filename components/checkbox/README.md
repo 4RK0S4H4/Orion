@@ -25,6 +25,8 @@ table's check column it looks the same (0143; it was a dot at rest).
 **Do:** use for multi-select lists, table row selection, and "I agree" confirmations; give bare checkboxes an `aria-label`.
 **Don't:** use a checkbox for an instant setting (use a [switch](../switch/)) or for one-of-many (use a [radio](../radio/)).
 
+**Event:** `s4-change { value }` on `.s4-checkbox` (`true`: ticked) when a person changes it, beside the input's own `change`. A table's check column says `s4-change` with `type: 'select'` on the table instead.
+
 **Order:** the input comes before `.s4-checkbox-box`; the box reads the input's state as its sibling (decision 0138).
 
 **Accessibility:** native checkbox (Space toggles, `mixed` announced for indeterminate). The invisible input covers the

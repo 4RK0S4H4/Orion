@@ -143,7 +143,7 @@ await part('events', async () => {
   const take = async () => { await pause(120); return page.evaluate(() => HEARD.splice(0)); };
   const type = async (sel, text) => { await page.locator(sel).fill(''); await page.locator(sel).pressSequentially(text); await page.keyboard.press('Tab'); };
   const does = async (id, act, want, { value = true } = {}) => { await take(); await act(); const all = await take(), mine = all.filter((h) => h.n === 's4-change' && h.on === id), last = mine[mine.length - 1]; say(mine.length === 1 && JSON.stringify(value ? last.d.value : last.d.type) === JSON.stringify(want), `${id}: ${JSON.stringify(mine.map((h) => h.d)).slice(0, 180) || 'nothing'}`); return all; };
-  const a = await does('toggle', () => page.click('#toggle'), true); say(a.some((h) => h.n === 's4-toggle' && h.d.pressed === true), 'a toggle still says s4-toggle { pressed }, its name until 3.0');
+  const a = await does('toggle', () => page.click('#toggle'), true); say(a.some((h) => h.n === 's4-toggle' && h.d.pressed === true), 'a toggle still says s4-toggle { pressed }, its name until 4.0');
   await does('icon', () => page.click('#icon'), true); await does('check', () => page.click('#check'), true); await does('switch', () => page.click('#switch'), true); await does('radio', () => page.click('#radio'), 'weekly');
   await does('group', () => page.click('#group [value=week]'), 'week'); await does('chip', () => page.click('#chip'), true);
   await does('text', () => type('#text-i', 'Mara'), 'Mara');
@@ -157,7 +157,10 @@ await part('events', async () => {
   const m = await does('month', () => page.locator('#month [data-date="2026-11-18"]').click(), '2026-11-18'); say(m.some((h) => h.n === 's4-select' && h.d.date === '2026-11-18'), 'a month still says s4-select { date }');
   await does('tabs', () => page.click('#tabs [aria-controls=p2]'), 'p2'); await does('list', () => page.click('#list [data-value=two]'), 'two'); await does('tree', () => page.click('#tree [data-id=b] .s4-tree-row'), ['b']);
   await does('table', () => page.click('#table tbody .s4-checkbox'), 'select', { value: false });
-  say(!page.said.length, `and nothing is said in the console${page.said.length ? ': ' + page.said[0] : ''}`); await page.close();
+  say(!page.said.length, `and nothing is said in the console${page.said.length ? ': ' + page.said[0] : ''}`);
+  await page.evaluate(() => { document.querySelector('main').insertAdjacentHTML('beforeend', '<button class="s4-button" id="lost-menu" type="button" data-menu="nowhere">Menu</button><button class="s4-button" id="lost-dialog" type="button" data-dialog="gone">Question</button>'); });
+  await pause(200); await page.click('#lost-menu'); await page.click('#lost-dialog'); await pause(100);
+  say(page.said.length === 2 && /nowhere/.test(page.said[0]) && /gone/.test(page.said[1]), `a button whose menu or dialog is not in the page says which one, once a press (${JSON.stringify(page.said)})`); await page.close();
 });
 
 /* ---------- modules ---------- */

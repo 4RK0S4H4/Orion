@@ -32,7 +32,7 @@ changes elsewhere (restored, reset, Undo), so an app's own Appearance section ne
 (browsers without it show the plain seed). The selected swatch shrinks inside an on-surface ring with a gap (fast-spatial)
 and shows a check badge.
 
-**Behaviour** (`swatches.js`): single choice, `s4-change { seed, swatch }` on the group, one tab stop with arrow keys,
+**Behaviour** (`swatches.js`): single choice, `s4-change { value, swatch }` (`value`: the color; `seed` says the same until 4.0) on the group, one tab stop with arrow keys,
 Home and End (roving tabindex).
 
 **Do:** include Mono; name every color; keep 4–10 swatches.

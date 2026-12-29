@@ -12573,7 +12573,7 @@ S4.register('banner', '.s4-banner [data-dismiss]', function (btn) {
     var find = function () { return document.getElementById(anchor.dataset.menu); };
     anchor.setAttribute('aria-haspopup', 'menu'); anchor.setAttribute('aria-expanded', 'false'); anchor.setAttribute('aria-controls', anchor.dataset.menu);
     anchor.addEventListener('click', function (e) {
-      var menu = find(); if (!menu) return;
+      var menu = find(); if (!menu) { console.warn('S4: no menu with id "' + anchor.dataset.menu + '"'); return; }
       e.preventDefault();
       isOpen(menu) && !menu._s4closing ? close(menu) : open(menu, anchor);
     });
@@ -12701,7 +12701,7 @@ S4.register('banner', '.s4-banner [data-dismiss]', function (btn) {
   window.addEventListener('resize', function () { document.querySelectorAll('dialog.s4-dialog[open]').forEach(function (d) { if (!d._s4closing) place(d); }); });
   function modeless(d) { return d.hasAttribute('data-modeless') && !d.classList.contains('s4-dialog') && !narrow(); }
   function open(id, opts) {
-    var d = el(id); if (!d || d.open) return;
+    var d = el(id); if (!d) console.warn('S4: no dialog with id "' + id + '"'); if (!d || d.open) return;
     opts = opts || {};
     /* the button that asked: given, or the one whose click is opening it (decision 0090: a question never floats free of
        it); a menu item's question hangs from the menu's own button (the item is going away) */

@@ -33,7 +33,7 @@ table.setRows(rows);</code></pre>
 | `.s4-kbd`, `.s4-keys` | one key (from the desktop component), a combination of keys | — |
 
 Script: `S4.code.render(fig)` after you change the code; `S4.code.text(fig)` gives it as text; `S4.code.tokenize(text, lang)`
-gives `[[role, text], …]`. Events: `s4-copy { text, ok }`, `s4-change { wrap }`.
+gives `[[role, text], …]`. Events: `s4-copy { text, ok }`, `s4-change { value }` when Wrap Lines is pressed (`true`: lines wrap; `wrap` says the same until 4.0).
 
 **Colors** are tokens, `--s4-syntax-keyword | string | number | comment | function | type | property`: fixed hues, like the
 status colors, so code reads the same with any accent. Each is proven at 4.5:1 on every surface in light, dark and both

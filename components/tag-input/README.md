@@ -24,7 +24,7 @@ Suggestions open in the same glass list as the [combobox](../combobox/).
 | `required` on the input | At least one value; the message (`data-msg-required`) shows on blur, inside `.s4-form` or not. |
 | `S4.tagInput.source(field, fn)` | Asynchronous suggestions: `fn(query)` returns a Promise of `[{ value, label, supporting }]`. |
 | `S4.tagInput.values(field)`, `S4.tagInput.set(field, list)` | Read or replace the values from script. |
-| Events | `s4-change { values }` on the field, a cancelable `s4-remove { chip, value }` on a chip before it goes, `change` on the input. |
+| Events | `s4-change { value }` (the tags as a list, also as `values`) on the field, a cancelable `s4-remove { chip, value }` on a chip before it goes, `change` on the input. |
 
 **Typing:** a comma, a semicolon or Enter adds; pasting “Rent, Car; Gifts” (commas, semicolons, tabs or new lines) adds
 each; duplicates are ignored (case and accents too). **Removing:** each chip's remove button (also Delete or Backspace on
