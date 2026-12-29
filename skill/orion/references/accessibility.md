@@ -41,6 +41,6 @@ ring contrast, order). New components are covered by selectors, not by edits to 
 - Use headings in order; give each view one `h1` (usually the top app bar title).
 - Don't convey status by color alone: use a [status](components.md#status) label or text.
 - Put text over photos on a scrim or a solid chip, never on glass.
-- Keep `html[lang]` set and don't disable zoom. Set `dir="rtl"` (and `lang`) together for right-to-left languages.
+- Keep `html[lang]` set and don't disable zoom. Set `dir="rtl"` and `lang` together for right-to-left languages, on the page and on any part in another language (`<section lang="en" dir="ltr">`); the page checker fails one without the other. A phone number in running text is a `tel:` link, which keeps its order; a part number or an address of your own goes in `<bdi dir="ltr">`.
 - Give a truncated name a `title` or show it in full somewhere; only the timeline label, the top app bar title, the title bar, field values, the date value and a document tab's label (decision 0062, the sixth place) truncate by design.
 - Put your own screen-only chrome behind `data-s4-print="hide"`, and give your own buttons a border in `@media (forced-colors: active)`.

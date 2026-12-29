@@ -69,7 +69,7 @@
   .sl-meta > span { display: inline-flex; align-items: center; gap: var(--s4-space-2); }
 
   /* the sheet: white paper on the soft desk, a screenplay's proportions; scene numbers hang in the margin */
-  .sl-sheet { padding: var(--s4-space-8) var(--s4-space-5) var(--s4-space-16) calc(var(--s4-space-5) + var(--s4-space-6)); border-radius: var(--md-sys-shape-corner-large); background: var(--md-sys-color-surface-container-lowest); }
+  .sl-sheet { padding: var(--s4-space-8) var(--s4-space-5) var(--s4-space-16); padding-inline-start: calc(var(--s4-space-5) + var(--s4-space-6)); border-radius: var(--md-sys-shape-corner-large); background: var(--md-sys-color-surface-container-lowest); }
   @container s4-app (width >= 600px) { .sl-sheet { padding-inline: calc(var(--s4-space-12) + var(--s4-space-4)) var(--s4-space-12); } }
   .sl-page { counter-reset: scene; min-block-size: 50dvh; max-inline-size: 62ch; margin-inline: auto; color: var(--md-sys-color-on-surface); font-family: var(--md-ref-typeface-mono); font-size: var(--md-sys-typescale-body-medium-size); line-height: var(--md-sys-typescale-body-large-line-height); caret-color: var(--md-sys-color-primary); }
   @container s4-app (width >= 840px) { .sl-page { font-size: var(--md-sys-typescale-body-large-size); } }

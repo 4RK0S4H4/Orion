@@ -53,7 +53,7 @@
   /* hero: the drawing on a soft stage with two real notifications resting on it */
   .sp-hero-stage { position: relative; display: grid; place-items: end center; inline-size: 100%; aspect-ratio: 1 / 1; padding: var(--s4-space-6) var(--s4-space-6) 0; overflow: hidden; border-radius: var(--md-sys-shape-corner-extra-extra-large); background: var(--md-sys-color-surface-container); }
   .sp-hero-stage > .sp-art { inline-size: min(92%, calc(var(--s4-space-16) * 8)); }
-  .sp-float { position: absolute; display: flex; align-items: center; gap: var(--s4-space-3); padding: var(--s4-space-3) var(--s4-space-4) var(--s4-space-3) var(--s4-space-3); border-radius: var(--md-sys-shape-corner-large); background: var(--md-sys-color-surface-container-lowest); color: var(--md-sys-color-on-surface); max-inline-size: calc(100% - var(--s4-space-8)); }
+  .sp-float { position: absolute; display: flex; align-items: center; gap: var(--s4-space-3); padding: var(--s4-space-3); padding-inline-end: var(--s4-space-4); border-radius: var(--md-sys-shape-corner-large); background: var(--md-sys-color-surface-container-lowest); color: var(--md-sys-color-on-surface); max-inline-size: calc(100% - var(--s4-space-8)); }
   .sp-float > span:last-child { display: grid; min-inline-size: 0; }
   .sp-float[data-at="top"] { inset-block-start: var(--s4-space-6); inset-inline-start: var(--s4-space-6); }
   .sp-float[data-at="mid"] { inset-block-start: 30%; inset-inline-end: var(--s4-space-6); }
@@ -102,7 +102,7 @@
   .sp-curve > span { flex: 1; max-inline-size: var(--s4-space-6); block-size: calc(var(--h) * 1%); border-radius: var(--md-sys-shape-corner-full); background: var(--md-sys-color-primary-fixed-dim); }
   .sp-curve > span[data-now] { background: var(--md-sys-color-tertiary-fixed-dim); }
   .sp-ping { display: grid; gap: var(--s4-space-2); inline-size: 82%; }
-  .sp-ping > div { display: flex; align-items: center; gap: var(--s4-space-3); padding: var(--s4-space-2) var(--s4-space-3) var(--s4-space-2) var(--s4-space-2); border-radius: var(--md-sys-shape-corner-large); background: var(--md-sys-color-surface-container-lowest); }
+  .sp-ping > div { display: flex; align-items: center; gap: var(--s4-space-3); padding: var(--s4-space-2); padding-inline-end: var(--s4-space-3); border-radius: var(--md-sys-shape-corner-large); background: var(--md-sys-color-surface-container-lowest); }
   .sp-ping > div > span:last-child { display: grid; min-inline-size: 0; }
   .sp-ping > div + div { margin-inline-start: var(--s4-space-6); }
   @container s4-site-section (width >= 840px) { .sp-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

@@ -1850,14 +1850,20 @@
     transition: transform var(--s4-motion-bend);
   }
   .s4-arms > path + path { transform: translateY(calc(var(--_b) * var(--_lift))) rotate(calc(var(--_b) * var(--_turn))); }
-  /* icons that point along the reading direction (back, next, send, undo, redo, indent, align start and end, the lists) mirror in right-to-left; the rest never do.
+  /* icons that point along the reading direction (back, next, send, undo, redo, indent, align start and end, the lists) mirror in right-to-left; the rest never do
+     (a clock, a check, play and skip point the same way everywhere). A figure or a check inside one that mirrors is turned back (data-f, build-icons.mjs).
      Add data-mirror to any other icon that points a way, data-mirror="off" to keep one as drawn. */
-  .s4-icon:where([data-icon="back"], [data-icon="forward"], [data-icon="chevron-left"], [data-icon="chevron-right"],
+  .s4-icon:not([data-mirror="off"]):where([data-icon="back"], [data-icon="forward"], [data-icon="chevron-left"], [data-icon="chevron-right"],
                  [data-icon="send"], [data-icon="undo"], [data-icon="redo"], [data-icon="login"], [data-icon="logout"],
                  [data-icon="sidebar"], [data-icon="reply"], [data-icon="arrow-left"], [data-icon="arrow-right"],
-                 [data-icon="skip-back"], [data-icon="skip-forward"],
                  [data-icon="indent"], [data-icon="outdent"], [data-icon="align-start"], [data-icon="align-end"],
-                 [data-icon="list-bulleted"], [data-icon="list-numbered"], [data-icon="checklist"], [data-mirror]:not([data-mirror="off"])):dir(rtl) > svg { transform: scaleX(-1); }
+                 [data-icon="list-bulleted"], [data-icon="list-numbered"], [data-icon="checklist"], [data-mirror]):dir(rtl) > svg { transform: scaleX(-1); }
+  .s4-icon:not([data-mirror="off"]):dir(rtl) [data-f] { transform: scaleX(-1); transform-box: fill-box; transform-origin: 50%; }
+
+  /* code, keys and what a computer printed are read left to right in every language, dots, slashes and signs included; a phone number in a link
+     and an amount go by what they hold: −$12.50 keeps its sign first, an Arabic amount reads its own way (decision 0150) */
+  :where(pre, code, kbd, samp, .s4-keys, .s4-code-file):dir(rtl) { direction: ltr; unicode-bidi: isolate; }
+  a[href^="tel:"], .s4-amount { unicode-bidi: plaintext; }
 
   /* ---------- the shared state layer: a content-colored overlay at the state-layer opacity ----------
      Every interactive S4 component is listed here once, so hover, focus and press look identical everywhere.
@@ -1910,7 +1916,7 @@
      translate; each copy sits on its item's box with its layout and type (S4.util.inkCopies). Every translate is a straight line from one box to the next on the same timing, so every edge moves
      exactly as a moving size would, without a layout a frame. A component sets transition: translate on el while it slides;
      the parts inherit it (el inherits its parent's at rest, which holds none: the ink, a tab list, a bar, a rail's list). */
-  .s4-win, s4-w1, s4-w2, s4-w3, s4-w4 { position: absolute; left: 0; top: 0; width: var(--_ws); height: var(--_ws); overflow: clip; border-radius: var(--_wr); pointer-events: none; transition: inherit; }   /* squares: width is inline-size here */
+  .s4-win, s4-w1, s4-w2, s4-w3, s4-w4 { position: absolute; left: 0; top: 0; width: var(--_ws); height: var(--_ws); overflow: clip; border-radius: var(--_wr); pointer-events: none; transition: inherit; }   /* physical: a script moves them; squares: width is inline-size here */
   .s4-win { translate: var(--_w0); }
   s4-w1 { translate: var(--_w1); }
   s4-w2 { translate: var(--_w2); }
@@ -4478,7 +4484,7 @@
   /* the current destination is elsewhere (the footer's Settings): no highlight left behind in the list */
   .s4-nav-rail-items > .s4-nav-pill[data-s4-none][data-s4-none] { opacity: 0; }   /* data-s4-none: nav-bar.js, with the pill it draws */
   /* its copies (0114) */
-  .s4-nav-rail-items > .s4-nav-pill s4-w4 { left: calc(-1 * var(--_pad)); translate: 0 calc(-1 * var(--_wy)); }
+  .s4-nav-rail-items > .s4-nav-pill s4-w4 { left: calc(-1 * var(--_pad)); translate: 0 calc(-1 * var(--_wy)); }   /* physical: _pad is the same at both sides */
   .s4-nav-rail-items > .s4-nav-pill s4-w4 > * { overflow: hidden; }
   .s4-nav-rail-title {
     padding: var(--s4-space-4) calc((var(--_row) - var(--s4-size-icon)) / 2) var(--s4-space-1);
@@ -4868,7 +4874,8 @@
     min-inline-size: 0;
     block-size: var(--s4-size-text-field);
     margin: 0;
-    padding: 0 0 0 var(--s4-space-3);
+    padding: 0;
+    padding-inline-start: var(--s4-space-3);
     border: 0;
     background: none;
     color: var(--_ink, var(--md-sys-color-on-surface));
@@ -5609,7 +5616,7 @@
     place-items: center;
     inline-size: var(--_c);
     block-size: var(--_c);
-    margin: 0 var(--s4-space-1) 0 0;
+    margin: 0;
     margin-inline: 0 var(--s4-space-1);
     padding: 0;
     border: 0;
@@ -5710,7 +5717,7 @@
   /* a name for the arrangement just saved, typed at the end of the pane's tabs */
   .s4-workspace-name { position: relative; flex: 0 1 calc(var(--s4-space-16) * 3.5); min-inline-size: calc(var(--s4-space-16) * 2); order: 1; --s4-icon-size: var(--s4-space-4); }
   .s4-workspace-name > .s4-icon { position: absolute; inset-inline-start: var(--s4-space-3); inset-block: 0; margin-block: auto; pointer-events: none; }
-  .s4-workspace-input { box-sizing: border-box; inline-size: 100%; min-block-size: var(--_h); margin: 0; padding: 0 var(--s4-space-3) 0 var(--s4-space-10); padding-inline: var(--s4-space-10) var(--s4-space-3); border: 0; border-radius: var(--md-sys-shape-corner-medium); background: var(--md-sys-color-surface-container-highest); color: var(--md-sys-color-on-surface); font: inherit; font-size: var(--md-sys-typescale-body-large-size); user-select: text; -webkit-user-select: text; }
+  .s4-workspace-input { box-sizing: border-box; inline-size: 100%; min-block-size: var(--_h); margin: 0; padding: 0; padding-inline: var(--s4-space-10) var(--s4-space-3); border: 0; border-radius: var(--md-sys-shape-corner-medium); background: var(--md-sys-color-surface-container-highest); color: var(--md-sys-color-on-surface); font: inherit; font-size: var(--md-sys-typescale-body-large-size); user-select: text; -webkit-user-select: text; }
   .s4-workspace-input:focus-visible { outline-offset: calc(var(--s4-focus-ring-width) * -1); }
 
   .s4-workspace > .s4-split-grip { display: flex; align-items: center; min-block-size: 0; }
@@ -6198,7 +6205,8 @@
     min-width: 0;
     min-height: var(--_h);
     margin: 0;
-    padding: var(--_pad-block) var(--s4-space-4) var(--_pad-block) var(--s4-space-3);
+    padding: var(--_pad-block) var(--s4-space-4);
+    padding-inline-start: var(--s4-space-3);
     border: 0;
     border-radius: var(--_radius);
     background: var(--_bg);
@@ -6386,7 +6394,8 @@
     justify-content: space-between;
     gap: var(--s4-space-4);
     min-height: var(--s4-size-touch-target);
-    padding: 0 var(--s4-space-4) var(--s4-space-2) var(--s4-space-3);
+    padding: 0 var(--s4-space-4) var(--s4-space-2);
+    padding-inline-start: var(--s4-space-3);
   }
   .s4-group-title { margin-block: var(--s4-space-4) var(--s4-space-2); }
   .s4-pane > .s4-group-title { margin-block: var(--s4-space-2) calc(var(--s4-space-2) * -1); }   /* the pane's gap is 16: 24 above, 8 below */
@@ -7103,6 +7112,7 @@
     font-weight: var(--md-sys-typescale-title-small-weight);
   }
   .s4-table :is(th, td):is(.s4-num, .num) { text-align: end; }
+  .s4-table td:is(.s4-num, .num):dir(rtl) { unicode-bidi: plaintext; text-align: left; }   /* physical: a figure goes by what it holds (−4% keeps its sign first), and end would then follow the figure, not the column */
   /* a column that may wrap (descriptions, notes) */
   .s4-table :is(th, td)[data-wrap] { min-width: calc(var(--s4-space-16) * 3); white-space: normal; }
 
@@ -8035,7 +8045,7 @@
     cursor: pointer;
     transition: background-color var(--s4-motion-state), color var(--s4-motion-state);
   }
-  .s4-chart-series::after { content: ""; position: absolute; inset: 50% auto auto 50%; inline-size: 100%; min-inline-size: var(--s4-size-touch-target); block-size: var(--s4-size-touch-target); translate: -50% -50%; }
+  .s4-chart-series::after { content: ""; position: absolute; inset: 50% auto auto 50%; /* physical: the middle */ inline-size: 100%; min-inline-size: var(--s4-size-touch-target); block-size: var(--s4-size-touch-target); translate: -50% -50%; }
   @media (hover: hover) { .s4-chart-series:hover { background: var(--md-sys-color-surface-container-high); } }
   .s4-chart-series[aria-pressed="false"] { color: var(--md-sys-color-on-surface-variant); text-decoration: line-through; }
   .s4-chart-series[aria-pressed="false"] .s4-chart-key { opacity: var(--md-sys-state-disabled-content-opacity); }
@@ -9799,7 +9809,7 @@
   }
   .s4-site-more:hover { text-decoration: underline; text-underline-offset: 0.25em; }
   .s4-site-more > .s4-icon { transition: transform var(--s4-motion-bend); }
-  @media (hover: hover) { .s4-site-more:hover > .s4-icon { transform: translateX(var(--s4-space-1)); } }
+  @media (hover: hover) { .s4-site-more:hover > .s4-icon { transform: translateX(var(--s4-space-1)); } .s4-site-more:hover > .s4-icon:dir(rtl) { transform: translateX(calc(var(--s4-space-1) * -1)); } }
 
   /* ================= hero ================= */
   .s4-hero {
@@ -10537,7 +10547,7 @@
   @media (width >= 840px) {
     .s4-docs { grid-template-columns: calc(var(--s4-space-16) * 4) minmax(0, 1fr); }
     .s4-docs-bar { display: none; }
-    .s4-docs-nav { position: sticky; inset-block-start: calc(var(--s4-size-top-app-bar) + var(--s4-space-6)); max-block-size: calc(100dvh - var(--s4-size-top-app-bar) - var(--s4-space-12)); overflow: auto; padding: var(--s4-space-2); margin: calc(var(--s4-space-2) * -1) 0 0 calc((var(--s4-space-3) + var(--s4-space-2)) * -1); }
+    .s4-docs-nav { position: sticky; inset-block-start: calc(var(--s4-size-top-app-bar) + var(--s4-space-6)); max-block-size: calc(100dvh - var(--s4-size-top-app-bar) - var(--s4-space-12)); overflow: auto; padding: var(--s4-space-2); margin: calc(var(--s4-space-2) * -1) 0 0; margin-inline-start: calc((var(--s4-space-3) + var(--s4-space-2)) * -1); }
     /* a themed sidebar (decision 0060): data-theme="dark" (or data-accent, data-gray) on the docs nav makes it a toned,
        rounded block, so a scoped theme paints a shape, never a square patch; its links keep their edge inside it */
     .s4-docs-nav:is([data-theme], [data-accent], [data-gray]) { padding: var(--s4-space-4) var(--s4-space-2); margin: 0; border-radius: var(--s4-shape-sheet); }
@@ -10618,15 +10628,13 @@
     justify-self: start;
     max-width: 100%;
     padding-bottom: var(--s4-space-1);
-    overflow: hidden;
+    overflow-wrap: anywhere;   /* a long label wraps, it is not a truncation place (decision 0058): German names run past a phone's field */
     color: var(--_label);
     font-family: var(--md-sys-typescale-label-large-font);
     font-size: var(--md-sys-typescale-label-medium-size);
     line-height: var(--md-sys-typescale-label-medium-line-height);
     letter-spacing: var(--md-sys-typescale-label-medium-tracking);
     font-weight: var(--md-sys-typescale-label-large-weight);
-    white-space: nowrap;
-    text-overflow: ellipsis;
     cursor: default;
   }
 
@@ -10654,6 +10662,9 @@
   /* figures line up in number, date and time fields; words in a text field keep Inter's own hyphen (GitHub #11) */
   .s4-text-field > input:is([type="number"], [type="date"], [type="time"], [type="datetime-local"], [type="month"], [type="tel"], [inputmode="numeric"], [inputmode="decimal"]) { font-variant-numeric: tabular-nums; }
   .s4-text-field > input { height: var(--_h); padding-block: 0; }
+  /* a phone number, an address and a figure are read left to right in every language, a leading + or - first; they stay at the field's start side */
+  .s4-text-field:dir(rtl) > input:is([type="tel"], [type="email"], [type="url"], [inputmode="numeric"], [inputmode="decimal"]) { direction: ltr; }
+  .s4-text-field:not(.s4-number-field):dir(rtl) > input:is([type="tel"], [type="email"], [type="url"], [inputmode="numeric"], [inputmode="decimal"]) { text-align: end; }
   .s4-text-field > input::-webkit-search-cancel-button,
   .s4-text-field > input::-webkit-search-decoration,
   .s4-text-field > input::-webkit-inner-spin-button,
@@ -10992,6 +11003,8 @@
   /* the value hugs its unit */
   .s4-number-field:has(> .s4-text-field-affix[data-suffix]) { --_ta: end; }
   .s4-number-field:has(> .s4-text-field-affix[data-prefix]) { --_ta: start; }
+  .s4-number-field:dir(rtl):has(> .s4-text-field-affix[data-suffix]) { --_ta: start; }   /* the figure is read left to right there too (text-field.css) and still stands against its sign */
+  .s4-number-field:dir(rtl):has(> .s4-text-field-affix[data-prefix]) { --_ta: end; }
   .s4-number-field-step:disabled { color: color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--md-sys-state-disabled-content-opacity) * 100%), transparent); }
 
   /* the inline quantity stepper: a small box, buttons 32, for a row in a list or a cart */
@@ -11025,6 +11038,9 @@
     column-gap: var(--s4-space-2);
     justify-content: start;
   }
+  /* a code is read left to right in every language: its boxes stand in that order, at the page's start side; the label and the message follow the page */
+  .s4-text-field.s4-code-field:dir(rtl) { direction: ltr; justify-content: end; }
+  .s4-code-field:dir(rtl) > :is(label, .s4-text-field-supporting) { direction: rtl; justify-self: end; }
   .s4-text-field.s4-code-field[data-many] { column-gap: var(--s4-space-1); }   /* seven or eight boxes still fit a phone */
   .s4-text-field.s4-code-field::before { display: none; }
   .s4-text-field.s4-code-field > :is(label, .s4-text-field-supporting, .s4-text-field-counter) { grid-column: 1 / -1; }
@@ -11551,7 +11567,8 @@
     gap: var(--s4-space-1);
     height: var(--s4-size-button);
     margin-inline-end: auto;
-    padding: 0 var(--s4-space-2) 0 var(--s4-space-3);
+    padding: 0;
+    padding-inline: var(--s4-space-3) var(--s4-space-2);
     border: 0;
     border-radius: var(--md-sys-shape-corner-full);
     background: transparent;
@@ -12148,7 +12165,8 @@
     max-width: 100%;
     block-size: max-content;
     min-block-size: var(--s4-size-chip);
-    padding: 0 var(--_pad-end) 0 var(--_pad-start);
+    padding: 0;
+    padding-inline: var(--_pad-start) var(--_pad-end);
     border: 0;
     border-radius: var(--s4-shape-chip);
     background: var(--_bg);
@@ -12693,7 +12711,8 @@
     grid-column: 2;
     inline-size: var(--_s);
     block-size: var(--_s);
-    margin: 0 var(--s4-space-3) 0 calc(var(--s4-space-1) * -1);
+    margin: 0;
+    margin-inline: calc(var(--s4-space-1) * -1) var(--s4-space-3);
     padding: 0;
     border: 0;
     border-radius: min(calc(var(--_s) / 2), var(--s4-shape-control));
@@ -12726,6 +12745,7 @@
     letter-spacing: var(--md-sys-typescale-label-medium-tracking);
     font-weight: var(--md-sys-typescale-label-medium-weight);
   }
+  .s4-color-field:dir(rtl) > input { direction: ltr; text-align: end; }   /* #4F46E5: its sign comes first */
   /* the hue slider: the spectrum as its track, a bar for its handle (like the slider's) */
   .s4-color-field-hue {
     appearance: none;
@@ -12734,6 +12754,7 @@
     margin: 0;
     background: transparent;
     cursor: pointer;
+    direction: ltr;   /* the spectrum has one order, and the handle stands on the color it names (decision 0150) */
   }
   .s4-color-field-hue::-webkit-slider-runnable-track { block-size: var(--s4-space-4); border-radius: var(--md-sys-shape-corner-full); background: var(--_hues); }
   .s4-color-field-hue::-moz-range-track { block-size: var(--s4-space-4); border-radius: var(--md-sys-shape-corner-full); background: var(--_hues); }
@@ -13215,7 +13236,8 @@
     align-items: center;
     flex-wrap: wrap;
     gap: var(--s4-space-2) var(--s4-space-3);
-    padding: var(--s4-space-3) var(--s4-space-3) var(--s4-space-3) var(--s4-space-4);
+    padding: var(--s4-space-3);
+    padding-inline-start: var(--s4-space-4);
     border-radius: var(--md-sys-shape-corner-large);
     background: var(--_bg);
     color: var(--_fg);
@@ -13637,7 +13659,7 @@
   /* side panel from medium windows up: floats at the end side */
   @media (min-width: 600px) {
     .s4-side-sheet {
-      inset: var(--_inset) var(--_inset) var(--_inset) auto;
+      inset: var(--_inset) var(--_inset) var(--_inset) auto;   /* physical: turned round for right-to-left below */
       width: min(400px, calc(100vw - 2 * var(--_inset)));
       height: auto;
       max-height: none;
@@ -13728,7 +13750,8 @@
     min-width: min(344px, 100%);
     max-width: min(600px, 100%);
     min-height: var(--s4-size-touch-target);
-    padding: var(--s4-space-1) var(--s4-space-2) var(--s4-space-1) var(--s4-space-5);
+    padding: var(--s4-space-1) var(--s4-space-2);
+    padding-inline-start: var(--s4-space-5);
     border-radius: var(--s4-shape-snackbar);
     background: var(--md-sys-color-surface-container-high);
     color: var(--md-sys-color-on-surface);
@@ -13803,7 +13826,7 @@
   .s4-assistant-text .s4-code[data-s4-skip] pre { padding-inline: var(--s4-space-4); }
   .s4-assistant-table { overflow-x: auto; }
   .s4-assistant-table > table { table-layout: fixed; inline-size: 100%; min-inline-size: calc(var(--_cols) * 7rem); border-collapse: collapse; font-size: var(--md-sys-typescale-body-medium-size); line-height: var(--md-sys-typescale-body-medium-line-height); font-variant-numeric: tabular-nums; }
-  .s4-assistant-table :is(th, td) { padding: var(--s4-space-2) var(--s4-space-3) var(--s4-space-2) 0; border-block-end: var(--s4-size-divider) solid var(--md-sys-color-outline-variant); text-align: start; vertical-align: top; }
+  .s4-assistant-table :is(th, td) { padding: var(--s4-space-2) 0; padding-inline-end: var(--s4-space-3); border-block-end: var(--s4-size-divider) solid var(--md-sys-color-outline-variant); text-align: start; vertical-align: top; }
   .s4-assistant-table [data-align="end"] { text-align: end; }
   .s4-assistant-table [data-align="center"] { text-align: center; }
 
@@ -14029,8 +14052,48 @@
 }
 
 /* ---- words/words.css ---- */
-/* Words and languages (decision 0150, the words pack): letters that stand taller or hang lower than Latin ones get the room they need. */
-@layer s4.components {
+/* Words and languages (decision 0150, the words pack): letters that stand taller or hang lower than Latin ones get the room they need.
+   Everything here hangs on a lang attribute, on the page or on a part of it; a page in a language not named here is as before. */
+@layer s4.base {
+  /* Characters that Japanese, Korean and Chinese (simplified or not) share are drawn differently in each. sans-serif is the face the browser keeps
+     for the page's language; system-ui is the face of the computer's own, and draws Japanese with Chinese forms on a Chinese computer. So after
+     Inter there comes sans-serif alone. Every other script has one form, and the system's face for it comes after Inter as it does in English. A
+     page with a face of its own (data-type-text, data-type-display) keeps it; a part of a page in another language is drawn by its lang alone. */
+  :is([lang|="ja"], [lang|="ko"], [lang|="zh"]):not([data-type-text], [data-type-display]) { --md-ref-typeface-plain: "Inter", sans-serif; --md-ref-typeface-brand: "Inter", sans-serif; }
+  /* No letter spacing: it pulls joined letters apart and sets characters of one width askew. A heading's line, and the smallest labels', is one
+     and a half times its size, which holds the marks of an Arabic, Bengali or Devanagari face (the other roles are 1.43 or more as they are).
+     No slant and no weight that the face does not have. */
+  :is([lang|="ar"], [lang|="fa"], [lang|="ur"], [lang|="hi"], [lang|="mr"], [lang|="bn"], [lang|="th"], [lang|="ja"], [lang|="zh"]) {
+    font-synthesis: none;
+    letter-spacing: 0;
+    --md-sys-typescale-display-large-line-height: 1.5em;
+    --md-sys-typescale-display-large-tracking: 0px;
+    --md-sys-typescale-display-medium-line-height: 1.5em;
+    --md-sys-typescale-display-medium-tracking: 0px;
+    --md-sys-typescale-display-small-line-height: 1.5em;
+    --md-sys-typescale-display-small-tracking: 0px;
+    --md-sys-typescale-headline-large-line-height: 1.5em;
+    --md-sys-typescale-headline-large-tracking: 0px;
+    --md-sys-typescale-headline-medium-line-height: 1.5em;
+    --md-sys-typescale-headline-medium-tracking: 0px;
+    --md-sys-typescale-headline-small-line-height: 1.5em;
+    --md-sys-typescale-headline-small-tracking: 0px;
+    --md-sys-typescale-title-large-line-height: 1.5em;
+    --md-sys-typescale-title-large-tracking: 0px;
+    --md-sys-typescale-label-medium-line-height: 1.5em;
+    --md-sys-typescale-body-small-line-height: 1.5em;
+    --md-sys-typescale-title-medium-tracking: 0px;
+    --md-sys-typescale-title-small-tracking: 0px;
+    --md-sys-typescale-body-large-tracking: 0px;
+    --md-sys-typescale-body-medium-tracking: 0px;
+    --md-sys-typescale-label-large-tracking: 0px;
+    --md-sys-typescale-label-small-tracking: 0px;
+    --s4-site-hero-line-height: 1.5em;
+    --s4-site-title-line-height: 1.5em;
+  }
+  /* A long German, Dutch or Nordic word may end a line with a hyphen in running text, headings, rows, field labels, buttons and chips. Tabs, table
+     heads, menus and the navigation keep their words whole: they scroll, wrap between words or grow. */
+  :is([lang|="de"], [lang|="nl"], [lang|="sv"], [lang|="da"], [lang|="fi"]) :is(p, h1, h2, h3, label, .s4-list-content, .s4-button, .s4-chip) { hyphens: auto; hyphenate-limit-chars: 12 5 5; }
 }
 
 /* ---- glass/glass.css ---- */
