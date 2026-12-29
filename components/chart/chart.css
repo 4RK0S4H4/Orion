@@ -144,7 +144,7 @@
     cursor: pointer;
     transition: background-color var(--s4-motion-state), color var(--s4-motion-state);
   }
-  .s4-chart-series::after { content: ""; position: absolute; inset: 50% auto auto 50%; inline-size: 100%; min-inline-size: var(--s4-size-touch-target); block-size: var(--s4-size-touch-target); translate: -50% -50%; }
+  .s4-chart-series::after { content: ""; position: absolute; inset: 50% auto auto 50%; /* physical: the middle */ inline-size: 100%; min-inline-size: var(--s4-size-touch-target); block-size: var(--s4-size-touch-target); translate: -50% -50%; }
   @media (hover: hover) { .s4-chart-series:hover { background: var(--md-sys-color-surface-container-high); } }
   .s4-chart-series[aria-pressed="false"] { color: var(--md-sys-color-on-surface-variant); text-decoration: line-through; }
   .s4-chart-series[aria-pressed="false"] .s4-chart-key { opacity: var(--md-sys-state-disabled-content-opacity); }

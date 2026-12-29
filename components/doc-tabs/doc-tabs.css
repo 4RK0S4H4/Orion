@@ -101,7 +101,7 @@
     place-items: center;
     inline-size: var(--_c);
     block-size: var(--_c);
-    margin: 0 var(--s4-space-1) 0 0;
+    margin: 0;
     margin-inline: 0 var(--s4-space-1);
     padding: 0;
     border: 0;

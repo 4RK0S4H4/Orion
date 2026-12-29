@@ -60,7 +60,8 @@
     max-width: 100%;
     block-size: max-content;
     min-block-size: var(--s4-size-chip);
-    padding: 0 var(--_pad-end) 0 var(--_pad-start);
+    padding: 0;
+    padding-inline: var(--_pad-start) var(--_pad-end);
     border: 0;
     border-radius: var(--s4-shape-chip);
     background: var(--_bg);

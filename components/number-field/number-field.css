@@ -29,6 +29,8 @@
   /* the value hugs its unit */
   .s4-number-field:has(> .s4-text-field-affix[data-suffix]) { --_ta: end; }
   .s4-number-field:has(> .s4-text-field-affix[data-prefix]) { --_ta: start; }
+  .s4-number-field:dir(rtl):has(> .s4-text-field-affix[data-suffix]) { --_ta: start; }   /* the figure is read left to right there too (text-field.css) and still stands against its sign */
+  .s4-number-field:dir(rtl):has(> .s4-text-field-affix[data-prefix]) { --_ta: end; }
   .s4-number-field-step:disabled { color: color-mix(in srgb, var(--md-sys-color-on-surface) calc(var(--md-sys-state-disabled-content-opacity) * 100%), transparent); }
 
   /* the inline quantity stepper: a small box, buttons 32, for a row in a list or a cart */

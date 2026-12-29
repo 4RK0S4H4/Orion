@@ -61,15 +61,13 @@
     justify-self: start;
     max-width: 100%;
     padding-bottom: var(--s4-space-1);
-    overflow: hidden;
+    overflow-wrap: anywhere;   /* a long label wraps, it is not a truncation place (decision 0058): German names run past a phone's field */
     color: var(--_label);
     font-family: var(--md-sys-typescale-label-large-font);
     font-size: var(--md-sys-typescale-label-medium-size);
     line-height: var(--md-sys-typescale-label-medium-line-height);
     letter-spacing: var(--md-sys-typescale-label-medium-tracking);
     font-weight: var(--md-sys-typescale-label-large-weight);
-    white-space: nowrap;
-    text-overflow: ellipsis;
     cursor: default;
   }
 
@@ -97,6 +95,9 @@
   /* figures line up in number, date and time fields; words in a text field keep Inter's own hyphen (GitHub #11) */
   .s4-text-field > input:is([type="number"], [type="date"], [type="time"], [type="datetime-local"], [type="month"], [type="tel"], [inputmode="numeric"], [inputmode="decimal"]) { font-variant-numeric: tabular-nums; }
   .s4-text-field > input { height: var(--_h); padding-block: 0; }
+  /* a phone number, an address and a figure are read left to right in every language, a leading + or - first; they stay at the field's start side */
+  .s4-text-field:dir(rtl) > input:is([type="tel"], [type="email"], [type="url"], [inputmode="numeric"], [inputmode="decimal"]) { direction: ltr; }
+  .s4-text-field:not(.s4-number-field):dir(rtl) > input:is([type="tel"], [type="email"], [type="url"], [inputmode="numeric"], [inputmode="decimal"]) { text-align: end; }
   .s4-text-field > input::-webkit-search-cancel-button,
   .s4-text-field > input::-webkit-search-decoration,
   .s4-text-field > input::-webkit-inner-spin-button,

@@ -62,6 +62,18 @@
    "name": "data-at=centre",
    "decision": "0140",
    "what": "Orion's own script wrote it on a ring's total; the script places the number itself now. An app never set it."
+  },
+  {
+   "kind": "value",
+   "name": "data-icon=skip-back",
+   "decision": "0150",
+   "what": "Not an icon of Orion's; one an app added under this name was mirrored in right-to-left. Playing, and skipping within what plays, point the same way in every language, so it stays as drawn now. Add data-mirror if yours leads to the next page and not the next minute."
+  },
+  {
+   "kind": "value",
+   "name": "data-icon=skip-forward",
+   "decision": "0150",
+   "what": "Not an icon of Orion's; one an app added under this name was mirrored in right-to-left. Playing, and skipping within what plays, point the same way in every language, so it stays as drawn now. Add data-mirror if yours leads to the next page and not the next minute."
   }
  ],
  "judgment": [

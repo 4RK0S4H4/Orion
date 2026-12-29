@@ -180,7 +180,7 @@
   /* the current destination is elsewhere (the footer's Settings): no highlight left behind in the list */
   .s4-nav-rail-items > .s4-nav-pill[data-s4-none][data-s4-none] { opacity: 0; }   /* data-s4-none: nav-bar.js, with the pill it draws */
   /* its copies (0114) */
-  .s4-nav-rail-items > .s4-nav-pill s4-w4 { left: calc(-1 * var(--_pad)); translate: 0 calc(-1 * var(--_wy)); }
+  .s4-nav-rail-items > .s4-nav-pill s4-w4 { left: calc(-1 * var(--_pad)); translate: 0 calc(-1 * var(--_wy)); }   /* physical: _pad is the same at both sides */
   .s4-nav-rail-items > .s4-nav-pill s4-w4 > * { overflow: hidden; }
   .s4-nav-rail-title {
     padding: var(--s4-space-4) calc((var(--_row) - var(--s4-size-icon)) / 2) var(--s4-space-1);

@@ -23,11 +23,11 @@
      game's dialogue box, which shows when a translation is too long for it), the length meter, placeholder pills,
      translation-memory matches with their percentage, language progress. -->
 <script>(function (k) { try { var t = JSON.parse(localStorage.getItem(k) || 'null'); if (t && t.mode && t.mode !== 'system') document.documentElement.dataset.theme = t.mode; } catch (e) {} })('orion-template-theme');</script>
-<link rel="stylesheet" href="../components/orion.core.min.css?v=3e479eb">
-<link rel="stylesheet" href="../components/orion.commands.min.css?v=5b99754">
-<link rel="stylesheet" href="../components/orion.desktop.min.css?v=7ee2dde">
-<link rel="stylesheet" href="../components/orion.direct.min.css?v=9a34a5e">
-<link rel="stylesheet" href="../components/orion.inputs.min.css?v=c67c952">
+<link rel="stylesheet" href="../components/orion.core.min.css?v=1f93ee2">
+<link rel="stylesheet" href="../components/orion.commands.min.css?v=797420a">
+<link rel="stylesheet" href="../components/orion.desktop.min.css?v=1863188">
+<link rel="stylesheet" href="../components/orion.direct.min.css?v=9017b56">
+<link rel="stylesheet" href="../components/orion.inputs.min.css?v=7a091d1">
 <link rel="stylesheet" href="brand/desktop-app.css?v=9415c08">
 <style>
   /* Parley's own elements and layout: tokens only; nothing here restyles an Orion component */
@@ -104,7 +104,7 @@
 
   /* translation memory: earlier translations of similar lines, best match first */
   .pl-tm { display: flex; flex-direction: column; gap: var(--s4-space-1); margin: 0; padding: 0; list-style: none; }
-  .pl-tm > li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--s4-space-3); padding: var(--s4-space-2) var(--s4-space-2) var(--s4-space-2) var(--s4-space-3); border-radius: var(--md-sys-shape-corner-medium); background: var(--md-sys-color-surface-container-low); }
+  .pl-tm > li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--s4-space-3); padding: var(--s4-space-2); padding-inline-start: var(--s4-space-3); border-radius: var(--md-sys-shape-corner-medium); background: var(--md-sys-color-surface-container-low); }
   .pl-tm p { margin: 0; overflow-wrap: anywhere; }
   .pl-tm small { display: block; color: var(--md-sys-color-on-surface-variant); }
   .pl-match { min-inline-size: var(--s4-space-10); text-align: center; font-variant-numeric: tabular-nums; font-weight: var(--md-sys-typescale-emphasized-label-large-weight); color: var(--md-sys-color-on-surface-variant); }   /* a score is a reading, not an accent (decision 0085) */
@@ -387,12 +387,12 @@
   </nav>
 </div>
 
-<script src="../components/assets/icons-app.js?v=4df4027"></script>
+<script src="../components/assets/icons-app.js?v=d6cce36"></script>
 <script src="../components/orion.core.min.js?v=37d36a5"></script>
-<script src="../components/orion.commands.min.js?v=90f5ee6"></script>
-<script src="../components/orion.desktop.min.js?v=9db19fe"></script>
-<script src="../components/orion.direct.min.js?v=4416e74"></script>
-<script src="../components/orion.inputs.min.js?v=4914764"></script>
+<script src="../components/orion.commands.min.js?v=63dbcaa"></script>
+<script src="../components/orion.desktop.min.js?v=248ffad"></script>
+<script src="../components/orion.direct.min.js?v=c31c187"></script>
+<script src="../components/orion.inputs.min.js?v=299417f"></script>
 <script>
 /* Parley's look: vermilion (fidelity: the signal color itself, not a muted cousin) on pure grays, firm corners, the system typeface, calm motion (the dials are on <html>) */
 S4.theme.restore('orion-template-theme', { mode: 'system', seed: '#e4572e', variant: 'fidelity' }, { only: ['mode'] });   /* the brand is fixed; only the visitor's light or dark choice is kept (a key the templates share) */

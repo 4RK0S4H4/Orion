@@ -28,7 +28,7 @@
   .s4-assistant-text .s4-code[data-s4-skip] pre { padding-inline: var(--s4-space-4); }
   .s4-assistant-table { overflow-x: auto; }
   .s4-assistant-table > table { table-layout: fixed; inline-size: 100%; min-inline-size: calc(var(--_cols) * 7rem); border-collapse: collapse; font-size: var(--md-sys-typescale-body-medium-size); line-height: var(--md-sys-typescale-body-medium-line-height); font-variant-numeric: tabular-nums; }
-  .s4-assistant-table :is(th, td) { padding: var(--s4-space-2) var(--s4-space-3) var(--s4-space-2) 0; border-block-end: var(--s4-size-divider) solid var(--md-sys-color-outline-variant); text-align: start; vertical-align: top; }
+  .s4-assistant-table :is(th, td) { padding: var(--s4-space-2) 0; padding-inline-end: var(--s4-space-3); border-block-end: var(--s4-size-divider) solid var(--md-sys-color-outline-variant); text-align: start; vertical-align: top; }
   .s4-assistant-table [data-align="end"] { text-align: end; }
   .s4-assistant-table [data-align="center"] { text-align: center; }
 

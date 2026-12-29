@@ -10,6 +10,9 @@
     column-gap: var(--s4-space-2);
     justify-content: start;
   }
+  /* a code is read left to right in every language: its boxes stand in that order, at the page's start side; the label and the message follow the page */
+  .s4-text-field.s4-code-field:dir(rtl) { direction: ltr; justify-content: end; }
+  .s4-code-field:dir(rtl) > :is(label, .s4-text-field-supporting) { direction: rtl; justify-self: end; }
   .s4-text-field.s4-code-field[data-many] { column-gap: var(--s4-space-1); }   /* seven or eight boxes still fit a phone */
   .s4-text-field.s4-code-field::before { display: none; }
   .s4-text-field.s4-code-field > :is(label, .s4-text-field-supporting, .s4-text-field-counter) { grid-column: 1 / -1; }

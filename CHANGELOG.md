@@ -8,6 +8,21 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 
 ## [Unreleased]
 
+### Words and region: typefaces, right to left, long words (round 156, decision 0150)
+
+- **Right to left, faults found by reading every stylesheet.** Uneven sides now change sides in Arabic: chips with an icon, list rows, the search
+  field, banners, snackbars, the date picker's month, the color swatch, assistant tables, the docs sidebar and five templates had them fixed. `data-mirror="off"`
+  works on an icon that mirrors by itself. The figures of the numbered list and the checks of the checklist are no longer drawn backwards. A site's
+  "read more" arrow moves the way it points.
+- **Left to right in every language:** code, keys, one-time codes (the boxes ran backwards), phone numbers, addresses, color values and the color
+  spectrum. A figure's minus sign stays first.
+- **Arabic, Bengali, Hindi, Thai, Japanese, Korean and Chinese** (words pack): no letter spacing, lines tall enough for every mark, no made-up slant, and
+  Japanese in Japanese forms on any computer.
+- **Long words:** a field's label wraps instead of ending in an ellipsis; long German, Dutch and Nordic words take a hyphen where words may break (words pack).
+- **The page checker** goes by the page's `lang` for Title Case, and fails a `lang` and a `dir` that disagree.
+- **`npm run check:logical`** fails a side named left or right; **`npm run test:language`** reads 48 pages in five languages in three browsers.
+- **The .min.css files are smaller** (core 0.1 KB, a site 0.2 KB, each pack 0.2 KB): the same rules, written shorter.
+
 ### An assistant in a tool (round 155, decision 0149)
 
 - **`.s4-assistant`, a new component and pack**: a chat whose answers are written while people read. The page follows while they are at the end, lets go when they scroll up, and has one way back. Headings, lists, tables and code are formatted as they arrive.

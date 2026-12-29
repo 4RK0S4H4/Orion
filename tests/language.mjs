@@ -1,0 +1,254 @@
+#!/usr/bin/env node
+/* A page in another language (round 156, decision 0150). Orion's pages are written in English, so each is opened, given a lang and a dir,
+   and its words are replaced with real words of that language (or with English half as long again), the way an app in it is.
+     de, ar, bn, ja, long   every page of PAGES at 390 wide, then with its text at 200%:
+        - no glyph is cut: the ink of each line (as the browser's own canvas measures it) lies inside every box that clips it, and in Arabic
+          and Bengali a line is as tall as its ink, so the marks of one line never meet the next;
+        - nothing scrolls the page sideways, and no button, chip, tab, menu item or navigation label has words outside its box;
+        - in Arabic every icon that points along the text is mirrored, no other is, and a figure or a check inside one is turned back;
+     direction              figures, signs, amounts, code, keys, phone numbers, one-time codes and color values keep their order from left to
+                            right on an Arabic page, and a side that is one thing in English is the other side in Arabic;
+     faces                  Japanese, Korean and Chinese are drawn by the face the browser keeps for the language, not by the computer's own; no letter
+                            spacing and no slant that is not in the face; a page with its own face keeps it; English is as it was;
+     live                   lang (and dir) changed on a page in use: dates, a month and numbers are written anew, words a person typed stay
+                            as they are with the focus where it was, and English comes back as it was.
+   Usage: node tests/language.mjs [--browser=chromium|webkit|firefox] [--only=de,ar,direction,...] [--pages=button,...] [--shots=dir]
+   The parts run side by side, each in its own process (tests/pool.mjs). */
+import { readFileSync, existsSync, statSync, mkdirSync } from 'node:fs';
+import { createServer } from 'node:http';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+import { dirname, join, extname, resolve } from 'node:path';
+import { pool } from './pool.mjs';
+import * as Q from '../skill/orion/scripts/quiet.mjs';
+
+const self = fileURLToPath(import.meta.url), root = join(dirname(self), '..');
+const arg = (n, d) => { const a = process.argv.find((x) => x.startsWith(`--${n}=`)); return a ? a.slice(n.length + 3) : d; };
+const BROWSER = arg('browser', 'chromium'), SHOTS = arg('shots', '');
+const PARTS = ['de', 'ar', 'bn', 'ja', 'long', 'direction', 'faces', 'live'];
+const only = arg('only', '').split(',').filter(Boolean);
+if (only.some((x) => !PARTS.includes(x)) || !['chromium', 'webkit', 'firefox'].includes(BROWSER)) { console.error(`--only: ${PARTS.join(', ')}; --browser: chromium, webkit or firefox`); process.exit(2); }
+if (only.length !== 1) {
+  const parts = only.length ? only : PARTS, rest = process.argv.slice(2).filter((a) => !a.startsWith('--only='));
+  const done = await pool(parts.map((p) => [process.execPath, [self, `--only=${p}`, ...rest], { timeout: 900000 }]));
+  let bad = 0;
+  done.forEach((r, i) => { process.stdout.write(r.stdout); if (r.stderr) process.stderr.write(r.stderr); if (r.status !== 0) { bad++; if (r.status === null) console.log(`  FAIL  ${parts[i]}: did not end in 15 minutes`); } });
+  console.log(bad ? `\n${bad} of ${parts.length} parts failed in ${BROWSER}` : `\nall ${parts.length} parts passed in ${BROWSER}`);
+  process.exit(bad ? 1 : 0);
+}
+const PART = only[0];
+
+const COMPONENTS = ['accordion', 'amount', 'badge', 'banner', 'breadcrumbs', 'button', 'button-group', 'card', 'checkbox', 'chip', 'combobox', 'date-picker', 'description-list', 'dialog', 'empty-state', 'fab', 'filter', 'form', 'list', 'menu', 'message', 'nav-bar', 'nav-rail', 'number-field', 'pagination', 'pane', 'search', 'snackbar', 'stat', 'status', 'stepper', 'switch', 'table', 'tabs', 'tag-input', 'text-field', 'timeline', 'toolbar', 'top-app-bar', 'tree'];
+const TEMPLATES = ['settings', 'data-table', 'dashboard', 'list-detail', 'checkout', 'landing', 'article', 'sign-in'];
+const pick = arg('pages', '').split(',').filter(Boolean);
+const PAGES = [...COMPONENTS.map((c) => `components/${c}/${c}.html`), ...TEMPLATES.map((t) => `templates/${t}.html`)].filter((p) => !pick.length || pick.some((x) => p.includes(x)));
+
+/* words of each language: labels of one, two and three words or more, and sentences; the Arabic and Bengali ones carry the tallest and lowest
+   marks the scripts have */
+const WORDS = {
+  de: { dir: 'ltr', one: ['Benachrichtigungen', 'Rechnungen', 'Einstellungen', 'Übersicht', 'Zahlungsempfänger', 'Löschen'], two: ['Änderungen speichern', 'Rechnung hinzufügen', 'Umsatzsteuer-Voranmeldung prüfen', 'Alle löschen'], more: ['Benachrichtigungseinstellungen für Rechnungen ändern', 'Als bezahlt markieren', 'Zahlungsempfänger später hinzufügen'], text: 'Die Geschwindigkeitsbegrenzung der Datenübertragung wird aufgehoben, sobald die Zahlungsbestätigung des Rechnungsempfängers eingegangen ist.' },
+  ar: { dir: 'rtl', one: ['الإشعارات', 'الفواتير', 'الإعدادات', 'المُستَخدِمُون', 'حذفٌ', 'نظرةٌ'], two: ['حفظ التغييرات', 'إضافة فاتورة', 'مسح الكلّ', 'لِلْمُحاسِبِين فقط'], more: ['تغيير إعدادات الإشعارات للفواتير', 'وضع علامة «مدفوعة»', 'إضافة المُستَفيد لاحقًا'], text: 'يُرفَع الحدّ الأقصى للتحويل بمجرّد وصول تأكيد الدفع من المُستَفيد، ويُرسَل إليك إشعارٌ بذلك.' },
+  bn: { dir: 'ltr', one: ['বিজ্ঞপ্তি', 'হিসাব', 'সেটিংস', 'ব্যবহারকারী', 'মুছুন', 'সংক্ষিপ্তসার'], two: ['পরিবর্তন সংরক্ষণ', 'বিল যোগ করুন', 'সব মুছুন', 'ঊর্ধ্বমুখী হিসাব'], more: ['বিলের বিজ্ঞপ্তির সেটিংস পরিবর্তন করুন', 'পরিশোধিত হিসেবে চিহ্নিত করুন', 'প্রাপক পরে যোগ করুন'], text: 'প্রাপকের অর্থপ্রদানের নিশ্চিতকরণ পৌঁছানো মাত্রই স্থানান্তরের সর্বোচ্চ সীমা তুলে নেওয়া হবে এবং আপনাকে একটি বিজ্ঞপ্তি পাঠানো হবে।' },
+  ja: { dir: 'ltr', one: ['通知', '請求書', '設定', 'ユーザー', '削除', '概要'], two: ['変更を保存', '請求書を追加', 'すべて消去', '支払い先'], more: ['請求書の通知設定を変更する', '支払い済みにする', '支払い先をあとで追加'], text: '支払い先からの入金確認が届きしだい、振込の上限は解除され、お知らせをお送りします。直近の取引は次の画面でご確認いただけます。' },
+  long: { dir: 'ltr', lang: 'en' },
+};
+
+let pw;
+try { pw = await import('playwright'); } catch { try { pw = createRequire(resolve('x.js'))('playwright'); } catch { pw = createRequire(import.meta.url)('playwright'); } }
+const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png', '.jpg': 'image/jpeg' };
+const PAGE = (body, { lang = 'en', dir = 'ltr' } = {}) => `<!doctype html><html lang="${lang}" dir="${dir}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Language</title><link rel="icon" href="data:,"><link rel="stylesheet" href="/components/orion.min.css"></head><body><main style="padding:16px">${body}</main><script src="/components/assets/icons.js"></script><script src="/components/orion.min.js"></script></body></html>`;
+let blank = '';
+const server = createServer((req, res) => {
+  const path = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+  if (path === '/blank') { res.writeHead(200, { 'content-type': MIME['.html'] }); return res.end(blank); }
+  const file = join(root, path);
+  if (!file.startsWith(root) || !existsSync(file) || statSync(file).isDirectory()) { res.writeHead(404); return res.end(); }
+  res.writeHead(200, { 'content-type': MIME[extname(file)] || 'application/octet-stream', 'cache-control': 'no-store' }); res.end(readFileSync(file));
+});
+await new Promise((r) => server.listen(0, '127.0.0.1', r));
+const ORIGIN = 'http://127.0.0.1:' + server.address().port;
+let fails = 0;
+const expect = (ok, what, got) => { console.log(`  ${ok ? 'ok' : 'FAIL'}  ${what}${ok || got === undefined ? '' : '  got: ' + JSON.stringify(got).slice(0, 700)}`); if (!ok) fails++; return ok; };
+const browser = await pw[BROWSER].launch();
+const open = async (url, width = 390) => {
+  const ctx = await browser.newContext({ viewport: { width, height: 844 }, reducedMotion: 'reduce', locale: 'en-US' }), page = await ctx.newPage(); page.errs = [];
+  page.on('pageerror', (e) => page.errs.push(e.message));
+  await Q.arm(page); await page.goto(url); await Q.ready(page);
+  return page;
+};
+const own = async (body, opts, width) => { blank = PAGE(body, opts); return open(ORIGIN + '/blank', width); };
+
+/* ---------- in the page ---------- */
+/* the words of the page, replaced by as many of the language; code, keys, figures, names in a disc and what is hidden stay */
+function translate({ w, long }) {
+  const SKIP = 'script, style, svg, pre, code, kbd, samp, .s4-num, .num, .s4-amount, .s4-avatar, .s4-chip-avatar, .s4-kbd, .s4-code-field, .s4-badge, time, [data-s4-skip], iframe, option, textarea, .ex-bar, .s4-chart, .s4-month, .s4-date-picker';
+  const tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), nodes = []; for (let n = tw.nextNode(); n; n = tw.nextNode()) nodes.push(n);
+  const count = {};
+  for (const n of nodes) {
+    const t = n.textContent.trim(), e = n.parentElement; if (!t || !/[A-Za-z]{2}/.test(t) || e.closest(SKIP)) continue;
+    const k = t.split(/\s+/).length;
+    if (long) { n.textContent = n.textContent.replace(/[A-Za-z]{3,}/g, (x) => x + x.slice(-Math.ceil(x.length / 2)).toLowerCase()); continue; }
+    const kind = k === 1 ? 'one' : k === 2 ? 'two' : k < 7 && !/[.?!]$/.test(t) ? 'more' : 'text';
+    const from = [].concat(w[kind]); count[kind] = (count[kind] || 0) + 1;
+    n.textContent = kind === 'text' ? w.text : from[count[kind] % from.length];
+  }
+}
+function doubled() {   /* the text twice as large, the boxes as they were: tests/reach.mjs's textZoom */
+  const els = [...document.querySelectorAll('body, body *')].filter((e) => !(e instanceof SVGElement));
+  const was = els.map((e) => { const c = getComputedStyle(e); return [parseFloat(c.fontSize), parseFloat(c.lineHeight)]; });
+  els.forEach((e, i) => { e.style.setProperty('font-size', was[i][0] * 2 + 'px', 'important'); if (was[i][1]) e.style.setProperty('line-height', was[i][1] * 2 + 'px', 'important'); });
+  dispatchEvent(new Event('resize'));
+}
+function audit({ tall }) {
+  const out = new Set(), cx = document.createElement('canvas').getContext('2d');
+  const tag = (e) => { const t = (e.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 30); return e.tagName.toLowerCase() + (e.id ? '#' + e.id : typeof e.className === 'string' && e.className ? '.' + e.className.trim().split(/\s+/).slice(0, 2).join('.') : '') + (t ? ` "${t}"` : ''); };
+  const seen = (e) => { const c = getComputedStyle(e); return e.getClientRects().length && c.visibility !== 'hidden' && +c.opacity > 0 && !e.closest('[hidden], [inert], iframe, .s4-visually-hidden, [data-s4-skip], .s4-avatar, .s4-chip-avatar'); };
+  const over = document.documentElement.scrollWidth - innerWidth;
+  if (over > 1) out.add(`the page scrolls sideways by ${over}px: ` + [...document.querySelectorAll('body *')].filter((e) => { if (!seen(e)) return false; const r = e.getBoundingClientRect(); if (r.right <= innerWidth + 1 && r.left >= -1) return false; for (let p = e.parentElement; p && p !== document.body; p = p.parentElement) if (getComputedStyle(p).overflowX !== 'visible') return false; return true; }).slice(-3).map(tag).join(', '));
+  const tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let n = tw.nextNode(); n; n = tw.nextNode()) {
+    const text = n.textContent.trim(), e = n.parentElement; if (!text || !seen(e) || e.closest('svg, script, style')) continue;
+    const cs = getComputedStyle(e), rg = document.createRange(); rg.selectNodeContents(n);
+    const lines = [...rg.getClientRects()].filter((r) => r.width > 1); if (!lines.length) continue;
+    cx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`; const m = cx.measureText(text), up = m.actualBoundingBoxAscent, down = m.actualBoundingBoxDescent;
+    /* the ink of the first and the last line: the baseline is where the face's own box puts it, centred in the line's rectangle */
+    const base = (r) => r.top + r.height / 2 + (m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2, a = lines[0], z = lines[lines.length - 1];
+    const ink = { top: base(a) - up, bottom: base(z) + down };
+    if (tall && parseFloat(cs.lineHeight) && up + down > parseFloat(cs.lineHeight) + 1) out.add(`a line of ${cs.lineHeight} is shorter than its ink (${(up + down).toFixed(1)}px): ${tag(e)}`);
+    for (let p = e; p && p !== document.body; p = p.parentElement) {
+      const c = getComputedStyle(p), y = /hidden|clip/.test(c.overflowY), x = /hidden|clip/.test(c.overflowX);
+      if (/auto|scroll/.test(c.overflowY + c.overflowX)) break;
+      if (!x && !y) continue;
+      const b = p.getBoundingClientRect(); if (b.width < 3 || b.height < 3) break;   /* a name for screen readers */
+      if (y && a.bottom > b.top + 1 && a.top < b.bottom - 1 && (ink.top < b.top - 1 || ink.bottom > b.bottom + 1) && !/box/.test(c.display + cs.display) && !p.matches('.s4-expand, .s4-accordion-body, [data-s4-collapsed]')) out.add(`a glyph is cut by ${tag(p)}: its ink runs ${Math.max(b.top - ink.top, ink.bottom - b.bottom).toFixed(1)}px past the box, in ${tag(e)}`);
+      if (x && c.textOverflow !== 'ellipsis' && cs.textOverflow !== 'ellipsis' && lines.some((r) => (r.left < b.left - 2 || r.right > b.right + 2) && r.right > b.left && r.left < b.right)) out.add(`words are cut at the side by ${tag(p)}: ${tag(e)}`);
+      if (c.textOverflow === 'ellipsis') break;
+    }
+    const host = e.closest('.s4-button, .s4-chip, .s4-tab, .s4-menu-item, .s4-nav-item, .s4-segment, .s4-list-item, .s4-status, .s4-page, .s4-breadcrumb-link');
+    if (host && !host.closest('s4-w4')) { const b = host.getBoundingClientRect(), r = lines.find((r) => r.left < b.left - 2 || r.right > b.right + 2 || r.top < b.top - 4 || r.bottom > b.bottom + 4); if (r) out.add(`words stand outside ${tag(host)}: ${[r.left - b.left, r.top - b.top, r.right - b.right, r.bottom - b.bottom].map(Math.round).join(', ')}`); }
+  }
+  return [...out].slice(0, 12);
+}
+const POINTS = ['back', 'forward', 'chevron-left', 'chevron-right', 'send', 'undo', 'redo', 'login', 'logout', 'sidebar', 'reply', 'arrow-left', 'arrow-right', 'indent', 'outdent', 'align-start', 'align-end', 'list-bulleted', 'list-numbered', 'checklist'];
+function icons(POINTS) {
+  const bad = new Set(); let on = 0, off = 0;
+  for (const i of document.querySelectorAll('.s4-icon[data-icon]')) {
+    const svg = i.querySelector(':scope > svg'); if (!svg || !i.matches(':dir(rtl)') || i.closest('.s4-spark')) continue;
+    const name = i.dataset.icon, flip = /^matrix\(-1, 0, 0, 1/.test(getComputedStyle(svg).transform), want = i.dataset.mirror === 'off' ? false : POINTS.includes(name) || i.hasAttribute('data-mirror');
+    if (flip !== want) bad.add(`${name} is ${flip ? 'mirrored' : 'not mirrored'}`); want ? on++ : off++;
+    for (const f of svg.querySelectorAll('[data-f]')) if (/^matrix\(-1/.test(getComputedStyle(f).transform) !== flip) bad.add(`the figures of ${name} are drawn backwards`);
+  }
+  return { bad: [...bad], on, off };
+}
+
+/* ---------- a language on every page ---------- */
+if (WORDS[PART]) {
+  const w = WORDS[PART], lang = w.lang || PART;
+  console.log(`${PART}: ${PAGES.length} pages at 390, then with text at 200% (${BROWSER})`);
+  const list = PAGES.slice(); let icon = { on: 0, off: 0 };
+  await Promise.all([0, 1].map(async () => {
+    for (let path; (path = list.shift());) {
+      const page = await open(`${ORIGIN}/${path}`); let found = [], step = '390';
+      try {
+        await page.addStyleTag({ url: '/components/orion.words.min.css' });
+        await page.evaluate(({ lang, dir }) => { document.documentElement.lang = lang; document.documentElement.dir = dir; }, { lang, dir: w.dir });
+        await page.evaluate(translate, { w, long: PART === 'long' }); await page.evaluate(() => dispatchEvent(new Event('resize'))); await Q.quiet(page);
+        found = (await page.evaluate(audit, { tall: PART === 'ar' || PART === 'bn' })).map((x) => `390: ${x}`);
+        if (w.dir === 'rtl') { const i = await page.evaluate(icons, POINTS); icon.on += i.on; icon.off += i.off; found.push(...i.bad); }
+        if (SHOTS) { mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: join(SHOTS, `${BROWSER}-${PART}-${path.split('/').pop().replace('.html', '')}.png`) }); }
+        step = '200%'; await page.evaluate(doubled); await Q.quiet(page);
+        found.push(...(await page.evaluate(audit, { tall: false })).map((x) => `200%: ${x}`));
+      } catch (e) { found.push(`${step}: ${String(e.message).split('\n')[0]}`); }
+      found.push(...page.errs.map((e) => 'script error: ' + e));
+      expect(!found.length, `${path}`, found); await page.context().close();
+    }
+  }));
+  if (w.dir === 'rtl') expect(pick.length || (icon.on > 20 && icon.off > 100), `${icon.on} icons that point along the text are mirrored, ${icon.off} others are not`, icon);
+}
+
+/* ---------- what is read left to right in every language ---------- */
+if (PART === 'direction') {
+  console.log(`direction (${BROWSER})`);
+  const body = `
+    <pre id="pre">a.b(1);</pre><p>اكتب <code id="code">../a/b.js</code> ثم <kbd class="s4-kbd" id="kbd">⌘K</kbd> <span class="s4-keys" id="keys"><kbd class="s4-kbd">Ctrl</kbd><kbd class="s4-kbd">K</kbd></span></p>
+    <p>اتصل بنا: <a id="tel" href="tel:+4411749601">+44 1174 9601</a></p>
+    <p>الرصيد <span class="s4-amount" id="amount"><span class="s4-amount-whole">−12</span><span class="s4-amount-dec">.50</span></span></p>
+    <table class="s4-table"><thead><tr><th>الاسم</th><th class="s4-num">التغيير</th></tr></thead><tbody><tr><td>أ</td><td class="s4-num" id="num">−4.2%</td></tr></tbody></table>
+    <div class="s4-text-field s4-code-field" id="code-field"><label for="otp">الرمز</label><input id="otp"></div>
+    <div class="s4-text-field"><label for="phone">الهاتف</label><input id="phone" type="tel" value="+44 1174"></div>
+    <div class="s4-text-field s4-color-field"><label for="hex">اللون</label><input id="hex" value="#4F46E5"></div>
+    <div class="s4-text-field s4-search"><label for="q">بحث</label><input id="q" value="حساب"></div>
+    <div class="s4-row"><button class="s4-chip" id="chip"><span class="s4-icon" data-icon="check"></span>مدفوع</button><span class="s4-icon" id="kept" data-icon="back" data-mirror="off"></span>
+    ${['list-numbered', 'checklist', 'back', 'play', 'clock', 'history', 'phone', 'check'].map((n) => `<span class="s4-icon" data-icon="${n}"></span>`).join('')}</div>
+    <ul class="s4-list"><li><a class="s4-list-item" id="row" href="#x"><span class="s4-list-content"><span class="s4-list-headline">فاتورة</span></span></a></li></ul>`;
+  const read = () => {
+    const order = (id) => { const e = document.getElementById(id), tw = document.createTreeWalker(e, NodeFilter.SHOW_TEXT), xs = []; for (let n = tw.nextNode(); n; n = tw.nextNode()) for (let i = 0; i < n.length; i++) { if (/\s/.test(n.data[i])) continue; const g = document.createRange(); g.setStart(n, i); g.setEnd(n, i + 1); const r = g.getBoundingClientRect(); xs.push(r.left + r.width / 2); } return xs.length > 1 && xs.every((x, i) => !i || x > xs[i - 1]); };
+    const $ = (s) => document.querySelector(s), box = (s) => $(s).getBoundingClientRect(), cs = (s) => getComputedStyle($(s));
+    const slots = [...document.querySelectorAll('.s4-code-field-slot')].map((s) => s.getBoundingClientRect().left), field = box('#code-field'), last = [...document.querySelectorAll('.s4-code-field-slot')].pop().getBoundingClientRect(), cell = box('#num'), g = document.createRange(); g.selectNodeContents($('#num'));
+    return { order: Object.fromEntries(['pre', 'code', 'kbd', 'keys', 'tel', 'amount', 'num'].map((k) => [k, order(k)])), slots: slots.every((x, i) => !i || x > slots[i - 1]), slotsAt: [Math.round(field.left - slots[0]), Math.round(field.right - last.right)], label: Math.round(field.right - box('#code-field > label').right),
+      inputs: Object.fromEntries(['phone', 'hex', 'q'].map((k) => [k, [cs('#' + k).direction, cs('#' + k).textAlign]])), chip: [cs('#chip').paddingLeft, cs('#chip').paddingRight], row: [cs('#row').paddingLeft, cs('#row').paddingRight], num: Math.round(g.getBoundingClientRect().left - cell.left) };
+  };
+  const en = await own(body, {}), e = await en.evaluate(read), ar = await own(body, { lang: 'ar', dir: 'rtl' }), a = await ar.evaluate(read);
+  expect(Object.values(e.order).every(Boolean), 'on an English page every one of them runs from left to right (the measure is right)', e.order);
+  for (const [k, name] of [['pre', 'a line of code'], ['code', 'code in a sentence, its leading dots first'], ['kbd', 'a key with its sign (⌘K)'], ['keys', 'a combination of keys'], ['tel', 'a phone number, its + first'], ['amount', 'an amount, its minus first'], ['num', 'a figure in a table, its minus first']]) expect(a.order[k], `${name} is read from left to right on an Arabic page`, a.order);
+  expect(e.slots && a.slots, 'the boxes of a one-time code run from left to right on both', a);
+  expect(a.slotsAt[1] <= 1 && a.label <= 1, 'and stand at the right, under their label, on the Arabic one', [a.slotsAt, a.label]);
+  expect(a.inputs.phone[0] === 'ltr' && a.inputs.hex[0] === 'ltr' && a.inputs.q[0] === 'rtl' && e.inputs.phone[1] === 'start', 'a phone number and a color value are typed from left to right, a search in the direction of the page', a.inputs);
+  expect(e.chip[0] === a.chip[1] && e.chip[1] === a.chip[0] && e.chip[0] !== e.chip[1], 'a chip with an icon changes sides, its narrow side with it', [e.chip, a.chip]);
+  expect(e.row[0] === a.row[1] && e.row[1] === a.row[0] && e.row[0] !== e.row[1], 'so does a row of a list', [e.row, a.row]);
+  expect(a.num < 40, 'a column of figures stands at the end of its cell, the left', a.num);
+  const i = await ar.evaluate(icons, POINTS); expect(!i.bad.length && i.on >= 3 && i.off >= 5, 'lists and back are mirrored; play, a clock, a phone, a check and data-mirror="off" are not, nor are the figures inside a list', i);
+  expect(!en.errs.length && !ar.errs.length, 'no script errors', en.errs.concat(ar.errs));
+}
+
+/* ---------- faces, spacing and slant ---------- */
+if (PART === 'faces') {
+  console.log(`faces (${BROWSER})`);
+  const body = '<h1 class="s4-headline-large" id="h">Orion</h1><button class="s4-button" id="b">Orion</button><p id="p"><em id="em">Orion</em></p><div class="s4-text-field"><label for="f">A</label><input id="f"></div>';
+  const read = () => Object.fromEntries(['h', 'b', 'p', 'em', 'f'].map((id) => { const c = getComputedStyle(document.getElementById(id)); return [id, { family: c.fontFamily, space: c.letterSpacing, line: parseFloat(c.lineHeight) / parseFloat(c.fontSize), synth: c.fontSynthesisStyle || c.fontSynthesis, hyphens: c.hyphens || c.webkitHyphens }]; }));
+  const all = {}, page = await own(body, {});
+  const put = (l) => page.evaluate((l) => { document.documentElement.lang = l; }, l);
+  for (const l of ['en', 'ar', 'bn', 'ja', 'ko', 'zh', 'zh-Hant', 'zh-TW', 'de', 'fr']) { await put(l); all[l] = await page.evaluate(read); }
+  await put('en'); expect(JSON.stringify(await page.evaluate(read)) === JSON.stringify(all.en), 'English is as it was after nine other languages');
+  expect(JSON.stringify(all.fr) === JSON.stringify(all.en), 'French is set as English is', [all.fr, all.en]);
+  const after = (l) => all[l].b.family.replace(/^"?Inter"?,\s*/, '');
+  expect(['ja', 'ko', 'zh', 'zh-Hant', 'zh-TW'].every((l) => after(l) === 'sans-serif' && all[l].h.family === all[l].b.family), 'Japanese, Korean and Chinese: Inter, then the face the browser keeps for the language, never the computer\'s own, which draws one with the forms of another', [all.ja.b.family, all.zh.h.family]);
+  expect(/^system-ui/.test(after('ar')) && after('ar') === after('en') && after('bn') === after('en'), 'Arabic and Bengali: Inter, then the system\'s face for the script', all.ar.b.family);
+  expect(['ar', 'bn', 'ja', 'ko', 'zh'].every((l) => ['h', 'b', 'f'].every((k) => /^(0px|normal)$/.test(all[l][k].space))), 'no letter spacing in Arabic, Bengali, Japanese, Korean or Chinese', all.ar);
+  expect(['ar', 'bn'].every((l) => all[l].h.line >= 1.45 && all[l].b.line >= 1.4) && all.en.h.line < 1.35, 'a heading\'s line in Arabic and Bengali is one and a half times its size', [all.ar.h, all.en.h]);
+  expect(['ar', 'ja'].every((l) => /none/.test(all[l].em.synth)), 'emphasis is not a slant made up for a face that has none', [all.ar.em, all.en.em]);
+  expect(all.de.p.hyphens === 'auto' && all.en.p.hyphens !== 'auto' && all.fr.p.hyphens !== 'auto', 'German may end a line with a hyphen, English and French as before', [all.de.p, all.en.p]);
+  await page.evaluate(() => { document.documentElement.dataset.typeText = 'serif'; }); await put('ja');
+  const serif = await page.evaluate(read); expect(/^ui-serif/.test(serif.b.family), 'a page that chose a serif keeps it in Japanese', serif.b.family);
+  /* the measure of the ink sees a cut glyph: the same Arabic heading in a box as tall as an English line */
+  const cut = await own('<h1 id="c" style="overflow:hidden;font-size:40px;line-height:20px;height:20px">لِلْمُحاسِبِين</h1>', { lang: 'ar', dir: 'rtl' });
+  const said = await cut.evaluate(audit, { tall: true }); expect(said.some((x) => /a glyph is cut by h1#c/.test(x)) && said.some((x) => /shorter than its ink/.test(x)), 'known-bad: a heading in too low a line and box is found by the measure the pages are read with', said);
+}
+
+/* ---------- another language on a page in use ---------- */
+if (PART === 'live') {
+  console.log(`live (${BROWSER})`);
+  const page = await own(`
+    <div class="s4-text-field"><label for="note">Note</label><input id="note"></div>
+    <div class="s4-text-field"><label for="long">Message</label><textarea id="long"></textarea></div>
+    <div class="s4-text-field"><label for="due">Due</label><input id="due" type="date" value="2026-03-05"></div>
+    <div class="s4-text-field s4-number-field"><label for="sum">Sum</label><input id="sum" value="1234.5" data-decimals="2" data-step="0.5"></div>
+    <div class="s4-month" id="month" data-month="2026-03" aria-label="Month"></div>
+    <span class="s4-amount" id="amount"><span class="s4-amount-whole">0</span><span class="s4-amount-dec">.00</span></span>`, {}, 1280);
+  await page.evaluate(() => S4.amount.set(document.getElementById('amount'), 98765.4)); await Q.quiet(page);
+  await page.fill('#long', 'Half a sent'); await page.click('#note'); await page.keyboard.type('Rent for Ma');
+  const read = () => page.evaluate(() => ({ note: document.getElementById('note').value, long: document.getElementById('long').value, focus: document.activeElement.id, caret: document.getElementById('note').selectionStart, iso: document.getElementById('due').value, due: (document.querySelector('.s4-date-picker-value') || {}).textContent, sum: document.getElementById('sum').value, month: (document.querySelector('.s4-month-title') || document.querySelector('.s4-month')).textContent.slice(0, 40), amount: document.getElementById('amount').textContent }));
+  const to = async (lang, dir) => { await page.evaluate(([l, d]) => { document.documentElement.lang = l; document.documentElement.dir = d; }, [lang, dir]); await page.waitForTimeout(60); await Q.quiet(page); return read(); };
+  const en = await read(), de = await to('de', 'ltr'), ar = await to('ar-EG', 'rtl'), bn = await to('bn', 'ltr'), ja = await to('ja', 'ltr'), back = await to('en', 'ltr');
+  for (const [l, r] of Object.entries({ de, ar, bn, ja })) {
+    expect(r.note === 'Rent for Ma' && r.long === 'Half a sent' && r.focus === 'note' && r.caret === 11, `${l}: what was typed stays, with the focus and the caret`, r);
+    expect(r.iso === '2026-03-05' && r.due && r.due !== en.due && r.month !== en.month, `${l}: the date and the month are written in the language (${r.due})`, [r.due, r.month]);
+  }
+  expect(en.sum === '1,234.50' && de.sum === '1.234,50' && /[٠-٩]/.test(ar.sum) && /[০-৯]/.test(bn.sum), 'a number in a field is written the way each language writes it', [en.sum, de.sum, ar.sum, bn.sum]);
+  expect(/98,765\.40/.test(en.amount) && /98\.765,40/.test(de.amount) && ar.amount !== en.amount, 'and so is an amount', [en.amount, de.amount, ar.amount]);
+  expect(JSON.stringify(back) === JSON.stringify(en), 'English comes back as it was', [en, back]);
+  expect(!page.errs.length, 'no script errors', page.errs);
+}
+
+await browser.close(); server.close();
+process.exit(fails ? 1 : 0);

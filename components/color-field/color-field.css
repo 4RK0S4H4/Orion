@@ -11,7 +11,8 @@
     grid-column: 2;
     inline-size: var(--_s);
     block-size: var(--_s);
-    margin: 0 var(--s4-space-3) 0 calc(var(--s4-space-1) * -1);
+    margin: 0;
+    margin-inline: calc(var(--s4-space-1) * -1) var(--s4-space-3);
     padding: 0;
     border: 0;
     border-radius: min(calc(var(--_s) / 2), var(--s4-shape-control));
@@ -44,6 +45,7 @@
     letter-spacing: var(--md-sys-typescale-label-medium-tracking);
     font-weight: var(--md-sys-typescale-label-medium-weight);
   }
+  .s4-color-field:dir(rtl) > input { direction: ltr; text-align: end; }   /* #4F46E5: its sign comes first */
   /* the hue slider: the spectrum as its track, a bar for its handle (like the slider's) */
   .s4-color-field-hue {
     appearance: none;
@@ -52,6 +54,7 @@
     margin: 0;
     background: transparent;
     cursor: pointer;
+    direction: ltr;   /* the spectrum has one order, and the handle stands on the color it names (decision 0150) */
   }
   .s4-color-field-hue::-webkit-slider-runnable-track { block-size: var(--s4-space-4); border-radius: var(--md-sys-shape-corner-full); background: var(--_hues); }
   .s4-color-field-hue::-moz-range-track { block-size: var(--s4-space-4); border-radius: var(--md-sys-shape-corner-full); background: var(--_hues); }

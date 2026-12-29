@@ -90,6 +90,7 @@
     font-weight: var(--md-sys-typescale-title-small-weight);
   }
   .s4-table :is(th, td):is(.s4-num, .num) { text-align: end; }
+  .s4-table td:is(.s4-num, .num):dir(rtl) { unicode-bidi: plaintext; text-align: left; }   /* physical: a figure goes by what it holds (−4% keeps its sign first), and end would then follow the figure, not the column */
   /* a column that may wrap (descriptions, notes) */
   .s4-table :is(th, td)[data-wrap] { min-width: calc(var(--s4-space-16) * 3); white-space: normal; }
 

@@ -51,7 +51,9 @@ For a text editor's toolbar. Each reads as a command; pair it with an `aria-labe
 **Right to left (decision 0058).** An icon that points along the reading direction mirrors under `:dir(rtl)`: the list is in
 `components/base/base.css` (the `[data-icon="..."]` selector above `data-mirror`). The writing tools that point (the three lists,
 `indent`, `outdent`, `align-start`, `align-end`, `redo`) are in it, so `align-start` is the left edge in English and the right
-edge in Arabic. Any other icon that points a way takes `data-mirror`; `data-mirror="off"` keeps one as drawn.
+edge in Arabic. Any other icon that points a way takes `data-mirror`; `data-mirror="off"` keeps one as drawn. The figures of `list-numbered` and the checks of `checklist` are paths of their own
+(`data-f`, marked by `scripts/build-icons.mjs`): they move to the other side with the icon and are turned back, never drawn backwards. A
+clock, a check, `play` and skip point the same way in every language. [0150]
 
 ## Where they load from
 

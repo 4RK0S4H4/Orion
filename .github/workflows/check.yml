@@ -21,6 +21,7 @@ permissions:
 #   site-pages, site-checker, site-misc    test:pages, layout and lean; test:checker and test:builds; then back, regress, upgrade, network
 #   suite-webkit (1..4), suite-firefox     the production suite and the reach passes, a quarter each (round 0120: four, and
 #                                          WebKit's dial presets shared out among its four; slider and motion frames in its 4th)
+#   language (chromium, webkit, firefox)   test:language: German, Arabic, Bengali, Japanese and long words on every page (round 156)
 #   speed (phone, desktop, grown app, words)   test:speed, test:desktop, test:words and test:mount
 #   labs                                   the quick path's own checks (changed lab pages and the lab answers)
 #   pages, browsers (webkit), browsers (firefox)   aggregates: one name each for branch protection; they pass only when
@@ -273,6 +274,33 @@ jobs:
       - run: npm run test:assistant -- --browser=${{ matrix.browser }} --only=1,2,3,4,5,6,7,8,9,11,14   # all but what needs the DevTools protocol (decision 0149)
       - run: npm run test:minify -- --browser=${{ matrix.browser }}
 
+  # A page in another language, once per engine (round 156, decision 0150): no cut glyph, no sideways scroll at 390 and with text at
+  # 200%, icons that point mirrored, figures and code from left to right, and lang changed on a page in use.
+  language:
+    needs: plan
+    if: needs.plan.outputs.full == 'true'
+    name: language (${{ matrix.browser }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit, firefox]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/playwright
+        with:
+          browser: ${{ matrix.browser }}
+      # faces for the scripts it reads: a page drawn in boxes for missing glyphs would prove nothing
+      - run: sudo apt-get install -y --no-install-recommends fonts-noto-core fonts-noto-cjk
+      - run: npm run test:language -- --browser=${{ matrix.browser }} --shots=tests/out/language
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: output-language-${{ matrix.browser }}
+          path: tests/out
+          if-no-files-found: ignore
+
   # Interaction speed (round 117, issue 24): input to next paint, long tasks, layouts and forced layouts per interaction, at 390
   # wide with a 4x and a 6x slower CPU and at 1280; the tables are in the log. It fails an interaction over its budget
   # (BUDGETS in tests/speed.mjs, decision 0116) and fails if the known-bad thrash page passes. Chromium only (DevTools protocol).
@@ -419,14 +447,14 @@ jobs:
   # passed: on the full path every heavy job must be success (and "labs" skipped); on the quick path the heavy jobs must be
   # skipped on purpose and "labs" success. Anything else (failure, cancelled, a skip that was not planned) fails.
   pages:
-    needs: [plan, suite-chromium, site-pages, site-checker, site-misc, speed, labs]
+    needs: [plan, suite-chromium, site-pages, site-checker, site-misc, language, speed, labs]
     if: always()
     runs-on: ubuntu-latest
     steps:
       - env:
           FULL: ${{ needs.plan.outputs.full }}
           PLAN: ${{ needs.plan.result }}
-          HEAVY: ${{ needs.suite-chromium.result }} ${{ needs.site-pages.result }} ${{ needs.site-checker.result }} ${{ needs.site-misc.result }} ${{ needs.speed.result }}
+          HEAVY: ${{ needs.suite-chromium.result }} ${{ needs.site-pages.result }} ${{ needs.site-checker.result }} ${{ needs.site-misc.result }} ${{ needs.language.result }} ${{ needs.speed.result }}
           LABS: ${{ needs.labs.result }}
         run: |
           echo "plan $PLAN, full path: $FULL, heavy: $HEAVY, labs: $LABS"
@@ -436,14 +464,14 @@ jobs:
           [ "$LABS" = "$want_labs" ] || { echo "::error::labs ended $LABS, expected $want_labs"; exit 1; }
   browsers-webkit:
     name: browsers (webkit)
-    needs: [plan, suite-webkit, speed]
+    needs: [plan, suite-webkit, language, speed]
     if: always()
     runs-on: ubuntu-latest
     steps:
       - env:
           FULL: ${{ needs.plan.outputs.full }}
           PLAN: ${{ needs.plan.result }}
-          HEAVY: ${{ needs.suite-webkit.result }} ${{ needs.speed.result }}
+          HEAVY: ${{ needs.suite-webkit.result }} ${{ needs.language.result }} ${{ needs.speed.result }}
         run: |
           echo "plan $PLAN, full path: $FULL, jobs: $HEAVY"
           [ "$PLAN" = success ] || { echo "::error::plan ended $PLAN"; exit 1; }
@@ -451,14 +479,14 @@ jobs:
           for r in $HEAVY; do [ "$r" = "$want" ] || { echo "::error::a job behind browsers (webkit) ended $r, expected $want"; exit 1; }; done
   browsers-firefox:
     name: browsers (firefox)
-    needs: [plan, suite-firefox, speed]
+    needs: [plan, suite-firefox, language, speed]
     if: always()
     runs-on: ubuntu-latest
     steps:
       - env:
           FULL: ${{ needs.plan.outputs.full }}
           PLAN: ${{ needs.plan.result }}
-          HEAVY: ${{ needs.suite-firefox.result }} ${{ needs.speed.result }}
+          HEAVY: ${{ needs.suite-firefox.result }} ${{ needs.language.result }} ${{ needs.speed.result }}
         run: |
           echo "plan $PLAN, full path: $FULL, jobs: $HEAVY"
           [ "$PLAN" = success ] || { echo "::error::plan ended $PLAN"; exit 1; }

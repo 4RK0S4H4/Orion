@@ -260,6 +260,10 @@ The guide is `docs/foundations/writing.md` (copied to the skill's `references/wr
   ("Parts Of A Whole", "Mark As Paid"; a word that belongs to the verb before it, Sign In, is fine) or a heading in sentence
   case ("Single open"); its own known-bad list proves it. The page checker warns on the same in any page (`label may not be
   Title Case`, `loud-title-case.html`). [0120, round 132]
+- **Title Case is for English.** A label takes the case of its own language, the nearest `lang`: French, Spanish and most others write it
+  as a sentence, German keeps its nouns' capitals and no others, scripts without case (Arabic, Bengali, Japanese) have none to get wrong. The
+  page checker's rule follows the `lang` (`loud-title-case-lang.html`, `ok-language.html`); a name in a label keeps its capitals, and
+  `translate="no"` says that it is one. [0150]
 
 ## 4. Shape and corners
 
@@ -1051,6 +1055,21 @@ Do, then offer Undo, instead of "Are you sure?".
 
 ## 13. Reach
 
+- **`lang` and `dir` go together**: a language written from right to left stands right to left, and a part in another language says both.
+  The page checker fails a page or a part where they disagree (`bad-lang-dir.html`); a few words inside a line need only `lang`. [0150]
+- **Read from left to right in every language**: code, keys, one-time codes, phone numbers, web and mail addresses and color values as they are typed,
+  the color spectrum. A figure or an amount goes by what it holds, so its minus stays first. [0150]
+- **An icon that points along the text mirrors; nothing else does**: a clock, a check, play and skip, a phone stay as drawn, and so do the
+  figures of the numbered list and the checks of the checklist, which move with their icon but are never drawn backwards. [0094, 0150]
+- **`check:logical`** fails a side named left or right in a component's or a template's CSS, a four-value `padding`, `margin` or `inset` with
+  two different sides included, unless it says why it stays put (`physical: …`, a `:dir()` rule, both sides, a safe area). [0150]
+- **Faces and lines by language** come with the words pack and hang on the `lang` attribute: no letter spacing in Arabic, Bengali, Devanagari, Thai,
+  Japanese, Korean and Chinese, and a line of 1.5 times the size where the scale is tighter than 1.4 (headings, the smallest labels), so
+  no mark is cut and none meets the next line; no slant or weight the face does not have. Japanese, Korean and Chinese come after Inter from
+  the browser's own face for the language (`sans-serif`), not the computer's (`system-ui`), so each has its own forms. [0150]
+- **Long words**: a word of 12 letters or more in German, Dutch, Swedish, Danish or Finnish may end a line with a hyphen in running text,
+  headings, field labels, rows, buttons and chips (`hyphens: auto`, words pack). Tabs scroll, table heads and menus keep their longest word,
+  navigation labels wrap between words. A field's label wraps like any other label. [0058, 0150]
 - **Right-to-left**: `dir="rtl"` mirrors everything; logical properties only; directional icons flip (`data-mirror`,
   `data-mirror="off"`); a chart mirrors (time from
   the right, the value axis on the right, bars growing to the left, the left arrow moving forward), and so does a spark [0118, 0140].
@@ -1224,7 +1243,10 @@ purpose. Everything below lives in `base.css` (core, site and tokens bundles) un
   by that pack's own size; core, each pack, lean pages and the site budgets are never raised to fit. [0099] Room is won in
   the code first, or in the minifier (round 108, 0107: `true`/`false` as `!0`/`!1`, one quote style, `{ a: a }` as
   `{ a }`, no spaces round `*` and `/` in CSS values or `+` between selectors, a plain-name attribute value unquoted; the
-  build compiles every script it writes).
+  build compiles every script it writes). Round 156: `inline-size` and `block-size` are written `width` and `height`, and `-block-start` and
+  `-block-end` as top and bottom (one property each in horizontal writing, all that Orion draws); blocks and rules with one head that stand apart are
+  one when no line between them could meet theirs, which the build proves by reading both again; the color and type tokens of a rule stand by
+  value; a pack's banner names no credits, since it holds no face, icon or color engine. The sources keep the logical names. [0150]
 
   | Bundle | Budget |
   |---|---|
@@ -1398,6 +1420,9 @@ reference holds each rule [0117].
   a panel, 500 messages by a count of nodes and layouts, a plain chat unchanged. [0149]
 - `test:minify` (`tests/minify.mjs`): the .min files write a rule's declarations in one order, and none can win that did not before: known-bad swaps, every rule read again, each family of
   properties against what the browser says it sets. The build itself stops on a rule that breaks it. [0149]
+- `test:language` (`tests/language.mjs`, in all three engines): German, Arabic, Bengali, Japanese and words half as long again on 48 pages at 390
+  and with text at 200% (no cut glyph, no sideways scroll, no words outside their control, icons that point mirrored), what is read from left
+  to right, faces and spacing, and `lang` changed on a page in use. [0150]
 - `test:reach`: `rtl`, `print`, `zoom`, `reflow`, `reflowz`, `longtext`, `long320`, `dirflip`, `forced`, `motion`, `keys`,
   `contrast` (`prefers-contrast: more`).
 - `test:pages` (the page checker over templates, the Showcase, the hub, the gallery and the two examples, brand trial and installed web app, and every component's reference page), `test:layout`, `test:checker`

@@ -83,7 +83,8 @@
     gap: var(--s4-space-1);
     height: var(--s4-size-button);
     margin-inline-end: auto;
-    padding: 0 var(--s4-space-2) 0 var(--s4-space-3);
+    padding: 0;
+    padding-inline: var(--s4-space-3) var(--s4-space-2);
     border: 0;
     border-radius: var(--md-sys-shape-corner-full);
     background: transparent;

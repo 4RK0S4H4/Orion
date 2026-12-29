@@ -44,6 +44,28 @@ function arms(set, name) {
   const turn = ang(to[2], to[0]) - ang(from[2], from[0]), [h, s, e] = from;
   return `<g class="s4-arms" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="${a.w}" style="--_o:${h[0]}px ${h[1]}px;--_lift:${to[0][1] - h[1]}px;--_turn:${num(turn.toFixed(2))}deg"><path d="M${h[0]} ${h[1]}L${s[0]} ${s[1]}"/><path d="M${h[0]} ${h[1]}L${e[0]} ${e[1]}"/></g>`;
 }
+/* Figures and checks inside an icon that mirrors in right-to-left (decision 0150): the numbered list's 1 and 2 and the checklist's checks move
+   to the other side with it but are never drawn backwards, so each is a path of its own, marked data-f, and base.css turns it back in place.
+   They are the shapes that start in the first two fifths of the icon; the lines start after them. */
+const FIGURES = ['list-numbered', 'checklist'];
+function figures(svg, width) {
+  let n = 0;
+  const out = svg.replace(/<path\b([^>]*?) d="([^"]*)"([^>]*?)\/>/g, (m, a, d, b) => {
+    let x = 0, y = 0, closed = true;
+    const parts = (d.match(/[Mm][^Mm]*/g) || []).map((p) => {
+      const h = /^([Mm])(-?(?:\d*\.\d+|\d+)) ?(-?(?:\d*\.\d+|\d+))(?![\d.])/.exec(p);
+      const rel = h && h[1] === 'm';
+      if (!h || (rel && (!closed || /[ -]/.test(p[h[0].length])))) throw new Error('figures: cannot read ' + p.slice(0, 40));   /* a relative start counts from where a closed shape began */
+      closed = /z\s*$/i.test(p); x = (rel ? x : 0) + +h[2]; y = (rel ? y : 0) + +h[3];
+      return [x < width * 0.4, 'M' + num(x.toFixed(2)) + ' ' + num(y.toFixed(2)) + p.slice(h[0].length)];
+    });
+    const of = (f) => parts.filter((p) => p[0] === f).map((p) => p[1]).join(''), fig = of(true), rest = of(false);
+    if (fig) n++;
+    return (rest ? `<path${a} d="${rest}"${b}/>` : '') + (fig ? `<path data-f${a} d="${fig}"${b}/>` : '');
+  });
+  if (!n) throw new Error('figures: none found');
+  return out;
+}
 const sets = {}, missing = [], wholeNames = [];
 for (const [id, set] of Object.entries(cfg.sets)) {
   PREC = /^0 0 256 /.test(set.viewBox) ? 1 : 2;
@@ -51,6 +73,7 @@ for (const [id, set] of Object.entries(cfg.sets)) {
   if (set.extra) Object.assign(source, JSON.parse(readFileSync(join(root, set.extra), 'utf8')));   /* glyphs the set lacks, drawn in its style (components/icons/README.md) */
   const icons = {};
   for (const [name, iconId] of Object.entries(set.names)) source[iconId] ? (icons[name] = arms(id, name) || minSvg(source[iconId])) : missing.push(`${id}: ${name} -> ${iconId}`);
+  for (const name of FIGURES) if (icons[name]) icons[name] = figures(icons[name], +set.viewBox.split(' ')[2]);
   /* decision 0128: an icon whose half tone is a piece of its one shape is drawn whole at 24px and under (base.css); its half-tone
      parts carry data-w. A name in wholeWhenSmall.keep keeps both tones, because there the tones are the meaning. */
   const whole = set.wholeWhenSmall;
