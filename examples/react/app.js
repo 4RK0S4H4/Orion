@@ -1,8 +1,10 @@
 /* Orion in React with no build step: h is React.createElement. JSX says the same: <button className="s4-button">Add</button>.
    React owns the markup and the state; Orion gives the look, the behaviour and the drawing. Nothing here is written by both. */
-import { createElement as h, useState, useCallback, useEffect } from 'react';
+import { createElement as h, lazy, Suspense, useState, useCallback, useEffect } from 'react';
 import { S4, useOrion, useS4, useDraw } from './orion.js';
 
+/* a part that is loaded when it is needed (reminder.js); a server streams it after the rest of the page */
+const Reminder = lazy(() => import('./reminder.js'));
 const KINDS = ['Travel', 'Meals', 'Office'];
 const FIRST = [
   { id: 1, what: 'Train to Leeds', kind: 'Travel', amount: 64 },
@@ -49,7 +51,7 @@ function Chart({ rows }) {
 /* a dialog is drawn while it is asked for: it opens as it comes, and says which answer closed it */
 function Ask({ row, onAnswer }) {
   const closed = useS4('s4-close', (d) => onAnswer(d.value === 'remove'));
-  const ref = useCallback((el) => { closed.current = el; if (el && !el.open) S4.dialog.open(el); }, []);
+  const ref = useCallback((el) => { closed(el); if (el && !el.open) S4.dialog.open(el); }, [closed]);
   return h('dialog', { className: 's4-dialog', id: 'ask', ref, 'aria-labelledby': 'ask-title' },
     h('h2', { className: 's4-dialog-headline', id: 'ask-title' }, `Remove ${row.what}?`),
     h('div', { className: 's4-dialog-content' }, h('p', null, `${money(row.amount)} leaves this month's report.`)),
@@ -78,5 +80,6 @@ export function App() {
     h('section', { className: 's4-card' }, h('div', { className: 's4-card-body' }, h('p', { id: 'count' }, `${rows.length} expenses`), h(Table, { rows, onRemove: setAsked }))),
     h('button', { className: 's4-button', type: 'button', id: 'charted', ref: chart, 'data-toggle': '', 'data-variant': 'tonal', 'aria-pressed': charted }, 'Show Chart'),
     charted && h('section', { className: 's4-card' }, h('div', { className: 's4-card-body' }, h(Chart, { rows }))),
+    h(Suspense, { fallback: h('p', { id: 'waiting' }, 'Loading…') }, h(Reminder)),
     asked && h(Ask, { row: asked, onAnswer: (yes) => { if (yes) setRows((all) => all.filter((r) => r !== asked)); setAsked(null); } }));
 }

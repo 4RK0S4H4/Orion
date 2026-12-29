@@ -66,7 +66,7 @@
       var v = read();
       if (typeof v !== 'number' || isNaN(v)) v = hm(input.value);
       if (v != null) S4.util.put(input, show(v));
-      if (hidden) hidden.value = v == null ? '' : iso(v);
+      input._s4said = v == null ? '' : iso(v); if (hidden) hidden.value = input._s4said;
       sync();
     }
     take();
@@ -102,7 +102,7 @@
       if (events && (input.value !== before || events === 'force')) {
         f._s4quiet = true;
         input.dispatchEvent(new Event('input', { bubbles: true }));
-        input.dispatchEvent(new Event('change', { bubbles: true }));
+        if (events !== 'typed') input.dispatchEvent(new Event('change', { bubbles: true }));
         f._s4quiet = false;
       }
     }
@@ -145,10 +145,10 @@
       else if (e.key === 'Tab') { if (isOpen) lb.close(); }
     });
     input.addEventListener('click', function () { if (!lb.isOpen() && !input.readOnly) open(true); });
+    /* the browser's own change (leaving the field): what was typed is written as a time here, before anyone hears of it */
+    input.addEventListener('change', function () { var v = read(); if (typeof v === 'number' && !isNaN(v) && !message(v)) set(v, 'typed'); });
     input.addEventListener('blur', function () {
       setTimeout(function () { var a = document.activeElement; if (a !== input && !f.contains(a) && !lb.pop.contains(a)) lb.close(); }, 0);   /* focus on Show Times keeps the list it opened */
-      var v = read();
-      if (typeof v === 'number' && !isNaN(v) && !message(v)) set(v, true);
       sync();
       if (!inForm && input.value && !input.validity.valid) f.setAttribute('data-error', input.validationMessage);
     });

@@ -27,7 +27,7 @@
       var xi = S4.util.el('span', 's4-icon'); x.appendChild(xi); S4.icon.set(xi, 'close'); c.after(x);
       var clears = function () { x.hidden = !c.value; };
       c.addEventListener('input', clears); S4.util.follow(c, clears);
-      x.addEventListener('click', function () { S4.util.put(c, ''); x.hidden = true; c.dispatchEvent(new Event('input', { bubbles: true })); c.focus(); });
+      x.addEventListener('click', function () { S4.util.put(c, ''); x.hidden = true; ['input', 'change'].forEach(function (t) { c.dispatchEvent(new Event(t, { bubbles: true })); }); c.focus(); });
     }
 
     /* a select opens the glass menu instead of the browser's list */

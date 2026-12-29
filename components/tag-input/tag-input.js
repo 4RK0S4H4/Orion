@@ -58,6 +58,7 @@
     if (max) { counter = S4.util.own(S4.util.el('span', 's4-text-field-counter')); counter.setAttribute('aria-hidden', 'true'); f.appendChild(counter); }
     var lb = S4.listbox ? S4.listbox(f, input, { multi: true, onChoose: function (it) { if (it.create) add(it.value, true); else add(it.label, false, it.value); after(); } }) : null;
 
+    var held;
     f._s4tell = 0;   /* s4-change is said here, not by core.js */
     function chipEls() { return S4.util.all(chips, ':scope > .s4-chip:not([data-leaving])'); }
     function values() { return chipEls().map(function (c) { return c.dataset.value; }); }
@@ -70,11 +71,12 @@
       input.setCustomValidity(required && !n ? (input.dataset.msgRequired || f.dataset.msgRequired || W('Add at least one.')) : '');
       if (!inForm && f.hasAttribute('data-error') && input.validity.valid) f.removeAttribute('data-error');
       if (inForm && n && f.hasAttribute('data-error')) { f.removeAttribute('data-error'); f.setAttribute('data-valid', ''); }
-      if (fireEvents) {
+      var now = values(), was = held; held = now.join('\n');
+      if (fireEvents && held !== was) {   /* a tag that was there already, or one too many, changes nothing */
         f._s4quiet = true;
         input.dispatchEvent(new Event('change', { bubbles: true }));
         f._s4quiet = false;
-        S4.util.emit(f, 's4-change', { value: values(), values: values() });
+        S4.util.emit(f, 's4-change', { value: now, values: now });
       }
     }
     function chip(label, value) {

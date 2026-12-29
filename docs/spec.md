@@ -1357,15 +1357,18 @@ purpose. Everything below lives in `base.css` (core, site and tokens bundles) un
   `S4.destroy(el)` lets go by hand. A screen put in and out 50 times leaves nothing. [0138]
 - **Controls follow the value a script sets** (`.value`, `.checked`, a select's options, `form.reset()`, `data-icon`,
   `data-tooltip`), with no event needed. [0138]
-- **A framework that takes over a server's page starts Orion itself**: `<html data-s4-start="manual">`, then `S4.start()`. All of
+- **A framework that takes over a server's page starts Orion itself**: `<html data-s4-start="manual">`, then `S4.start()`. A part
+  it takes over later (lazy, streamed) carries `data-s4-skip` until then: Orion sets a part up when that attribute goes [0151]. All of
   this is held by `npm run test:lifecycle`, with a real React app, in three engines. [0138]
 - **A strict Content-Security-Policy is enough:** Orion works with no `unsafe-inline` and no `unsafe-eval`; it needs `img-src data:` for the
   marks in its stylesheet. So a script never writes `style="…"` in markup (it sets `el.style` after), never makes a `<style>` element (colors are
   constructed stylesheets, `S4ColorKit.sheet`), and what it fetches carries the page's nonce. Trusted Types are not supported. [0151]
 - **Every control says `s4-change`** on its own element, once for each thing a person does, with what it holds in `event.detail.value`; a value
-  set by a script says nothing. `s4-select` is for what is chosen and gone, `s4-toggle` for what opens and closes. Older names come beside the
+  set by a script says nothing. A field that writes what was typed in its own form (1200 as 1,200, 9am as 9:00 AM) does it in the input's own
+  `change`, before the event, and never says a value twice. `s4-select` is for what is chosen and gone, `s4-toggle` for what opens and closes. Older names come beside the
   new until 4.0. A new event or public name gets its types in `components/signatures.json`, or `check:api` fails. [0151]
-- **A module touches nothing until it is asked:** importing one is safe on a server; the first use of `S4` runs the scripts, `S4.start()` sets
+- **Two token prefixes:** `--md-*` for the roles of color, type and shape, `--s4-*` for the rest and for every new one. [0151]
+- **A module touches nothing until it is asked:** importing one is safe on a server (an icon module fills `window.S4_ICONS`); the first use of `S4` runs the scripts, `S4.start()` sets
   the page up. A script must not read `document.currentScript` anywhere but at its top, or the module can't answer for it. [0151]
 - **A button whose menu or dialog is not in the page says so** in the console, when it is pressed. [0151]
 - All of this is held by `npm run test:frameworks` (CI job `frameworks`, three engines) and `npm run test:modules`. [0151]

@@ -89,7 +89,7 @@ is swapped for the nearest stock component.
     { "kind": "value", "from": "data-variant=outlined", "to": "data-variant=tonal" },
     { "kind": "api", "from": "S4.transition.drop", "to": "S4.transition.follow", "alias": true }
   ],
-  "events": [ { "from": "s4-old", "to": "s4-new", "detail": { "old": "new" }, "decision": "0080", "note": "what changes" } ],
+  "events": [ { "from": "s4-old", "to": "s4-new", "detail": { "old": "new" }, "keeps": ["same"], "on": { "old": [".s4-x[data-y]"] }, "decision": "0080", "note": "what changes" } ],
   "removals": [ { "kind": "token", "name": "--s4-old", "value": "0", "what": "what to use instead", "decision": "0080" } ],
   "judgment": [ { "id": "2.0.0-x", "decision": "0080", "title": "Short title", "what": "What to review and how", "find": { "classes": [], "attrs": [], "text": ["regex"] } } ],
   "fixed": [84, 85]
@@ -97,9 +97,11 @@ is swapped for the nearest stock component.
 ```
 
 Kinds: `class`, `token`, `attr`, `value` (`data-x=v`), `api`, `event`, `icon`, `file` (a shipped file's name), `pack`,
-`skill`, `url` (a prefix). `events` is for an event whose name or whose detail's names change: `upgrade.mjs` moves a listener only when it
-plainly hears one control and reads one old name (never one on `document`, `window` or `body`, nor one that asks who spoke), so give it a
-judgment item that finds the rest. `fixed` lists the issue numbers fixed in that version, so the script can point at
+`skill`, `url` (a prefix). `events` is for an event whose name or whose detail's names change: `on` names the control that says each old name, `keeps`
+the names that stay. `upgrade.mjs` moves a listener only when the app's own words prove that it is on that control (an id or a class it can look up) and
+that its handler reads nothing else; another object's `.detail.old` is the app's data, and an event the app sends itself is left alone. Give it a judgment
+item with `"find": { "listeners": true }`, which lists every other place that names one of the events.
+`fixed` lists the issue numbers fixed in that version, so the script can point at
 workarounds that may go.
 
 **The policy** (`docs/framework.md`, Versioning; decision 0136): every removal or rename of a public name needs a migration

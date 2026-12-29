@@ -39,14 +39,14 @@
     });
     cache = {}; if (ready) { observe(); run([document], d); }
   };
-  var WATCH = ['data-icon'], SVG = 'http://www.w3.org/2000/svg';
+  var WATCH = ['data-icon', 'data-s4-skip'], SVG = 'http://www.w3.org/2000/svg';
   var mo = new MutationObserver(function (list) { run(changed(list)); });
   function observe() { mo.observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: WATCH }); }
   /* what a batch of changes leaves to do: the outermost elements that were added, and the ones whose attribute changed ([el]) */
   function changed(list) {
     var added = new Set(), one = new Set(), gone, known = new Map(), out = [];
     list.forEach(function (m) {
-      if (m.type === 'attributes') { if (m.attributeName === 'data-icon') drawIcon(m.target); else one.add(m.target); return; }
+      if (m.type === 'attributes') { if (m.attributeName === 'data-icon') drawIcon(m.target); else (m.attributeName === 'data-s4-skip' ? added : one).add(m.target); return; }   /* a part whose data-s4-skip is taken off is new to Orion: a framework has it now */
       gone = gone || m.removedNodes.length;
       m.addedNodes.forEach(function (n) { if (n.nodeType === 1 && n.namespaceURI !== SVG) added.add(n); });
     });
@@ -313,7 +313,7 @@
   /* ---------- small utilities ---------- */
   var met = new WeakMap(), follows = new WeakMap();
   function native(el, k) { return Object.getOwnPropertyDescriptor(el.constructor.prototype, k); }
-  function followed(el) { (follows.get(el) || []).forEach(function (f) { f(); }); }
+  function followed(el) { delete el._s4said; (follows.get(el) || []).forEach(function (f) { f(); }); }
   document.addEventListener('reset', function (e) { setTimeout(function () { [].forEach.call(e.target.elements || [], followed); }); });
   S4.util = {
     emit: function (el, name, detail) { el.dispatchEvent(new CustomEvent(name, { bubbles: true, detail: detail })); },
@@ -620,10 +620,11 @@
     try { if (css) localStorage.setItem(S4.theme.key + ':color', css); else localStorage.removeItem(S4.theme.key + ':color'); } catch (e) {}
   }
   function writeColor() {
-    /* the <style> a page's head put there before the first paint has done its work */
-    var id = 's4-dynamic-color', el = document.getElementById(id), done = function (css) { if (el) el.remove(); if (K()) K().sheet(id, css); cacheColor(css); writeScoped(); metaThemeColor(); S4.util.emit(document, 's4-theme', S4.theme()); };
+    /* the <style> a page's head put there before the first paint has done its work; so has the sheet it made (S4_PAINTED), which the engine writes on */
+    var id = 's4-dynamic-color', el = document.getElementById(id), done = function (css) { if (el) el.remove(); if (K()) K().sheet(id, css); else if (window.S4_PAINTED) window.S4_PAINTED.replaceSync(''); cacheColor(css); writeScoped(); metaThemeColor(); S4.util.emit(document, 's4-theme', S4.theme()); };
     if (!state.seed || brandFile()) return done('');
-    loadColor(function () { done(K().page().pageCss(state, state.contrast)); });
+    if (!window.M3Color) return loadColor(writeColor);   /* asked again once it is there: another color, or none, may have been picked meanwhile */
+    done(K().page().pageCss(state, state.contrast));
   }
   /* Scoped accents (issue 52): data-accent="blue | #0b57d0" on any element (optional data-accent-variant and
      data-surfaces="tinted"), or S4.theme({ seed, variant, surfaces }, element). Each distinct scheme is written once,
@@ -841,10 +842,15 @@
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', metaThemeColor);
   /* One event for every control (decision 0151): s4-change, whose detail.value is what the control holds now. The browser's own
      controls say it here, on their .s4- element, when they say change; a field that reads its value another way (a number, a time, a
-     date) leaves how in _s4tell, or 0 when it says it by itself. A row's checkbox does not: its table says what is picked. */
+     date) leaves how in _s4tell, or 0 when it says it by itself. Such a field writes what was typed again in its own form as the change
+     comes (1200 becomes 1,200), and a browser may send another change for that, so a value it has said is not said twice until the app
+     writes one (followed). A row's checkbox does not: its table says what is picked. */
   document.addEventListener('change', function (e) {
-    var i = e.target, l = i.closest('.s4-checkbox, .s4-radio, .s4-switch, .s4-text-field');
-    if (l && l._s4tell !== 0 && !i.closest('[data-check]')) S4.util.emit(l, 's4-change', l._s4tell ? l._s4tell() : { value: i.type === 'checkbox' ? i.checked : i.value });
+    var i = e.target, l = i.closest('.s4-checkbox, .s4-radio, .s4-switch, .s4-text-field'), tell = l && l._s4tell, d;
+    if (l && tell !== 0 && !i.closest('[data-check]')) {
+      d = tell ? tell() : { value: i.type === 'checkbox' ? i.checked : i.type === 'select-multiple' ? S4.util.all(i, 'option:checked').map(function (o) { return o.value; }) : i.value };
+      if (!tell || d.value !== i._s4said) { i._s4said = d.value; S4.util.emit(l, 's4-change', d); }
+    }
     /* 0100: data-s4-moving keeps a switch knob the on size and color until its travel ends */
     l = i.closest('.s4-switch');
     /* by the clock, not finished promises (WebKit settles them late, issue 210); the knob turns to its off look as the spring's tail starts */

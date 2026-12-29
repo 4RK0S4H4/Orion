@@ -366,9 +366,10 @@
     });
     /* the person's own tap on the field opens the list of a fixed set of options */
     input.addEventListener('click', function () { if (!sources.get(f) && !lb.isOpen() && !input.readOnly && all.length) update(!input.value.trim() || !!current); });
+    /* a label typed in full is a choice: made as the browser's own change comes, before anyone hears of it */
+    input.addEventListener('change', function () { var m = !free && !current && matchText(); if (m) { current = m; S4.util.put(input, m.label); if (hidden) hidden.value = m.value; syncBtn(); } });
     input.addEventListener('blur', function () {
       setTimeout(function () { if (document.activeElement !== input && !f.contains(document.activeElement) && !lb.pop.contains(document.activeElement)) lb.close(); }, 0);
-      if (!free && !current) { var m = matchText(); if (m) { current = m; S4.util.put(input, m.label); if (hidden) hidden.value = m.value; syncBtn(); } }
       validity();
       if (!inForm && input.value && !input.validity.valid) f.setAttribute('data-error', input.validationMessage);
     });

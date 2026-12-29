@@ -10,7 +10,7 @@
    - minus / plus step once on a tap and repeat while held (faster after a moment); they stop at min and max and are
      out of the Tab order (the field takes the keys)
    - keys: Up / Down step, Page Up / Page Down step by data-page-step (10 steps by default), Home / End go to min / max
-   - typing is free; on blur or Enter the text is read in the page's language ("1.234,5" or "1,234.5"), and shown back
+   - typing is free; on leaving the field or Enter the text is read in the page's language ("1.234,5" or "1,234.5"), and shown back
      with tabular figures and the step's decimals. Out of range or not a number is an error (data-msg-min, data-msg-max,
      data-msg-number), shown on blur by .s4-form or by the field itself.
    - data-inline on the field: the compact quantity stepper for a row in a list or cart (no label above: aria-label).
@@ -100,7 +100,7 @@
       sync();
       if (events && input.value !== before) {
         input.dispatchEvent(new Event('input', { bubbles: true }));
-        input.dispatchEvent(new Event('change', { bubbles: true }));
+        if (events === true) input.dispatchEvent(new Event('change', { bubbles: true }));
       }
     }
     function by(d) {
@@ -135,12 +135,11 @@
       else if (k === 'PageUp' || k === 'PageDown') { e.preventDefault(); by(k === 'PageUp' ? page : -page); }
       else if (k === 'Home' && min !== null) { e.preventDefault(); set(min, true); }
       else if (k === 'End' && max !== null) { e.preventDefault(); set(max, true); }
-      else if (k === 'Enter') { var n = parse(input.value); if (n !== null && !isNaN(n) && !message(n)) set(n, true); }
     });
     input.addEventListener('input', function (e) { if (e.isTrusted) sync(); });
+    /* the browser's own change (Enter, or leaving): what was typed is written as a number here, before anyone hears of it */
+    input.addEventListener('change', function () { var n = parse(input.value); if (n !== null && !isNaN(n) && !message(n)) set(n, 'typed'); });
     input.addEventListener('blur', function () {
-      var n = parse(input.value);
-      if (n !== null && !isNaN(n) && !message(n)) { var r = round(n); if (r !== n || input.value !== fmt.format(r)) set(r, true); }
       sync();
       if (!inForm && !input.validity.valid) f.setAttribute('data-error', input.validationMessage);
     });

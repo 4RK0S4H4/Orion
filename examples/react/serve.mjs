@@ -1,5 +1,5 @@
 /* A small server for the example, so it needs no bundler: node serve.mjs, then http://127.0.0.1:4173 (and /server, where the page comes
-   written by the server and React takes it over). It does two things a bundler or a framework does for you:
+   written by the server, in a stream, and React takes it over). It does two things a bundler or a framework does for you:
      - React's packages are CommonJS: each file is sent as a module (asModule);
      - it sends a strict Content-Security-Policy, with a nonce for the page's own two script tags and no unsafe-inline or unsafe-eval.
    Not for production. No dependencies. */
@@ -9,6 +9,7 @@ import { readFileSync, realpathSync, existsSync, statSync } from 'node:fs';
 import { randomBytes } from 'node:crypto';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { dirname, join, extname, resolve } from 'node:path';
+import { PassThrough } from 'node:stream';
 
 const here = dirname(fileURLToPath(import.meta.url)), require = createRequire(import.meta.url);
 const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.mjs': 'text/javascript', '.woff2': 'font/woff2', '.json': 'application/json' };
@@ -28,9 +29,14 @@ export async function handle(q, r) {
   if (path === '/' || path === '/server') {
     const nonce = randomBytes(16).toString('base64'); let html = readFileSync(join(here, 'index.html'), 'utf8').replaceAll('NONCE', nonce);
     if (path === '/server') {   /* the same App, drawn here: importing Orion on a server touches nothing */
-      const { createElement: h, StrictMode } = await import('react'), { renderToString } = await import('react-dom/server'), { App } = await import('./app.js');
-      html = html.replace('<!--APP-->', renderToString(h(StrictMode, null, h(App))));
-    } else html = html.replace('<!--APP-->', '');
+      const { createElement: h, StrictMode } = await import('react'), { renderToPipeableStream } = await import('react-dom/server'), { App } = await import('./app.js');
+      const [before, after] = html.replace(/<script type="module" src="client\.js"[^>]*><\/script>\n/, '').split('<!--APP-->'), out = new PassThrough();
+      /* what is ready goes at once, with the page's script behind it; a part in <Suspense> follows when it is ready */
+      const { pipe } = renderToPipeableStream(h(StrictMode, null, h(App)), { nonce, bootstrapModules: ['client.js'], onError: (e) => console.error(e), onShellError: (e) => { console.error(e); r.writeHead(500); r.end(); },
+        onShellReady() { r.writeHead(200, { 'content-type': MIME['.html'], 'cache-control': 'no-store', 'content-security-policy': policy(nonce) }); r.write(before); out.on('data', (c) => r.write(c)); out.on('end', () => r.end(after)); pipe(out); } });
+      return;
+    }
+    html = html.replace('<!--APP-->', '');
     return send(MIME['.html'], html, { 'content-security-policy': policy(nonce) });
   }
   const m = path.match(/^\/node_modules\/(react|react-dom|scheduler)\/(index|client)\.js$/);

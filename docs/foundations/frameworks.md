@@ -19,7 +19,7 @@ of everything it held (decision 0138). So:
 - Write the wrappers Orion's markup has (`.s4-table-wrap`, `.s4-tab-label`, `.s4-slider-head`, `.s4-tag-input-row`). Orion adds no parent.
 - What Orion draws from data goes into an element whose children the framework never changes: a chart's figure, a tree, a month, or a table
   with `S4.table(el).setRows()`. Draw it in an effect. A table whose rows the framework writes is the framework's; never both.
-- `data-s4-skip` on an element: Orion leaves it and everything in it alone.
+- `data-s4-skip` on an element: Orion leaves it and everything in it alone. Take the attribute off, and Orion sets it up.
 
 ## Importing Orion
 
@@ -39,7 +39,8 @@ import 'orion/packs/data';
 import 'orion/icons/app';
 ```
 
-**Importing touches nothing.** No listener, no attribute, no error on a server. The first use of `S4` in a page runs the scripts, and
+**Importing touches nothing in the page.** No listener, no attribute, no error on a server. (An icon module fills `window.S4_ICONS`, the list the icons are drawn
+from, and nothing else.) The first use of `S4` in a page runs the scripts, and
 `S4.start()` sets the page up. Every module gives out the same `S4`, which is also `window.S4`, so a page that has the script files too
 gets one Orion. `S4` used while a server renders throws and says so: use it in an effect or an event handler.
 
@@ -50,44 +51,51 @@ gets one Orion. `S4` used while a server renders throws and says so: use it in a
 node <skill>/scripts/modules.mjs <the folder with orion.core.min.js>
 ```
 
-It writes `orion.core.mjs`, a module for each pack, language and icon file beside it, and `orion.d.ts`. Import them by path, and run it again after an
-upgrade. The color engine (`m3color.js`) and the full icon set are fetched when they are needed, from beside the module. A bundler that understands
+It writes `orion.core.mjs`, a module for each pack, language and icon file beside it, and the types: `orion.d.ts` and a `.d.mts` for each module, so
+`import { S4 } from './orion.core.mjs'` is typed. Import them by path, and run it again after an upgrade: it writes all of them again. The color engine (`m3color.js`) and the full icon set are fetched when they are needed, from beside the module. A bundler that understands
 `new URL('…', import.meta.url)` moves them along; with another one, keep the two files beside the script it writes.
 
-**Types.** `orion.d.ts` types every public name, every event and its detail. `addEventListener('s4-change', (e) => …)` knows its event;
-`S4Change<'slider'>` is the event of one component.
+**Types.** `orion.d.ts` types every public name, every event and its detail, on an element, `document` and `window`. `S4Change<'slider'>` is the event of one
+component, and `(e: S4Change<'slider'>) => …` can be handed to `addEventListener`. In a handler for any control `e.detail` has the names any of them says, and no
+other, so a mistyped one fails. A name that goes with 4.0 is marked deprecated.
 
 ## React
 
-Three small helpers are all a React app needs. Copy them from `examples/react/orion.js`:
+Four small helpers are all a React app needs. Copy them from `examples/react/orion.js`:
 
 ```js
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { S4 } from 'orion/core';
 
 /* in the component at the top: Orion starts once React has the page */
 export function useOrion() { useEffect(() => { S4.start(); }, []); }
 
-/* const ref = useS4('s4-change', (detail) => setSize(detail.value)) */
+/* const ref = useS4('s4-change', (detail) => setSize(detail.value)); the element may be drawn only sometimes */
 export function useS4(event, handler) {
-  const ref = useRef(null), latest = useRef(handler);
+  const latest = useRef(handler), off = useRef(null);
   useEffect(() => { latest.current = handler; });
-  useEffect(() => {
-    const el = ref.current, hear = (e) => { if (e.target === el) latest.current(e.detail, e); };
-    el.addEventListener(event, hear);
-    return () => el.removeEventListener(event, hear);
+  return useCallback((el) => {
+    off.current?.(); off.current = null;
+    if (!el) return;
+    const hear = (e) => { if (e.target === el) latest.current(e.detail, e); };
+    el.addEventListener(event, hear); off.current = () => el.removeEventListener(event, hear);
   }, [event]);
-  return ref;
 }
 
 /* const ref = useDraw((el) => S4.chart(el, data), [data]) */
 export function useDraw(draw, deps) {
-  const ref = useRef(null);
-  useEffect(() => { draw(ref.current); }, deps);
+  const [el, ref] = useState(null);
+  useEffect(() => { if (el) draw(el); }, [el, ...deps]);
   return ref;
 }
+
+/* <section {...later}>: the outermost element of what stands inside <Suspense> */
+export const later = { 'data-s4-skip': '', ref: (el) => { el?.removeAttribute('data-s4-skip'); } };
 ```
 
+- **Anything inside `<Suspense>`** (a lazy import, a part the server streams, a route that loads) is React's only after the rest of the page, so after Orion has
+  started. Put `{...later}` on the outermost element of each such part. Without it Orion sets the part up first, React finds markup it didn't write, says that
+  hydration failed and draws the part again. An element that needs a ref of its own calls `later.ref(el)` in it.
 - **A dialog** may be in the page all along and be opened with `S4.dialog.open(el)`, or be drawn only while it is asked for: open it as it
   mounts, take it away on its `s4-close`. If the button that asked is gone by then (its row was removed), call `S4.util.land()`, which puts
   the focus on the page's main part instead of nowhere.
@@ -107,6 +115,9 @@ so an app that imports Orion has nothing more to do: call it in the first effect
 ```
 
 and call `S4.start()` once the framework has mounted. `S4.ready` resolves after it. Until then the page has its styles and no behaviour.
+
+A part the framework takes over later than that (lazy, streamed, an island) carries `data-s4-skip` in the server's markup, and the framework takes the attribute
+off as it mounts the part: `later` above in React, `onMounted(() => el.value.removeAttribute('data-s4-skip'))` in Vue. Orion sets it up then.
 
 ## Markup that is swapped or copied: htmx, Turbo, templates
 
@@ -145,7 +156,8 @@ Orion's markup in the page itself, or in a component without a shadow root.
 
 Every control says `s4-change` once for each thing a person does, on its own element, and `event.detail.value` is what it holds now. It bubbles, so
 a listener on something that holds other controls hears them too; ask who spoke: `if (e.target !== e.currentTarget) return;`.
-A value set by a script says nothing. Names marked "until 4.0" say the same as `value` or as the newer event, and the upgrade script rewrites them.
+A value set by a script says nothing. Names marked "until 4.0" say the same as `value` or as the newer event, and the upgrade script moves the listeners
+it can be sure of and lists the others.
 
 <!-- EVENTS: generated by scripts/build.mjs from components/signatures.json; edit it there -->
 | Event | On | `event.detail` |
@@ -153,6 +165,7 @@ A value set by a script says nothing. Names marked "until 4.0" say the same as `
 | `s4-change` | `.s4-app` | `{ value: string; view: string; previous: string \| null }` |
 | `s4-change` | `.s4-checkbox, .s4-switch`, `.s4-button[data-toggle]`, `.s4-icon-button[data-toggle]` | `{ value: boolean }` |
 | `s4-change` | `.s4-radio`, `.s4-text-field`, `.s4-color-field`, `.s4-copy` | `{ value: string }` |
+| `s4-change` | .s4-text-field with a multiple select | `{ value: string[] }` |
 | `s4-change` | `.s4-button-group[data-select]` | `{ value: string \| string[]; values: string[]; button: HTMLElement }` |
 | `s4-change` | `.s4-chip[data-type="filter"]` | `{ value: boolean; pressed: boolean }`; `pressed` says the same as `value`, until 4.0 |
 | `s4-change` | `.s4-tabs`, `.s4-doc-tabs` | `{ value: string \| null; tab: HTMLElement; index: number; panel: HTMLElement \| null }` |

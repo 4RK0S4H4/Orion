@@ -29,7 +29,8 @@ S4.register('slider', '.s4-slider', function (s) {
       exact.addEventListener('blur', function () { if (grouped) exact.value = nice(); });
       exact.addEventListener('change', function () {
         var v = grouped ? S4.util.number(s, exact.value.replace(s.dataset.prefix || '%', '').replace(s.dataset.suffix || '%', '').replace(/[%\p{Sc}]/gu, '')) : exact.valueAsNumber; if (isNaN(v)) { exact.value = grouped ? nice() : input.value; return; }
-        S4.util.put(input, v); sync(); exact.value = grouped ? nice(document.activeElement === exact) : input.value;
+        var was = input.value; S4.util.put(input, v); sync(); exact.value = grouped ? nice(document.activeElement === exact) : input.value;
+        if (input.value === was) return;   /* the same value in other figures */
         input.dispatchEvent(new Event('input', { bubbles: true })); input.dispatchEvent(new Event('change', { bubbles: true }));
       });
     }
