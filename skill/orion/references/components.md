@@ -3563,7 +3563,7 @@ When its promise ends the answer is done; when it throws, the answer failed.
 | `S4.assistant(el, options)` | What |
 |---|---|
 | `ask` | your function. Needed |
-| `name`, `words` | who answers, for a screen reader ("Assistant"); the words of the parts. `S4.assistant.words` sets them for every one (another language) |
+| `name`, `words` | who answers, for a screen reader ("Assistant"); your own words for its parts, by the names in `WORDS` at the top of `assistant.js`. `S4.assistant.words` sets them for every one. A word that says where things go (`source: 'Source {n}: {name}'`) may be given whole or as the word alone. Another language is `S4.words` ([`components/words/`](https://github.com/4RK0S4H4/Orion/tree/main/components/words)): these win over it |
 | `link(address)` | returns the address to use for one in an answer, for pages of your own app; without it only full web and mail addresses are links |
 | `.ask(text)`, `.stop()`, `.retry()` | what the buttons do |
 | `.turns()`, `.add(turns)`, `.clear()` | the conversation as plain data, to keep and to give back. What is put back is not read aloud |

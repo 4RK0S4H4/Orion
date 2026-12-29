@@ -10567,9 +10567,9 @@ S4.register('table', 'table.s4-table', function (table) {
     });
     new MutationObserver(sync).observe(input, { attributes: true, attributeFilter: ['disabled', 'readonly'] });
     S4.util.follow(input, function () { format(); sync(); });
-    S4.util.words(f, function () {
-      var n = parse(input.value), label = ((f.querySelector(':scope > label') || {}).textContent || input.getAttribute('aria-label') || '').trim();
-      region(); if (n !== null && !isNaN(n)) S4.util.put(input, fmt.format(n));   /* the same number in this language's figures; half a word stays */
+    var was; S4.util.words(f, function () {   /* what stands there is read as it was written: in the language before */
+      var n = input.value.trim() ? S4.util.number(was || f, input.value) : null, label = ((f.querySelector(':scope > label') || {}).textContent || input.getAttribute('aria-label') || '').trim();
+      region(); was = S4.util.intl(f, 'NumberFormat').resolvedOptions().locale; if (n !== null && !isNaN(n)) S4.util.put(input, fmt.format(n));   /* the same number in this language's figures; half a word stays */
       minus.setAttribute('aria-label', W(label ? 'Decrease {name}' : 'Decrease', { name: label })); plus.setAttribute('aria-label', W(label ? 'Increase {name}' : 'Increase', { name: label }));
       sync();
     });
