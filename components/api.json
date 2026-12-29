@@ -1898,6 +1898,8 @@
   "orion.spark.min.css",
   "orion.spark.min.js",
   "orion.tokens.min.css",
+  "orion.words.min.css",
+  "orion.words.min.js",
   "orion.workspace.min.css",
   "orion.workspace.min.js",
   "packs.json"
@@ -1919,6 +1921,7 @@
   "inputs",
   "sitekit",
   "spark",
+  "words",
   "workspace"
  ],
  "table": [

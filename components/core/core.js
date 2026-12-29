@@ -183,7 +183,7 @@
   function layoutChanged(list) {
     if (list && list.some && list.some(function (r) { return r.attributeName === 'lang'; })) spoken = 1;
     if (layoutQueued) return; layoutQueued = true;
-    requestAnimationFrame(function () { layoutQueued = false; if (spoken) speak(); layoutFns.slice().forEach(function (f) { try { f(); } catch (e) { /* one script's failure never stops the rest */ } }); lookNow(); });
+    requestAnimationFrame(function () { layoutQueued = false; if (spoken) { spoken = 0; if (S4.words) S4.words.again(); voices.forEach(safe); } layoutFns.slice().forEach(function (f) { try { f(); } catch (e) { /* one script's failure never stops the rest */ } }); lookNow(); });
   }
   new MutationObserver(layoutChanged).observe(root, { attributes: true, subtree: true, attributeFilter: ['dir', 'lang', 'data-scale', 'data-density', 'data-headings', 'data-corners', 'data-type-display', 'data-type-text', 'data-type-display-weight'] });
   /* and when a face arrives (issue 200): Safari laid a FAB's label out in a narrower face first, measured it there, and
@@ -222,58 +222,47 @@
 
   /* ---------- words and region (decision 0150) ----------
      Every word Orion writes is asked for by its English: var t = S4.util.words(el); t('Sort Ascending'); t('Remove {name}', { name: x });
-     t(['{n} Row', '{n} Rows'], { n: 3 }): n is what is counted, unless by says another number chooses the form. What comes back is, in this order: the app's words for the nearest region, the app's for the
-     page, the language file's, English. Two meanings of one English word are told apart after a ^ ('Open^verb'), which is never shown.
+     t(['{n} Row', '{n} Rows'], { n: 3 }): n is what is counted, unless by says another number chooses the form. The words pack answers in another
+     language or in the app's own words (S4.words, components/words); without it the English is the answer. Two meanings of one English word are
+     told apart after a ^ ('Open^verb'), which is never shown.
      t.to(node, attribute or '' for its text, English, values) writes one, and writes it again when the language or the words change.
-     t.low(name) is a name as it stands inside a sentence, t.form({ one: …, other: … }, n) a noun of the app's own beside a number. S4.util.words(el, fn) runs fn(t) now and at each such change, for as long as el is in the page: for a part that draws itself.
-     S4.words([element,] [language,] { English: 'word' or { one: …, other: … } }) replaces words; a language file calls it too. */
-  var said = new Map(), files = {}, voices = new Set(), worn = new WeakMap(), spoken, made = {}, tag = {};
-  S4.words = function () {
-    var a = [].slice.call(arguments), el = a[0].nodeType ? a.shift() : root, l = a[0].trim ? locale(a.shift()) : '*', to = a[1] ? files : said.get(el) || {};
-    if (!a[1]) said.set(el, to);
-    to[l] = Object.assign(to[l] || {}, a[0]);
-    if (ready) { spoken = 1; layoutChanged(); }
-  };
+     t.low(name) is a name as it stands inside a sentence, t.form({ one: …, other: … }, n) a noun of the app's own beside a number. S4.util.words(el, fn) runs fn(t) now and
+     at each such change, for as long as el is in the page: for a part that draws itself. */
+  var voices = new Set(), spoken, made = {}, tag = {};
   /* one step out: the element a part belongs to when it stands elsewhere in the page (S4.util.stand) */
-  function out(p) { return p._s4of || p.parentElement; }
+  function outer(p) { return p._s4of || p.parentElement; }
   /* the language of el, as Intl takes it: the nearest lang attribute; undefined (the reader's own) when there is none or it is no language */
   function locale(el) {
     var l = el && el.trim ? el : '', p = l ? 0 : el;
-    for (; p && !(l = p.lang); p = out(p));
+    for (; p && !(l = p.lang); p = outer(p));
     if (!((l = l || root.lang) in tag)) try { tag[l] = Intl.getCanonicalLocales(l)[0]; } catch (e) { tag[l] = undefined; }
     return tag[l];
   }
+  function english(el) { return /^en\b/.test(locale(el) || 'en'); }
   /* new Intl[kind] in the language of el (or a language itself), made once for each set of options */
-  function intl(el, kind, opts) { var l = locale(el); if (kind === 'ListFormat' && /^en\b/.test(l || 'en')) l = 'en-GB'; /* a, b and c: no comma before the and, as Orion writes */ var k = l + kind + JSON.stringify(opts); return made[k] = made[k] || new Intl[kind](l, opts); }
+  function intl(el, kind, opts) { var l = locale(el); if (kind === 'ListFormat' && english(el)) l = 'en-GB'; /* a, b and c: no comma before the and, as Orion writes */ var k = l + kind + JSON.stringify(opts); return made[k] = made[k] || new Intl[kind](l, opts); }
   function form(x, n, l) { return x[intl(l, 'PluralRules').select(n)] || x.other; }
   function words(el, fn) {
     var t = function (en, v) {
-      var l = locale(el), tags = [l, l && l.split('-')[0], '*'], k = en.trim ? en : en[1], w, p, by = 'en';
-      var look = function (map) { return map && tags.some(function (x) { if (map[x] && map[x][k] != null) { w = map[x][k]; by = x === '*' ? l : x; return 1; } }); };
-      for (p = said.size && el; p && !look(said.get(p));) p = out(p);
-      if (w == null && !look(said.get(root)) && !look(files)) w = en.trim ? en.split('^')[0] : { one: en[0], other: en[1] };
-      if (!w.trim) w = form(w, v.by == null ? v.n : v.by, by);
+      var x = S4.words && S4.words.find(el, en.trim ? en : en[1]) || [en.trim ? en.split('^')[0] : { one: en[0], other: en[1] }, 'en'], w = x[0];
+      if (!w.trim) w = form(w, v.by == null ? v.n : v.by, x[1]);
       return v ? w.replace(/\{(\w+)\}/g, function (m, k) {
-        var x = v[k]; if (x == null) return m;
-        if (x.toFixed) x = intl(el, 'NumberFormat').format(x);
-        return /^(ar|fa|he|ur)\b/.test(by) ? '\u2068' + x + '\u2069' : x;   /* a name in another script keeps its own direction and moves nothing around it */
+        var a = v[k]; if (a == null) return m;
+        if (a.toFixed) a = intl(el, 'NumberFormat').format(a);
+        return x[2] ? '\u2068' + a + '\u2069' : a;   /* a name in another script keeps its own direction and moves nothing around it */
       }) : w;
     }, say = function () { fn(t); };
     t.to = function (node, a, en, v) {
-      var o = worn.get(node) || {}, w = t(en, v); worn.set(node, o); o[a] = [w, function () { t.to(node, a, en, v); }];
+      var w = t(en, v); if (S4.words) S4.words.worn(node, a, w, function () { t.to(node, a, en, v); });
       if (a) node.setAttribute(a, w); else node.textContent = w;
     };
     t.form = function (x, n) { return form(x, n, locale(el)); };   /* the app's own noun: { one: 'row', other: 'rows' } and what else its language has */
-    t.low = function (x) { return /^en\b/.test(locale(el) || 'en') ? x.toLowerCase() : x; };   /* a name inside a sentence: small letters are an English habit (German nouns keep theirs) */
-    t.title = function (x) { return /^en\b/.test(locale(el) || 'en') ? x.replace(/(^|\s)\S/g, function (c) { return c.toUpperCase(); }) : x; };   /* Title Case is an English habit too */
+    t.low = function (x) { return english(el) ? x.toLowerCase() : x; };   /* a name inside a sentence: small letters are an English habit (German nouns keep theirs) */
+    t.title = function (x) { return english(el) ? x.replace(/(^|\s)\S/g, function (c) { return c.toUpperCase(); }) : x; };   /* Title Case is an English habit too */
     if (fn) link(el, function () { say(); voices.add(say); return function () { voices.delete(say); }; });
     return t;
   }
-  function speak() {
-    spoken = 0;
-    document.querySelectorAll('*').forEach(function (n) { var o = worn.get(n); for (var a in o) if ((a ? n.getAttribute(a) : n.textContent) === o[a][0]) safe(o[a][1]); });   /* not where the app wrote its own since */
-    voices.forEach(safe);
-  }
+  function speak() { spoken = 1; layoutChanged(); }
 
   /* ---------- small utilities ---------- */
   var met = new WeakMap(), follows = new WeakMap();
@@ -364,6 +353,8 @@
     },
     words: words,
     locale: locale,
+    outer: outer,
+    speak: speak,
     intl: intl,
     measure: measure,
     placed: placed,

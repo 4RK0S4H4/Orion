@@ -130,6 +130,7 @@ const PACKS = {
   charts: ['chart'],   /* decisions 0118, 0140: every chart (.s4-chart); it needs no other pack */
   spark: ['spark'],   /* decision 0140: a small line beside a number, on its own so a stat or a table cell stays cheap */
   code: ['code'],   /* decision 0140: code and diffs, out of the data pack: a page with a table does not carry them */
+  words: ['words'],   /* decision 0150: other languages and the app's own words (S4.words), and the room their letters need; a language file is loaded after it */
   extras: ['ring', 'milestones', 'slider', 'accordion', 'toolbar', 'reward'],   /* decision 0122 (GitHub #29): the parts few apps use, out of core: rings, milestones, sliders, accordions, toolbars, rewards */
 };
 /* a file two packs both need ships in each of them (decision 0140: the selection bar of a table and of a list): the same
@@ -153,6 +154,7 @@ const PACK_ATTRS = {
   charts: ['data-series', 'data-stack'],
   spark: [],
   code: [],
+  words: [],
   extras: ['data-count-to'],
 };
 /* round 138 (GitHub #40): an attribute that only means something on one component counts only on a page that uses that

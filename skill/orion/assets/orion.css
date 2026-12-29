@@ -14028,6 +14028,11 @@
   @media (forced-colors: active) { .s4-tooltip, .s4-rich-tooltip { border: 1px solid CanvasText; } }
 }
 
+/* ---- words/words.css ---- */
+/* Words and languages (decision 0150, the words pack): letters that stand taller or hang lower than Latin ones get the room they need. */
+@layer s4.components {
+}
+
 /* ---- glass/glass.css ---- */
 /* Orion glass layer (decisions 0004, 0021, 0088, 0097). Loaded after components; it only paints floating chrome as very clear glass.
    Where: floating chrome and overlays only (docked bars, menus, dialogs, sheets, tooltips, snackbars, FABs, and what lies over content, 0097). Never content.

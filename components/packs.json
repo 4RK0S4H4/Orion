@@ -646,6 +646,16 @@
     "code"
    ]
   },
+  "words": {
+   "classes": [],
+   "attrs": [],
+   "names": [
+    "words",
+    "words.again",
+    "words.find",
+    "words.worn"
+   ]
+  },
   "extras": {
    "classes": [
     "s4-accordion",

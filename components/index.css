@@ -108,6 +108,7 @@
 @import url("picture/picture.css");
 @import url("fast-index/fast-index.css");
 @import url("tooltip/tooltip.css");
+@import url("words/words.css");
 /* layers on top */
 @import url("glass/glass.css");
 @import url("motion/motion.css");

@@ -183,9 +183,10 @@
   new MutationObserver(modal).observe(root, { attributes: true, subtree: true, attributeFilter: ['open'] });
 
   var layoutFns = [], layoutQueued = false;
-  function layoutChanged() {
+  function layoutChanged(list) {
+    if (list && list.some && list.some(function (r) { return r.attributeName === 'lang'; })) spoken = 1;
     if (layoutQueued) return; layoutQueued = true;
-    requestAnimationFrame(function () { layoutQueued = false; layoutFns.slice().forEach(function (f) { try { f(); } catch (e) { /* one script's failure never stops the rest */ } }); lookNow(); });
+    requestAnimationFrame(function () { layoutQueued = false; if (spoken) { spoken = 0; if (S4.words) S4.words.again(); voices.forEach(safe); } layoutFns.slice().forEach(function (f) { try { f(); } catch (e) { /* one script's failure never stops the rest */ } }); lookNow(); });
   }
   new MutationObserver(layoutChanged).observe(root, { attributes: true, subtree: true, attributeFilter: ['dir', 'lang', 'data-scale', 'data-density', 'data-headings', 'data-corners', 'data-type-display', 'data-type-text', 'data-type-display-weight'] });
   /* and when a face arrives (issue 200): Safari laid a FAB's label out in a narrower face first, measured it there, and
@@ -222,6 +223,50 @@
     return look;
   }
 
+  /* ---------- words and region (decision 0150) ----------
+     Every word Orion writes is asked for by its English: var t = S4.util.words(el); t('Sort Ascending'); t('Remove {name}', { name: x });
+     t(['{n} Row', '{n} Rows'], { n: 3 }): n is what is counted, unless by says another number chooses the form. The words pack answers in another
+     language or in the app's own words (S4.words, components/words); without it the English is the answer. Two meanings of one English word are
+     told apart after a ^ ('Open^verb'), which is never shown.
+     t.to(node, attribute or '' for its text, English, values) writes one, and writes it again when the language or the words change.
+     t.low(name) is a name as it stands inside a sentence, t.form({ one: …, other: … }, n) a noun of the app's own beside a number. S4.util.words(el, fn) runs fn(t) now and
+     at each such change, for as long as el is in the page: for a part that draws itself. */
+  var voices = new Set(), spoken, made = {}, tag = {};
+  /* one step out: the element a part belongs to when it stands elsewhere in the page (S4.util.stand) */
+  function outer(p) { return p._s4of || p.parentElement; }
+  /* the language of el, as Intl takes it: the nearest lang attribute; undefined (the reader's own) when there is none or it is no language */
+  function locale(el) {
+    var l = el && el.trim ? el : '', p = l ? 0 : el;
+    for (; p && !(l = p.lang); p = outer(p));
+    if (!((l = l || root.lang) in tag)) try { tag[l] = Intl.getCanonicalLocales(l)[0]; } catch (e) { tag[l] = undefined; }
+    return tag[l];
+  }
+  function english(el) { return /^en\b/.test(locale(el) || 'en'); }
+  /* new Intl[kind] in the language of el (or a language itself), made once for each set of options */
+  function intl(el, kind, opts) { var l = locale(el); if (kind === 'ListFormat' && english(el)) l = 'en-GB'; /* a, b and c: no comma before the and, as Orion writes */ var k = l + kind + JSON.stringify(opts); return made[k] = made[k] || new Intl[kind](l, opts); }
+  function form(x, n, l) { return x[intl(l, 'PluralRules').select(n)] || x.other; }
+  function words(el, fn) {
+    var t = function (en, v) {
+      var x = S4.words && S4.words.find(el, en.trim ? en : en[1]) || [en.trim ? en.split('^')[0] : { one: en[0], other: en[1] }, 'en'], w = x[0];
+      if (!w.trim) w = form(w, v.by == null ? v.n : v.by, x[1]);
+      return v ? w.replace(/\{(\w+)\}/g, function (m, k) {
+        var a = v[k]; if (a == null) return m;
+        if (a.toFixed) a = intl(el, 'NumberFormat').format(a);
+        return x[2] ? '\u2068' + a + '\u2069' : a;   /* a name in another script keeps its own direction and moves nothing around it */
+      }) : w;
+    }, say = function () { fn(t); };
+    t.to = function (node, a, en, v) {
+      var w = t(en, v); if (S4.words) S4.words.worn(node, a, w, function () { t.to(node, a, en, v); });
+      if (a) node.setAttribute(a, w); else node.textContent = w;
+    };
+    t.form = function (x, n) { return form(x, n, locale(el)); };   /* the app's own noun: { one: 'row', other: 'rows' } and what else its language has */
+    t.low = function (x) { return english(el) ? x.toLowerCase() : x; };   /* a name inside a sentence: small letters are an English habit (German nouns keep theirs) */
+    t.title = function (x) { return english(el) ? x.replace(/(^|\s)\S/g, function (c) { return c.toUpperCase(); }) : x; };   /* Title Case is an English habit too */
+    if (fn) link(el, function () { say(); voices.add(say); return function () { voices.delete(say); }; });
+    return t;
+  }
+  function speak() { spoken = 1; layoutChanged(); }
+
   /* ---------- small utilities ---------- */
   var met = new WeakMap(), follows = new WeakMap();
   function native(el, k) { return Object.getOwnPropertyDescriptor(el.constructor.prototype, k); }
@@ -229,6 +274,9 @@
   document.addEventListener('reset', function (e) { setTimeout(function () { [].forEach.call(e.target.elements || [], followed); }); });
   S4.util = {
     emit: function (el, name, detail) { el.dispatchEvent(new CustomEvent(name, { bubbles: true, detail: detail })); },
+    rtl: function (el) { return getComputedStyle(el).direction === 'rtl'; },
+    /* text put into markup a script writes */
+    esc: function (t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return '&#' + c.charCodeAt() + ';'; }); },
     css: function (name, el) { return getComputedStyle(el || root).getPropertyValue(name).trim(); },
     /* true for anything that brings up a keyboard. Decision 0049: a script never moves focus into one of these;
        only the person does, by tapping it (opening something with a key press is the one exception, see S4.palette) */
@@ -265,7 +313,7 @@
       opts = opts || {};
       var say = function (ok) {
         if (opts.silent || !S4.snackbar) return ok;
-        try { S4.snackbar(ok ? (opts.done || 'Copied') : (opts.fail || 'Couldn\u2019t copy. Select the text and copy it yourself.')); } catch (e) { /* the message is a courtesy */ }
+        try { S4.snackbar(ok ? (opts.done || words()('Copied')) : (opts.fail || words()('Couldn\u2019t copy. Select the text and copy it yourself.'))); } catch (e) { /* the message is a courtesy */ }
         return ok;
       };
       /* a sandboxed frame throws on access; no clipboard, or one without write or writeText, throws on the call: all "false" */
@@ -306,6 +354,11 @@
       var a = s - w, l = rtl ? 0 : a, d = rtl ? -a : a, t = function (n, x, y) { return ';--_w' + n + ':' + x + 'px ' + y + 'px'; };
       return '--_ws:' + s + 'px;--_wh:' + h + 'px;--_wy:' + y + 'px' + t(0, x - l, y + h - s) + t(1, d, 0) + t(2, 0, s - h) + t(3, -d, 0) + t(4, l - x, -y);
     },
+    words: words,
+    locale: locale,
+    outer: outer,
+    speak: speak,
+    intl: intl,
     measure: measure,
     placed: placed,
     tracks: tracks,
@@ -318,7 +371,7 @@
     own: function (node) { node.setAttribute('data-s4-own', ''); owned.add(node); return node; },
     /* a node the component puts elsewhere on the page (its menu, its panel) is there for as long as el is: at the end of the
        body, or where put(node) puts it */
-    stand: function (el, node, put) { S4.util.own(node); link(el, function () { if (put) put(node); else document.body.appendChild(node); return function () { node.remove(); }; }); },
+    stand: function (el, node, put) { S4.util.own(node); node._s4of = el; link(el, function () { if (put) put(node); else document.body.appendChild(node); return function () { node.remove(); }; }); },
     /* a control that draws more than the browser does (a slider's bubble, a date in words) follows its input however it changes:
        fn runs after el.value = x in the app's code (or el[prop] = x: a checkbox's checked) and after the form is reset. What Orion itself writes goes through
        put(el, x): fn does not run for it, and a framework that watches el.value sees a change, as when a person types */
@@ -353,7 +406,7 @@
        and turned crisp once Emerge let go, a late change (round 141) */
     var d = devicePixelRatio || 1, px = function (v) { return Math.round(v * d) / d + 'px'; };
     var put = function (x, y) { popup.style.left = px(Math.max(m, Math.min(x, vw - m - p.width))); popup.style.top = px(Math.max(m, Math.min(y, vh - m - p.height))); };
-    var rtl = getComputedStyle(anchor.nodeType === 1 ? anchor : root).direction === 'rtl';   /* the anchor may be a plain rectangle (date picker) */
+    var rtl = S4.util.rtl(anchor.nodeType === 1 ? anchor : root);   /* the anchor may be a plain rectangle (date picker) */
     if (opts.side) {   /* beside the anchor (a submenu): at its inline end, flipped to the other side when there is no room */
       var pad = opts.inset || 0;
       var x = (rtl ? a.left - gap - p.width >= m : a.right + gap + p.width > vw - m) ? a.left - gap - p.width : a.right + gap;
@@ -803,6 +856,27 @@
     clearTimeout(liveT); live.textContent = ''; liveT = setTimeout(function () { live.textContent = text; }, 60);
   };
 
+  /* a number as a person writes it, in the figures computers read: 0 to 9 for the Arabic, Persian, Hindi, Bengali and full-width ones, no marks of direction */
+  S4.util.digits = function (t) { return String(t).replace(/[\u200e\u200f\u061c]/g, '').replace(/[\u0660-\u0669\u06f0-\u06f9\u0966-\u096f\u09e6-\u09ef\uff10-\uff19]/g, function (c) { c = c.charCodeAt(); return (c & 15) - (c >> 8 === 9 ? 6 : 0); }); };
+  /* a number a person typed, read strictly in the language of el, never coerced (decision 0076): a sign, digits, that language's decimal
+     mark, its thousands mark only between whole groups ("1,234.5" is 1234.5 in English, "1.234,5" in German; "1,5" is refused in
+     English, not 15), spaces ignored. "abc", "1e3", "12abc" and "" give NaN. marks(el) is [decimal mark, thousands mark, how long a group between two marks is] */
+  S4.util.marks = function (el) {
+    var p = S4.util.intl(el, 'NumberFormat').formatToParts(1234567.8), at = function (k) { return p.filter(function (x) { return x.type === k; }).map(function (x) { return x.value; }); };
+    return [at('decimal')[0] || '.', at('group')[0] || ',', (at('integer')[1] || '000').length];
+  };
+  S4.util.number = function (el, text) {
+    var m = S4.util.marks(el), t = S4.util.digits(text == null ? '' : text).replace(/\s/g, '').replace(/\u2212/g, '-');
+    if (m[1].trim()) t = t.replace(/x/g, '?').split(m[1]).join('x');
+    t = t.split(m[0]).join('.');
+    return new RegExp('^[+-]?(\\d{1,3}(x\\d{' + m[2] + '})*x\\d{3}|\\d+)?(\\.\\d*)?$').test(t) && /\d/.test(t) ? +t.replace(/x/g, '') : NaN;
+  };
+  /* the day a week starts on where el's language is spoken: 0 is Sunday, 1 Monday, 6 Saturday (decision 0150) */
+  S4.util.weekStart = function (el) {
+    var l = S4.util.intl(el, 'DateTimeFormat').resolvedOptions().locale, i;
+    try { l = new Intl.Locale(l); i = l.getWeekInfo ? l.getWeekInfo() : l.weekInfo; return i.firstDay % 7; } catch (e) { return /^(en(?!-(GB|AU|NZ|IE))|ar|bn|ja|hi|he|ko|pt|th|zh)/.test(l) ? 0 : 1; }
+  };
+
   /* ---------- selecting several (decision 0078) ----------
      One selection model for every collection that selects several: data tables, static tables with a select column,
      multi-select listboxes and trees, and select-several lists. The collection keeps its own markup, focus and drawing;
@@ -842,7 +916,7 @@
       if (this.o.changed) this.o.changed({ why: why, added: added, removed: removed });
       return true;
     },
-    say: function (extra) { var n = this.selected.size; S4.util.say((extra ? extra + ' ' : '') + (n ? n.toLocaleString() + ' selected' : 'Nothing selected')); },
+    say: function (extra) { var n = this.selected.size; S4.util.say((extra ? extra + ' ' : '') + S4.util.words(this.o.el)(n ? '{n} selected' : 'Nothing selected', { n: n })); },
     between: function (a, b) { var out = []; for (var i = Math.max(0, Math.min(a, b)), z = Math.min(this.n() - 1, Math.max(a, b)); i <= z; i++) if (this.ok(i)) out.push(this.o.key(i)); return out; },
     setAnchor: function (i) { this.anchor = this.ok(i) ? this.o.key(i) : this.anchor; },
     only: function (i, why) { this.sync(); if (!this.ok(i)) return false; this.anchor = this.o.key(i); this.base = new Set(); return this.commit(new Set([this.anchor]), why || 'click'); },
@@ -957,7 +1031,7 @@
   if (!S4 || S4.undo) return;
   function drop(list, x) { var i = list.indexOf(x); if (i >= 0) list.splice(i, 1); return i >= 0; }
   function words(list) { var s = list[list.length - 1]; return s ? s.label : ''; }
-  var was = '';
+  var was = '', W = S4.util.words();
   function tell(type, step) {
     S4.util.emit(document, 's4-undo', { type: type, step: step });
     var now = !done.length + '|' + !undone.length;
@@ -966,12 +1040,12 @@
   function act(back, step) {
     if (busy) { busy.then(function () { act(back, step); }); return true; }
     var from = back ? done : undone, to = back ? undone : done, s = step || from[from.length - 1];
-    if (!s || !drop(from, s)) { S4.util.say(back ? 'Nothing to undo' : 'Nothing to redo'); return false; }
+    if (!s || !drop(from, s)) { S4.util.say(W(back ? 'Nothing to undo' : 'Nothing to redo')); return false; }
     var ok = function () {
       busy = null;
       if (s.redo) to.push(s); else undone.length = 0;
-      S4.util.say((back ? 'Undone: ' : 'Done again: ') + s.label); tell(back ? 'undo' : 'redo', s);
-    }, no = function (e) { busy = null; from.push(s); console.error(e); S4.snackbar((back ? 'Couldn’t undo: ' : 'Couldn’t redo: ') + s.label); };
+      S4.util.say(W(back ? 'Undone: {name}' : 'Done again: {name}', { name: s.label })); tell(back ? 'undo' : 'redo', s);
+    }, no = function (e) { busy = null; from.push(s); console.error(e); S4.snackbar(W(back ? 'Couldn’t undo: {name}' : 'Couldn’t redo: {name}', { name: s.label })); };
     acting = true;   /* what a step's own undo() sets off (a move, an edit, a snackbar) is not a new step */
     try { var r = (back ? s.undo : s.redo)(); acting = false; if (r && r.then) busy = r.then(ok, no); else ok(); } catch (e) { acting = false; no(e); }
     return true;
@@ -981,7 +1055,7 @@
   undo.add = function (s) {
     if (acting) return s;
     on = true; done.push(s); undone.length = 0; if (done.length > MAX) done.shift();
-    if (!s.label) s.label = 'Change';
+    if (!s.label) s.label = W('Change');
     tell('add', s); return s;
   };
   /* Orion's own parts: written only while the page keeps a history, and told inside it: a snackbar the app makes when it hears of the
@@ -1232,7 +1306,7 @@
   function enter(el, dir, opts) {
     var now = begin(el), l = now ? 0 : lead(el);
     var dist = !dir ? 0 : travel(el, (opts && opts.distance) || parseFloat(M.token('--s4-motion-pattern-shared-axis-distance')) || 30);
-    var d = dist * (dir < 0 ? -1 : 1) * (getComputedStyle(el).direction === 'rtl' ? -1 : 1);
+    var d = dist * (dir < 0 ? -1 : 1) * (S4.util.rtl(el) ? -1 : 1);
     var t = track(el, el.animate([{ transform: now ? now.transform : 'translateX(' + d + 'px)' }, { transform: 'none' }], timing(el, 'switch', { delay: l })));   /* Switch rides the ink spring (0091) */
     var o = track(el, el.animate([{ opacity: now ? now.opacity : 0 }, { opacity: 1 }], timing(el, 'switch-fade', { delay: l })));
     clip(el, !!d);
@@ -2321,7 +2395,7 @@ S4.buttonGroup = {
     g.addEventListener('keydown', function (e) {
       var list = enabled(), i = list.indexOf(document.activeElement);
       if (i < 0) return;
-      var rtl = getComputedStyle(g).direction === 'rtl';
+      var rtl = S4.util.rtl(g);
       var next = { ArrowRight: rtl ? -1 : 1, ArrowDown: 1, ArrowLeft: rtl ? 1 : -1, ArrowUp: -1 }[e.key];
       var to = null;
       if (next) to = list[(i + next + list.length) % list.length];
@@ -2572,7 +2646,7 @@ S4.register('fab', '.s4-fab-label', function (label) {
     if (!m || document.querySelector('.s4-skip-link')) return;
     if (!m.id) m.id = 's4-main';
     var a = S4.util.own(document.createElement('a'));
-    a.className = 's4-skip-link'; a.href = '#' + m.id; a.textContent = 'Skip to Content';
+    a.className = 's4-skip-link'; a.href = '#' + m.id; S4.util.words(app).to(a, '', 'Skip to Content');
     a.setAttribute('data-s4-skip-link', '');
     /* the link never changes the address (an app's views and pages live in the hash): it moves the focus */
     a.addEventListener('click', function (e) { if (toMain(app)) e.preventDefault(); });
@@ -2720,7 +2794,7 @@ S4.register('fab', '.s4-fab-label', function (label) {
     var l = limits(split), collapsed = split.hasAttribute('data-collapsed');
     g.setAttribute('aria-valuemin', Math.round(l.min)); g.setAttribute('aria-valuemax', Math.round(l.max));
     g.setAttribute('aria-valuenow', collapsed ? 0 : Math.round(current(split)));
-    g.setAttribute('aria-valuetext', collapsed ? 'Collapsed' : Math.round(current(split)) + ' pixels');
+    g.setAttribute('aria-valuetext', S4.util.words(split)(collapsed ? 'Collapsed' : '{n} pixels', { n: Math.round(current(split)) }));
   }
   function resize(split, px, quiet) {
     var l = limits(split), v = Math.round(Math.max(l.min, Math.min(l.max, px)));
@@ -2741,7 +2815,7 @@ S4.register('fab', '.s4-fab-label', function (label) {
   function resizable(split) {
     var panes = split.querySelectorAll(':scope > .s4-split-pane'); if (panes.length < 2) return;
     var g = S4.util.own(document.createElement('div')); g.className = 's4-split-grip'; g.tabIndex = 0;
-    g.setAttribute('role', 'separator'); g.setAttribute('aria-orientation', 'vertical'); g.setAttribute('aria-label', split.getAttribute('data-resize-label') || 'Resize panes');
+    g.setAttribute('role', 'separator'); g.setAttribute('aria-orientation', 'vertical'); if (split.getAttribute('data-resize-label')) g.setAttribute('aria-label', split.getAttribute('data-resize-label')); else S4.util.words(split).to(g, 'aria-label', 'Resize panes');
     split.insertBefore(g, panes[1]);
     var saved = store(split);
     if (saved && saved.size) { split.style.setProperty(side(split), saved.size + 'px'); split._s4size = saved.size; if (saved.collapsed) split.setAttribute('data-collapsed', ''); }
@@ -2749,7 +2823,7 @@ S4.register('fab', '.s4-fab-label', function (label) {
     g.addEventListener('pointerdown', function (e) {
       if (e.button) return;
       e.preventDefault(); g.setPointerCapture(e.pointerId); g.setAttribute('data-dragging', '');
-      var rtl = getComputedStyle(split).direction === 'rtl';
+      var rtl = S4.util.rtl(split);
       var move = function (ev) {
         var r = split.getBoundingClientRect(), fromStart = rtl ? r.right - ev.clientX : ev.clientX - r.left;
         resize(split, supporting ? r.width - fromStart : fromStart, true);
@@ -2763,7 +2837,7 @@ S4.register('fab', '.s4-fab-label', function (label) {
     });
     g.addEventListener('dblclick', function () { collapse(split); });
     g.addEventListener('keydown', function (e) {
-      var rtl = getComputedStyle(split).direction === 'rtl', grow = (supporting ? -1 : 1) * (rtl ? -1 : 1), step = e.shiftKey ? 64 : 16, l = limits(split);
+      var rtl = S4.util.rtl(split), grow = (supporting ? -1 : 1) * (rtl ? -1 : 1), step = e.shiftKey ? 64 : 16, l = limits(split);
       if (e.key === 'ArrowRight') { e.preventDefault(); resize(split, current(split) + grow * step); }
       else if (e.key === 'ArrowLeft') { e.preventDefault(); resize(split, current(split) - grow * step); }
       else if (e.key === 'Home') { e.preventDefault(); resize(split, l.min); }
@@ -2824,7 +2898,7 @@ S4.register('fab', '.s4-fab-label', function (label) {
     var k = b.querySelector('.s4-app-bar-back');
     if (!k) {
       k = document.createElement('button'); k.type = 'button'; k.className = 's4-icon-button s4-app-bar-back'; k.hidden = true;
-      k.setAttribute('aria-label', 'Back'); k.setAttribute('data-page-back', '');
+      S4.util.words(app).to(k, 'aria-label', 'Back'); k.setAttribute('data-page-back', '');
       k.innerHTML = '<span class="s4-icon" data-icon="back"></span>';
       b.insertBefore(k, b.firstChild);
       if (S4.init) S4.init(k);
@@ -3304,7 +3378,7 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
   var grip = S4.util.own(document.createElement('button'));
   grip.type = 'button'; grip.className = 's4-nav-rail-grip';
   grip.setAttribute('role', 'separator'); grip.setAttribute('aria-orientation', 'vertical');
-  grip.setAttribute('aria-label', 'Resize ' + (rail.getAttribute('aria-label') || 'Sidebar'));
+  S4.util.words(rail, function (W) { grip.setAttribute('aria-label', W('Resize {name}', { name: rail.getAttribute('aria-label') || W('Sidebar') })); });
   grip.setAttribute('aria-valuemin', MIN); grip.setAttribute('aria-valuemax', MAX);
   rail.appendChild(grip);
   function now() { return Math.round(rail.getBoundingClientRect().width); }
@@ -3318,7 +3392,7 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
   }
   S4.util.measure(function () { var w = now(); return function () { grip.setAttribute('aria-valuenow', w); }; });
   grip.addEventListener('keydown', function (e) {
-    var rtl = getComputedStyle(rail).direction === 'rtl', grow = rtl ? 'ArrowLeft' : 'ArrowRight', shrink = rtl ? 'ArrowRight' : 'ArrowLeft';
+    var rtl = S4.util.rtl(rail), grow = rtl ? 'ArrowLeft' : 'ArrowRight', shrink = rtl ? 'ArrowRight' : 'ArrowLeft';
     if (e.key === 'Enter') setOpen(!rail.hasAttribute('data-expanded'));
     else if (!rail.hasAttribute('data-expanded')) { if (e.key === grow) setOpen(true); else return; }
     else if (e.key === grow) size(now() + 16);
@@ -3330,7 +3404,7 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
   grip.addEventListener('pointerdown', function (e) {
     if (e.button) return;
     e.preventDefault();
-    var x0 = e.clientX, w0 = now(), rtl = getComputedStyle(rail).direction === 'rtl';
+    var x0 = e.clientX, w0 = now(), rtl = S4.util.rtl(rail);
     rail.setAttribute('data-resizing', ''); grip.setAttribute('data-dragging', ''); grip.setPointerCapture(e.pointerId);
     function mv(ev) {
       var w = w0 + (rtl ? x0 - ev.clientX : ev.clientX - x0);
@@ -3390,7 +3464,7 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
       if (focus) tab.focus({ preventScroll: list.hasAttribute('data-scrollable') });
       if (old === tab) return;
       var dir = all.indexOf(tab) >= all.indexOf(old) ? 1 : -1;
-      if (getComputedStyle(list).direction === 'rtl') dir = -dir;
+      if (S4.util.rtl(list)) dir = -dir;
       all.forEach(function (t) {
         var on = t === tab;
         t.setAttribute('aria-selected', on ? 'true' : 'false');
@@ -3437,7 +3511,7 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
     list.addEventListener('keydown', function (e) {
       var t = e.target.closest('.s4-tab'); if (!t) return;
       var enabled = tabs().filter(function (x) { return !x.matches(':disabled, [aria-disabled="true"]'); });
-      var i = enabled.indexOf(t), rtl = getComputedStyle(list).direction === 'rtl', next = null;
+      var i = enabled.indexOf(t), rtl = S4.util.rtl(list), next = null;
       var fwd = rtl ? 'ArrowLeft' : 'ArrowRight', back = rtl ? 'ArrowRight' : 'ArrowLeft';
       if (e.key === fwd) next = enabled[(i + 1) % enabled.length];
       else if (e.key === back) next = enabled[(i - 1 + enabled.length) % enabled.length];
@@ -3476,7 +3550,7 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
       var all = items(), i = all.indexOf(document.activeElement);
       if (i < 0) return;
       if (/^(INPUT|SELECT)$/.test(e.target.tagName) && /Arrow(Left|Right)|Home|End/.test(e.key)) return;
-      var rtl = getComputedStyle(bar).direction === 'rtl';
+      var rtl = S4.util.rtl(bar);
       var next = vertical() ? 'ArrowDown' : (rtl ? 'ArrowLeft' : 'ArrowRight');
       var prev = vertical() ? 'ArrowUp' : (rtl ? 'ArrowRight' : 'ArrowLeft');
       var to = null;
@@ -3568,7 +3642,7 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
    changes (a shell listens to rebuild its native menu). */
 (function () {
   var S4 = window.S4, list = [], byId = {}, menus = {}, seq = 0, queued = false;
-  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  var esc = S4.util.esc;
   function call(f, c, ctx) { try { return typeof f === 'function' ? f.call(c, ctx) : f; } catch (e) { console.error('S4.commands ' + c.id, e); return undefined; } }
   function enabled(c) { return c.enabled == null ? true : call(c.enabled, c) !== false; }
   function checked(c) { return !!call(c.checked, c); }
@@ -3742,11 +3816,11 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
     var p = String(s).toLowerCase().split('+').map(function (x) { return x.trim(); });
     return { mod: p.indexOf('mod') >= 0, shift: p.indexOf('shift') >= 0, alt: p.indexOf('alt') >= 0, key: p[p.length - 1] };
   }
-  var NAMES = { enter: '↵', escape: 'Esc', backspace: '⌫', delete: 'Del', pageup: 'PgUp', pagedown: 'PgDn', tab: 'Tab', arrowup: '↑', arrowdown: '↓', arrowleft: '←', arrowright: '→', comma: ',', space: 'Space' };
+  var W = S4.util.words(), NAMES = /* words */ { enter: '↵', escape: 'Esc^key', backspace: '⌫', delete: 'Del^key', pageup: 'PgUp^key', pagedown: 'PgDn^key', tab: 'Tab^key', arrowup: '↑', arrowdown: '↓', arrowleft: '←', arrowright: '→', comma: ',', space: 'Space^key' };
   function format(s) {
-    var c = parse(s), key = NAMES[c.key] || (c.key.length === 1 ? c.key.toUpperCase() : c.key.charAt(0).toUpperCase() + c.key.slice(1));
+    var c = parse(s), key = NAMES[c.key] ? W(NAMES[c.key]) : (c.key.length === 1 ? c.key.toUpperCase() : c.key.charAt(0).toUpperCase() + c.key.slice(1));
     if (apple) return (c.alt ? '⌥' : '') + (c.shift ? '⇧' : '') + (c.mod ? '⌘' : '') + key;
-    return (c.mod ? 'Ctrl+' : '') + (c.alt ? 'Alt+' : '') + (c.shift ? 'Shift+' : '') + key;
+    return (c.mod ? W('Ctrl^key') + '+' : '') + (c.alt ? W('Alt^key') + '+' : '') + (c.shift ? W('Shift^key') + '+' : '') + key;
   }
   function matches(e, s) {
     var c = parse(s), mod = apple ? e.metaKey : e.ctrlKey, key = (e.key || '').toLowerCase();
@@ -3846,8 +3920,8 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
     document.querySelectorAll('.s4-window-control[data-window-action]').forEach(function (b) {
       var action = b.getAttribute('data-window-action'), icon = b.querySelector(':scope > [data-window-icon]');
       if (action === 'maximize') {
-        if (!b.dataset.labelMaximize) b.dataset.labelMaximize = b.getAttribute('aria-label') || 'Maximize';
-        var want = max ? (b.dataset.labelRestore || 'Restore') : b.dataset.labelMaximize;
+        if (!b.dataset.labelMaximize) b.dataset.labelMaximize = b.getAttribute('aria-label') || W('Maximize');
+        var want = max ? (b.dataset.labelRestore || W('Restore')) : b.dataset.labelMaximize;
         if (b.getAttribute('aria-label') !== want) b.setAttribute('aria-label', want);
         if (max) action = 'restore';
       }
@@ -3859,6 +3933,7 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
   }
   new MutationObserver(windowControls).observe(root, { attributes: true, attributeFilter: ['data-window-state'] });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', windowControls); else windowControls();
+  S4.util.words(root, windowControls);
 
   /* ---------- the inspector ---------- */
   function store(key, v) { try { if (v == null) localStorage.removeItem(key); else localStorage.setItem(key, String(v)); } catch (e) {} }
@@ -3877,7 +3952,7 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
     var grip = S4.util.own(document.createElement('button'));
     grip.type = 'button'; grip.className = 's4-inspector-grip';
     grip.setAttribute('role', 'separator'); grip.setAttribute('aria-orientation', 'vertical');
-    grip.setAttribute('aria-label', 'Resize ' + (el.getAttribute('aria-label') || 'Inspector'));
+    S4.util.words(el, function (W) { grip.setAttribute('aria-label', W('Resize {name}', { name: el.getAttribute('aria-label') || W('Inspector') })); });
     grip.setAttribute('aria-valuemin', min); grip.setAttribute('aria-valuemax', max);
     el.insertBefore(grip, el.firstChild);
     function size(px) {
@@ -3887,7 +3962,7 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
     }
     S4.util.measure(function () { var w = Math.round(el.getBoundingClientRect().width) || 288; return function () { grip.setAttribute('aria-valuenow', w); }; });
     grip.addEventListener('keydown', function (e) {
-      var rtl = getComputedStyle(el).direction === 'rtl', cur = el.getBoundingClientRect().width, grow = rtl ? 'ArrowRight' : 'ArrowLeft', shrink = rtl ? 'ArrowLeft' : 'ArrowRight';
+      var rtl = S4.util.rtl(el), cur = el.getBoundingClientRect().width, grow = rtl ? 'ArrowRight' : 'ArrowLeft', shrink = rtl ? 'ArrowLeft' : 'ArrowRight';
       if (e.key === grow) size(cur + 16); else if (e.key === shrink) size(cur - 16);
       else if (e.key === 'Home') size(min); else if (e.key === 'End') size(max);
       else if (e.key === 'Enter') inspector(el, false);
@@ -3897,7 +3972,7 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
     grip.addEventListener('pointerdown', function (e) {
       if (e.button) return;
       e.preventDefault();
-      var x0 = e.clientX, w0 = el.getBoundingClientRect().width, rtl = getComputedStyle(el).direction === 'rtl';
+      var x0 = e.clientX, w0 = el.getBoundingClientRect().width, rtl = S4.util.rtl(el);
       grip.setAttribute('data-dragging', ''); grip.setPointerCapture(e.pointerId);
       function mv(ev) { size(w0 + (rtl ? ev.clientX - x0 : x0 - ev.clientX)); }
       function up() { grip.removeAttribute('data-dragging'); grip.removeEventListener('pointermove', mv); grip.removeEventListener('pointerup', up); grip.removeEventListener('pointercancel', up); }
@@ -4062,7 +4137,7 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
     var typed = '', typedAt = 0;
     bar.addEventListener('keydown', function (e) {
       var item = e.target.closest('.s4-menubar-item'); if (!item) return;
-      var list = barItems(bar), i = list.indexOf(item), rtl = getComputedStyle(bar).direction === 'rtl';
+      var list = barItems(bar), i = list.indexOf(item), rtl = S4.util.rtl(bar);
       var next = rtl ? 'ArrowLeft' : 'ArrowRight', prev = rtl ? 'ArrowRight' : 'ArrowLeft', to = null;
       if (e.key === next) to = list[(i + 1) % list.length];
       else if (e.key === prev) to = list[(i - 1 + list.length) % list.length];
@@ -4096,7 +4171,7 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
     if (e.defaultPrevented) return;
     var menu = e.target.closest && e.target.closest('.s4-menu'); if (!menu) return;
     var item = rootItem(menu); if (!item) return;
-    var bar = item.closest('.s4-menubar'), rtl = getComputedStyle(bar).direction === 'rtl';
+    var bar = item.closest('.s4-menubar'), rtl = S4.util.rtl(bar);
     var list = barItems(bar), i = list.indexOf(item), d = 0;
     if (e.key === (rtl ? 'ArrowLeft' : 'ArrowRight')) d = 1;
     else if (e.key === (rtl ? 'ArrowRight' : 'ArrowLeft') && !menu._s4parent) d = -1;
@@ -4164,7 +4239,7 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
    .modified(tab, on), .tabs(bar), .current(bar). */
 (function () {
   var S4 = window.S4, uid = 0, lastBar = null;
-  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  var esc = S4.util.esc;
   function barOf(el) { return el && el.closest ? el.closest('.s4-doc-tabs') : null; }
   function listOf(bar) { return bar.querySelector('.s4-doc-tabs-list'); }
   function tabs(bar) { return Array.prototype.slice.call(listOf(bar).querySelectorAll(':scope > .s4-doc-tab')); }
@@ -4188,12 +4263,16 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
       close.innerHTML = '<span class="s4-icon" data-icon="close"></span>';
       tab.appendChild(close);
     }
-    close.setAttribute('aria-label', 'Close ' + textOf(tab) + (tab.hasAttribute('data-modified') ? ' (unsaved changes)' : ''));
+    closes(bar, tab);
     tab.dataset.contextMenu = bar.id + '-tab-menu';
     var p = panelOf(tab);
     if (p) { p.classList.add('s4-doc-tab-panel'); if (!p.getAttribute('role')) p.setAttribute('role', 'tabpanel'); p.setAttribute('aria-labelledby', label.id); if (!p.hasAttribute('tabindex')) p.tabIndex = 0; }
   }
 
+  function closes(bar, tab) {
+    var c = tab.querySelector('.s4-doc-tab-close');
+    if (c) c.setAttribute('aria-label', S4.util.words(bar)(tab.hasAttribute('data-modified') ? 'Close {name} (unsaved changes)' : 'Close {name}', { name: textOf(tab) }));
+  }
   function hide(p, off) { if (!p.hasAttribute('data-pane')) p.hidden = off; }   /* a workspace shows and keeps its own panes (decision 0147) */
   function select(tab, focus) {
     var bar = barOf(tab); if (!bar) return;
@@ -4274,8 +4353,7 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
   }
   function modified(tab, on) {
     tab.toggleAttribute('data-modified', !!on);
-    var c = tab.querySelector('.s4-doc-tab-close');
-    if (c) c.setAttribute('aria-label', 'Close ' + textOf(tab) + (on ? ' (unsaved changes)' : ''));
+    closes(barOf(tab), tab);
   }
 
   /* ---------- the All Tabs menu, shown when the tabs no longer fit ---------- */
@@ -4303,15 +4381,20 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
     list.setAttribute('role', 'tablist');
     list.setAttribute('data-reorder', 'horizontal');
     /* the right-click menu, one per bar */
+    var W = S4.util.words(bar);
     var menu = document.createElement('div');
-    menu.className = 's4-menu'; menu.id = bar.id + '-tab-menu'; menu.setAttribute('aria-label', 'Tab Actions');
+    menu.className = 's4-menu'; menu.id = bar.id + '-tab-menu';
     var k = function (s) { return S4.desktop ? '<kbd class="s4-kbd">' + S4.desktop.format(s) + '</kbd>' : ''; };
-    menu.innerHTML = '<button class="s4-menu-item" type="button" data-value="close"><span class="s4-menu-item-text">Close</span>' + k('mod+w') + '</button>' +
-      '<button class="s4-menu-item" type="button" data-value="others"><span class="s4-menu-item-text">Close Others</span></button>' +
-      '<button class="s4-menu-item" type="button" data-value="right"><span class="s4-menu-item-text">Close to the Right</span></button>' +
+    var draw = function (W) {
+      W.to(menu, 'aria-label', 'Tab Actions');
+      menu.innerHTML = '<button class="s4-menu-item" type="button" data-value="close"><span class="s4-menu-item-text">' + esc(W('Close')) + '</span>' + k('mod+w') + '</button>' +
+      '<button class="s4-menu-item" type="button" data-value="others"><span class="s4-menu-item-text">' + esc(W('Close Others')) + '</span></button>' +
+      '<button class="s4-menu-item" type="button" data-value="right"><span class="s4-menu-item-text">' + esc(W('Close to the Right')) + '</span></button>' +
       '<hr class="s4-menu-divider">' +
-      '<button class="s4-menu-item" type="button" data-value="left"><span class="s4-menu-item-text">Move Left</span>' + k('mod+shift+pageup') + '</button>' +
-      '<button class="s4-menu-item" type="button" data-value="later"><span class="s4-menu-item-text">Move Right</span>' + k('mod+shift+pagedown') + '</button>';
+      '<button class="s4-menu-item" type="button" data-value="left"><span class="s4-menu-item-text">' + esc(W('Move Left')) + '</span>' + k('mod+shift+pageup') + '</button>' +
+      '<button class="s4-menu-item" type="button" data-value="later"><span class="s4-menu-item-text">' + esc(W('Move Right')) + '</span>' + k('mod+shift+pagedown') + '</button>';
+    };
+    S4.util.words(bar, function (W) { draw(W); tabs(bar).forEach(function (t) { closes(bar, t); }); });
     S4.util.stand(bar, menu);
     menu.addEventListener('s4-context', function () {
       var t = menu.contextTarget, all = tabs(bar), i = all.indexOf(t), set = function (v, off) { var b = menu.querySelector('[data-value="' + v + '"]'); if (off) b.setAttribute('aria-disabled', 'true'); else b.removeAttribute('aria-disabled'); };
@@ -4329,11 +4412,11 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
     });
     /* the All Tabs menu button */
     var all = document.createElement('div');
-    all.className = 's4-menu'; all.id = bar.id + '-all'; all.setAttribute('aria-label', 'All Tabs'); all.dataset.align = 'end';
+    all.className = 's4-menu'; all.id = bar.id + '-all'; W.to(all, 'aria-label', 'All Tabs'); all.dataset.align = 'end';
     S4.util.stand(bar, all);
     var more = S4.util.own(document.createElement('button'));
     more.className = 's4-icon-button s4-doc-tabs-all'; more.type = 'button'; more.hidden = true;
-    more.setAttribute('aria-label', 'All Tabs'); more.dataset.tooltip = 'All Tabs'; more.dataset.menu = all.id;
+    W.to(more, 'aria-label', 'All Tabs'); W.to(more, 'data-tooltip', 'All Tabs'); more.dataset.menu = all.id;
     more.innerHTML = '<span class="s4-icon" data-icon="chevron-down"></span>';
     list.insertAdjacentElement('afterend', more);
     more.addEventListener('click', function () { fillAll(bar); }, true);
@@ -4351,7 +4434,7 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
     list.addEventListener('auxclick', function (e) { var t = e.target.closest('.s4-doc-tab'); if (t && e.button === 1) { e.preventDefault(); close(t); } });
     list.addEventListener('keydown', function (e) {
       var t = e.target.closest('.s4-doc-tab'); if (!t || !e.target.matches('.s4-doc-tab-label')) return;
-      var all = tabs(bar), i = all.indexOf(t), rtl = getComputedStyle(bar).direction === 'rtl';
+      var all = tabs(bar), i = all.indexOf(t), rtl = S4.util.rtl(bar);
       var next = rtl ? 'ArrowLeft' : 'ArrowRight', prev = rtl ? 'ArrowRight' : 'ArrowLeft', mod = S4.desktop && /mac|ios/.test(S4.desktop.platform) ? e.metaKey : e.ctrlKey, to = null;
       if (mod && e.shiftKey && (e.key === 'PageUp' || e.key === 'PageDown')) { e.preventDefault(); move(t, i + (e.key === 'PageUp' ? -1 : 1)); labelOf(t).focus({ preventScroll: true }); return; }
       if (e.key === next) to = all[(i + 1) % all.length];
@@ -4494,7 +4577,7 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
       var box = { d: d, c: before ? [leaf, n] : [n, leaf], s: n.s, w: n.w, b: !all && n.b }; if (up) up.c[up.c.indexOf(n)] = box; else w.root = box;
       n.s = n.w = 0; n.b = false;
     },
-    rtl: function () { return getComputedStyle(this.el).direction === 'rtl'; },
+    rtl: function () { return S4.util.rtl(this.el); },
     /* ---------- what fits: a copy of the tree, in which the least important become tabs of their neighbour ---------- */
     min: function (n) {
       var w = this, k = n.d === 'row' ? 0 : 1, m;
@@ -4887,7 +4970,7 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
    .cut(items), .paste(target), .reveal(item). */
 (function () {
   var S4 = window.S4, uid = 0, loaders = new WeakMap(), clip = null;
-  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  var esc = S4.util.esc;
   function treeOf(el) { return el && el.closest ? el.closest('.s4-tree') : null; }
   function rowOf(item) { return item.querySelector(':scope > .s4-tree-row'); }
   function groupOf(item) { return item.querySelector(':scope > [role="group"]'); }
@@ -4987,16 +5070,17 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
     if (!fn) return;
     item.removeAttribute('data-lazy');
     item.setAttribute('aria-busy', 'true');
-    g.innerHTML = '<li class="s4-tree-item s4-tree-loading" data-loading role="none"><div class="s4-tree-row" style="--_depth:' + (+item.getAttribute('aria-level')) + '"><span class="s4-tree-toggle" aria-hidden="true"></span><span class="s4-tree-spinner" aria-hidden="true"></span><span class="s4-tree-label">Loading…</span></div></li>';
+    var say = function (spin, t, more) { g.innerHTML = '<li class="s4-tree-item s4-tree-loading" data-loading role="none"><div class="s4-tree-row" style="--_depth:' + (+item.getAttribute('aria-level')) + '"><span class="s4-tree-toggle" aria-hidden="true"></span>' + spin + '<span class="s4-tree-label">' + esc(t) + '</span>' + (more || '') + '</div></li>'; }, W = S4.util.words(tree);
+    say('<span class="s4-tree-spinner" aria-hidden="true"></span>', W('Loading…'));
     Promise.resolve().then(function () { return fn(item); }).then(function (nodes) {
       item.removeAttribute('aria-busy');
       render(tree, nodes || [], g);
-      if (!(nodes || []).length) g.innerHTML = '<li class="s4-tree-item s4-tree-loading" data-loading role="none"><div class="s4-tree-row" style="--_depth:' + (+item.getAttribute('aria-level')) + '"><span class="s4-tree-toggle" aria-hidden="true"></span><span class="s4-tree-label">Empty</span></div></li>';
+      if (!(nodes || []).length) say('', W('Empty'));
       if (S4.transition && isOpen(item)) S4.transition.reveal(g, { open: true });
     }, function () {
       item.removeAttribute('aria-busy');
       item.setAttribute('data-lazy', '');
-      g.innerHTML = '<li class="s4-tree-item s4-tree-loading" data-loading role="none"><div class="s4-tree-row" style="--_depth:' + (+item.getAttribute('aria-level')) + '"><span class="s4-tree-toggle" aria-hidden="true"></span><span class="s4-tree-label">Could not load.</span><button class="s4-button" data-variant="text" data-size="xs" type="button" data-tree-retry>Retry</button></div></li>';
+      say('', W('Could not load.'), '<button class="s4-button" data-variant="text" data-size="xs" type="button" data-tree-retry>' + esc(W('Retry')) + '</button>');
       if (S4.init) S4.init(g);
     });
   }
@@ -5036,7 +5120,7 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
     var tree = treeOf(item), l = item.querySelector(':scope > .s4-tree-row .s4-tree-label'); if (!l || item.querySelector(':scope > .s4-tree-row .s4-tree-rename')) return;
     var old = l.textContent.trim(), input = document.createElement('input');
     input.className = 's4-tree-rename'; input.type = 'text'; input.value = old; input.spellcheck = false;
-    input.setAttribute('aria-label', 'Rename ' + old);
+    input.setAttribute('aria-label', S4.util.words(tree)('Rename {name}', { name: old }));
     l.hidden = true; l.insertAdjacentElement('afterend', input);
     input.focus();   /* you asked to type a name: the one time the tree puts the cursor in a field (see the header) */
     var dot = old.lastIndexOf('.'); input.setSelectionRange(0, dot > 0 && !groupOf(item) ? dot : old.length);
@@ -5125,7 +5209,7 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
 
     tree.addEventListener('keydown', function (e) {
       var item = e.target.closest('.s4-tree-item'); if (!item || e.target.closest('.s4-tree-rename') || e.target !== item) return;
-      var all = visible(tree), i = all.indexOf(item), rtl = getComputedStyle(tree).direction === 'rtl';
+      var all = visible(tree), i = all.indexOf(item), rtl = S4.util.rtl(tree);
       var mod = apple ? e.metaKey : e.ctrlKey, many = multi(tree), to = null;
       if (e.key === 'Escape' && clip) { e.preventDefault(); cut([]); clip = null; return; }
       /* Shift with the arrows, Home, End, PageUp and PageDown extends; Ctrl or ⌘ with them moves without selecting;
@@ -5392,7 +5476,7 @@ S4.register('accordion', '.s4-accordion', function (acc) {
       Escape or [data-selection-clear] ends it. Fires s4-selection { items, count }. S4.selection.items(el) / clear(el) / all(el).
    Motion: Morph calm (rows making room and settling); nothing else animates while your finger is down. */
 (function () {
-  var S4 = window.S4;
+  var S4 = window.S4, W = S4.util.words;
   var live;
   function say(text) {
     if (!live) { live = document.createElement('div'); live.className = 's4-visually-hidden'; live.setAttribute('aria-live', 'assertive'); document.body.appendChild(live); }
@@ -5494,7 +5578,7 @@ S4.register('accordion', '.s4-accordion', function (acc) {
       var toList = item.parentElement, to = kids(toList).indexOf(item);
       if (!cancel && (toList !== fromList || to !== fromIndex)) {
         moved(item, fromIndex, to, fromList, toList);
-        say(label(item) + ' moved to position ' + (to + 1) + ' of ' + kids(toList).length);
+        say(W(item)('{name} moved to position {i} of {total}', { name: label(item), i: to + 1, total: kids(toList).length }));
       }
     }
     function up(ev) { if (ev.pointerId === pid) finish(false); }
@@ -5520,7 +5604,7 @@ S4.register('accordion', '.s4-accordion', function (acc) {
   function moved(item, i, to, from, list) {
     var put = function (at, where) { return function () { back = true; try { moveTo(item, at, where); } finally { back = false; } if (item.scrollIntoView) item.scrollIntoView({ block: 'nearest' }); }; };
     var tell = function () { S4.util.emit(list, 's4-reorder', { item: item, from: i, to: to, fromList: from, toList: list, undo: back }); };
-    if (S4.undo) S4.undo.note({ label: label(item) + ' moved', undo: put(i, from), redo: put(to, list), el: list }, tell); else tell();
+    if (S4.undo) S4.undo.note({ label: W(item)('{name} moved', { name: label(item) }), undo: put(i, from), redo: put(to, list), el: list }, tell); else tell();
   }
   S4.reorder = { move: moveTo };
 
@@ -5556,24 +5640,25 @@ S4.register('accordion', '.s4-accordion', function (acc) {
     var held = h.getAttribute('aria-pressed') === 'true';
     if (e.key === ' ' || e.key === 'Enter') {
       e.preventDefault();
-      if (!held) { h.setAttribute('aria-pressed', 'true'); h._s4home = { list: item.parentElement, next: item.nextElementSibling }; say(label(item) + ' picked up. Use the arrow keys to move it, Space to drop it, Escape to cancel.'); }
-      else { h.setAttribute('aria-pressed', 'false'); say(label(item) + ' dropped at position ' + (kids(item.parentElement).indexOf(item) + 1)); }
+      if (!held) { h.setAttribute('aria-pressed', 'true'); h._s4home = { list: item.parentElement, next: item.nextElementSibling }; say(W(item)('{name} picked up. Use the arrow keys to move it, Space to drop it, Escape to cancel.', { name: label(item) })); }
+      else { h.setAttribute('aria-pressed', 'false'); say(W(item)('{name} dropped at position {i}', { name: label(item), i: kids(item.parentElement).indexOf(item) + 1 })); }
       return;
     }
     if (!held) return;
     var cur = item.parentElement, all = kids(cur), i = all.indexOf(item), lists = groupLists(cur), li = lists.indexOf(cur);
-    var horizontal = cur.getAttribute('data-reorder') === 'horizontal', prevKey = horizontal ? 'ArrowLeft' : 'ArrowUp', nextKey = horizontal ? 'ArrowRight' : 'ArrowDown';
-    if (e.key === 'Escape') { e.preventDefault(); h.setAttribute('aria-pressed', 'false'); if (h._s4home) place(item, h._s4home.list, h._s4home.next && h._s4home.next.parentElement === h._s4home.list ? h._s4home.next : null); h.focus(); say('Move cancelled'); return; }
+    var horizontal = cur.getAttribute('data-reorder') === 'horizontal', rtl = S4.util.rtl(cur), left = rtl ? 'ArrowRight' : 'ArrowLeft', right = rtl ? 'ArrowLeft' : 'ArrowRight', prevKey = horizontal ? left : 'ArrowUp', nextKey = horizontal ? right : 'ArrowDown';   /* left and right as the lists are read */
+    if (e.key === 'Escape') { e.preventDefault(); h.setAttribute('aria-pressed', 'false'); if (h._s4home) place(item, h._s4home.list, h._s4home.next && h._s4home.next.parentElement === h._s4home.list ? h._s4home.next : null); h.focus(); say(W(h)('Move cancelled')); return; }
     var to = null, toList = cur;
     if (e.key === prevKey && i > 0) to = i - 1;
     else if (e.key === nextKey && i < all.length - 1) to = i + 1;
-    else if (!horizontal && e.key === 'ArrowLeft' && li > 0) { toList = lists[li - 1]; to = Math.min(i, kids(toList).length); }
-    else if (!horizontal && e.key === 'ArrowRight' && li < lists.length - 1) { toList = lists[li + 1]; to = Math.min(i, kids(toList).length); }
+    else if (!horizontal && e.key === left && li > 0) { toList = lists[li - 1]; to = Math.min(i, kids(toList).length); }
+    else if (!horizontal && e.key === right && li < lists.length - 1) { toList = lists[li + 1]; to = Math.min(i, kids(toList).length); }
     else if (/^Arrow/.test(e.key)) { e.preventDefault(); return; }
     else return;
     e.preventDefault();
     var at = moveTo(item, to, toList); h.focus();
-    say(label(item) + ', position ' + (at + 1) + ' of ' + kids(toList).length + (toList !== cur && toList.getAttribute('aria-label') ? ', ' + toList.getAttribute('aria-label') : ''));
+    var lane = toList !== cur && toList.getAttribute('aria-label');
+    say(W(item)(lane ? '{name}, position {i} of {total}, {lane}' : '{name}, position {i} of {total}', { name: label(item), i: at + 1, total: kids(toList).length, lane: lane }));
   });
 
   /* ---------- 2. swipe ---------- */
@@ -5581,7 +5666,7 @@ S4.register('accordion', '.s4-accordion', function (acc) {
   function swipeParts(row) { return { face: row.querySelector(':scope > .s4-list-item, :scope > [data-swipe-face]'), acts: row.querySelector(':scope > .s4-swipe-actions') }; }
   function swipeSet(row, on) {
     var p = swipeParts(row); if (!p.face || !p.acts) return;
-    var rtl = getComputedStyle(row).direction === 'rtl', w = p.acts.getBoundingClientRect().width, now = new DOMMatrixReadOnly(getComputedStyle(p.face).transform).m41;
+    var rtl = S4.util.rtl(row), w = p.acts.getBoundingClientRect().width, now = new DOMMatrixReadOnly(getComputedStyle(p.face).transform).m41;
     var to = on ? (rtl ? w : -w) : 0;
     p.face.style.transform = to ? 'translateX(' + to + 'px)' : '';
     /* the actions stay uncovered until the row has finished closing over them */
@@ -5597,7 +5682,7 @@ S4.register('accordion', '.s4-accordion', function (acc) {
     if (openRow && openRow !== row) swipeSet(openRow, false);
     if (!row || e.pointerType === 'mouse' || e.target.closest('.s4-swipe-actions, .s4-drag-handle')) return;
     var p = swipeParts(row); if (!p.face || !p.acts) return;
-    var rtl = getComputedStyle(row).direction === 'rtl', sign = rtl ? 1 : -1, w = p.acts.getBoundingClientRect().width, full = row.getBoundingClientRect().width;
+    var rtl = S4.util.rtl(row), sign = rtl ? 1 : -1, w = p.acts.getBoundingClientRect().width, full = row.getBoundingClientRect().width;
     var sx = e.clientX, sy = e.clientY, base = row.hasAttribute('data-swiped') ? sign * w : 0, dx = base, active = false, pid = e.pointerId;
     var primary = p.acts.querySelector('[data-swipe-primary]');
     function move(ev) {
@@ -5670,7 +5755,7 @@ S4.register('accordion', '.s4-accordion', function (acc) {
     el.toggleAttribute('data-selecting', n > 0);
     sItems(el).forEach(function (x) { if (el.hasAttribute('data-selecting')) x.setAttribute('aria-checked', String(x.hasAttribute('data-picked'))); else x.removeAttribute('aria-checked'); });
     if (b) {
-      var c = b.querySelector('[data-selection-count]'); if (c) S4.transition.roll(c, n + ' Selected');
+      var c = b.querySelector('[data-selection-count]'); if (c) S4.transition.roll(c, W(el)('{n} Selected', { n: n }));
       var was = !b.hidden;
       if (!n && was) S4.util.release(b, (function (a) { return a && (a.querySelector('button, a[href], [tabindex]') || a); })(el._s4anchor && el._s4anchor.isConnected ? el._s4anchor : sItems(el)[0]));   /* its action had focus (decision 0076) */
       b.hidden = !n;
@@ -5682,6 +5767,7 @@ S4.register('accordion', '.s4-accordion', function (acc) {
   function model(el) {
     var m = models.get(el); if (m) return m;
     m = S4.util.multiselect({
+      el: el,
       count: function () { return shown(el).length; },
       key: function (i) { return shown(el)[i]; },
       index: function (x) { return shown(el).indexOf(x); },
@@ -5740,7 +5826,7 @@ S4.register('accordion', '.s4-accordion', function (acc) {
     if (el && !e.target.closest('.s4-swipe-actions, .s4-drag-handle, input, textarea, select, [contenteditable]')) {
       var item = itemOf(el, e.target), m = model(el), i = item ? m.index(item) : -1;
       if (i >= 0) {
-        var k = e.key, mod = e.ctrlKey || e.metaKey, cols = columns(el), rtl = getComputedStyle(el).direction === 'rtl';
+        var k = e.key, mod = e.ctrlKey || e.metaKey, cols = columns(el), rtl = S4.util.rtl(el);
         /* a plain Space opens the item until something is selected (it is a button), then adds or removes it */
         if ((k === ' ') && !e.shiftKey && !mod && !el.hasAttribute('data-selecting')) return;
         if (cols > 1 && (k === 'ArrowLeft' || k === 'ArrowRight') && !e.altKey) {
@@ -5907,19 +5993,13 @@ S4.register('accordion', '.s4-accordion', function (acc) {
 (function () {
   var S4 = window.S4;
   var slice = function (l) { return Array.prototype.slice.call(l); };
-  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  var esc = S4.util.esc;
   function store(key, val) {
     if (!key) return null;
     try { if (val === undefined) return JSON.parse(localStorage.getItem('s4-table:' + key) || 'null'); localStorage.setItem('s4-table:' + key, JSON.stringify(val)); } catch (e) {}
     return null;
   }
-  /* Decision 0076: a number typed by a person is read strictly, never coerced: a sign, digits, an optional decimal point (a comma only
-     in groups of three: "1,234.5" is 1234.5, "1,5" is refused, not 15), spaces ignored. "abc", "1e3", "12abc" and "" give NaN. */
-  function parseNumber(text) {
-    var t = String(text == null ? '' : text).replace(/\s/g, '');
-    return /^[+-]?(\d{1,3}(,\d{3})+|\d+)(\.\d+)?$/.test(t) ? parseFloat(t.replace(/,/g, '')) : NaN;
-  }
-  var rtl = function (el) { return getComputedStyle(el).direction === 'rtl'; };
+  var rtl = S4.util.rtl;
   /* a table's wrap (the scroller, and the container that stacks rows on a phone) is written by the page (decision 0138: Orion adds no
      parent around what somebody else wrote). A bare table works, but neither scrolls nor stacks, and says so once */
   function wrapOf(table) {
@@ -6016,7 +6096,7 @@ S4.register('accordion', '.s4-accordion', function (acc) {
   /* ======================= columns: resize, pin, order, hide (any table) ======================= */
   function Columns(table) {
     var self = this;
-    this.table = table; this.wrap = wrapOf(table);
+    this.table = table; this.wrap = wrapOf(table); this.W = S4.util.words(table);
     this.key = table.getAttribute('data-key');
     this.resizable = table.hasAttribute('data-resizable');
     var saved = store(this.key) || {};
@@ -6166,7 +6246,7 @@ S4.register('accordion', '.s4-accordion', function (acc) {
         if (c.kind !== 'field' || c.th.querySelector(':scope > .s4-table-grip')) return;
         var g = document.createElement('span');
         g.className = 's4-table-grip'; g.tabIndex = 0;
-        g.setAttribute('role', 'separator'); g.setAttribute('aria-orientation', 'vertical'); g.setAttribute('aria-label', 'Resize ' + c.label);
+        g.setAttribute('role', 'separator'); g.setAttribute('aria-orientation', 'vertical'); self.W.to(g, 'aria-label', 'Resize {name}', { name: c.label });
         g.setAttribute('aria-valuemin', String(Math.round(self.min(c))));
         g.setAttribute('aria-valuemax', '960');
         c.th.appendChild(g); c.grip = g;
@@ -6175,13 +6255,13 @@ S4.register('accordion', '.s4-accordion', function (acc) {
           /* in a data table the header is one Tab stop whose arrows move along it (the grid pattern): a grip resizes with
              Shift and the arrows, or after Enter (or F2) until Enter, Escape (puts the width back) or Tab */
           if (roving && !resizing) {
-            if (e.key === 'Enter' || e.key === 'F2') { e.preventDefault(); e.stopPropagation(); g.setAttribute('data-resizing', ''); g._s4was = c.width; self.say('Resizing ' + c.label + '. Left and Right change the width, Enter to finish'); return; }
+            if (e.key === 'Enter' || e.key === 'F2') { e.preventDefault(); e.stopPropagation(); g.setAttribute('data-resizing', ''); g._s4was = c.width; self.say(self.W('Resizing {name}. Left and Right change the width, Enter to finish', { name: c.label })); return; }
             if (!e.shiftKey || (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft')) return;
           }
           if (roving && resizing && (e.key === 'Enter' || e.key === 'F2' || e.key === 'Escape' || e.key === 'Tab')) {
             if (e.key !== 'Tab') { e.preventDefault(); e.stopPropagation(); }
             if (e.key === 'Escape' && g._s4was) self.width(c.field, g._s4was);
-            g.removeAttribute('data-resizing'); self.say(c.label + ' is ' + Math.round(c.width) + ' pixels wide'); return;
+            g.removeAttribute('data-resizing'); self.say(self.W('{name} is {n} pixels wide', { name: c.label, n: Math.round(c.width) })); return;
           }
           var step = e.shiftKey && !roving ? 64 : 16;
           if (e.key === 'ArrowRight') d = step * dir; else if (e.key === 'ArrowLeft') d = -step * dir;
@@ -6207,11 +6287,11 @@ S4.register('accordion', '.s4-accordion', function (acc) {
       this.syncGrips();
     },
     say: function (text) { if (this.table._s4data) this.table._s4data.say(text); },
-    syncGrips: function () { this.cols.forEach(function (c) { if (c.grip) { c.grip.setAttribute('aria-valuenow', String(Math.round(c.width))); c.grip.setAttribute('aria-valuetext', Math.round(c.width) + ' pixels'); } }); },
+    syncGrips: function () { var W = this.W; this.cols.forEach(function (c) { if (c.grip) { c.grip.setAttribute('aria-valuenow', String(Math.round(c.width))); c.grip.setAttribute('aria-valuetext', W('{n} pixels', { n: Math.round(c.width) })); } }); },
     col: function (field) { return this.cols.filter(function (c) { return c.field === field; })[0]; },
     width: function (field, px, live) {
       var c = this.col(field); if (!c) return;
-      c.width = Math.round(Math.max(this.min(c), Math.min(960, px)));
+      c.auto = 0; c.width = Math.round(Math.max(this.min(c), Math.min(960, px)));
       this.layout(); this.syncGrips();
       if (!live) { this.save(); S4.util.emit(this.table, 's4-change', { type: 'resize', field: field, width: c.width }); }
     },
@@ -6254,21 +6334,18 @@ S4.register('accordion', '.s4-accordion', function (acc) {
   S4.tableColumns = function (table) { return table._s4cols || (table._s4cols = new Columns(table)); };
 
   /* ======================= data: S4.table(el, options) ======================= */
-  var FMT = {};
-  function formatter(spec) {
-    spec = spec || '';
-    if (FMT[spec]) return FMT[spec];
-    var p = spec.split(':'), lang = document.documentElement.lang || undefined, f;
+  /* a column's data-format as a function, in the language of el */
+  function formatter(spec, el) {
+    var p = (spec || '').split(':'), k = p[0], f = String, nf = function (o) { return S4.util.intl(el, 'NumberFormat', o).format; };
     try {
-      if (p[0] === 'currency') { var nf = new Intl.NumberFormat(lang, { style: 'currency', currency: p[1] || 'USD' }); f = function (v) { return v == null || v === '' ? '' : nf.format(v); }; }
-      else if (p[0] === 'number' || p[0] === 'integer') { var n2 = new Intl.NumberFormat(lang, { maximumFractionDigits: p[0] === 'integer' ? 0 : +(p[1] || 2) }); f = function (v) { return v == null || v === '' ? '' : n2.format(v); }; }
-      else if (p[0] === 'percent') { var pf = new Intl.NumberFormat(lang, { style: 'percent', maximumFractionDigits: 1 }); f = function (v) { return v == null || v === '' ? '' : pf.format(v); }; }
-      else if (p[0] === 'date') { var df = new Intl.DateTimeFormat(lang, { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' }); f = function (v) { if (!v) return ''; var d = new Date(v); return isNaN(d) ? String(v) : df.format(d); }; }
-      else f = function (v) { return v == null ? '' : String(v); };
-    } catch (e) { f = function (v) { return v == null ? '' : String(v); }; }
-    return (FMT[spec] = f);
+      if (k === 'currency') f = nf({ style: k, currency: p[1] || 'USD' });
+      else if (k === 'number' || k === 'integer') f = nf({ maximumFractionDigits: k === 'integer' ? 0 : +(p[1] || 2) });
+      else if (k === 'percent') f = nf({ style: k, maximumFractionDigits: 1 });
+      else if (k === 'date') { var df = S4.util.intl(el, 'DateTimeFormat', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' }); f = function (v) { if (!v) return ''; var d = new Date(v); return isNaN(d) ? String(v) : df.format(d); }; }
+    } catch (e) { /* a format it does not know: as it is */ }
+    return function (v) { return v == null || v === '' ? '' : f(v); };
   }
-  var collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
+  function sorter(el) { return S4.util.intl(el, 'Collator', { numeric: true, sensitivity: 'base' }).compare; }
   /* a row's searchable text, lower case without accents, its fields joined by a character no query holds; kept per row and
      made again only when one of its values changed, so a key press does not normalize every cell of every row (issue 24) */
   var HAY = new WeakMap();
@@ -6278,12 +6355,11 @@ S4.register('accordion', '.s4-accordion', function (acc) {
     return c.s;
   }
   S4.tableHay = hay;
-  function title(t) { return String(t).replace(/(^|\s)\S/g, function (c) { return c.toUpperCase(); }); }
-  function compare(a, b) {
+  function compare(a, b, by) {
     var an = a == null || a === '', bn = b == null || b === '';
     if (an || bn) return an && bn ? 0 : an ? 1 : -1;                     /* empty values last */
     if (typeof a === 'number' && typeof b === 'number') return a - b;
-    return collator.compare(String(a), String(b));
+    return by(String(a), String(b));
   }
   var AGG = {
     sum: function (vs) { return vs.reduce(function (a, v) { return a + (+v || 0); }, 0); },
@@ -6297,12 +6373,12 @@ S4.register('accordion', '.s4-accordion', function (acc) {
   function Data(table, opts) {
     var self = this;
     this.table = table; this.opts = opts || {};
-    this.wrap = wrapOf(table);
+    this.wrap = wrapOf(table); this.W = S4.util.words(table);
     this.states = table.closest('.s4-states');
     table._s4data = this;
     if (table._s4mo) table._s4mo.disconnect();
     this.c = S4.tableColumns(table);
-    this.c.texts = function (field) { var col = self.c.col(field), f = formatter(col.th.getAttribute('data-format')); return self.view.map(function (i) { return f(self.rows[i][field]); }); };
+    this.c.texts = function (field) { var col = self.c.col(field), f = self.fmt(col); return self.view.map(function (i) { return f(self.rows[i][field]); }); };
     this.c.shown = function (field) { var c = self.c.col(field), f = self.opts.cell && self.opts.cell[field]; return f && !self.input(c) ? self.view.map(function (i) { return f(self.rows[i][field], self.rows[i]); }) : null; };
     this.c.onChange = function () { self.known = {}; self.sure = false; self.ask(true); };
     this.c.onLayout = function () { if (self.edgeKey !== self.c.edgeKey) { self.edgeKey = self.c.edgeKey; if (self.loaded) self.ask(true); } self.schedule(); };
@@ -6336,6 +6412,14 @@ S4.register('accordion', '.s4-accordion', function (acc) {
     if (table.hasAttribute('data-cells')) { if (S4.cells) S4.cells(this); else console.warn('Orion: data-cells needs the cells pack (orion.cells.min.js) before the table is made'); }   /* decision 0146 */
     this.wire();
     this.columnMenus();
+    var was = S4.util.locale(table); S4.util.words(table, function () {   /* another language: its figures and dates, its words, widths that fit them (the ones a person chose stay) */
+      var now = S4.util.locale(table), typing = self.W && self.typing(); if (typing) { typing.addEventListener('blur', function () { setTimeout(again); }, { once: true }); } else again();
+      function again() {
+        if (!self.loaded) return;
+        if (was !== now) { was = now; self.c.cols.forEach(function (c) { if (c.auto) c.width = 0; }); self.size(); }
+        self.known = {}; self.ask(true);
+      }
+    });
     this.headKeys();
     this.hint();
     this.skeletons();
@@ -6343,6 +6427,8 @@ S4.register('accordion', '.s4-accordion', function (acc) {
   /* what a change left to draw is drawn before anything of it is read (ask(), below) */
   function lazy(name) { Object.defineProperty(Data.prototype, name, { get: function () { this.now(); return this['_' + name]; }, set: function (v) { this['_' + name] = v; } }); }
   Data.prototype = {
+    fmt: function (c, agg) { return formatter(agg === 'count' ? 'integer' : c.th.getAttribute('data-format'), this.table); },
+    typing: function () { var a = document.activeElement; return a && a.matches('.s4-table-input') && this.table.contains(a) ? a : null; },
     spacer: function () { var tr = document.createElement('tr'); tr.className = 's4-table-spacer'; tr.setAttribute('aria-hidden', 'true'); tr.innerHTML = '<td colspan="99"></td>'; return tr; },
     id: function (row, i) { return row[this.idKey] != null ? String(row[this.idKey]) : String(i); },
     input: function (c) { return c.th.hasAttribute('data-edit') && !this.cellAttrs; },   /* its cells are real inputs, not what cell() draws */
@@ -6354,11 +6440,12 @@ S4.register('accordion', '.s4-accordion', function (acc) {
       this.c.cols.forEach(function (c) {
         if (c.width) return;
         if (c.kind !== 'field') { c.width = 52 - self.c.slim() / 2; return; }
-        var f = formatter(c.th.getAttribute('data-format')), edit = self.input(c), custom = !edit && self.opts.cell && self.opts.cell[c.field];
+        c.auto = 1;
+        var f = self.fmt(c), edit = self.input(c), custom = !edit && self.opts.cell && self.opts.cell[c.field];
         var data = custom ? drawnWidth(self.table, c.th, sample.map(function (r) { return custom(r[c.field], r); })) - pad : textWidth(sample.map(function (r) { return f(r[c.field]); }), self.table) + (edit ? 16 : 0);
         var touch = window.matchMedia && matchMedia('(hover: none)').matches;
         var head = textWidth([c.label], c.th) + (c.th.hasAttribute('aria-sort') ? 24 : 0) + (touch && self.table.hasAttribute('data-column-menu') ? 36 : 0);
-        var agg = c.th.getAttribute('data-total'); if (agg && AGG[agg]) head = Math.max(head, textWidth([formatter(agg === 'count' ? 'integer' : c.th.getAttribute('data-format'))(AGG[agg](self.rows.map(function (r) { return r[c.field]; }))).replace(/\d/g, '0')], c.th));   /* the total (tabular figures, all as wide as a 0) is the widest figure of its column (it was cut: “$672,4…”) */
+        var agg = c.th.getAttribute('data-total'); if (agg && AGG[agg]) head = Math.max(head, textWidth([self.fmt(c, agg)(AGG[agg](self.rows.map(function (r) { return r[c.field]; }))).replace(/\p{Nd}/gu, function (c) { return c > '9' ? c : '0'; })], c.th));   /* the total (tabular figures, all as wide as a 0) is the widest figure of its column (it was cut: “$672,4…”) */
         c.width = Math.round(Math.min(320, Math.max(self.c.min(c), data, head) + pad));
       });
       this.c.measured = true; this.sized = true;
@@ -6404,7 +6491,7 @@ S4.register('accordion', '.s4-accordion', function (acc) {
         if (q && hay(r, fs).indexOf(q) < 0) continue;
         view.push(i);
       }
-      if (this.sortBy) { var f = this.sortBy.field, d = this.sortBy.dir === 'descending' ? -1 : 1; view.sort(function (a, b) { return compare(rows[a][f], rows[b][f]) * d || a - b; }); }
+      if (this.sortBy) { var f = this.sortBy.field, d = this.sortBy.dir === 'descending' ? -1 : 1, by = sorter(this.table); view.sort(function (a, b) { return compare(rows[a][f], rows[b][f], by) * d || a - b; }); }
       this.view = view;
       /* display items: group headers, rows, details */
       var items = [];
@@ -6412,7 +6499,7 @@ S4.register('accordion', '.s4-accordion', function (acc) {
       if (this.groupBy) {
         var g = this.groupBy, groups = new Map();
         view.forEach(function (i) { var k = rows[i][g] == null || rows[i][g] === '' ? '—' : String(rows[i][g]); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(i); });
-        var keys = Array.from(groups.keys()); if (!this.sortBy || this.sortBy.field !== g) keys.sort(collator.compare); else if (this.sortBy.dir === 'descending') keys.reverse();
+        var keys = Array.from(groups.keys()); if (!this.sortBy || this.sortBy.field !== g) keys.sort(sorter(this.table)); else if (this.sortBy.dir === 'descending') keys.reverse();
         keys.forEach(function (k) { var list = groups.get(k); items.push({ t: 'g', key: k, list: list }); if (!self.collapsed.has(k)) list.forEach(push); });
       } else view.forEach(push);
       this.items = items;
@@ -6559,9 +6646,9 @@ S4.register('accordion', '.s4-accordion', function (acc) {
         tr.dataset.key = it.key; tr.tabIndex = -1;
         tr.innerHTML = vis.map(function (c) {
           var pin = self.c.style(c);
-          if (c === firstField) return '<th scope="rowgroup"' + pin + '><button type="button" class="s4-table-group-toggle" aria-expanded="' + !collapsed + '" tabindex="-1">' + icon('chevron-down') + '<span class="s4-table-group-name">' + esc(it.key) + '</span><span class="s4-table-group-count">' + it.list.length.toLocaleString() + '</span></button></th>';
+          if (c === firstField) return '<th scope="rowgroup"' + pin + '><button type="button" class="s4-table-group-toggle" aria-expanded="' + !collapsed + '" tabindex="-1">' + icon('chevron-down') + '<span class="s4-table-group-name">' + esc(it.key) + '</span><span class="s4-table-group-count">' + self.W('{n}', { n: it.list.length }) + '</span></button></th>';
           var agg = c.th.getAttribute('data-total');
-          if (agg && AGG[agg] && c.kind === 'field') { var vals = it.list.map(function (i) { return self.rows[i][c.field]; }); return '<td class="s4-num"' + pin + ' data-label="' + esc(c.label) + '">' + esc(formatter(agg === 'count' ? 'integer' : c.th.getAttribute('data-format'))(AGG[agg](vals))) + '</td>'; }
+          if (agg && AGG[agg] && c.kind === 'field') { var vals = it.list.map(function (i) { return self.rows[i][c.field]; }); return '<td class="s4-num"' + pin + ' data-label="' + esc(c.label) + '">' + esc(self.fmt(c, agg)(AGG[agg](vals))) + '</td>'; }
           return '<td' + pin + ' data-label=""></td>';
         }).join('');
         return tr;
@@ -6577,8 +6664,8 @@ S4.register('accordion', '.s4-accordion', function (acc) {
         /* the columns folded to fit (decision 0083) are read here, under the app's own details */
         var folded = this.c.folded();
         if (folded.length) {
-          var dl = document.createElement('dl'); dl.className = 's4-table-folded'; dl.setAttribute('aria-label', 'Folded columns');
-          dl.innerHTML = folded.map(function (c) { var v = row[c.field], custom = self.opts.cell && self.opts.cell[c.field]; return '<div><dt>' + esc(c.label) + '</dt><dd>' + (custom ? custom(v, row) : esc(formatter(c.th.getAttribute('data-format'))(v))) + '</dd></div>'; }).join('');
+          var dl = document.createElement('dl'); dl.className = 's4-table-folded'; dl.setAttribute('aria-label', self.W('Folded columns'));
+          dl.innerHTML = folded.map(function (c) { var v = row[c.field], custom = self.opts.cell && self.opts.cell[c.field]; return '<div><dt>' + esc(c.label) + '</dt><dd>' + (custom ? custom(v, row) : esc(self.fmt(c)(v))) + '</dd></div>'; }).join('');
           tr.querySelector('.s4-table-detail-body').appendChild(dl);
         }
         return tr;
@@ -6602,16 +6689,16 @@ S4.register('accordion', '.s4-accordion', function (acc) {
       return (whole ? this.c.cols.filter(function (c) { return !c.hidden; }) : this.c.visible()).map(function (c) {
         if (c.kind !== 'field') return null;
         var v = row[c.field], custom = self.opts.cell && self.opts.cell[c.field];
-        if (!custom) return formatter(c.th.getAttribute('data-format'))(v);
+        if (!custom) return self.fmt(c)(v);
         var h = custom(v, row); if (typeof h === 'string') d.innerHTML = h; else { d.textContent = ''; if (h) d.appendChild(h); }
         return d.textContent.trim();
       });
     },
-    /* what a copy leaves out, in words: the hidden columns between the shown ones a and b, or those of whole rows */
-    missed: function (a, b) {
+    /* said (what a copy took) with what it left out: the hidden columns between the shown ones a and b, or those of whole rows */
+    missed: function (said, a, b) {
       var v = this.c.visible(), all = this.c.cols, whole = a == null;
       var n = (whole ? all : all.slice(all.indexOf(v[a]), all.indexOf(v[b]) + 1)).filter(function (c) { return c.kind === 'field' && (c.hidden || (!whole && c.folded)); }).length;
-      return n ? ', ' + n + ' hidden column' + (n > 1 ? 's' : '') + ' left out' : '';
+      return n ? this.W(['{what}, {n} hidden column left out', '{what}, {n} hidden columns left out'], { n: n, what: said }) : said;
     },
     name: function (row) {
       var p = this.c.cols.filter(function (c) { return c.th.hasAttribute('data-primary'); })[0] || this.fields()[0];
@@ -6619,32 +6706,35 @@ S4.register('accordion', '.s4-accordion', function (acc) {
     },
     detailId: function (id) { return (this.table.id || 's4t') + '-detail-' + String(id).replace(/[^\w-]/g, '_'); },
     cell: function (c, row, id, name) {
-      var pin = this.c.style(c);
-      if (c.kind === 'check') return '<td data-check' + pin + '><label class="s4-checkbox"><input type="checkbox" tabindex="-1" aria-label="Select ' + esc(name) + '"' + (this.selected.has(id) ? ' checked' : '') + '><span class="s4-checkbox-box"></span></label></td>';
-      if (c.kind === 'expand') { var open = this.expanded.has(id); return '<td data-row-expand data-label=""' + pin + '><button type="button" class="s4-icon-button s4-table-expand" data-size="xs" tabindex="-1" aria-expanded="' + open + '" aria-controls="' + this.detailId(id) + '" aria-label="Details for ' + esc(name) + '">' + icon('chevron-down') + '</button></td>'; }
-      if (c.kind === 'actions') return '<td data-row-actions data-label=""' + pin + '><button type="button" class="s4-icon-button s4-table-row-menu" data-size="xs" tabindex="-1" aria-haspopup="menu" aria-expanded="false"' + (this.menu ? ' aria-controls="' + this.menu.id + '"' : '') + ' aria-label="Actions for ' + esc(name) + '">' + icon('more-vert') + '</button></td>';
+      var pin = this.c.style(c), W = this.W;
+      if (c.kind === 'check') return '<td data-check' + pin + '><label class="s4-checkbox"><input type="checkbox" tabindex="-1" aria-label="' + esc(W('Select {name}', { name: name })) + '"' + (this.selected.has(id) ? ' checked' : '') + '><span class="s4-checkbox-box"></span></label></td>';
+      if (c.kind === 'expand') { var open = this.expanded.has(id); return '<td data-row-expand data-label=""' + pin + '><button type="button" class="s4-icon-button s4-table-expand" data-size="xs" tabindex="-1" aria-expanded="' + open + '" aria-controls="' + this.detailId(id) + '" aria-label="' + esc(W('Details for {name}', { name: name })) + '">' + icon('chevron-down') + '</button></td>'; }
+      if (c.kind === 'actions') return '<td data-row-actions data-label=""' + pin + '><button type="button" class="s4-icon-button s4-table-row-menu" data-size="xs" tabindex="-1" aria-haspopup="menu" aria-expanded="false"' + (this.menu ? ' aria-controls="' + this.menu.id + '"' : '') + ' aria-label="' + esc(W('Actions for {name}', { name: name })) + '">' + icon('more-vert') + '</button></td>';
       var v = row[c.field], th = c.th, cls = isNum(th) ? ' class="s4-num"' : '';
       var attrs = cls + pin + ' data-label="' + esc(c.label) + '"' + (th.hasAttribute('data-primary') ? ' data-primary' : '') + (th.hasAttribute('data-wrap') ? ' data-wrap' : '') + (this.cellAttrs ? this.cellAttrs(c) : '');
       var edit = th.getAttribute('data-edit');
       if (edit != null && !this.cellAttrs) {
-        var shown = edit === 'number' ? (v == null ? '' : String(v)) : (v == null ? '' : String(v));
-        return '<td' + attrs + ' data-edit tabindex="-1"><input class="s4-table-input" tabindex="-1" autocomplete="off"' + (edit === 'number' ? ' inputmode="decimal"' : '') + ' aria-label="' + esc(c.label + ', ' + name) + '" value="' + esc(shown) + '"></td>';
+        var shown = this.typed(v);
+        return '<td' + attrs + ' data-edit tabindex="-1"><input class="s4-table-input" tabindex="-1" autocomplete="off"' + (edit === 'number' ? ' inputmode="decimal"' : '') + ' aria-label="' + esc(W('{a}, {b}', { a: c.label, b: name })) + '" value="' + esc(shown) + '"></td>';
       }
       var custom = this.opts.cell && this.opts.cell[c.field];
-      var body = custom ? custom(v, row) : esc(formatter(th.getAttribute('data-format'))(v));
+      var body = custom ? custom(v, row) : esc(this.fmt(c)(v));
       return '<td' + attrs + '>' + body + '</td>';
     },
+    /* a value as it is typed: a number with this language's decimal mark, no thousands */
+    typed: function (v) { return v == null ? '' : typeof v === 'number' ? S4.util.intl(this.table, 'NumberFormat', { useGrouping: false, maximumFractionDigits: 20 }).format(v) : String(v); },
     /* ---------- totals footer (sticky): only when a column asks for one ---------- */
     hasTotals: function () { return this.fields().some(function (c) { return c.th.hasAttribute('data-total'); }) && !this.table.hasAttribute('data-no-totals'); },
     totals: function () {
       var t = this.table, foot = t.tFoot;
       if (!this.hasTotals()) { if (foot && foot.hasAttribute('data-s4')) foot.remove(); return; }
       if (!foot) { foot = t.createTFoot(); foot.setAttribute('data-s4', ''); }
-      var vis = this.c.visible(), rows = this.rows, view = this.view, self = this, first = vis.filter(function (c) { return c.kind === 'field'; })[0];
+      var vis = this.c.visible(), rows = this.rows, view = this.view, self = this, first = vis.filter(function (c) { return c.kind === 'field'; })[0], W = this.W, own = this.opts.noun, nouns = this.opts.nouns;
+      if (nouns && nouns.trim) nouns = { one: own || W('row'), other: nouns };
       foot.innerHTML = '<tr aria-rowindex="' + (this.items.length + 2) + '">' + vis.map(function (c) {
         var pin = self.c.style(c), agg = c.th.getAttribute('data-total');
-        if (c === first) return '<th scope="row"' + pin + '>Total <span class="s4-table-foot-count">' + view.length.toLocaleString() + ' ' + title(view.length === 1 ? (self.opts.noun || 'row') : (self.opts.nouns || 'rows')) + '</span></th>';
-        if (agg && AGG[agg]) { var v = AGG[agg](view.map(function (i) { return rows[i][c.field]; })); return '<td class="s4-num"' + pin + ' data-label="' + esc((agg === 'avg' ? 'Average ' : agg === 'count' ? 'Count of ' : '') + c.label) + '">' + esc(formatter(agg === 'count' ? 'integer' : c.th.getAttribute('data-format'))(v)) + '</td>'; }
+        if (c === first) return '<th scope="row"' + pin + '>' + esc(W('Total')) + ' <span class="s4-table-foot-count">' + esc(nouns || own ? W('{n} {noun}', { n: view.length, noun: W.title(W.form(nouns || { one: own, other: own }, view.length)) }) : W(['{n} Row', '{n} Rows'], { n: view.length })) + '</span></th>';
+        if (agg && AGG[agg]) { var v = AGG[agg](view.map(function (i) { return rows[i][c.field]; })); return '<td class="s4-num"' + pin + ' data-label="' + esc(agg === 'avg' ? W('Average {name}', { name: c.label }) : agg === 'count' ? W('Count of {name}', { name: c.label }) : c.label) + '">' + esc(self.fmt(c, agg)(v)) + '</td>'; }
         return '<td' + pin + ' data-label=""></td>';
       }).join('') + '</tr>';
     },
@@ -6692,6 +6782,7 @@ S4.register('accordion', '.s4-accordion', function (acc) {
     selectModel: function () {
       var self = this;
       this.sel = S4.util.multiselect({
+        el: this.table,
         multi: function () { return self.multi(); },
         count: function () { return self.items.length; },
         key: function (n) { var it = self.items[n]; return self.id(self.rows[it.i], it.i); },
@@ -6728,14 +6819,14 @@ S4.register('accordion', '.s4-accordion', function (acc) {
       if (a) { a.checked = n > 0 && n === this.view.length; a.indeterminate = n > 0 && n < this.view.length; }
       var count = this.selected.size, hidden = count - n;
       if (this.bar) {
-        var c = this.bar.querySelector('[data-selection-count]'); if (c) S4.transition.roll(c, count.toLocaleString() + ' Selected' + (hidden ? ', ' + hidden.toLocaleString() + ' Not Shown' : ''));
+        var c = this.bar.querySelector('[data-selection-count]'); if (c) S4.transition.roll(c, this.W(hidden ? '{n} Selected, {m} Not Shown' : '{n} Selected', { n: count, m: hidden }));
         var was = !this.bar.hidden;
         if (!count && was) S4.util.release(this.bar, this.tabRow && this.tabRow.isConnected ? this.tabRow : this.row(Math.max(0, Math.min(this.current, this.items.length - 1))));   /* its Delete or Clear had focus */
         this.bar.hidden = !count;
         if (count && !was) S4.transition.emerge(this.bar, { from: 'bottom' });
       }
       /* a filter that hides selected rows says so once (they are still selected: the bar's actions include them) */
-      if (hidden !== (this.saidHidden || 0)) { if (hidden && this.loaded) S4.util.say(hidden.toLocaleString() + ' of ' + count.toLocaleString() + ' selected not shown by the filter'); this.saidHidden = hidden; }
+      if (hidden !== (this.saidHidden || 0)) { if (hidden && this.loaded) S4.util.say(this.W('{n} of {total} selected not shown by the filter', { n: hidden, total: count })); this.saidHidden = hidden; }
     },
     selectionChanged: function (d) {
       this.syncAll(); d = d || {};
@@ -6846,34 +6937,34 @@ S4.register('accordion', '.s4-accordion', function (acc) {
     /* what was typed or pasted, as a value: { value }, or { refuse: 'the words that say why' }. The app's own reader for a column
        (options.parse[field](text, row) -> a value, or { refuse: 'Needs a time, like 07:42' }) comes first */
     read: function (c, raw, row) {
-      var own = this.opts.parse && this.opts.parse[c.field], th = c.th, no = function (why) { return { refuse: c.label + ' ' + why }; };
-      if (raw === '' && th.hasAttribute('data-required')) return no('can’t be empty');
+      var own = this.opts.parse && this.opts.parse[c.field], th = c.th, W = this.W, no = function (why, n) { return { refuse: W(why, { name: c.label, n: n }) }; };
+      if (raw === '' && th.hasAttribute('data-required')) return no(/* words */ '{name} can’t be empty');
       if (own) { var v = own(raw, row); return v && v.refuse ? v : { value: v }; }
       if (th.getAttribute('data-edit') !== 'number') return { value: raw };
       if (raw === '') return { value: null };
-      var n = parseNumber(raw), min = th.getAttribute('data-min'), max = th.getAttribute('data-max');
-      if (isNaN(n)) return no('needs a number');
-      if (th.getAttribute('data-format') === 'integer' && n % 1) return no('needs a whole number');
-      if (min !== null && n < +min) return no('can’t be less than ' + min);
-      if (max !== null && n > +max) return no('can’t be more than ' + max);
+      var n = S4.util.number(this.table, raw), min = th.getAttribute('data-min'), max = th.getAttribute('data-max');
+      if (isNaN(n)) return no(/* words */ '{name} needs a number');
+      if (th.getAttribute('data-format') === 'integer' && n % 1) return no(/* words */ '{name} needs a whole number');
+      if (min !== null && n < +min) return no(/* words */ '{name} can’t be less than {n}', +min);
+      if (max !== null && n > +max) return no(/* words */ '{name} can’t be more than {n}', +max);
       return { value: n };
     },
     commit: function (input) {
       var td = input.closest('td'), tr = td.closest('tr'), it = this.items[+tr.dataset.n]; if (!it) return;
       var c = this.c.visible()[td.cellIndex], row = this.rows[it.i], id = this.id(row, it.i), before = row[c.field];
-      var raw = input.value.trim(); if (raw === String(before == null ? '' : before).trim()) return;
+      var raw = input.value.trim(), W = this.W; if (raw === this.typed(before).trim()) return;
       var got = this.read(c, raw, row), val = got.value;
       if (got.refuse) {
         /* a refusal is shown (decision 0076): the field says so to a screen reader, the old value comes back, a message says why */
-        input.value = before == null ? '' : String(before); input.setAttribute('aria-invalid', 'true');
-        S4.snackbar(got.refuse + (raw ? '. “' + raw + '” was not saved.' : /[.!?]$/.test(got.refuse) ? '' : '.'));
+        input.value = this.typed(before); input.setAttribute('aria-invalid', 'true');
+        S4.snackbar(raw ? W('{why}. “{text}” was not saved.', { why: got.refuse, text: raw }) : got.refuse + (/[.!?。؟।]$/.test(got.refuse) ? '' : W('.^ends a sentence')));
         return;
       }
       if (String(val == null ? '' : val) === String(before == null ? '' : before)) return;
       var self = this, patch = {}; patch[c.field] = val;
       var put = function (to, was, undo) { return function () { patch[c.field] = to; self.update(id, patch); S4.util.emit(self.table, 's4-change', { type: 'edit', id: id, field: c.field, value: to, previous: was, row: row, undo: undo }); }; };
       put(val, before)();
-      S4.snackbar({ text: c.label + ' changed', action: 'Undo', onAction: put(before, val, true), redo: put(val, before) });
+      S4.snackbar({ el: this.table, text: W('{name} changed', { name: c.label }), undo: put(before, val, true), redo: put(val, before) });
     },
     /* ---------- events ---------- */
     wire: function () {
@@ -7011,12 +7102,12 @@ S4.register('accordion', '.s4-accordion', function (acc) {
     /* the line of its own a table has under its wrap already, or null */
     under: function (sel) { for (var n = this.wrap.nextElementSibling; n && n.matches('.s4-table-hint, .s4-table-more'); n = n.nextElementSibling) if (n.matches(sel)) return n; return null; },
     hint: function () {
-      var t = this.table;
+      var t = this.table, W = this.W;
       var many = this.multi();
-      if (!t.hasAttribute('aria-description')) t.setAttribute('aria-description', 'Arrow keys move between rows and cells. ' + (many ? 'Space selects a row; Shift with Up, Down, Home, End or a click selects a range; Ctrl with a click adds or removes one, with the arrows moves without selecting; Ctrl+A selects every row shown; Escape clears. ' : '') + 'Up from the first row reaches the column headers: Left and Right move between each column\'s sort, options and resize controls, and Down returns to the rows.');
+      if (!t.hasAttribute('aria-description')) W.to(t, 'aria-description', many ? 'Arrow keys move between rows and cells. Space selects a row; Shift with Up, Down, Home, End or a click selects a range; Ctrl with a click adds or removes one, with the arrows moves without selecting; Ctrl+A selects every row shown; Escape clears. Up from the first row reaches the column headers: Left and Right move between each column\'s sort, options and resize controls, and Down returns to the rows.' : 'Arrow keys move between rows and cells. Up from the first row reaches the column headers: Left and Right move between each column\'s sort, options and resize controls, and Down returns to the rows.');
       if (t.getAttribute('data-hint') === 'off' || !this.wrap || this.under('.s4-table-hint')) return;
       var h = document.createElement('p'); h.className = 's4-table-hint'; h.setAttribute('aria-hidden', 'true');
-      h.textContent = (many ? 'Shift with the arrows or a click selects a range, Ctrl adds one, Ctrl+A selects all. ' : '') + 'Up from the first row reaches the column headers: Left and Right choose sort, options or resize, Down comes back.';
+      W.to(h, '', many ? 'Shift with the arrows or a click selects a range, Ctrl adds one, Ctrl+A selects all. Up from the first row reaches the column headers: Left and Right choose sort, options or resize, Down comes back.' : 'Up from the first row reaches the column headers: Left and Right choose sort, options or resize, Down comes back.');
       var wrap = this.wrap, self = this;
       S4.util.stand(wrap, h, function () { (self.under('.s4-table-more') || wrap).after(h); }); ringOf(wrap);
       /* a touch screen with a keyboard (decision 0069): the line stays out of the way until a navigation key is pressed inside
@@ -7060,16 +7151,16 @@ S4.register('accordion', '.s4-accordion', function (acc) {
     },
     /* ---------- menus: a column's own menu, and the Columns menu (show, hide, order) ---------- */
     columnMenus: function () {
-      var self = this, t = this.table;
+      var self = this, t = this.table, W = this.W;
       if (S4.tableFit && t.hasAttribute('data-fit-columns')) S4.tableFit.more(this);   /* the button that says how many columns are hidden, and opens their menu */
       var colsMenu = document.querySelector('.s4-menu[data-table-columns="#' + t.id + '"]');
       if (colsMenu) {
         this.colsMenu = colsMenu;
         var fill = function () {
-          colsMenu.innerHTML = '<div class="s4-menu-label">Show Columns</div>' + self.fields().map(function (c) {
+          colsMenu.innerHTML = '<div class="s4-menu-label">' + esc(W('Show Columns')) + '</div>' + self.fields().map(function (c) {
             /* a folded column (decision 0083) is unticked and says why: ticking it keeps it on screen and the table scrolls */
-            return '<button class="s4-menu-item" type="button" role="menuitemcheckbox" tabindex="-1" aria-checked="' + !(c.hidden || c.folded) + '" value="' + esc(c.field) + '"><span class="s4-menu-item-text">' + esc(c.label) + (c.folded ? '<span class="s4-menu-item-supporting">Folded to Fit</span>' : '') + '</span>' + (c.pin ? '<span class="s4-menu-item-trailing">' + icon('pin') + '</span>' : '') + '</button>';
-          }).join('') + '<div class="s4-menu-label s4-table-menu-hint">Alt and the arrow keys move a column</div>';
+            return '<button class="s4-menu-item" type="button" role="menuitemcheckbox" tabindex="-1" aria-checked="' + !(c.hidden || c.folded) + '" value="' + esc(c.field) + '"><span class="s4-menu-item-text">' + esc(c.label) + (c.folded ? '<span class="s4-menu-item-supporting">' + esc(W('Folded to Fit')) + '</span>' : '') + '</span>' + (c.pin ? '<span class="s4-menu-item-trailing">' + icon('pin') + '</span>' : '') + '</button>';
+          }).join('') + '<div class="s4-menu-label s4-table-menu-hint">' + esc(W('Alt and the arrow keys move a column')) + '</div>';
         };
         fill();
         this.hear(colsMenu, 'click', function (e) { var it = e.target.closest('[role="menuitemcheckbox"]'); if (!it) return; setTimeout(function () { self.c.hide(it.value, it.getAttribute('aria-checked') !== 'true'); if (self.c.col(it.value).hidden !== (it.getAttribute('aria-checked') !== 'true')) it.setAttribute('aria-checked', 'true'); var sup = it.querySelector('.s4-menu-item-supporting'); if (sup) sup.remove(); }); });
@@ -7080,7 +7171,7 @@ S4.register('accordion', '.s4-accordion', function (acc) {
           var f = it.value, fs = self.fields(), i = fs.indexOf(self.c.col(f)), to = fs[i + (e.key === 'ArrowDown' ? 1 : -1)]; if (!to) return;
           self.c.move(f, self.c.cols.indexOf(to)); fill();
           var again = colsMenu.querySelector('[value="' + f + '"]'); if (again) again.focus();
-          self.say(self.c.col(f).label + ' moved to position ' + (self.fields().indexOf(self.c.col(f)) + 1) + ' of ' + self.fields().length);
+          self.say(W('{name} moved to position {n} of {total}', { name: self.c.col(f).label, n: self.fields().indexOf(self.c.col(f)) + 1, total: self.fields().length }));
         }, true);
         /* fill it before menu.js opens it (it focuses the first item), never after */
         document.querySelectorAll('[data-menu="' + colsMenu.id + '"]').forEach(function (b) { self.hear(b, 'click', fill, true); self.hear(b, 'keydown', function (e) { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') fill(); }, true); });
@@ -7088,14 +7179,14 @@ S4.register('accordion', '.s4-accordion', function (acc) {
       if (!t.hasAttribute('data-column-menu')) return;
       var m = document.getElementById(t.id + '-column-menu');
       if (!m) {
-        m = document.createElement('div'); m.className = 's4-menu'; m.id = t.id + '-column-menu'; m.setAttribute('aria-label', 'Column options');
+        m = document.createElement('div'); m.className = 's4-menu'; m.id = t.id + '-column-menu'; W.to(m, 'aria-label', 'Column options');
         S4.util.stand(this.table, m);
       }
       this.colMenu = m;
       this.fields().forEach(function (c) {
         if (c.th.querySelector('.s4-table-col-menu')) return;
         var b = document.createElement('button'); b.type = 'button'; b.className = 's4-icon-button s4-table-col-menu'; b.dataset.size = 'xs';
-        b.setAttribute('data-menu', m.id); b.setAttribute('aria-label', c.label + ' Column Options'); b.innerHTML = icon('more-vert');
+        b.setAttribute('data-menu', m.id); W.to(b, 'aria-label', '{name} Column Options', { name: c.label }); b.innerHTML = icon('more-vert');
         c.th.insertBefore(b, c.grip || null);   /* the same order in every column: name, options, grip */
         b.addEventListener('click', function () { self.menuCol = c.field; self.fillColMenu(); }, true);
       });
@@ -7114,15 +7205,15 @@ S4.register('accordion', '.s4-accordion', function (acc) {
     },
     fillColMenu: function () {
       var c = this.c.col(this.menuCol), m = this.colMenu; if (!c || !m) return;
-      var fs = this.fields().filter(function (x) { return !x.hidden; }), i = fs.indexOf(c), ltr = !rtl(this.table);
-      var item = function (v, label, ic, dis) { return '<button class="s4-menu-item" type="button" role="menuitem" tabindex="-1" value="' + v + '"' + (dis ? ' disabled' : '') + '>' + icon(ic) + '<span class="s4-menu-item-text">' + label + '</span></button>'; };
+      var fs = this.fields().filter(function (x) { return !x.hidden; }), i = fs.indexOf(c), ltr = !rtl(this.table), W = this.W;
+      var item = function (v, label, ic, dis) { return '<button class="s4-menu-item" type="button" role="menuitem" tabindex="-1" value="' + v + '"' + (dis ? ' disabled' : '') + '>' + icon(ic) + '<span class="s4-menu-item-text">' + esc(label) + '</span></button>'; };
       var sortable = c.th.hasAttribute('aria-sort'), canGroup = c.th.hasAttribute('data-groupable');
       m.innerHTML = '<div class="s4-menu-label">' + esc(c.label) + '</div>' +
-        (sortable ? item('asc', 'Sort Ascending', 'chevron-up') + item('desc', 'Sort Descending', 'chevron-down') + '<hr class="s4-menu-divider">' : '') +
-        (canGroup ? item('group', this.groupBy === c.field ? 'Stop Grouping' : 'Group by ' + esc(c.label), 'list') : '') +
-        item('pin', c.pin ? 'Unpin Column' : 'Pin Column', 'pin') + item('fit', 'Fit to Content', 'columns') +
-        item('left', 'Move Left', 'chevron-left', ltr ? i <= 0 : i >= fs.length - 1) + item('right', 'Move Right', 'chevron-right', ltr ? i >= fs.length - 1 : i <= 0) +
-        '<hr class="s4-menu-divider">' + item('hide', 'Hide Column', 'hidden', fs.length <= 1);
+        (sortable ? item('asc', W('Sort Ascending'), 'chevron-up') + item('desc', W('Sort Descending'), 'chevron-down') + '<hr class="s4-menu-divider">' : '') +
+        (canGroup ? item('group', this.groupBy === c.field ? W('Stop Grouping') : W('Group by {name}', { name: c.label }), 'list') : '') +
+        item('pin', W(c.pin ? 'Unpin Column' : 'Pin Column'), 'pin') + item('fit', W('Fit to Content'), 'columns') +
+        item('left', W('Move Left'), 'chevron-left', ltr ? i <= 0 : i >= fs.length - 1) + item('right', W('Move Right'), 'chevron-right', ltr ? i >= fs.length - 1 : i <= 0) +
+        '<hr class="s4-menu-divider">' + item('hide', W('Hide Column'), 'hidden', fs.length <= 1);
       m.querySelectorAll('.s4-menu-item').forEach(function (b) { b.tabIndex = -1; });
     },
     say: function (text) {
@@ -7176,7 +7267,7 @@ S4.register('table', 'table.s4-table', function (table) {
       slice(tr.cells).forEach(function (cell) {
         var th = cols[c]; c += cell.colSpan || 1;
         if (!th || th.hasAttribute('data-check') || cell.hasAttribute('data-check')) return;
-        if (!cell.hasAttribute('data-label') && (cell.colSpan || 1) === 1) cell.setAttribute('data-label', th.textContent.trim());
+        if ((!cell.hasAttribute('data-label') || cell._s4l === cell.getAttribute('data-label')) && (cell.colSpan || 1) === 1) { var l = th.textContent.trim(); if (cell._s4l !== l) cell.setAttribute('data-label', cell._s4l = l); }   /* not where the page wrote its own; again when the header's words change */
         if (th.hasAttribute('data-primary')) cell.setAttribute('data-primary', '');
         if (isNum(th) && (cell.colSpan || 1) === 1) cell.classList.add('s4-num');
       });
@@ -7184,20 +7275,19 @@ S4.register('table', 'table.s4-table', function (table) {
   }
 
   /* ---------- sorting ---------- */
-  var NUM = /^[\s(+\-−$€£¥]*\d[\d,.\s]*%?\)?$/;
+  var NUM = /^[\s(+\-−\p{Sc}]*\d[\d,.\s\u2019']*%?\s*\p{Sc}?\)?$/u;
   function key(cell) {
     if (!cell) return { n: null, s: '' };
-    var raw = cell.hasAttribute('data-value') ? cell.getAttribute('data-value') : cell.textContent.trim();
-    if (cell.hasAttribute('data-value') ? raw !== '' && !isNaN(+raw) : NUM.test(raw)) {
+    var own = cell.hasAttribute('data-value'), raw = own ? cell.getAttribute('data-value') : S4.util.digits(cell.textContent).trim();
+    if (own ? raw !== '' && !isNaN(+raw) : NUM.test(raw)) {
       var neg = /^[\s]*[(\-−]/.test(raw);
-      var n = parseFloat(raw.replace(/[^\d.]/g, ''));
+      var n = parseFloat((own ? raw : raw.split(S4.util.marks(table)[1]).join('').replace(S4.util.marks(table)[0], '.')).replace(/[^\d.]/g, ''));
       if (!isNaN(n)) return { n: neg ? -n : n, s: raw };
     }
     return { n: null, s: raw };
   }
-  var collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
   function sort(col, dir) {
-    var before = new Map();
+    var before = new Map(), by = S4.util.intl(table, 'Collator', { numeric: true, sensitivity: 'base' }).compare;
     bodyRows().forEach(function (tr) { before.set(tr, tr.getBoundingClientRect().top); });
     bodies().forEach(function (tb) {
       var rows = slice(tb.rows);
@@ -7206,7 +7296,7 @@ S4.register('table', 'table.s4-table', function (table) {
         var x = key(cellAt(a, col)), y = key(cellAt(b, col)), r;
         if (x.n !== null && y.n !== null) r = x.n - y.n;
         else if (x.n !== null || y.n !== null) r = x.n !== null ? -1 : 1;   /* numbers before text */
-        else r = collator.compare(x.s, y.s);
+        else r = by(x.s, y.s);
         if (r === 0) r = +a.dataset.s4Order - +b.dataset.s4Order;           /* stable */
         return dir === 'descending' ? -r : r;
       });
@@ -7247,6 +7337,7 @@ S4.register('table', 'table.s4-table', function (table) {
   var rows = function () { return boxes().map(function (b) { return b.closest('tr'); }); };
   var multi = !!all(), turned = null;
   var sel = multi && S4.util.multiselect({
+    el: table,
     count: function () { return rows().length; },
     key: function (i) { return rows()[i]; },
     index: function (tr) { return rows().indexOf(tr); },
@@ -7264,7 +7355,7 @@ S4.register('table', 'table.s4-table', function (table) {
   function controls(tr) { return slice(tr.querySelectorAll('a[href], button, input, select, textarea')).filter(function (x) { return !x.disabled && x.getClientRects().length; }); }
   if (multi) {
     table.setAttribute('role', 'grid'); table.setAttribute('aria-multiselectable', 'true'); table.setAttribute('data-s4-multiselect', '');
-    if (!table.hasAttribute('aria-description')) table.setAttribute('aria-description', 'Up and Down move between rows, Right reaches a row\'s controls. Space selects a row; Shift with Up, Down, Home, End or a click selects a range; Ctrl with a click adds or removes one; Ctrl+A selects every row; Escape clears.');
+    if (!table.hasAttribute('aria-description')) S4.util.words(table).to(table, 'aria-description', 'Up and Down move between rows, Right reaches a row\'s controls. Space selects a row; Shift with Up, Down, Home, End or a click selects a range; Ctrl with a click adds or removes one; Ctrl+A selects every row; Escape clears.');
     var setup = function () {
       if (table._s4data) return;   /* a data table made before this ran keeps its own Tab stop */
       var list = rows(), cur = list.filter(function (r) { return r.tabIndex === 0 && r.hasAttribute('data-s4-rove'); })[0] || list[0];
@@ -7296,7 +7387,7 @@ S4.register('table', 'table.s4-table', function (table) {
     table.addEventListener('keydown', function (e) {
       if (table._s4data) return;
       var a = document.activeElement, tr = a && a.closest && a.closest('tbody tr'), i = rows().indexOf(tr); if (i < 0) return;
-      var onRow = a === tr, list = rows(), k = e.key, cs = controls(tr), ci = cs.indexOf(a), dir = getComputedStyle(table).direction === 'rtl' ? -1 : 1;
+      var onRow = a === tr, list = rows(), k = e.key, cs = controls(tr), ci = cs.indexOf(a), dir = S4.util.rtl(table) ? -1 : 1;
       if (k === 'Escape' && !onRow) { e.preventDefault(); e.stopPropagation(); rove(tr, true); return; }
       if ((k !== ' ' || onRow) && sel.keydown(e, i)) return;
       if (e.altKey || e.ctrlKey || e.metaKey) return;
@@ -7367,7 +7458,8 @@ S4.register('table', 'table.s4-table', function (table) {
   var S4 = window.S4;
   if (!S4 || S4.cells) return;
   var slice = function (l) { return Array.prototype.slice.call(l); };
-  var many = function (n, w) { return n.toLocaleString() + ' ' + w + (n === 1 ? '' : 's'); };
+  /* n of something: the forms its sentence has in English */
+  var CELLS = /* words */ ['{n} cell', '{n} cells'], ROWS = /* words */ ['{n} row', '{n} rows'], COLS = /* words */ ['{n} column', '{n} columns'];
   var str = function (v) { return v == null ? '' : String(v); };
   var CONTROL = 'a[href], button, input, select, textarea, label, summary, [contenteditable]';
 
@@ -7386,15 +7478,9 @@ S4.register('table', 'table.s4-table', function (table) {
     end(); return rows;
   }
   function toTSV(rows) { return rows.map(function (r) { return r.map(function (v) { v = str(v); return /[\t\r\n"]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }).join('\t'); }).join('\n'); }
-  /* how the page's language writes a number: [between thousands, before decimals] */
-  var marks;
-  function signs() {
-    if (!marks) { marks = [',', '.']; try { new Intl.NumberFormat(document.documentElement.lang || undefined).formatToParts(12345678.5).forEach(function (p) { if (p.type === 'group') marks[0] = p.value; if (p.type === 'decimal') marks[1] = p.value; }); } catch (e) { /* as in English */ } }
-    return marks;
-  }
 
   S4.cells = function (d) {
-    var t = d.table, wrap = d.wrap, c = d.c, P = Object.getPrototypeOf(d);
+    var t = d.table, wrap = d.wrap, c = d.c, P = Object.getPrototypeOf(d), W = S4.util.words(t), many = function (n, w) { return W(w, { n: n }); };
     var cc = null;        /* the current column; the current row is d.current */
     var from = null;      /* where a block of cells began: { n, c }, or null when only one cell is current */
     var ed = null;        /* the cell being edited: { id, c, input, run } */
@@ -7411,7 +7497,7 @@ S4.register('table', 'table.s4-table', function (table) {
     var edits = function (x) { return x && x.kind === 'field' && x.th.hasAttribute('data-edit'); };
     var key = function (id, x) { return id + '\n' + x.field; };
     var typed = function (id, x) { return bad.get(key(id, x)); };
-    var rtl = function () { return getComputedStyle(t).direction === 'rtl'; };
+    var rtl = function () { return S4.util.rtl(t); };
     /* what takes the focus in a cell: its one control in the select, details and actions columns, else the cell */
     function target(n, v) {
       var tr = d.row(n), td = cellAt(n, v); if (!tr) return null;
@@ -7445,7 +7531,7 @@ S4.register('table', 'table.s4-table', function (table) {
       d.roving(); el.focus({ preventScroll: true });
       if (!t.hasAttribute('data-fixed')) el.scrollIntoView({ block: 'nearest' });
       mark(); tell();
-      if (keep && !quiet) { var b = box(), h = rowsIn(b[0], b[1]).length, w = b[3] - b[2] + 1; S4.util.say(h * w > 1 ? many(h * w, 'cell') + ' selected, ' + many(h, 'row') + ' by ' + many(w, 'column') : '1 cell selected'); }
+      if (keep && !quiet) { var b = box(), h = rowsIn(b[0], b[1]).length, w = b[3] - b[2] + 1; S4.util.say(h * w > 1 ? W('{cells} selected, {rows} by {columns}', { cells: many(h * w, CELLS), rows: many(h, ROWS), columns: many(w, COLS) }) : W('1 cell selected')); }
     }
     d.go = function (n) {   /* from the header, the selection, or keepPlace: the same column, or the one whose header had the focus */
       var a = document.activeElement, th = a && a.closest('thead th'); if (th) cc = c.cols.filter(function (x) { return x.th === th; })[0] || cc;
@@ -7554,13 +7640,13 @@ S4.register('table', 'table.s4-table', function (table) {
       var step = { label: label, undo: again('undo'), redo: again('redo'), el: t };
       if (!S4.undo.on) S4.undo.on = true;   /* a table worked in from the keyboard always has a way back */
       step = S4.undo.note(step, function () { send(out, why); });
-      if (snack) S4.snackbar({ text: label, action: 'Undo', step: step, onAction: step && step.undo });
+      if (snack) S4.snackbar({ el: t, text: label, step: step, undo: step && step.undo });
       return out;
     }
     /* the cells a step touched, in view and selected; the focus follows only if it is in the table already, or nowhere */
     function show(list) {
       var x = vis(), first = list[0], a = document.activeElement, n = d.find('r' + first.id), v = x.findIndex(function (k) { return k.field === first.field; });
-      if (n < 0 || v < 0) { S4.util.say('The change is in a ' + (n < 0 ? 'row the filter hides' : 'column that is not shown')); return; }
+      if (n < 0 || v < 0) { S4.util.say(W(n < 0 ? 'The change is in a row the filter hides' : 'The change is in a column that is not shown')); return; }
       var end = list[list.length - 1], n2 = d.find('r' + end.id), v2 = Math.max.apply(null, list.map(function (o) { return x.findIndex(function (k) { return k.field === o.field; }); }));
       if (a === document.body || a === wrap || t.contains(a)) { go(n, v); if (list.length > 1 && n2 >= 0) { from = { n: n2, c: x[v2] }; mark(); } }
       else { d.current = n; cc = x[v]; from = null; d.reveal(n); d.roving(); mark(); }
@@ -7570,17 +7656,15 @@ S4.register('table', 'table.s4-table', function (table) {
     function words(x, row) {   /* the text an edit starts from */
       var own = d.opts.text && d.opts.text[x.field], v = row[x.field];
       if (own) return str(own(v, row));
-      return x.th.getAttribute('data-edit') === 'number' && typeof v === 'number' ? String(v).replace('.', signs()[1]) : str(v);
+      return x.th.getAttribute('data-edit') === 'number' ? d.typed(v) : str(v);
     }
     function read(x, text, row) {
       text = String(text).trim();
       if (x.th.getAttribute('data-edit') === 'number' && !(d.opts.parse && d.opts.parse[x.field]) && text) {
         /* as the page's language and the column's own format write it: 1.234,5 in German, $1,240.00, 25%, a true minus */
-        var s = signs(), f = x.th.getAttribute('data-format') || '', raw = text.replace(/\u2212/g, '-');
+        var f = x.th.getAttribute('data-format') || '', raw = text.replace(/\u2212/g, '-');
         if (/^currency/.test(f)) raw = raw.replace(/[A-Z]{0,3}\s?\p{Sc}|\b[A-Z]{3}\b/u, '');
-        var pc = f === 'percent' && /%\s*$/.test(raw); if (pc) raw = raw.replace('%', '');
-        if (s[1] !== '.') raw = raw.split(s[0]).join('').replace(s[1], '.');
-        else if (/^['’\s]$/.test(s[0])) raw = raw.replace(/['’]/g, '');
+        var pc = f === 'percent' && /[%٪]\s*$/.test(raw); if (pc) raw = raw.replace(/[%٪]/, '');
         var got = d.read(x, raw.trim(), row); if (pc && got.value != null) got.value = +(got.value / 100).toPrecision(12);
         return got;
       }
@@ -7604,7 +7688,7 @@ S4.register('table', 'table.s4-table', function (table) {
       var row = d.rows[item(n).i], b = typed(id, cc), start = b ? b.text : words(cc, row), input = document.createElement('input');
       input.className = 's4-cell-input'; input.autocomplete = 'off'; input.spellcheck = false; input.tabIndex = -1;
       if (cc.th.getAttribute('data-edit') === 'number') input.inputMode = 'decimal';
-      input.setAttribute('aria-label', cc.label + ', ' + d.name(row)); input.setAttribute('enterkeyhint', 'done');
+      input.setAttribute('aria-label', W('{a}, {b}', { a: cc.label, b: d.name(row) })); input.setAttribute('enterkeyhint', 'done');
       input.value = text != null ? text : start;
       ed = { id: id, c: cc, input: input, start: start }; from = null;
       input.addEventListener('keydown', typing); input.addEventListener('blur', left);
@@ -7624,7 +7708,7 @@ S4.register('table', 'table.s4-table', function (table) {
        elsewhere) it closes, and the cell keeps what was typed and the words */
     function save(away) {
       var e = ed, text = e.input.value, id = e.id, row = d.rows[d.index[id]], b = row && typed(id, e.c);
-      if (!row) { close(); if (text !== e.start) S4.snackbar({ text: 'The row is gone. “' + text + '” was not saved.', duration: 0, closable: true }); return true; }
+      if (!row) { close(); if (text !== e.start) S4.snackbar({ text: W('The row is gone. “{text}” was not saved.', { text: text }), duration: 0, closable: true }); return true; }
       if (text === e.start && !b) { close(); redo(id); return true; }
       var got = read(e.c, text, row);
       if (got.refuse) {
@@ -7633,7 +7717,7 @@ S4.register('table', 'table.s4-table', function (table) {
         bad.set(key(id, e.c), { id: id, field: e.c.field, text: text, why: got.refuse }); close(); redo(id); return false;
       }
       close();
-      var done = change([{ id: id, field: e.c.field, value: got.value }], 'type', e.c.label + ' changed', touch);
+      var done = change([{ id: id, field: e.c.field, value: got.value }], 'type', W('{name} changed', { name: e.c.label }), touch);
       if (!done.length) redo(id);
       return true;
     }
@@ -7670,37 +7754,38 @@ S4.register('table', 'table.s4-table', function (table) {
     function clear() {
       var s = cellsOf(box()), list = [], no = '';
       s.cols.forEach(function (x) { s.rows.forEach(function (n) {
-        if (!edits(x)) { no = no || x.label + ' can’t be edited here'; return; }
+        if (!edits(x)) { no = no || W('{name} can’t be edited here', { name: x.label }); return; }
         var got = read(x, '', d.rows[item(n).i]); if (got.refuse) no = got.refuse; else list.push({ id: idOf(n), field: x.field, value: got.value });
       }); });
-      if (no && !list.length) { S4.snackbar(no + (/[.!?]$/.test(no) ? '' : '.')); return []; }
-      return change(list, 'clear', many(list.length, 'cell') + ' emptied', list.length > 1);
+      if (no && !list.length) { S4.snackbar(no + (/[.!?。؟।]$/.test(no) ? '' : W('.^ends a sentence'))); return []; }
+      return change(list, 'clear', many(list.length, /* words */ ['{n} cell emptied', '{n} cells emptied']), list.length > 1);
     }
+    var FILLED = /* words */ ['{n} cell filled', '{n} cells filled'], PASTED = /* words */ ['{n} cell pasted', '{n} cells pasted'];
     function fill(b, src) {   /* the rows src, again and again, over the block's rows */
       var s = cellsOf(b), list = [], cols = s.cols.filter(edits);
-      if (!cols.length) { S4.util.say(s.cols.length ? s.cols[0].label + ' can’t be edited here' : 'Nothing to fill'); return []; }
+      if (!cols.length) { S4.util.say(s.cols.length ? W('{name} can’t be edited here', { name: s.cols[0].label }) : W('Nothing to fill')); return []; }
       s.rows.forEach(function (n, i) { var r = d.rows[item(src[i % src.length]).i]; cols.forEach(function (x) { list.push({ id: idOf(n), field: x.field, value: r[x.field] }); }); });
-      var out = change(list, 'fill', many(list.length, 'cell') + ' filled', list.length > 1);
-      if (out.length) S4.util.say(many(out.length, 'cell') + ' filled');
+      var out = change(list, 'fill', many(list.length, FILLED), list.length > 1);
+      if (out.length) S4.util.say(many(out.length, FILLED));
       return out;
     }
     d.fill = function () {
       var b = box(), rows = rowsIn(b[0], b[1]); if (!rows.length) return [];
       if (rows.length > 1) return fill([rows[1], b[1], b[2], b[3]], [rows[0]]);
       var n = rows[0] - 1; while (item(n) && item(n).t !== 'r') n--;
-      if (!item(n)) { S4.util.say('Nothing above to fill from'); return []; }
+      if (!item(n)) { S4.util.say(W('Nothing above to fill from')); return []; }
       return fill(b, [n]);
     };
     d.copy = function (asRows) {   /* true: the rows picked, whatever the block (the selection bar's Copy) */
       var b = box(), pick = (asRows === true || !from) && d.selected.size, x = vis(), n, rows, what;
-      if (pick) { rows = d.selection().map(function (id) { return d.plain(d.rows[d.index[id]], true).filter(function (v) { return v !== null; }); }); what = many(rows.length, 'row'); }
-      else { rows = rowsIn(b[0], b[1]).map(function (m) { return d.plain(d.rows[item(m).i]).slice(b[2], b[3] + 1).filter(function (v, i) { return x[b[2] + i].kind === 'field'; }); }); n = rows.length * (rows[0] || []).length; what = many(n, 'cell'); }
-      var lost = pick ? d.missed() : d.missed(b[2], b[3]), up = function (q) { return q.toUpperCase(); };   /* a copied row has its folded columns; what is left out is said */
+      if (pick) { rows = d.selection().map(function (id) { return d.plain(d.rows[d.index[id]], true).filter(function (v) { return v !== null; }); }); what = many(n = rows.length, ROWS); }
+      else { rows = rowsIn(b[0], b[1]).map(function (m) { return d.plain(d.rows[item(m).i]).slice(b[2], b[3] + 1).filter(function (v, i) { return x[b[2] + i].kind === 'field'; }); }); n = rows.length * (rows[0] || []).length; what = many(n, CELLS); }
+      var lost = function (said) { return pick ? d.missed(said) : d.missed(said, b[2], b[3]); };   /* a copied row has its folded columns; what is left out is said */
       if (!rows.length || n === 0) return Promise.resolve(false);
       var text = toTSV(rows), td = cellAt(d.current, at());
       return Promise.resolve(S4.copy && S4.copy.write ? S4.copy.write(text, { rows: rows }) : S4.util.copy(text, { silent: true })).then(function (ok) {
-        S4.util.say(ok === false ? 'Couldn’t copy' : what + ' copied' + lost);
-        if (ok !== false) { if (td && S4.tooltip.show) S4.tooltip.show(td, 'Copied ' + what.replace(/ ./, up) + lost.replace(/ ./g, up), { icon: 'check' }); t.setAttribute('data-s4-copied', ''); setTimeout(function () { t.removeAttribute('data-s4-copied'); }, 1500); }
+        S4.util.say(ok === false ? W('Couldn’t copy') : lost(W('{name} copied', { name: what })));
+        if (ok !== false) { if (td && S4.tooltip.show) S4.tooltip.show(td, W.title(lost(W('Copied {name}', { name: what }))), { icon: 'check' }); t.setAttribute('data-s4-copied', ''); setTimeout(function () { t.removeAttribute('data-s4-copied'); }, 1500); }
         S4.util.emit(t, 's4-copy', { text: text, ok: ok !== false, kind: pick ? 'rows' : n > 1 ? 'range' : 'cell' });
         return ok !== false;
       });
@@ -7728,23 +7813,23 @@ S4.register('table', 'table.s4-table', function (table) {
       return p;
     }
     d.paste = function (text) {
-      if (text == null) return navigator.clipboard.readText().then(d.paste, function () { S4.snackbar('Couldn’t read the clipboard. Press ' + (/Mac|iP/.test(navigator.platform) ? '⌘V' : 'Ctrl+V') + ' in the table.'); return []; });
-      if (text === '') { S4.util.say('Nothing to paste'); return []; }
+      if (text == null) return navigator.clipboard.readText().then(d.paste, function () { S4.snackbar(W('Couldn’t read the clipboard. Press {key} in the table.', { key: /Mac|iP/.test(navigator.platform) ? '⌘V' : W('Ctrl^key') + '+V' })); return []; });
+      if (text === '') { S4.util.say(W('Nothing to paste')); return []; }
       var p = plan(fromTSV(text)), b = p.to, n = p.ok.length, fixed = 0, lines = [], over = [];
       p.fixed.forEach(function (k) { fixed += k; });
       from = null; d.current = b[0]; cc = vis()[b[2]];
       var done = function () {
-        var out = change(p.ok, 'paste', many(n, 'cell') + ' pasted', true);
+        var out = change(p.ok, 'paste', many(n, PASTED), true);
         go(b[0], b[2]); if (b[1] > b[0] || b[3] > b[2]) { from = { n: b[1], c: vis()[b[3]] }; mark(); }
-        S4.util.say(many(n, 'cell') + ' pasted'); return out;
+        S4.util.say(many(n, PASTED)); return out;
       };
       if (!p.no.length && !p.rows && !p.cols && !fixed) return done();
-      p.no.slice(0, 4).forEach(function (o) { lines.push([o.name + ', ' + o.c.label, '“' + o.text + '”: ' + o.why]); });
-      if (p.no.length > 4) lines.push(['And ' + many(p.no.length - 4, 'more cell').replace(/more cells?/, 'more'), '']);
-      if (p.rows) over.push(many(p.rows, 'row')); if (p.cols) over.push(many(p.cols, 'column'));
-      if (over.length) lines.push([over.join(' and '), 'past the end of the table']);
-      if (fixed) lines.push([Array.from(p.fixed.keys()).join(', '), 'can’t be edited here']);
-      if (!n) { S4.snackbar({ text: 'Nothing was pasted. ' + lines[0].filter(Boolean).join(': '), multiline: true }); go(b[0], b[2]); return []; }
+      p.no.slice(0, 4).forEach(function (o) { lines.push([W('{a}, {b}', { a: o.name, b: o.c.label }), W('“{text}”: {why}', { text: o.text, why: o.why })]); });
+      if (p.no.length > 4) lines.push([W('And {n} more', { n: p.no.length - 4 }), '']);
+      if (p.rows) over.push(many(p.rows, ROWS)); if (p.cols) over.push(many(p.cols, COLS));
+      if (over.length) lines.push([S4.util.intl(t, 'ListFormat').format(over), W('past the end of the table')]);
+      if (fixed) lines.push([Array.from(p.fixed.keys()).join(', '), W('can’t be edited here')]);
+      if (!n) { S4.snackbar({ text: W('Nothing was pasted. {why}', { why: lines[0].filter(Boolean).join(': ') }), multiline: true }); go(b[0], b[2]); return []; }
       return ask(p, lines, done);
     };
     function ask(p, lines, done) {
@@ -7752,9 +7837,9 @@ S4.register('table', 'table.s4-table', function (table) {
       go(b[0], b[2]); from = { n: b[1], c: vis()[b[3]] }; mark();
       p.no.forEach(function (o) { var tr = d.rendered.get('r' + o.id), td = tr && tr.cells[vis().indexOf(o.c)]; if (td) td.setAttribute('data-s4-refused', ''); });
       dlg.className = 's4-dialog s4-cell-paste'; dlg.setAttribute('aria-labelledby', id);
-      dlg.innerHTML = '<h2 class="s4-dialog-headline" id="' + id + '"></h2><div class="s4-dialog-content"><dl></dl></div><div class="s4-dialog-actions"><button class="s4-button" data-variant="tonal" data-close="cancel" type="button">Cancel</button><button class="s4-button" data-variant="filled" data-close="paste" type="button"></button></div>';
-      h = dlg.querySelector('h2'); h.textContent = many(p.cells - n, 'cell') + ' of ' + p.cells.toLocaleString() + ' can’t be pasted';
-      dlg.querySelector('[data-close="paste"]').textContent = 'Paste ' + (n === 1 ? 'the Other Cell' : 'the Other ' + n.toLocaleString());
+      dlg.innerHTML = '<h2 class="s4-dialog-headline" id="' + id + '"></h2><div class="s4-dialog-content"><dl></dl></div><div class="s4-dialog-actions"><button class="s4-button" data-variant="tonal" data-close="cancel" type="button">' + S4.util.esc(W('Cancel')) + '</button><button class="s4-button" data-variant="filled" data-close="paste" type="button"></button></div>';
+      h = dlg.querySelector('h2'); h.textContent = W(['{n} cell of {total} can’t be pasted', '{n} cells of {total} can’t be pasted'], { n: p.cells - n, total: p.cells });
+      dlg.querySelector('[data-close="paste"]').textContent = W(['Paste the Other Cell', 'Paste the Other {n}'], { n: n });
       lines.forEach(function (l) { var dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = l[0]; dd.textContent = l[1]; dlg.querySelector('dl').append(dt, dd); });
       document.body.appendChild(dlg); S4.init(dlg);
       return new Promise(function (yes) {
@@ -7776,13 +7861,13 @@ S4.register('table', 'table.s4-table', function (table) {
       mark();
     };
     /* set([{ id, field, value }], label): the app's own change to many cells, one step of the history */
-    d.set = function (list, label) { return change(list, 'set', label || many(list.length, 'cell') + ' changed'); };
+    d.set = function (list, label) { return change(list, 'set', label || many(list.length, /* words */ ['{n} cell changed', '{n} cells changed'])); };
     /* refuse(change, words): a value already taken comes back (a server said no): the value before it, what was typed and why */
     d.refuse = function (x, why) {
       var k = c.col(x.field), id = String(x.id), row = d.rows[d.index[id]]; if (!row || !k) return;
       var b = { id: id, field: x.field, text: x.text != null ? x.text : words(k, row), why: why };
       if ('previous' in x) row[x.field] = x.previous;
-      bad.set(id + '\n' + x.field, b); var f = {}; f[x.field] = 1; refresh([id], f); S4.util.say(k.label + ', ' + d.name(row) + ': ' + why);
+      bad.set(id + '\n' + x.field, b); var f = {}; f[x.field] = 1; refresh([id], f); S4.util.say(W('{name}: {why}', { name: W('{a}, {b}', { a: k.label, b: d.name(row) }), why: why }));
       if (idOf(d.current) === id && cc === k && !ed) tell();
     };
     d.cellNow = function () { var id = idOf(d.current); at(); return id == null ? null : { id: id, field: cc.field, row: d.rows[item(d.current).i], value: d.rows[item(d.current).i][cc.field] }; };
@@ -7908,9 +7993,9 @@ S4.register('table', 'table.s4-table', function (table) {
     /* ---------- the keys, said (decision 0067) ---------- */
     d.hint = function () {
       var many = d.multi();
-      if (!t.hasAttribute('aria-description')) t.setAttribute('aria-description', 'Arrow keys move between cells. In a cell that edits, type, or press Enter or F2: Enter saves and moves down, Tab moves on, Escape puts it back. Shift with the arrows selects cells; Ctrl+C copies, Ctrl+V pastes, Ctrl+D fills down, Delete empties, Ctrl+Z undoes. ' + (many ? 'Shift+Space selects the row, Ctrl+A every row shown. ' : '') + 'Up from the first row reaches the column headers, Down returns.');
+      if (!t.hasAttribute('aria-description')) W.to(t, 'aria-description', many ? 'Arrow keys move between cells. In a cell that edits, type, or press Enter or F2: Enter saves and moves down, Tab moves on, Escape puts it back. Shift with the arrows selects cells; Ctrl+C copies, Ctrl+V pastes, Ctrl+D fills down, Delete empties, Ctrl+Z undoes. Shift+Space selects the row, Ctrl+A every row shown. Up from the first row reaches the column headers, Down returns.' : 'Arrow keys move between cells. In a cell that edits, type, or press Enter or F2: Enter saves and moves down, Tab moves on, Escape puts it back. Shift with the arrows selects cells; Ctrl+C copies, Ctrl+V pastes, Ctrl+D fills down, Delete empties, Ctrl+Z undoes. Up from the first row reaches the column headers, Down returns.');
       var had = d.under('.s4-table-hint'); P.hint.call(d);
-      var h = d.under('.s4-table-hint'); if (h && h !== had) h.textContent = 'Type to edit, Enter saves and moves down. Shift with the arrows selects cells, Ctrl+D fills down, Ctrl+Z undoes. ' + (many ? 'Shift+Space selects the row. ' : '') + 'Up from the first row reaches the column headers.';
+      var h = d.under('.s4-table-hint'); if (h && h !== had) W.to(h, '', many ? 'Type to edit, Enter saves and moves down. Shift with the arrows selects cells, Ctrl+D fills down, Ctrl+Z undoes. Shift+Space selects the row. Up from the first row reaches the column headers.' : 'Type to edit, Enter saves and moves down. Shift with the arrows selects cells, Ctrl+D fills down, Ctrl+Z undoes. Up from the first row reaches the column headers.');
     };
   };
   S4.cells.parse = fromTSV;
@@ -7941,14 +8026,14 @@ S4.register('table', 'table.s4-table', function (table) {
     var t = d.table; if (!d.wrap || d.under('.s4-table-more')) return;
     if (!t.id) t.id = 's4t' + Math.random().toString(36).slice(2, 8);
     var menu = document.querySelector('.s4-menu[data-table-columns="#' + t.id + '"]'), b = document.createElement('button');
-    if (!menu) { menu = document.createElement('div'); menu.className = 's4-menu'; menu.setAttribute('data-table-columns', '#' + t.id); menu.setAttribute('aria-label', 'Columns'); S4.util.stand(t, menu); }
+    if (!menu) { menu = document.createElement('div'); menu.className = 's4-menu'; menu.setAttribute('data-table-columns', '#' + t.id); d.W.to(menu, 'aria-label', 'Columns'); S4.util.stand(t, menu); }
     if (!menu.id) menu.id = t.id + '-columns';
     b.type = 'button'; b.className = 's4-button s4-table-more'; b.dataset.variant = 'text'; b.dataset.size = 'xs'; b.dataset.color = 'neutral'; b.setAttribute('data-menu', menu.id); b.hidden = true;
     if (d.wrap.dataset.when) b.dataset.when = d.wrap.dataset.when;
     b.innerHTML = '<span class="s4-button-label"></span><span class="s4-icon" data-icon="chevron-down"></span>';
     S4.util.stand(d.wrap, b, function () { d.wrap.after(b); S4.init(b.parentNode); });
     d.c.more = function () {
-      var n = d.fields().filter(function (c) { return c.hidden || c.folded; }).length, words = n + (n === 1 ? ' Column Hidden' : ' Columns Hidden');
+      var n = d.fields().filter(function (c) { return c.hidden || c.folded; }).length, words = d.W(['{n} Column Hidden', '{n} Columns Hidden'], { n: n });
       if (b.hidden !== !n) { if (!n) S4.util.release(b, t); b.hidden = !n; }
       if (n && b.firstChild.textContent !== words) b.firstChild.textContent = words;
     };
@@ -7976,9 +8061,8 @@ S4.register('table', 'table.s4-table', function (table) {
    linked; S4.pages keeps using the hash. Fires s4-change { state, count, total } on the element. */
 (function () {
   var S4 = window.S4;
-  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  var esc = S4.util.esc;
   function norm(s) { return String(s == null ? '' : s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim(); }
-  var nf = function (n) { return Number(n).toLocaleString(document.documentElement.lang || undefined); };
   var uid = 0;
   function copy(o) { return JSON.parse(JSON.stringify(o || {})); }
   function blank() { return { q: '', f: {}, sort: null }; }
@@ -7991,15 +8075,17 @@ S4.register('table', 'table.s4-table', function (table) {
 
   function Filter(el, opts) {
     var self = this;
+    var W = this.W = S4.util.words(el);
     this.el = el; this.opts = opts || {}; el._s4filter = this;
     this.id = el.id || (el.id = 's4-filter-' + (++uid));
     this.target = this.opts.table || (el.getAttribute('data-for') && S4.table(document.querySelector(el.getAttribute('data-for'))));
     this.facets = this.opts.facets || [];
     this.key = el.getAttribute('data-key');
-    this.noun = this.opts.noun || 'record'; this.nouns = this.opts.nouns || 'records';
+    /* what a row is called: noun and nouns, or nouns with every form the language has ({ one, few, many, other }) */
+    this.nouns = this.opts.nouns && !this.opts.nouns.trim ? this.opts.nouns : this.opts.noun || this.opts.nouns ? { one: this.opts.noun || W('record'), other: this.opts.nouns || W('records') } : null;
     this.state = blank();
     this.builtin = (this.opts.views || []).map(function (v) { return { id: v.id, name: v.name, hidden: !!v.hidden, state: clean(Object.assign(blank(), v.state || {})), builtin: true }; });
-    if (!this.builtin.length) this.builtin = [{ id: 'all', name: 'All', state: clean(blank()), builtin: true }];
+    if (!this.builtin.length) this.builtin = [this.all = { id: 'all', name: W('All'), state: clean(blank()), builtin: true }];
     var saved = this.load();
     this.views = this.builtin.concat(saved.views || []);
     this.view = saved.view || this.views[0].id;
@@ -8015,6 +8101,7 @@ S4.register('table', 'table.s4-table', function (table) {
       if (e.detail.type === 'view' && !self.applying) { self.counts(); self.announce(); }
     });
     this.apply(false);
+    S4.util.words(el, function () { if (self.worded) self.reword(); self.worded = true; });
   }
   Filter.prototype = {
     $: function (sel) { return this.el.querySelector(sel); },
@@ -8042,8 +8129,7 @@ S4.register('table', 'table.s4-table', function (table) {
       /* Add Filter: a menu of the facets; choosing one opens the panel at that facet */
       this.addMenu = el.querySelector('[data-filter-add]') && document.getElementById(el.querySelector('[data-filter-add]').getAttribute('data-menu'));
       if (this.addMenu) {
-        this.addMenu.innerHTML = '<div class="s4-menu-label">Filter By</div>' + this.facets.map(function (f) { return '<button class="s4-menu-item" type="button" value="' + esc(f.field) + '">' + (f.icon ? '<span class="s4-icon" data-icon="' + f.icon + '"></span>' : '') + esc(f.label) + '</button>'; }).join('');
-        S4.init(this.addMenu);
+        this.drawAdd();
         this.hear(this.addMenu, function (e) { self.openPanel(e.detail.value); });
       }
       this.panel = this.$('[data-filter-panel]') && document.getElementById(this.$('[data-filter-panel]').getAttribute('data-sheet'));
@@ -8081,6 +8167,27 @@ S4.register('table', 'table.s4-table', function (table) {
       }
       el.addEventListener('click', function (e) { if (e.target.closest('[data-filter-clear]')) self.clear(); });
     },
+    drawAdd: function () {
+      if (!this.addMenu) return;
+      this.addMenu.innerHTML = '<div class="s4-menu-label">' + esc(this.W('Filter By')) + '</div>' + this.facets.map(function (f) { return '<button class="s4-menu-item" type="button" value="' + esc(f.field) + '">' + (f.icon ? '<span class="s4-icon" data-icon="' + f.icon + '"></span>' : '') + esc(f.label) + '</button>'; }).join('');
+      S4.init(this.addMenu);
+    },
+    /* the language, or a word, changed: what is written here is written again, what a person typed stays */
+    reword: function () {
+      var self = this;
+      if (this.all) this.all.name = this.W('All');
+      this.drawAdd(); this.nameFacets(); this.chips(); this.drawViews(); this.drawSort(); this.counts(); this.syncPanel(); this.announce();
+    },
+    nameFacets: function () {
+      var self = this, W = this.W;
+      if (this.facetsEl) this.facets.forEach(function (f) {
+        var sec = self.facetsEl.querySelector('[data-facet="' + f.field + '"]'), l = sec && sec.querySelectorAll('label');
+        if (!sec) return;
+        sec.querySelector('.s4-filter-facet-title').textContent = f.label;
+        if (f.type === 'range') { l[0].textContent = W('From'); l[1].textContent = W('To'); }
+        else if (f.type === 'tags') { l[0].textContent = f.placeholder || W('Any {name}', { name: f.label }); sec.querySelector('.s4-tag-input').dataset.noun = f.noun || W.low(f.label); }
+      });
+    },
     sorts: function () {
       if (this.opts.sorts) return this.opts.sorts;
       var t = this.target && this.target.c; if (!t) return [];
@@ -8095,15 +8202,16 @@ S4.register('table', 'table.s4-table', function (table) {
         var head = '<h3 class="s4-filter-facet-title" id="' + id + '-h">' + esc(f.label) + '</h3>';
         if (f.type === 'range') {
           return '<section class="s4-filter-facet" data-facet="' + esc(f.field) + '" aria-labelledby="' + id + '-h">' + head + '<div class="s4-filter-range">' +
-            '<div class="s4-text-field s4-number-field"><label for="' + id + '-min">From</label><input id="' + id + '-min" data-bound="min"' + (f.min != null ? ' data-min="' + f.min + '"' : '') + (f.max != null ? ' data-max="' + f.max + '"' : '') + (f.step ? ' data-step="' + f.step + '"' : '') + (f.grouping === false ? ' data-no-grouping' : '') + '></div>' +
-            '<div class="s4-text-field s4-number-field"><label for="' + id + '-max">To</label><input id="' + id + '-max" data-bound="max"' + (f.min != null ? ' data-min="' + f.min + '"' : '') + (f.max != null ? ' data-max="' + f.max + '"' : '') + (f.step ? ' data-step="' + f.step + '"' : '') + (f.grouping === false ? ' data-no-grouping' : '') + '></div></div></section>';
+            '<div class="s4-text-field s4-number-field"><label for="' + id + '-min"></label><input id="' + id + '-min" data-bound="min"' + (f.min != null ? ' data-min="' + f.min + '"' : '') + (f.max != null ? ' data-max="' + f.max + '"' : '') + (f.step ? ' data-step="' + f.step + '"' : '') + (f.grouping === false ? ' data-no-grouping' : '') + '></div>' +
+            '<div class="s4-text-field s4-number-field"><label for="' + id + '-max"></label><input id="' + id + '-max" data-bound="max"' + (f.min != null ? ' data-min="' + f.min + '"' : '') + (f.max != null ? ' data-max="' + f.max + '"' : '') + (f.step ? ' data-step="' + f.step + '"' : '') + (f.grouping === false ? ' data-no-grouping' : '') + '></div></div></section>';
         }
         if (f.type === 'tags') {
           var opts = self.values(f).map(function (v) { return '<option>' + esc(v) + '</option>'; }).join('');
-          return '<section class="s4-filter-facet" data-facet="' + esc(f.field) + '" aria-labelledby="' + id + '-h">' + head + '<div class="s4-text-field s4-tag-input" data-noun="' + esc(f.noun || f.label.toLowerCase()) + '"><label for="' + id + '-t">' + esc(f.placeholder || 'Any ' + f.label) + '</label><div class="s4-tag-input-row"><input id="' + id + '-t"></div><template>' + opts + '</template></div></section>';
+          return '<section class="s4-filter-facet" data-facet="' + esc(f.field) + '" aria-labelledby="' + id + '-h">' + head + '<div class="s4-text-field s4-tag-input" data-noun="' + esc(f.noun || self.W.low(f.label)) + '"><label for="' + id + '-t"></label><div class="s4-tag-input-row"><input id="' + id + '-t"></div><template>' + opts + '</template></div></section>';
         }
         return '<section class="s4-filter-facet" data-facet="' + esc(f.field) + '" aria-labelledby="' + id + '-h">' + head + '<ul class="s4-list s4-filter-options" aria-labelledby="' + id + '-h"></ul></section>';
       }).join('');
+      this.nameFacets();
       S4.init(host);
       host.addEventListener('change', function (e) {
         var box = e.target, sec = box.closest('[data-facet]'); if (!sec) return;
@@ -8130,7 +8238,7 @@ S4.register('table', 'table.s4-table', function (table) {
       if (f.values) return f.values;
       var seen = {}, out = [];
       this.rows().forEach(function (r) { var v = r[f.field]; if (v != null && v !== '' && !seen[v]) { seen[v] = 1; out.push(String(v)); } });
-      return out.sort(new Intl.Collator(undefined, { numeric: true }).compare);
+      return out.sort(S4.util.intl(this.el, 'Collator', { numeric: true }).compare);
     },
     openPanel: function (field) {
       if (!this.panel) return;
@@ -8181,7 +8289,7 @@ S4.register('table', 'table.s4-table', function (table) {
       var before = copy(this.state), self = this;
       this.state.f = {}; this.state.q = '';
       this.after();
-      if (Object.keys(clean(before).f).length) S4.snackbar({ text: 'Filters cleared', action: 'Undo', onAction: function () { self.state = before; self.after(); } });
+      if (Object.keys(clean(before).f).length) S4.snackbar({ text: this.W('Filters cleared'), el: this.el, undo: function () { self.state = before; self.after(); } });
     },
     drop: function (field, value, btn) {
       var v = this.state.f[field];
@@ -8199,46 +8307,46 @@ S4.register('table', 'table.s4-table', function (table) {
     label: function (f, v) { return f.format ? f.format(v) : v; },
     chips: function () {
       if (!this.activeEl) return;
-      var self = this, html = '';
-      if (this.state.q) html += '<span class="s4-chip" data-type="input"><span class="s4-icon" data-icon="search"></span>“' + esc(this.state.q) + '”<button class="s4-chip-remove" type="button" data-field="__q" aria-label="Remove search ' + esc(this.state.q) + '"><span class="s4-icon" data-icon="close"></span></button></span>';
+      var self = this, html = '', W = this.W;
+      if (this.state.q) html += '<span class="s4-chip" data-type="input"><span class="s4-icon" data-icon="search"></span>“' + esc(this.state.q) + '”<button class="s4-chip-remove" type="button" data-field="__q" aria-label="' + esc(W('Remove search {name}', { name: this.state.q })) + '"><span class="s4-icon" data-icon="close"></span></button></span>';
       this.facets.forEach(function (f) {
         var v = self.state.f[f.field];
-        if (Array.isArray(v)) v.forEach(function (x) { html += '<span class="s4-chip" data-type="input"><span class="s4-filter-chip-key">' + esc(f.label) + '</span>' + esc(self.label(f, x)) + '<button class="s4-chip-remove" type="button" data-field="' + esc(f.field) + '" data-value="' + esc(x) + '" aria-label="Remove ' + esc(f.label + ' ' + x) + '"><span class="s4-icon" data-icon="close"></span></button></span>'; });
+        if (Array.isArray(v)) v.forEach(function (x) { html += '<span class="s4-chip" data-type="input"><span class="s4-filter-chip-key">' + esc(f.label) + '</span>' + esc(self.label(f, x)) + '<button class="s4-chip-remove" type="button" data-field="' + esc(f.field) + '" data-value="' + esc(x) + '" aria-label="' + esc(W('Remove {name}', { name: f.label + ' ' + x })) + '"><span class="s4-icon" data-icon="close"></span></button></span>'; });
         else if (v && (v.min != null || v.max != null)) {
-          var text = v.min != null && v.max != null ? self.label(f, v.min) + '–' + self.label(f, v.max) : v.min != null ? 'From ' + self.label(f, v.min) : 'Up to ' + self.label(f, v.max);
-          html += '<span class="s4-chip" data-type="input"><span class="s4-filter-chip-key">' + esc(f.label) + '</span>' + esc(text) + '<button class="s4-chip-remove" type="button" data-field="' + esc(f.field) + '" aria-label="Remove ' + esc(f.label) + ' range"><span class="s4-icon" data-icon="close"></span></button></span>';
+          var text = v.min != null && v.max != null ? self.label(f, v.min) + '–' + self.label(f, v.max) : v.min != null ? W('From {value}', { value: String(self.label(f, v.min)) }) : W('Up to {value}', { value: String(self.label(f, v.max)) });
+          html += '<span class="s4-chip" data-type="input"><span class="s4-filter-chip-key">' + esc(f.label) + '</span>' + esc(text) + '<button class="s4-chip-remove" type="button" data-field="' + esc(f.field) + '" aria-label="' + esc(W('Remove {name} range', { name: f.label })) + '"><span class="s4-icon" data-icon="close"></span></button></span>';
         }
       });
-      if (html) html += '<button class="s4-button" data-variant="text" data-size="xs" type="button" data-filter-clear>Clear All</button>';
+      if (html) html += '<button class="s4-button" data-variant="text" data-size="xs" type="button" data-filter-clear>' + esc(W('Clear All')) + '</button>';
       this.activeEl.innerHTML = html;
       this.activeEl.hidden = !html;
       S4.init(this.activeEl);
       var badge = this.$('[data-filter-panel] .s4-badge'), n = Object.keys(clean(this.state).f).length;
-      if (badge) { badge.hidden = !n; S4.transition.roll(badge, n ? String(n) : ''); }
-      var pb = this.$('[data-filter-panel]'); if (pb) pb.setAttribute('aria-label', n ? 'All Filters, ' + n + ' active' : 'All Filters');
+      if (badge) { badge.hidden = !n; S4.transition.roll(badge, n ? W('{n}', { n: n }) : ''); }
+      var pb = this.$('[data-filter-panel]'); if (pb) pb.setAttribute('aria-label', n ? W('All Filters, {n} active', { n: n }) : W('All Filters'));
     },
     drawViews: function () {
       if (!this.viewsEl) return;
       var self = this;
       this.viewsEl.innerHTML = this.views.filter(function (v) { return !v.hidden; }).map(function (v) {
         var on = v.id === self.view;
-        return '<button class="s4-chip" data-type="filter" type="button" data-view="' + esc(v.id) + '" aria-pressed="' + on + '">' + esc(v.name) + (on && self.modified ? '<span class="s4-filter-modified" aria-label="changed"></span>' : '') + '</button>';
+        return '<button class="s4-chip" data-type="filter" type="button" data-view="' + esc(v.id) + '" aria-pressed="' + on + '">' + esc(v.name) + (on && self.modified ? '<span class="s4-filter-modified" aria-label="' + esc(self.W('changed')) + '"></span>' : '') + '</button>';
       }).join('');
       S4.init(this.viewsEl);
     },
     drawSort: function () {
-      var s = this.state.sort, self = this, list = this.sorts();
+      var s = this.state.sort, W = this.W, list = this.sorts();
       if (this.sortBtn) {
         var lab = s ? (list.filter(function (x) { return x.field === s.field; })[0] || { label: s.field }).label : null;
         var txt = this.sortBtn.querySelector('.s4-filter-sort-label') || this.sortBtn;
-        txt.textContent = lab ? lab : 'Sort';
-        this.sortBtn.setAttribute('aria-label', lab ? 'Sort: ' + lab + ', ' + s.dir : 'Sort');
+        txt.textContent = lab ? lab : W('Sort');
+        this.sortBtn.setAttribute('aria-label', lab ? W(s.dir === 'descending' ? 'Sort: {name}, descending' : 'Sort: {name}, ascending', { name: lab }) : W('Sort'));
         var ic = this.sortBtn.querySelector('.s4-icon'); if (ic) ic.toggleAttribute('data-descending', !!(s && s.dir === 'descending'));
       }
       if (this.sortMenu) {
-        this.sortMenu.innerHTML = '<div class="s4-menu-label">Sort By</div>' + list.map(function (x) { return '<button class="s4-menu-item" type="button" role="menuitemradio" value="' + esc(x.field) + '" aria-checked="' + !!(s && s.field === x.field) + '">' + esc(x.label) + '</button>'; }).join('') +
-          '<hr class="s4-menu-divider"><button class="s4-menu-item" type="button" role="menuitemradio" value="ascending" aria-checked="' + !!(s && s.dir === 'ascending') + '"' + (s ? '' : ' disabled') + '>Ascending</button><button class="s4-menu-item" type="button" role="menuitemradio" value="descending" aria-checked="' + !!(s && s.dir === 'descending') + '"' + (s ? '' : ' disabled') + '>Descending</button>' +
-          (s ? '<button class="s4-menu-item" type="button" value="none">Original Order</button>' : '');
+        this.sortMenu.innerHTML = '<div class="s4-menu-label">' + esc(W('Sort By')) + '</div>' + list.map(function (x) { return '<button class="s4-menu-item" type="button" role="menuitemradio" value="' + esc(x.field) + '" aria-checked="' + !!(s && s.field === x.field) + '">' + esc(x.label) + '</button>'; }).join('') +
+          '<hr class="s4-menu-divider"><button class="s4-menu-item" type="button" role="menuitemradio" value="ascending" aria-checked="' + !!(s && s.dir === 'ascending') + '"' + (s ? '' : ' disabled') + '>' + esc(W('Ascending')) + '</button><button class="s4-menu-item" type="button" role="menuitemradio" value="descending" aria-checked="' + !!(s && s.dir === 'descending') + '"' + (s ? '' : ' disabled') + '>' + esc(W('Descending')) + '</button>' +
+          (s ? '<button class="s4-menu-item" type="button" value="none">' + esc(W('Original Order')) + '</button>' : '');
         this.sortMenu.querySelectorAll('.s4-menu-item').forEach(function (i) { i.tabIndex = -1; });
       }
     },
@@ -8253,7 +8361,7 @@ S4.register('table', 'table.s4-table', function (table) {
         rows.forEach(function (r, i) { if (q[i] && self.test(r, f.field)) { var k = String(r[f.field]); n[k] = (n[k] || 0) + 1; } });
         ul.innerHTML = vals.map(function (v) {
           var on = chosen.indexOf(v) >= 0, c = n[v] || 0;
-          return '<li><label class="s4-list-item"' + (c || on ? '' : ' data-zero') + '><span class="s4-list-leading"><span class="s4-checkbox"><input type="checkbox" value="' + esc(v) + '"' + (on ? ' checked' : '') + '><span class="s4-checkbox-box"></span></span></span><span class="s4-list-content"><span class="s4-list-headline">' + esc(self.label(f, v)) + '</span></span><span class="s4-list-trailing"><span class="s4-filter-option-count">' + nf(c) + '</span></span></label></li>';
+          return '<li><label class="s4-list-item"' + (c || on ? '' : ' data-zero') + '><span class="s4-list-leading"><span class="s4-checkbox"><input type="checkbox" value="' + esc(v) + '"' + (on ? ' checked' : '') + '><span class="s4-checkbox-box"></span></span></span><span class="s4-list-content"><span class="s4-list-headline">' + esc(self.label(f, v)) + '</span></span><span class="s4-list-trailing"><span class="s4-filter-option-count">' + self.W('{n}', { n: c }) + '</span></span></label></li>';
         }).join('');
       });
     },
@@ -8266,7 +8374,7 @@ S4.register('table', 'table.s4-table', function (table) {
         if (f.type === 'range') {
           ['min', 'max'].forEach(function (b) {
             var inp = sec.querySelector('[data-bound="' + b + '"]'), val = v && v[b] != null ? String(v[b]) : '';
-            if (document.activeElement !== inp && inp.value.replace(/[^\d.\-]/g, '') !== val) inp.value = val;
+            if (document.activeElement !== inp && String(S4.numberField ? S4.numberField.value(inp.parentNode) ?? '' : inp.value) !== val) inp.value = val;
           });
         } else if (f.type === 'tags') {
           var tf = sec.querySelector('.s4-tag-input'), cur = S4.tagInput ? S4.tagInput.values(tf) : [];
@@ -8274,13 +8382,13 @@ S4.register('table', 'table.s4-table', function (table) {
         }
       });
       var done = this.panel && this.panel.querySelector('[data-filter-done]');
-      if (done && this.target) done.textContent = 'Show ' + nf(this.target.view.length) + ' ' + (this.target.view.length === 1 ? cap(this.noun) : cap(this.nouns));
+      if (done && this.target) { var W = this.W, n = this.target.view.length; done.textContent = this.nouns ? W('Show {n} {noun}', { n: n, noun: W.title(W.form(this.nouns, n)) }) : W(['Show {n} Record', 'Show {n} Records'], { n: n }); }
     },
     announce: function () {
       if (!this.countEl || !this.target) return;
-      var self = this, n = this.target.view.length, total = this.target.rows.length;
+      var self = this, W = this.W, n = this.target.view.length, total = this.target.rows.length, o = { n: n, total: total, noun: this.nouns && W.form(this.nouns, total), by: total };
       clearTimeout(this.sayT);
-      var text = n === total ? nf(total) + ' ' + (total === 1 ? this.noun : this.nouns) : nf(n) + ' of ' + nf(total) + ' ' + this.nouns;
+      var text = n === total ? W(this.nouns ? '{n} {noun}' : ['{n} record', '{n} records'], o) : W(this.nouns ? '{n} of {total} {noun}' : '{n} of {total} records', o);
       /* the number on screen changes at once; screen readers hear it when typing pauses */
       this.countEl.setAttribute('aria-live', 'off'); S4.transition.roll(this.countEl, text);   /* it rolls (decision 0093) */
       this.sayT = setTimeout(function () { self.countEl.setAttribute('aria-live', 'polite'); self.countEl.textContent = ''; self.countEl.textContent = text; }, 450);
@@ -8294,32 +8402,32 @@ S4.register('table', 'table.s4-table', function (table) {
     summary: function () {
       var self = this, parts = [];
       if (this.state.q) parts.push('“' + this.state.q + '”');
-      this.facets.forEach(function (f) { var v = self.state.f[f.field]; if (Array.isArray(v) && v.length) parts.push(v.length > 2 ? v.length + ' ' + f.label : v.join(', ')); else if (v && !Array.isArray(v) && (v.min != null || v.max != null)) parts.push(f.label + ' ' + (v.min != null ? v.min : '') + '–' + (v.max != null ? v.max : '')); });
-      return parts.join(' · ').slice(0, 40) || 'My View';
+      this.facets.forEach(function (f) { var v = self.state.f[f.field]; if (Array.isArray(v) && v.length) parts.push(v.length > 2 ? self.W('{n} {name}', { n: v.length, name: f.label }) : v.join(', ')); else if (v && !Array.isArray(v) && (v.min != null || v.max != null)) parts.push(f.label + ' ' + (v.min != null ? v.min : '') + '–' + (v.max != null ? v.max : '')); });
+      return parts.join(' · ').slice(0, 40) || this.W('My View');
     },
     fillViewMenu: function () {
-      var v = this.viewOf(this.view), own = v && !v.builtin;
-      var item = function (val, label, icon, dis, color) { return '<button class="s4-menu-item" type="button" value="' + val + '"' + (dis ? ' disabled' : '') + (color ? ' data-color="' + color + '"' : '') + '><span class="s4-icon" data-icon="' + icon + '"></span>' + label + '</button>'; };
-      this.viewMenu.innerHTML = '<div class="s4-menu-label">Views</div>' + item('save', 'Save as New View', 'bookmark') + (own ? item('update', 'Update “' + esc(v.name) + '”', 'save', !this.modified) + item('rename', 'Rename View', 'edit') + '<hr class="s4-menu-divider">' + item('delete', 'Delete View', 'delete', false, 'error') : '');
+      var v = this.viewOf(this.view), W = this.W, own = v && !v.builtin;
+      var item = function (val, label, icon, dis, color) { return '<button class="s4-menu-item" type="button" value="' + val + '"' + (dis ? ' disabled' : '') + (color ? ' data-color="' + color + '"' : '') + '><span class="s4-icon" data-icon="' + icon + '"></span>' + esc(label) + '</button>'; };
+      this.viewMenu.innerHTML = '<div class="s4-menu-label">' + esc(W('Views')) + '</div>' + item('save', W('Save as New View'), 'bookmark') + (own ? item('update', W('Update “{name}”', { name: v.name }), 'save', !this.modified) + item('rename', W('Rename View'), 'edit') + '<hr class="s4-menu-divider">' + item('delete', W('Delete View'), 'delete', false, 'error') : '');
       S4.init(this.viewMenu);
       this.viewMenu.querySelectorAll('.s4-menu-item').forEach(function (i) { i.tabIndex = -1; });
     },
     viewAction: function (a) {
-      var self = this, v = this.viewOf(this.view);
+      var self = this, W = this.W, v = this.viewOf(this.view);
       if (a === 'save') {
         var nv = { id: 'v' + Date.now().toString(36), name: this.summary(), state: clean(this.state) };
         var prev = this.view;
         this.views.push(nv); this.view = nv.id; this.modified = false; this.save(); this.apply();
-        S4.snackbar({ text: 'View “' + nv.name + '” saved', action: 'Undo', onAction: function () { self.views = self.views.filter(function (x) { return x !== nv; }); self.view = prev; self.after(); self.save(); } });
+        S4.snackbar({ text: W('View “{name}” saved', { name: nv.name }), el: this.el, undo: function () { self.views = self.views.filter(function (x) { return x !== nv; }); self.view = prev; self.after(); self.save(); } });
         this.rename(nv.id);
       } else if (a === 'update' && v && !v.builtin) {
         var old = v.state; v.state = clean(this.state); this.modified = false; this.save(); this.apply();
-        S4.snackbar({ text: 'View “' + v.name + '” updated', action: 'Undo', onAction: function () { v.state = old; self.after(); self.save(); } });
+        S4.snackbar({ text: W('View “{name}” updated', { name: v.name }), el: this.el, undo: function () { v.state = old; self.after(); self.save(); } });
       } else if (a === 'rename' && v && !v.builtin) this.rename(v.id);
       else if (a === 'delete' && v && !v.builtin) {
         var at = this.views.indexOf(v);
         this.views.splice(at, 1); this.view = this.views[0].id; this.modified = !same(this.views[0].state, this.state); this.save(); this.apply();
-        S4.snackbar({ text: 'View “' + v.name + '” deleted', action: 'Undo', onAction: function () { self.views.splice(at, 0, v); self.view = v.id; self.modified = !same(v.state, self.state); self.save(); self.apply(); } });
+        S4.snackbar({ text: W('View “{name}” deleted', { name: v.name }), el: this.el, undo: function () { self.views.splice(at, 0, v); self.view = v.id; self.modified = !same(v.state, self.state); self.save(); self.apply(); } });
       }
     },
     /* rename in place: the name becomes a field where the chips are (never focused for you: tap it to type) */
@@ -8328,7 +8436,8 @@ S4.register('table', 'table.s4-table', function (table) {
       var box = this.el.querySelector('.s4-filter-rename');
       if (!box) {
         box = document.createElement('div'); box.className = 's4-filter-rename';
-        box.innerHTML = '<div class="s4-text-field"><label for="' + this.id + '-name">View Name</label><input id="' + this.id + '-name" maxlength="40" autocomplete="off"></div><button class="s4-button" type="button" data-variant="tonal" data-rename-done>Done</button>';
+        box.innerHTML = '<div class="s4-text-field"><label for="' + this.id + '-name"></label><input id="' + this.id + '-name" maxlength="40" autocomplete="off"></div><button class="s4-button" type="button" data-variant="tonal" data-rename-done></button>';
+        this.W.to(box.querySelector('label'), '', 'View Name'); this.W.to(box.querySelector('button'), '', 'Done');
         this.viewsEl.after(box); S4.init(box);
         var input = box.querySelector('input');
         var done = function () { var name = input.value.trim(); var w = self.viewOf(box.dataset.view); if (w && name) { w.name = name; self.save(); self.drawViews(); } box.hidden = true; var c = self.viewsEl.querySelector('[data-view="' + box.dataset.view + '"]'); if (c) c.focus(); };
@@ -8365,7 +8474,6 @@ S4.register('table', 'table.s4-table', function (table) {
       return any ? { state: st, view: p.get('view') } : null;
     }
   };
-  function cap(s) { return s.replace(/(^|\s)\S/g, function (c) { return c.toUpperCase(); }); }
 
   S4.filter = function (el, opts) { if (!el) return null; return el._s4filter || new Filter(el, opts); };
     /* the panel's Done button closes it (on a phone the panel covers the list); nothing to apply: filters act at once */
@@ -8381,22 +8489,27 @@ S4.register('table', 'table.s4-table', function (table) {
    change (a number: its sign picks the mark, which stays), label (said with the value). */
 (function () {
   var S4 = window.S4, q = function (el, c) { return el.querySelector('.s4-amount-' + c); };
-  function format(n, o) {
+  function format(n, o) {   /* o.el: whose language it is written in (the page's without it) */
     var d = o.decimals, f = ['', ''];
-    new Intl.NumberFormat(document.documentElement.lang || undefined, { minimumFractionDigits: d, maximumFractionDigits: d }).formatToParts(Math.abs(n)).forEach(function (p) { f[/^(decimal|fraction)$/.test(p.type) ? 1 : 0] += p.value; });
+    S4.util.intl(o.el, 'NumberFormat', { minimumFractionDigits: d, maximumFractionDigits: d }).formatToParts(Math.abs(n)).forEach(function (p) { f[/^(decimal|fraction)$/.test(p.type) ? 1 : 0] += p.value; });
     return { whole: (n < 0 ? '−' : '') + f[0], dec: f[1] };
   }
   function set(el, value, o) {
     o = o || {};
     var whole = q(el, 'whole'), dec = q(el, 'dec'), mark = q(el, 'mark'), delta = q(el, 'delta'), cur = (q(el, 'cur') || {}).textContent || '', unit = (q(el, 'unit') || {}).textContent || '';
-    var d = o.decimals ?? el.dataset.decimals ?? 2, f = format(value, { decimals: d }), say, dir = o.change != null && (o.change < 0 ? 'down' : 'up');
+    var d = o.decimals ?? el.dataset.decimals ?? 2, f = format(value, { decimals: d, el: el }), W = S4.util.words(el), say, dir = o.change != null && (o.change < 0 ? 'down' : 'up');
     if (!whole) return;
+    if (!el._s4amount) S4.util.words(el, function () {   /* another language: the same number in its own figures */
+      var a = el._s4amount, g; if (!a) return;
+      g = format(a[0], { decimals: a[1], el: el }); whole.textContent = g.whole; if (dec) dec.textContent = g.dec;
+    });
+    el._s4amount = [value, d];
     S4.transition.roll(whole, f.whole);
     if (dec) S4.transition.roll(dec, f.dec);
     say = (o.label ? o.label + ' ' : '') + cur + f.whole + f.dec + unit;
     if (mark && dir) {
       S4.icon.set(mark.querySelector('.s4-icon'), 'chevron-' + dir);
-      mark.setAttribute('data-tone', dir === 'down' ? 'warning' : 'success'); mark.setAttribute('aria-label', dir === 'down' ? 'Down' : 'Up'); mark.hidden = false;
+      mark.setAttribute('data-tone', dir === 'down' ? 'warning' : 'success'); W.to(mark, 'aria-label', dir === 'down' ? 'Down^change' : 'Up^change'); mark.hidden = false;
       say += ', ' + mark.getAttribute('aria-label');
     }
     if (delta && o.delta != null) {
@@ -8494,42 +8607,40 @@ S4.register('table', 'table.s4-table', function (table) {
      to the lane before or after (S4.reorder.move, so the app hears s4-reorder as for a drag). Dragging is
      components/direct (data-reorder, data-reorder-group). Each move is announced. */
 (function () {
-  var live;
-  function say(text) {
-    if (!live) { live = document.createElement('div'); live.className = 's4-visually-hidden'; live.setAttribute('aria-live', 'polite'); document.body.appendChild(live); }
-    live.textContent = ''; setTimeout(function () { live.textContent = text; }, 30);
-  }
+  var S4 = window.S4;
   function cards(list) { return [].filter.call(list.children, function (c) { return !c.hidden && !c.matches('[data-reorder-fixed], [data-lane-draft], .s4-reorder-gap'); }); }
-  function count(lane) {
+  function count(W, lane) {
     var list = lane.querySelector('.s4-lane-items'), out = lane.querySelector('.s4-lane-count'); if (!list) return;
     var n = cards(list).length, limit = parseInt(lane.dataset.limit, 10), has = !isNaN(limit);
     lane.toggleAttribute('data-over', has && n > limit);
     if (!out) return;
-    var text = has ? n + ' / ' + limit : String(n);
+    var o = { n: n, limit: limit }, text = W(has ? '{n} / {limit}' : '{n}', o);
     if (out.textContent !== text) S4.transition.roll(out, text);
-    out.setAttribute('aria-label', n + (n === 1 ? ' card' : ' cards') + (has ? ', limit ' + limit + (n > limit ? ', over the limit' : '') : ''));
+    out.setAttribute('aria-label', W(!has ? ['{n} card', '{n} cards'] : n > limit ? ['{n} card, limit {limit}, over the limit', '{n} cards, limit {limit}, over the limit'] : ['{n} card, limit {limit}', '{n} cards, limit {limit}'], o));
   }
   S4.register('board', '.s4-board', function (board) {
     var lanes = function () { return [].slice.call(board.querySelectorAll('.s4-lane')); };
-    lanes().forEach(count);
+    var W = S4.util.words(board), counts = function () { lanes().forEach(count.bind(0, W)); };
+    S4.util.words(board, counts);
     var queued = false;
     new MutationObserver(function () {
       if (queued) return; queued = true;
-      Promise.resolve().then(function () { queued = false; lanes().forEach(count); });
+      Promise.resolve().then(function () { queued = false; counts(); });
     }).observe(board, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-limit', 'hidden'] });
 
     /* add in place */
     board.addEventListener('click', function (e) {
       var add = e.target.closest('[data-lane-add]'); if (!add || !board.contains(add)) return;
       var lane = add.closest('.s4-lane'), list = lane && lane.querySelector('.s4-lane-items'); if (!list) return;
-      var title = lane.querySelector('.s4-lane-title'), what = (add.textContent || '').trim() || 'Add';
+      var title = lane.querySelector('.s4-lane-title'), what = (add.textContent || '').trim() || W('Add');
       var li = document.createElement('li'); li.setAttribute('data-lane-draft', ''); li.setAttribute('data-reorder-fixed', '');
       var id = 's4-lane-draft-' + Math.random().toString(36).slice(2, 8);
       li.innerHTML = '<form class="s4-lane-draft" tabindex="-1" role="group"><div class="s4-text-field"><input id="' + id + '" name="title" autocomplete="off" required></div>' +
-        '<div class="s4-row"><button class="s4-button" data-variant="text" data-size="s" type="button" data-lane-cancel>Cancel</button><button class="s4-button" data-variant="filled" data-size="s" type="submit">Add</button></div></form>';
+        '<div class="s4-row"><button class="s4-button" data-variant="text" data-size="s" type="button" data-lane-cancel></button><button class="s4-button" data-variant="filled" data-size="s" type="submit"></button></div></form>';
       var input = li.querySelector('input');
-      input.setAttribute('aria-label', what + (title ? ' to ' + title.textContent.trim() : ''));
-      input.placeholder = add.getAttribute('data-lane-add') || 'Title';
+      input.setAttribute('aria-label', title ? W('{action} to {lane}', { action: what, lane: title.textContent.trim() }) : what);
+      W.to(li.querySelector('[data-lane-cancel]'), '', 'Cancel'); W.to(li.querySelector('[type="submit"]'), '', 'Add');
+      input.placeholder = add.getAttribute('data-lane-add') || W('Title');
       var form = li.querySelector('form');
       form.setAttribute('aria-label', input.getAttribute('aria-label'));
       input.addEventListener('input', function () { input.parentElement.removeAttribute('data-error'); });
@@ -8542,10 +8653,10 @@ S4.register('table', 'table.s4-table', function (table) {
       li.querySelector('form').addEventListener('submit', function (ev) {
         ev.preventDefault();
         var v = input.value.trim();
-        if (!v) { input.parentElement.setAttribute('data-error', 'Enter a title, or press Escape to cancel.'); return; }   /* an empty draft says so, never nothing (decision 0076) */
+        if (!v) { input.parentElement.setAttribute('data-error', W('Enter a title, or press Escape to cancel.')); return; }   /* an empty draft says so, never nothing (decision 0076) */
         li.remove(); add.hidden = false; add.focus({ preventScroll: true });
         S4.util.emit(lane, 's4-lane-add', { value: v, lane: lane, list: list });
-        say((title ? title.textContent.trim() + ': ' : '') + 'added ' + v);
+        S4.util.say(title ? W('{lane}: added {name}', { lane: title.textContent.trim(), name: v }) : W('added {name}', { name: v }));
       });
     });
 
@@ -8557,7 +8668,7 @@ S4.register('table', 'table.s4-table', function (table) {
       if (!item || item.matches('[data-reorder-fixed], [data-lane-draft]')) return;
       if (e.target.matches('input, textarea, select, [contenteditable]')) return;
       var lists = lanes().map(function (l) { return l.querySelector('.s4-lane-items'); }).filter(Boolean);
-      var rtl = getComputedStyle(board).direction === 'rtl', li = lists.indexOf(list), i = cards(list).indexOf(item), to = null, toList = list;
+      var rtl = S4.util.rtl(board), li = lists.indexOf(list), i = cards(list).indexOf(item), to = null, toList = list;
       var back = rtl ? 'ArrowRight' : 'ArrowLeft', fwd = rtl ? 'ArrowLeft' : 'ArrowRight';
       if (e.key === 'ArrowUp' && i > 0) to = i - 1;
       else if (e.key === 'ArrowDown' && i < cards(list).length - 1) to = i + 1;
@@ -8569,7 +8680,7 @@ S4.register('table', 'table.s4-table', function (table) {
       if (document.activeElement !== focus) focus.focus({ preventScroll: true });
       focus.scrollIntoView({ block: 'nearest', inline: 'nearest' });
       var name = toList.getAttribute('aria-label') || '', head = item.querySelector('[data-reorder-label], .s4-card-title') || item;
-      say(head.textContent.replace(/\s+/g, ' ').trim().slice(0, 60) + ', ' + (toList !== list && name ? name + ', ' : '') + 'position ' + (at + 1) + ' of ' + cards(toList).length);
+      S4.util.say(W(toList !== list && name ? '{name}, {lane}, position {i} of {total}' : '{name}, position {i} of {total}', { name: head.textContent.replace(/\s+/g, ' ').trim().slice(0, 60), lane: name, i: at + 1, total: cards(toList).length }));
     });
   });
 })();
@@ -8581,7 +8692,7 @@ S4.register('table', 'table.s4-table', function (table) {
    data-here on the list sets the words for the marker (default "you are here"), data-done those for a finished step. */
 (function () {
   function sync(list) {
-    var here = list.getAttribute('data-here') || 'you are here', done = list.getAttribute('data-done') || 'done';
+    var here = list.getAttribute('data-here'), done = list.getAttribute('data-done'), W = S4.util.words(list);
     if (!list.hasAttribute('role')) list.setAttribute('role', 'list');
     [].forEach.call(list.children, function (li) {
       var state = li.getAttribute('data-state'), mark = li.querySelector(':scope > .s4-milestones-here'), label = li.getAttribute('data-label');
@@ -8596,13 +8707,13 @@ S4.register('table', 'table.s4-table', function (table) {
         li.removeAttribute('data-at'); li.removeAttribute('aria-current'); li.style.removeProperty('--_value');
       }
       if (label) {
-        var text = label + (state === 'current' ? ', ' + here : state === 'done' ? ', ' + done : '');
+        var text = state === 'current' ? here ? label + ', ' + here : W('{name}, you are here', { name: label }) : state === 'done' ? done ? label + ', ' + done : W('{name}, done', { name: label }) : label;
         if (li.getAttribute('aria-label') !== text) { li.setAttribute('aria-label', text); li.setAttribute('data-tooltip', text); }   /* the glass tooltip, not the browser's title box (decision 0127) */
       }
     });
   }
   S4.register('milestones', '.s4-milestones', function (list) {
-    sync(list);
+    S4.util.words(list, function () { sync(list); });
     new MutationObserver(function () { sync(list); }).observe(list, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-state', 'data-value', 'data-label'] });
   });
 })();
@@ -8647,20 +8758,22 @@ S4.register('table', 'table.s4-table', function (table) {
       d += (on ? 'L' : 'M') + at(i) + (on || v[i + 1] != null ? '' : 'h0'); on = true;
     }
     if (el._s4name == null) el._s4name = el.getAttribute('aria-label') || '';
-    var f = function (x) { return x.toLocaleString((el.closest('[lang]') || {}).lang || undefined); };
+    var W = S4.util.words(el), f = S4.util.intl(el, 'NumberFormat').format; el._s4v = values;
     el.setAttribute('role', 'img');
-    el.setAttribute('aria-label', (el._s4name ? el._s4name + ': ' : '') + (has.length ? 'from ' + f(has[0]) + ' to ' + f(has[has.length - 1]) + ', highest ' + f(hi) + (has.length < n ? ', no data for ' + (n - has.length) + ' of ' + n : '') : 'No Data'));
+    el.setAttribute('aria-label', (el._s4name ? el._s4name + ': ' : '') + W(!has.length ? 'No Data' : has.length < n ? 'from {first} to {last}, highest {max}, no data for {n} of {total}' : 'from {first} to {last}, highest {max}', { first: f(has[0]), last: f(has[has.length - 1]), max: f(hi), n: n - has.length, total: n }));
     var path = '<path vector-effect="non-scaling-stroke" ';
     el.innerHTML = has.length ? '<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">' + path + 'd="' + d + '"/>' + path + 'class="s4-spark-end" d="M' + at(last) + 'h0"/></svg>' : '';
   }
   S4.spark = draw;
-  S4.register('spark', '.s4-spark[data-values]', function (el) { if (!el.firstChild) draw(el); });
+  S4.register('spark', '.s4-spark[data-values]', function (el) { S4.util.words(el, function () { if (!el.firstChild || '_s4v' in el) draw(el, el._s4v); }); });
 })();
 
 /* ---- month/month.js ---- */
 /* Month behaviour (decisions 0053, 0107): draws the month or week, the key, paging and arrow keys. Attributes, events and
    S4.month.set / select: README.md. */
 (function () {
+  /* the day a week starts on: the app's (0 or 1), else the language's */
+  function first_(el) { var v = el.getAttribute('data-week-start'); return v ? +v === 1 ? 1 : 0 : S4.util.weekStart(el); }
   function pad(n) { return (n < 10 ? '0' : '') + n; }
   function iso(t) { return t.getFullYear() + '-' + pad(t.getMonth() + 1) + '-' + pad(t.getDate()); }
   function parse(v) { var m = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(v || ''); return m ? new Date(+m[1], m[2] - 1, +m[3]) : null; }
@@ -8670,12 +8783,11 @@ S4.register('table', 'table.s4-table', function (table) {
     var m = /^(\d{4})-(\d{1,2})/.exec(el.getAttribute('data-month') || ''), now = new Date();
     return m ? { y: +m[1], m: +m[2] - 1 } : { y: now.getFullYear(), m: now.getMonth() };
   }
-  function lang(el) { return (el.closest('[lang]') || document.documentElement).lang || undefined; }
-  function range(el, a, b) { var o = { month: 'long', day: 'numeric' }; try { return new Intl.DateTimeFormat(lang(el), o).formatRange(a, b); } catch (e) { return fmt(el, o, a) + ' – ' + fmt(el, o, b); } }
-  function fmt(el, opts, date) { try { return new Intl.DateTimeFormat(lang(el), opts).format(date); } catch (e) { return new Intl.DateTimeFormat(undefined, opts).format(date); } }
+  function range(el, a, b) { return S4.util.intl(el, 'DateTimeFormat', { month: 'long', day: 'numeric', calendar: 'gregory' }).formatRange(a, b); }
+  function fmt(el, opts, date) { opts.calendar = 'gregory'; return S4.util.intl(el, 'DateTimeFormat', opts).format(date); }
 
   function draw(el, dir) {
-    var at = ym(el), marks = json(el, 'data-marks'), labels = json(el, 'data-mark-labels'), start = +el.getAttribute('data-week-start') === 1 ? 1 : 0;
+    var at = ym(el), marks = json(el, 'data-marks'), labels = json(el, 'data-mark-labels'), start = first_(el), W = S4.util.words(el);
     var today = el.getAttribute('data-today') || iso(new Date()), week = el.hasAttribute('data-week'), icons = json(el, 'data-icons');
     var first = week ? weekOf(el, start) : new Date(at.y, at.m, 1), days = week ? 7 : new Date(at.y, at.m + 1, 0).getDate(), lead = week ? 0 : (first.getDay() - start + 7) % 7;
     function day(d) { return new Date(first.getFullYear(), first.getMonth(), first.getDate() + d - 1); }
@@ -8691,8 +8803,8 @@ S4.register('table', 'table.s4-table', function (table) {
       if (!el.hasAttribute('role')) el.setAttribute('role', 'group');
     }
     var prev = el.querySelector('[data-month-step="-1"]'), next = el.querySelector('[data-month-step="1"]'), key = at.y + '-' + pad(at.m + 1);
-    prev.setAttribute('aria-label', el.getAttribute('data-label-previous') || (week ? 'Previous Week' : 'Previous Month'));
-    next.setAttribute('aria-label', el.getAttribute('data-label-next') || (week ? 'Next Week' : 'Next Month'));
+    prev.setAttribute('aria-label', el.getAttribute('data-label-previous') || W(week ? 'Previous Week' : 'Previous Month'));
+    next.setAttribute('aria-label', el.getAttribute('data-label-next') || W(week ? 'Next Week' : 'Next Month'));
     prev.disabled = !!lo && key <= lo.slice(0, 7);
     next.disabled = !!hi && key >= hi.slice(0, 7);
     S4.transition.swap(el.querySelector('.s4-month-title'), week ? range(el, first, day(7)) : fmt(el, { month: 'long', year: 'numeric' }, first));
@@ -8708,10 +8820,10 @@ S4.register('table', 'table.s4-table', function (table) {
       }
       var words = [fmt(el, { weekday: 'long', month: 'long', day: 'numeric' }, day(d))];
       if (icon) words.push(labels[icon] || icon);
-      if (date === today) words.push(labels.today || 'Today');
+      if (date === today) words.push(labels.today || W('Today'));
       m.split(/\s+/).forEach(function (k) { if (k) words.push(labels[k] || k); });
       html += '<button class="s4-month-day" type="button" data-date="' + date + '"' + (m ? ' data-marks="' + m + '"' : '') + (run ? ' data-run="' + run + '"' : '') +
-        (date === today ? ' data-today aria-current="date"' : '') + (off(day(d), date) ? ' aria-disabled="true"' : '') + ' aria-pressed="' + (date === picked) + '" aria-label="' + words.join(', ').replace(/"/g, '&quot;') + '">' + day(d).getDate() +
+        (date === today ? ' data-today aria-current="date"' : '') + (off(day(d), date) ? ' aria-disabled="true"' : '') + ' aria-pressed="' + (date === picked) + '" aria-label="' + words.join(', ').replace(/"/g, '&quot;') + '">' + W('{n}', { n: day(d).getDate() }) +
         (has(d, 'dot') ? '<span class="s4-month-dot"></span>' : '') + (icon ? '<span class="s4-icon" data-icon="' + String(icon).replace(/[^\w-]/g, '') + '" aria-hidden="true"></span>' : '') + '</button>';
     }
     var grid = el.querySelector('.s4-month-grid');
@@ -8720,7 +8832,7 @@ S4.register('table', 'table.s4-table', function (table) {
     var legend = el.querySelector(':scope > .s4-month-legend');
     if (el.hasAttribute('data-legend')) {
       var keys = ['today'].concat(Object.keys(labels).filter(function (k) { return k !== 'today' && /^(dot|band|flag)$/.test(k); }));
-      var items = keys.map(function (k) { var t = document.createElement('span'); t.textContent = labels[k] || 'Today'; return '<li><span class="s4-month-key" data-mark="' + k.replace(/[^a-z]/g, '') + '"></span>' + t.innerHTML + '</li>'; }).join('');
+      var items = keys.map(function (k) { var t = document.createElement('span'); t.textContent = labels[k] || W('Today'); return '<li><span class="s4-month-key" data-mark="' + k.replace(/[^a-z]/g, '') + '"></span>' + t.innerHTML + '</li>'; }).join('');
       if (!legend) { legend = document.createElement('ul'); legend.className = 's4-month-legend'; el.appendChild(legend); }
       if (legend.innerHTML !== items) legend.innerHTML = items;
     } else if (legend) legend.remove();
@@ -8729,7 +8841,7 @@ S4.register('table', 'table.s4-table', function (table) {
   function step(el, by) {
     var at = ym(el), date = new Date(at.y, at.m + by, 1), month = date.getFullYear() + '-' + pad(date.getMonth() + 1), week = null;
     el._s4dir = by;
-    if (el.hasAttribute('data-week')) { var w = weekOf(el, +el.getAttribute('data-week-start') === 1 ? 1 : 0); w.setDate(w.getDate() + 7 * by); week = iso(w); month = week.slice(0, 7); el.setAttribute('data-week', week); }
+    if (el.hasAttribute('data-week')) { var w = weekOf(el, first_(el)); w.setDate(w.getDate() + 7 * by); week = iso(w); month = week.slice(0, 7); el.setAttribute('data-week', week); }
     else el.setAttribute('data-month', month);
     S4.util.emit(el, 's4-month', { month: month, week: week });
   }
@@ -8753,7 +8865,7 @@ S4.register('table', 'table.s4-table', function (table) {
     step: step
   };
   S4.register('month', '.s4-month', function (el) {
-    draw(el);
+    S4.util.words(el, function () { draw(el); });
     el.addEventListener('click', function (e) {
       var nav = e.target.closest('[data-month-step]'), day = e.target.closest('.s4-month-day');
       if (nav && el.contains(nav)) { step(el, +nav.getAttribute('data-month-step')); return; }
@@ -8767,7 +8879,7 @@ S4.register('table', 'table.s4-table', function (table) {
     el.addEventListener('keydown', function (e) {
       var day = e.target.closest && e.target.closest('.s4-month-day'); if (!day) return;
       var by = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key]; if (!by || (Math.abs(by) === 7 && el.hasAttribute('data-week'))) return;
-      var all = S4.util.all(el, '.s4-month-day'), to = all[all.indexOf(day) + by * (Math.abs(by) === 1 && getComputedStyle(el).direction === 'rtl' ? -1 : 1)];
+      var all = S4.util.all(el, '.s4-month-day'), to = all[all.indexOf(day) + by * (Math.abs(by) === 1 && S4.util.rtl(el) ? -1 : 1)];
       if (to) { e.preventDefault(); to.focus(); }
     });
     new MutationObserver(function () { var dir = el._s4dir || 0; el._s4dir = 0; draw(el, dir); })
@@ -8812,7 +8924,7 @@ S4.register('table', 'table.s4-table', function (table) {
     /* a plain word is taken whole, so a digit inside a name is never read as a number */
     return (cache[lang] = LANGS[lang].concat([['', '[\\w$]+']]).map(function (r) { return [r[0], new RegExp(r[1], 'y')]; }));
   }
-  function esc(t) { return t.replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }); }
+  var esc = S4.util.esc;
   /* text -> [[role or '', text], …] */
   function tokenize(src, lang) {
     var rules = LANGS[lang] ? compile(lang) : null, out = [], plain = '', i = 0;
@@ -8867,24 +8979,24 @@ S4.register('table', 'table.s4-table', function (table) {
     }).join('');
   }
   function textOf(fig) { return fig._s4src ? fig._s4src.text.replace(/\n$/, '') : (fig.querySelector('pre > code') || fig).textContent; }
-  function button(label, icon, cls) {
+  function button(W, label, icon, cls) {
     var b = document.createElement('button'); b.type = 'button'; b.className = cls;
-    if (icon) { b.dataset.size = 'xs'; b.setAttribute('aria-label', label); b.innerHTML = '<span class="s4-icon" data-icon="' + icon + '"></span>'; }
-    else { b.dataset.variant = 'text'; b.dataset.size = 'xs'; b.textContent = label; }
+    if (icon) { b.dataset.size = 'xs'; W.to(b, 'aria-label', label); b.innerHTML = '<span class="s4-icon" data-icon="' + icon + '"></span>'; }
+    else { b.dataset.variant = 'text'; b.dataset.size = 'xs'; W.to(b, '', label); }
     return b;
   }
   function wire(fig) {
-    var pre = fig.querySelector('pre'); if (!pre) return;
+    var pre = fig.querySelector('pre'), W = S4.util.words(fig); if (!pre) return;
     var head = fig.querySelector(':scope > .s4-code-head'), file = head && head.querySelector('.s4-code-file');
     var lang = (fig.getAttribute('data-lang') || (fig.getAttribute('data-variant') === 'diff' ? 'diff' : '')).toLowerCase();
     if (!pre.hasAttribute('tabindex')) pre.tabIndex = 0;
-    if (!pre.getAttribute('aria-label')) pre.setAttribute('aria-label', (file ? file.textContent.trim() : NAMES[lang] || 'Code') + ' code');
+    if (!pre.getAttribute('aria-label')) { if (file || NAMES[lang]) W.to(pre, 'aria-label', '{name} code', { name: file ? file.textContent.trim() : NAMES[lang] }); else W.to(pre, 'aria-label', 'Code code'); }
     if (head && lang && NAMES[lang] && !head.querySelector('.s4-code-lang')) { var l = document.createElement('span'); l.className = 's4-code-lang'; l.textContent = NAMES[lang]; head.appendChild(l); }
     var bar = fig.querySelector('.s4-code-actions');
     if (!bar && !fig.hasAttribute('data-no-actions')) {
       bar = S4.util.own(document.createElement('div')); bar.className = 's4-code-actions';
-      var wrap = button('Wrap', null, 's4-button'); wrap.setAttribute('aria-pressed', String(fig.hasAttribute('data-wrap')));
-      var copy = button('Copy Code', 'copy', 's4-icon-button');
+      var wrap = button(W, /* words */ 'Wrap', null, 's4-button'); wrap.setAttribute('aria-pressed', String(fig.hasAttribute('data-wrap')));
+      var copy = button(W, /* words */ 'Copy Code', 'copy', 's4-icon-button');
       var said = document.createElement('span'); said.className = 's4-visually-hidden'; said.setAttribute('role', 'status');
       bar.append(wrap, copy, said);
       (head || fig).appendChild(bar);
@@ -8892,7 +9004,7 @@ S4.register('table', 'table.s4-table', function (table) {
       copy.addEventListener('click', function () {
         var t = textOf(fig);
         var done = function (ok) {
-          said.textContent = ok ? 'Copied' : 'Could not copy: select the code instead';
+          said.textContent = W(ok ? 'Copied' : 'Could not copy: select the code instead');
           var ic = copy.firstElementChild; ic.setAttribute('data-s4-pop', ok ? '' : 'back'); S4.icon.set(ic, ok ? 'check' : 'copy');   /* Shrink and Pop (code.css) */
           clearTimeout(copy._s4t); copy._s4t = setTimeout(function () { ic.setAttribute('data-s4-pop', 'back'); S4.icon.set(ic, 'copy'); said.textContent = ''; }, 1800);
           S4.util.emit(fig, 's4-copy', { text: t, ok: ok });
@@ -8933,11 +9045,10 @@ S4.register('table', 'table.s4-table', function (table) {
   if (!S4 || S4.copy) return;
   var HOLD = 1800;   /* how long the check stays, as on the code block's Copy */
   var uid = 0;
-  var esc = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var esc = S4.util.esc;
   var icon = function (n) { return '<span class="s4-icon" data-icon="' + n + '" aria-hidden="true"></span>'; };
   var trim = function (t) { return String(t == null ? '' : t).trim(); };
   var real = function (v) { return v != null; };
-  var many = function (n, w) { return n + ' ' + w + (n === 1 ? '' : 's'); };
 
   /* ---------- the clipboard formats ---------- */
   /* one cell as Excel writes it: quoted (quotes doubled) when it holds a tab, a line break or a quote */
@@ -8989,7 +9100,7 @@ S4.register('table', 'table.s4-table', function (table) {
     if (t) { l = S4.util.own(document.createElement('span')); l.className = 's4-button-label'; l.textContent = l._s4rest = trim(t.nodeValue); t.after(l); t.nodeValue = ''; }
     if (!l._s4text) l._s4text = t;
     if (!l._s4rest) l._s4rest = l.textContent;
-    S4.transition.swap(l, 'Copied'); clearTimeout(b._s4said);
+    S4.transition.swap(l, S4.util.words(b)('Copied')); clearTimeout(b._s4said);
     b._s4said = setTimeout(function () {
       S4.transition.swap(l, l._s4rest);
       if (l._s4text) b._s4said = setTimeout(function () {   /* once the words have crossed over */
@@ -9001,10 +9112,10 @@ S4.register('table', 'table.s4-table', function (table) {
   function say(t) { if (S4.util.say) S4.util.say(t); }
   /* copy(el, text, { kind, what, rows, html, fill }) -> Promise<ok>: write it, then answer on el (a table: fill) */
   function copy(el, t, o) {
-    o = o || {};
+    o = o || {}; var W = S4.util.words(el);
     return write(t, { rows: o.rows, html: o.html }).then(function (ok) {
       if (ok) { if (o.fill) o.fill(el); if (o.check !== false) (o.said ? said : check)(el); }
-      say(ok ? (o.what ? o.what + ' copied' : 'Copied') : 'Couldn’t copy. Select the text and copy it yourself.');
+      say(o.what && ok ? W('{name} copied', { name: o.what }) : W(ok ? 'Copied' : 'Couldn’t copy. Select the text and copy it yourself.'));
       S4.util.emit(el, 's4-copy', { text: o.rows ? toTSV(o.rows) : t, ok: ok, kind: o.kind || 'box' });
       return ok;
     });
@@ -9013,9 +9124,9 @@ S4.register('table', 'table.s4-table', function (table) {
   /* ---------- Copy All: one format by default, another by attribute, a menu of formats only as a rare opt-in ---------- */
   var vals = function (f) { return f.map(function (x) { return x[1]; }); };
   var FORMATS = {
-    lines: { label: 'Values, One per Line', make: function (f) { return vals(f).join('\n'); } },
-    labels: { label: 'Label: Value Lines', make: function (f) { return f.map(function (x) { return (x[0] ? x[0] + ': ' : '') + x[1]; }).join('\n'); } },
-    row: { label: 'One Spreadsheet Row', make: function (f) { return toTSV([vals(f)]); }, rows: true }
+    lines: { label: /* words */ 'Values, One per Line', make: function (f) { return vals(f).join('\n'); } },
+    labels: { label: /* words */ 'Label: Value Lines', make: function (f) { return f.map(function (x) { return (x[0] ? x[0] + ': ' : '') + x[1]; }).join('\n'); } },
+    row: { label: /* words */ 'One Spreadsheet Row', make: function (f) { return toTSV([vals(f)]); }, rows: true }
   };
   /* the [label, value] pairs of a form, a list or any container, in order: copy boxes and text fields (never a password) */
   function fields(root) {
@@ -9034,7 +9145,7 @@ S4.register('table', 'table.s4-table', function (table) {
   }
   function copyAll(b, format) {
     var a = all(targetOf(b), format);
-    return copy(b, a.text, { rows: a.rows, kind: 'all', what: 'All', said: true });
+    return copy(b, a.text, { rows: a.rows, kind: 'all', what: S4.util.words(b)('All^copied'), said: true });
   }
 
   /* ---------- generated text ---------- */
@@ -9072,16 +9183,17 @@ S4.register('table', 'table.s4-table', function (table) {
   function wireBox(box) {
     if (!box.querySelector(':scope > .s4-icon')) box.insertAdjacentHTML('beforeend', icon('copy'));
     /* its name says what it does: "Copy Order Number, A-20418-77" (the words a person sees, with the verb) */
-    if (!box.querySelector(':scope > .s4-visually-hidden')) box.insertAdjacentHTML('afterbegin', '<span class="s4-visually-hidden">Copy </span>');
+    if (!box.querySelector(':scope > .s4-visually-hidden')) box.insertAdjacentHTML('afterbegin', '<span class="s4-visually-hidden"></span>');
+    if (!box.querySelector(':scope > .s4-visually-hidden').textContent) S4.util.words(box).to(box.querySelector(':scope > .s4-visually-hidden'), '', 'Copy ^before its name');
     var v = box.querySelector('.s4-copy-value');
     breaks(v); if (v) new MutationObserver(function () { breaks(v); }).observe(v, { childList: true, subtree: true });
     var g = box.getAttribute('data-generate'); if (g && GEN[g] && !trim(text(box))) renew(box);
   }
   function wireField(f) {
     var c = f.querySelector('input, textarea'); if (!c) return;
-    var lab = f.querySelector('label'), name = labelOf(f) || 'Value';
+    var lab = f.querySelector('label'), name = labelOf(f), W = S4.util.words(f);
     var b = S4.util.own(document.createElement('button'));
-    b.type = 'button'; b.className = 's4-icon-button s4-copy-field'; b.setAttribute('aria-label', 'Copy ' + name); b.innerHTML = icon('copy');
+    b.type = 'button'; b.className = 's4-icon-button s4-copy-field'; S4.util.words(f, function () { name = labelOf(f) || W('Value'); b.setAttribute('aria-label', W('Copy {name}', { name: name })); }); b.innerHTML = icon('copy');
     (lab && c.compareDocumentPosition(lab) & 4 ? lab : c).after(b);
     /* the button keeps its place while the field is empty (nothing shifts or re-wraps when it shows), out of reach and unseen */
     var sync = function () {
@@ -9101,8 +9213,8 @@ S4.register('table', 'table.s4-table', function (table) {
     /* the rare opt-in: a menu of formats (data-copy-formats="lines labels row", or empty for all three) */
     var keys = (trim(list) ? list.split(/[\s,]+/) : Object.keys(FORMATS)).filter(function (k) { return FORMATS[k]; });
     var m = S4.util.own(document.createElement('div'));
-    m.className = 's4-menu'; m.id = 's4-copy-menu-' + (++uid); m.setAttribute('aria-label', 'Copy All As');
-    m.innerHTML = keys.map(function (k) { return '<button class="s4-menu-item" type="button" data-value="' + k + '">' + FORMATS[k].label + '</button>'; }).join('');
+    m.className = 's4-menu'; m.id = 's4-copy-menu-' + (++uid); S4.util.words(b).to(m, 'aria-label', 'Copy All As');
+    S4.util.words(b, function (W) { m.innerHTML = keys.map(function (k) { return '<button class="s4-menu-item" type="button" data-value="' + k + '">' + esc(W(FORMATS[k].label)) + '</button>'; }).join(''); });
     b.after(m); b.setAttribute('data-menu', m.id);
     if (!b.querySelector('[data-icon="chevron-down"]')) b.insertAdjacentHTML('beforeend', icon('chevron-down'));   /* one button that opens a menu */
     m.addEventListener('s4-select', function (e) { copyAll(b, e.detail.value); });
@@ -9116,7 +9228,9 @@ S4.register('table', 'table.s4-table', function (table) {
     if (table.hasAttribute('data-cells')) return;   /* the cells pack copies cells, blocks and selected rows itself (decision 0146) */
     table.setAttribute('data-s4-copies', ''); table.parentNode.setAttribute('data-s4-copy-host', '');   /* where its shapes go: a stack of its own (copy.css; a mark, not :has(), so no restyle looks for it, GitHub #34) */
     var cells = table.hasAttribute('data-copy-cells') || table.hasAttribute('data-copy-range'), ranges = table.hasAttribute('data-copy-range');
-    var data = function () { return table._s4data; };
+    var data = function () { return table._s4data; }, W = S4.util.words(table);
+    var CELLS = /* words */ ['{n} cell', '{n} cells'], ROWS = /* words */ ['{n} row', '{n} rows'];
+    var lost = function (what, a, b) { return data() ? data().missed(what, a, b) : what; };   /* a copied row has the columns folded to fit; what the person hid is said */
     var bodyRows = function () { return [].filter.call(table.querySelectorAll('tbody tr'), function (tr) { return !tr.matches('.s4-table-spacer, .s4-table-detail, .s4-table-group') && tr.closest('table') === table; }); };
     /* a row's place: its view index in a data table (data-n), its order in the body otherwise */
     var rowIndex = function (tr) { return data() ? +tr.dataset.n : bodyRows().indexOf(tr); };
@@ -9182,7 +9296,7 @@ S4.register('table', 'table.s4-table', function (table) {
       if (!anchor) anchor = f;
       range = { a: anchor, f: f };
       paint();
-      if (!quiet) { var b = box(), n = b[1] - b[0] + 1, m = b[3] - b[2] + 1; say(n * m === 1 ? '1 cell selected' : many(n * m, 'cell') + ' selected, ' + many(n, 'row') + ' by ' + many(m, 'column')); }
+      if (!quiet) { var b = box(), n = b[1] - b[0] + 1, m = b[3] - b[2] + 1; say(n * m === 1 ? W('1 cell selected') : W('{cells} selected, {rows} by {columns}', { cells: W(CELLS, { n: n * m }), rows: W(ROWS, { n: n }), columns: W(['{n} column', '{n} columns'], { n: m }) })); }
     }
     function clearRange() { if (!range) return false; range = null; paint(); return true; }
     /* a data table draws rows as they scroll: their cells take focus and the range stays painted */
@@ -9197,18 +9311,17 @@ S4.register('table', 'table.s4-table', function (table) {
     function done(el, rows, q, kind, what, words, chk) {
       return copy(el, rows ? null : text(el), { rows: rows, kind: kind, what: what, check: !!chk, fill: function () { table.setAttribute('data-s4-copied', kind); draw('flash', q, words); } });
     }
-    function copyCell(td) { return done(td, null, td, 'cell', headerOf(td), 'Copied'); }
+    function copyCell(td) { return done(td, null, td, 'cell', headerOf(td), W('Copied')); }
     function headerOf(td) { var h = table.tHead; h = h && h.rows[h.rows.length - 1]; h = h && h.cells[td.cellIndex]; return h ? trim(h.textContent) : ''; }
     function copyRange() {
       var rows = rangeRows(), n = rows.length * (rows[0] ? rows[0].length : 0);
-      var q = box(), lost = data() ? data().missed(q[2], q[3]) : '';
-      return done(table, rows, 'td[data-s4-in-range]', 'range', many(n, 'cell') + lost, 'Copied ' + many(n, 'Cell') + lost);   /* more than one cell (key, below) */
+      var q = box();
+      return done(table, rows, 'td[data-s4-in-range]', 'range', lost(W(CELLS, { n: n }), q[2], q[3]), lost(W.title(W('Copied {name}', { name: W(CELLS, { n: n }) })), q[2], q[3]));   /* more than one cell (key, below) */
     }
     function copyRows(el) {
-      var rows = selectedRows(), n = rows.length; if (!n) { say('No rows selected'); return Promise.resolve(false); }
-      var lost = data() ? data().missed() : '';   /* a copied row has the columns folded to fit; what the person hid is said */
+      var rows = selectedRows(), n = rows.length; if (!n) { say(W('No rows selected')); return Promise.resolve(false); }
       /* the picked rows that are drawn fill, as one shape where they touch */
-      return done(el || table, rows, '[aria-selected="true"] > td, :has(> [data-check] :checked) > td', 'rows', many(n, 'row') + lost, 'Copied ' + many(n, 'Row') + lost, el && el !== table);
+      return done(el || table, rows, '[aria-selected="true"] > td, :has(> [data-check] :checked) > td', 'rows', lost(W(ROWS, { n: n })), lost(W.title(W('Copied {name}', { name: W(ROWS, { n: n }) }))), el && el !== table);
     }
     /* a Copy action outside a selection bar shows only while rows are picked (a bar shows and hides itself) */
     var actions = [].filter.call(document.querySelectorAll('[data-copy-selection]'), function (b) { var v = b.getAttribute('data-copy-selection'); return v && !b.closest('.s4-selection-bar') && document.querySelector(v) === table; });
@@ -9229,8 +9342,11 @@ S4.register('table', 'table.s4-table', function (table) {
     /* the cells take focus with the arrow keys (one Tab stop stays the row's; a cell is -1) */
     function mark() { [].forEach.call(table.querySelectorAll('tbody td'), function (td) { if (isData(td) && !td.hasAttribute('tabindex')) td.tabIndex = -1; }); }
     mark();
-    var desc = table.getAttribute('aria-description');
-    table.setAttribute('aria-description', (desc ? desc + ' ' : '') + 'Right enters the cells; a click or Enter copies a cell' + (ranges ? '; Shift with the arrows, Shift+click or a drag selects cells' : '') + '; Ctrl+C copies.');
+    var desc, tail; S4.util.words(table, function () {   /* after what the table says of itself, in whichever language that now is */
+      desc = table.getAttribute('aria-description') || ''; if (tail) desc = desc.replace(tail, '').trim();
+      tail = W(ranges ? 'Right enters the cells; a click or Enter copies a cell; Shift with the arrows, Shift+click or a drag selects cells; Ctrl+C copies.' : 'Right enters the cells; a click or Enter copies a cell; Ctrl+C copies.');
+      table.setAttribute('aria-description', (desc ? desc + ' ' : '') + tail);
+    });
 
     /* mouse and touch. A plain click or tap on a value cell copies it; a click that ends a text selection, a drag across
        cells (a range), a modifier (Ctrl/Cmd: rows; Shift: the range, or rows without data-copy-range) or a control in the
@@ -9276,7 +9392,7 @@ S4.register('table', 'table.s4-table', function (table) {
       return n;
     }
     table.addEventListener('keydown', function (e) {
-      var a = document.activeElement, k = e.key, rtl = getComputedStyle(table).direction === 'rtl';
+      var a = document.activeElement, k = e.key, rtl = S4.util.rtl(table);
       var fwd = k === (rtl ? 'ArrowLeft' : 'ArrowRight'), back = k === (rtl ? 'ArrowRight' : 'ArrowLeft');
       var stop = function () { e.preventDefault(); e.stopPropagation(); };
       /* from the row itself, the forward arrow goes into its first value cell */
@@ -9454,7 +9570,9 @@ S4.register('table', 'table.s4-table', function (table) {
          glass header would only blur the header */
       menu = S4.util.own(document.createElement('nav'));
       menu.className = 's4-site-menu';
-      menu.setAttribute('aria-label', button.getAttribute('aria-label') || 'Menu');
+      S4.util.words(header, function (W) {   /* again in another language: the header's own words have changed */
+      menu.replaceChildren();
+      menu.setAttribute('aria-label', button.getAttribute('aria-label') || W('Menu'));
       var links = header.querySelector('.s4-site-nav ul');
       if (links) {
         var ul = links.cloneNode(true);
@@ -9476,6 +9594,7 @@ S4.register('table', 'table.s4-table', function (table) {
         });
         if (row.children.length) menu.appendChild(row);
       }
+      });
       S4.util.live(header, function () { header.parentNode.insertBefore(menu, header.nextSibling); return function () { menu.remove(); }; });
     }
     menu.classList.add('s4-glass');
@@ -9572,7 +9691,7 @@ S4.register('table', 'table.s4-table', function (table) {
     /* a search field: the browser's own × is gone (text-field.css), so Orion's clear button takes its place while there is
        text; it empties the field, says so with an input event and puts the cursor back, as the search bar's does (decision 0127) */
     if (c.type === 'search' && !f.querySelector(':scope > input ~ .s4-icon-button')) {
-      var x = S4.util.own(document.createElement('button')); x.type = 'button'; x.className = 's4-icon-button'; x.setAttribute('aria-label', 'Clear'); x.setAttribute('data-s4-clear', ''); x.hidden = !c.value;
+      var x = S4.util.own(document.createElement('button')); x.type = 'button'; x.className = 's4-icon-button'; S4.util.words(f).to(x, 'aria-label', 'Clear'); x.setAttribute('data-s4-clear', ''); x.hidden = !c.value;
       var xi = document.createElement('span'); xi.className = 's4-icon'; x.appendChild(xi); S4.icon.set(xi, 'close'); c.after(x);
       var clears = function () { x.hidden = !c.value; };
       c.addEventListener('input', clears); S4.util.follow(c, clears);
@@ -9601,7 +9720,7 @@ S4.register('table', 'table.s4-table', function (table) {
         var sel = c.options[c.selectedIndex]; S4.transition.swap(trigger, sel ? sel.textContent : '');   /* the chosen option cross-fades in (decision 0093) */
         trigger.setAttribute('aria-label', (label ? label.textContent + ': ' : '') + trigger.textContent);
       };
-      build();
+      S4.util.words(f, build);
       S4.util.stand(f, menu);
       trigger.addEventListener('click', function () {
         if (c.disabled) return;
@@ -9707,7 +9826,7 @@ S4.register('table', 'table.s4-table', function (table) {
   var S4 = window.S4, uid = 0;
   var norm1 = function (c) { return c.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); };
   var norm = function (s) { return Array.from(String(s == null ? '' : s)).map(norm1).join(''); };
-  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var esc = S4.util.esc;
   function mark(label, q) {
     q = norm(q).trim();
     var n = norm(label), i = q ? n.indexOf(q) : -1;
@@ -9773,7 +9892,7 @@ S4.register('table', 'table.s4-table', function (table) {
       var room = Math.max(96, down ? below : above);
       var h = Math.min(natural, room);
       pop.style.maxHeight = h + 'px';
-      var rtl = getComputedStyle(field).direction === 'rtl';
+      var rtl = S4.util.rtl(field);
       var left = rtl ? b.right - w : b.left;
       left = Math.max(m, Math.min(left, vw - m - w));
       pop.style.left = left + 'px';
@@ -9880,7 +9999,7 @@ S4.register('table', 'table.s4-table', function (table) {
       }
       var t = document.createElement('span'); t.className = 's4-combobox-note-text'; t.textContent = text; note.appendChild(t);
       if (kind === 'error' && retry) {
-        var b = document.createElement('button'); b.type = 'button'; b.className = 's4-button'; b.dataset.variant = 'text'; b.dataset.size = 'xs'; b.textContent = 'Try Again';
+        var b = document.createElement('button'); b.type = 'button'; b.className = 's4-button'; b.dataset.variant = 'text'; b.dataset.size = 'xs'; S4.util.words(field).to(b, '', 'Try Again');
         b.addEventListener('click', function () { retry(); });
         note.appendChild(b);
       }
@@ -9963,12 +10082,12 @@ S4.register('table', 'table.s4-table', function (table) {
     var btn = S4.util.own(document.createElement('button')); btn.type = 'button'; btn.className = 's4-icon-button s4-combobox-toggle';
     btn.innerHTML = '<span class="s4-icon" aria-hidden="true"></span>';
     input.after(btn);
-    var labelText = (f.querySelector(':scope > label') || {}).textContent || input.getAttribute('aria-label') || '';
+    var W = S4.util.words(f), labelText = function () { return ((f.querySelector(':scope > label') || {}).textContent || input.getAttribute('aria-label') || '').trim(); };
     function syncBtn() {
       var has = !!input.value;
       btn.disabled = input.disabled || input.readOnly;
-      if (has) { btn.setAttribute('aria-label', 'Clear ' + labelText.trim()); btn.removeAttribute('aria-expanded'); btn.removeAttribute('aria-controls'); btn.dataset.mode = 'clear'; S4.icon.set(btn.firstChild, 'close'); }
-      else { btn.setAttribute('aria-label', 'Show Options'); btn.setAttribute('aria-expanded', String(lb.isOpen())); btn.setAttribute('aria-controls', lb.list.id); btn.dataset.mode = 'show'; S4.icon.set(btn.firstChild, 'chevron-down'); }
+      if (has) { btn.setAttribute('aria-label', W('Clear {name}', { name: labelText() })); btn.removeAttribute('aria-expanded'); btn.removeAttribute('aria-controls'); btn.dataset.mode = 'clear'; S4.icon.set(btn.firstChild, 'close'); }
+      else { btn.setAttribute('aria-label', W('Show Options')); btn.setAttribute('aria-expanded', String(lb.isOpen())); btn.setAttribute('aria-controls', lb.list.id); btn.dataset.mode = 'show'; S4.icon.set(btn.firstChild, 'chevron-down'); }
       btn.tabIndex = has ? 0 : -1;   /* the chevron is for pointers; the keyboard opens the list with Down */
     }
     f.addEventListener('s4-open', function (e) { if (e.target === f && btn.dataset.mode === 'show') btn.setAttribute('aria-expanded', 'true'); });
@@ -9978,14 +10097,14 @@ S4.register('table', 'table.s4-table', function (table) {
     function validity() {
       if (free) { input.setCustomValidity(''); return; }
       var ok = !input.value.trim() || (current && norm(current.label) === norm(input.value)) || !!matchText();
-      input.setCustomValidity(ok ? '' : (input.dataset.msgOption || f.dataset.msgOption || 'Choose one of the options in the list.'));
+      input.setCustomValidity(ok ? '' : (input.dataset.msgOption || f.dataset.msgOption || W('Choose one of the options in the list.')));
     }
     function isSel(it) { return !!current && it.value === current.value && it.label === current.label; }
     function show(res, q) {
       results = res;
       lb.render(res, q, isSel);
-      if (!res.length) lb.state('empty', (f.dataset.emptyText || 'No matches for “{q}”.').replace('{q}', q));
-      else { lb.state(null); lb.say(res.length === 1 ? '1 result' : res.length + ' results'); }
+      if (!res.length) lb.state('empty', f.dataset.emptyText ? f.dataset.emptyText.replace('{q}', q) : W('No matches for “{q}”.', { q: q }));
+      else { lb.state(null); lb.say(W(['{n} result', '{n} results'], { n: res.length })); }
       lb.open();
     }
     function update(all2, then) {
@@ -9993,7 +10112,7 @@ S4.register('table', 'table.s4-table', function (table) {
       var src = sources.get(f);
       if (!src) { if (!q && !all2) { lb.close(); return; } show(filter(all, q), q); if (then) then(); return; }
       if (q.length < minChars) { if (all2 && minChars === 0) {} else { lb.close(); return; } }
-      lb.render([], q); lb.state('loading', f.dataset.loadingText || 'Searching…'); lb.open();
+      lb.render([], q); lb.state('loading', f.dataset.loadingText || W('Searching…')); lb.open();
       clearTimeout(timer);
       var my = ++seq;
       timer = setTimeout(function () {
@@ -10006,7 +10125,7 @@ S4.register('table', 'table.s4-table', function (table) {
         }, function (err) {
           if (my !== seq || (err && err.name === 'AbortError')) return;
           results = []; lb.render([], q);
-          lb.state('error', f.dataset.errorText || 'Couldn’t load results.', function () { update(all2); });
+          lb.state('error', f.dataset.errorText || W('Couldn’t load results.'), function () { update(all2); });
         });
       }, 220);
     }
@@ -10070,7 +10189,7 @@ S4.register('table', 'table.s4-table', function (table) {
       var o = e.detail ? wasOpen : lb.isOpen(); wasOpen = false;
       if (o) lb.close(); else update(true);
     });
-    syncBtn(); validity();
+    S4.util.words(f, function () { syncBtn(); validity(); });
   });
 })();
 
@@ -10115,14 +10234,19 @@ S4.register('table', 'table.s4-table', function (table) {
     var required = input.required || f.hasAttribute('data-required');
     input.required = false;
     var labelEl = f.querySelector(':scope > label');
-    var labelText = (labelEl ? labelEl.textContent : input.getAttribute('aria-label') || '').trim();
-    var noun = (f.dataset.noun || labelText || 'items').toLowerCase();
+    var W = S4.util.words(f), noun;
     var inForm = !!f.closest('form.s4-form');
     input.setAttribute('autocomplete', 'off');
 
     /* the row that holds the chips and the input, in the field's box */
     var chips = S4.util.own(document.createElement('div')); chips.className = 's4-tag-input-chips'; chips.setAttribute('role', 'list');
-    chips.setAttribute('aria-label', labelText ? 'Chosen ' + noun : 'Chosen');
+    S4.util.words(f, function () {
+      var label = (labelEl ? labelEl.textContent : input.getAttribute('aria-label') || '').trim();
+      noun = W.low(f.dataset.noun || label || W('items'));
+      chips.setAttribute('aria-label', W(label ? 'Chosen {noun}' : 'Chosen', { noun: noun }));
+      chips.querySelectorAll('.s4-chip').forEach(function (c) { c.querySelector('.s4-chip-remove').setAttribute('aria-label', W('Remove {name}', { name: c.dataset.label })); });
+      if (f._s4tags) sync();
+    });
     if (input.parentNode !== f) input.before(chips);
     else { chips.style.cssText = 'display:flex;flex-wrap:wrap;gap:var(--s4-space-2);grid-column:1/-1'; f.appendChild(chips); }   /* no row: they stand under the field */
     /* counter */
@@ -10135,10 +10259,10 @@ S4.register('table', 'table.s4-table', function (table) {
     function has(v) { var n = norm(v).trim(); return chipEls().some(function (c) { return norm(c.dataset.label).trim() === n || norm(c.dataset.value).trim() === n; }); }
     function sync(fireEvents) {
       var n = chipEls().length;
-      if (counter) S4.transition.roll(counter, n + ' / ' + max);
+      if (counter) S4.transition.roll(counter, W('{n} / {limit}', { n: n, limit: max }));
       f.toggleAttribute('data-full', !!max && n >= max);
       f.toggleAttribute('data-filled', n > 0);
-      input.setCustomValidity(required && !n ? (input.dataset.msgRequired || f.dataset.msgRequired || 'Add at least one.') : '');
+      input.setCustomValidity(required && !n ? (input.dataset.msgRequired || f.dataset.msgRequired || W('Add at least one.')) : '');
       if (!inForm && f.hasAttribute('data-error') && input.validity.valid) f.removeAttribute('data-error');
       if (inForm && n && f.hasAttribute('data-error')) { f.removeAttribute('data-error'); f.setAttribute('data-valid', ''); }
       if (fireEvents) {
@@ -10152,7 +10276,7 @@ S4.register('table', 'table.s4-table', function (table) {
       var c = document.createElement('span'); c.className = 's4-chip'; c.dataset.type = 'input'; c.setAttribute('role', 'listitem');
       c.dataset.value = value; c.dataset.label = label;
       var t = document.createElement('span'); t.className = 's4-tag-input-label'; t.textContent = label; c.appendChild(t);
-      var b = document.createElement('button'); b.type = 'button'; b.className = 's4-chip-remove'; b.setAttribute('aria-label', 'Remove ' + label);
+      var b = document.createElement('button'); b.type = 'button'; b.className = 's4-chip-remove'; b.setAttribute('aria-label', W('Remove {name}', { name: label }));
       var i = document.createElement('span'); i.className = 's4-icon'; b.appendChild(i); S4.icon.set(i, 'close'); c.appendChild(b);
       if (name) { var h = document.createElement('input'); h.type = 'hidden'; h.name = name; h.value = value; c.appendChild(h); }
       b.disabled = input.disabled;
@@ -10163,16 +10287,16 @@ S4.register('table', 'table.s4-table', function (table) {
     function add(text, typed, value) {
       var label = String(text).trim().replace(/\s+/g, ' ');
       if (!label) return false;
-      if (has(label)) { lb && lb.say(label + ' is already added.'); return false; }
-      if (max && chipEls().length >= max) { lb && lb.say('You can add up to ' + max + ' ' + noun + '.'); f.setAttribute('data-max-hit', ''); setTimeout(function () { f.removeAttribute('data-max-hit'); }, 1600); return false; }
+      if (has(label)) { lb && lb.say(W('{name} is already added.', { name: label })); return false; }
+      if (max && chipEls().length >= max) { lb && lb.say(W('You can add up to {n} {noun}.', { n: max, noun: noun })); f.setAttribute('data-max-hit', ''); setTimeout(function () { f.removeAttribute('data-max-hit'); }, 1600); return false; }
       if (!value) {
         var hit = all.find(function (x) { return norm(x.label) === norm(label); });
         if (hit) { label = hit.label; value = hit.value; }
-        else if (!create) { lb && lb.say('Choose ' + noun + ' from the list.'); return false; }
+        else if (!create) { lb && lb.say(W('Choose {noun} from the list.', { noun: noun })); return false; }
         else value = label;
       }
       chips.appendChild(chip(label, value));
-      lb && lb.say('Added ' + label + '.');
+      lb && lb.say(W('Added {name}.', { name: label }));
       return true;
     }
     function remove(c, fromButton) {
@@ -10184,7 +10308,7 @@ S4.register('table', 'table.s4-table', function (table) {
       var h = c.querySelector('input[type="hidden"]'); if (h) h.remove();
       var label = c.dataset.label;
       sync(true);
-      if (lb) lb.say('Removed ' + label + '.');
+      if (lb) lb.say(W('Removed {name}.', { name: label }));
       /* the gap of the box that lays the chips out (the chips' own box is display: contents), so the next chip does not
          jump by it when this one goes (issue 190) */
       var box = chips; while (box.parentElement && getComputedStyle(box).display === 'contents') box = box.parentElement;
@@ -10204,9 +10328,9 @@ S4.register('table', 'table.s4-table', function (table) {
     }
     function show(res, q) {
       var t = q.trim();
-      if (t && create && !has(t) && !res.some(function (x) { return norm(x.label) === norm(t); })) res = [{ value: t, label: t, create: true, html: 'Add “<b>' + t.replace(/[&<>"]/g, '') + '</b>”', icon: 'add' }].concat(res);
+      if (t && create && !has(t) && !res.some(function (x) { return norm(x.label) === norm(t); })) res = [{ value: t, label: t, create: true, html: S4.util.esc(W('Add “{name}”', { name: '\0' })).replace('\0', '<b>' + t.replace(/[&<>"]/g, '') + '</b>'), icon: 'add' }].concat(res);
       lb.render(res, t);
-      if (!res.length) lb.state('empty', t ? (f.dataset.emptyText || 'No matches for “{q}”.').replace('{q}', t) : (f.dataset.doneText || 'Nothing more to add.'));
+      if (!res.length) lb.state('empty', t ? (f.dataset.emptyText ? f.dataset.emptyText.replace('{q}', t) : W('No matches for “{q}”.', { q: t })) : (f.dataset.doneText || W('Nothing more to add.')));
       else lb.state(null);
       lb.open();
     }
@@ -10216,7 +10340,7 @@ S4.register('table', 'table.s4-table', function (table) {
       var src = sources.get(f);
       if (!src) { if (!q.trim() && !showAll) { lb.close(); return; } show(suggestions(q), q); return; }
       if (!q.trim()) { lb.close(); return; }
-      lb.render([], q); lb.state('loading', f.dataset.loadingText || 'Searching…'); lb.open();
+      lb.render([], q); lb.state('loading', f.dataset.loadingText || W('Searching…')); lb.open();
       clearTimeout(timer); var my = ++seq;
       timer = setTimeout(function () {
         Promise.resolve().then(function () { return src(q.trim()); }).then(function (res) {
@@ -10224,7 +10348,7 @@ S4.register('table', 'table.s4-table', function (table) {
           res = (res || []).map(function (r) { return typeof r === 'string' ? { value: r, label: r } : r; }).filter(function (x) { return !has(x.label); });
           res.forEach(function (x) { if (!all.some(function (a) { return a.value === x.value; })) all.push(x); });
           show(res, q);
-        }, function () { if (my === seq) { lb.render([], q); lb.state('error', f.dataset.errorText || 'Couldn’t load suggestions.', function () { refresh(); }); } });
+        }, function () { if (my === seq) { lb.render([], q); lb.state('error', f.dataset.errorText || W('Couldn’t load suggestions.'), function () { refresh(); }); } });
       }, 220);
     }
     function commitTyped() {
@@ -10239,7 +10363,7 @@ S4.register('table', 'table.s4-table', function (table) {
       if (!/[,;\n\t]/.test(text)) return;
       e.preventDefault();
       var n = 0; text.split(/[,;\n\t]+/).forEach(function (p) { if (add(p, true)) n++; });
-      if (lb) lb.say(n === 1 ? 'Added 1.' : 'Added ' + n + '.');
+      if (lb) lb.say(W('Added {n}.', { n: n }));
       after();
     });
     input.addEventListener('keydown', function (e) {
@@ -10303,14 +10427,16 @@ S4.register('table', 'table.s4-table', function (table) {
   };
   S4.register('number-field', '.s4-number-field', function (f) {
     var input = f.querySelector(':scope > input'); if (!input) return;
-    var lang = input.closest('[lang]') ? input.closest('[lang]').getAttribute('lang') : undefined;
+    var W = S4.util.words(f), fmt, widest;
     var num = function (k) { var v = input.getAttribute('data-' + k) || input.getAttribute(k); return v === null || v === '' ? null : parseFloat(v); };
     var min = num('min'), max = num('max'), step = num('step') || 1, page = num('page-step') || step * 10;
     var places = Math.max(decimals(step), input.hasAttribute('data-decimals') ? +input.dataset.decimals : 0);
-    var fmt = new Intl.NumberFormat(lang, { minimumFractionDigits: places, maximumFractionDigits: Math.max(places, 6), useGrouping: !input.hasAttribute('data-no-grouping') });
-    var parts = new Intl.NumberFormat(lang).formatToParts(12345.6);
-    var group = (parts.find(function (p) { return p.type === 'group'; }) || {}).value || ',';
-    var dec = (parts.find(function (p) { return p.type === 'decimal'; }) || {}).value || '.';
+    function region() {
+      fmt = S4.util.intl(f, 'NumberFormat', { minimumFractionDigits: places, maximumFractionDigits: Math.max(places, 6), useGrouping: !input.hasAttribute('data-no-grouping') });
+      /* the value's box is as wide as its longest value, so minus, value, unit and plus sit together in the middle */
+      widest = Math.max(1, max !== null ? fmt.format(max).length : 0, min !== null ? fmt.format(min).length : 0);
+    }
+    region();
     input.type = 'text';
     input.removeAttribute('min'); input.removeAttribute('max'); input.removeAttribute('step');
     /* a phone's number pad has no minus sign: a field that takes negatives gets the full keyboard */
@@ -10320,35 +10446,23 @@ S4.register('table', 'table.s4-table', function (table) {
     if (min !== null) input.setAttribute('aria-valuemin', min);
     if (max !== null) input.setAttribute('aria-valuemax', max);
     var suffix = f.querySelector(':scope > .s4-text-field-affix[data-suffix]'), prefix = f.querySelector(':scope > .s4-text-field-affix[data-prefix]');
-    var labelText = ((f.querySelector(':scope > label') || {}).textContent || input.getAttribute('aria-label') || '').trim();
     var inForm = !!f.closest('form.s4-form');
 
-    function parse(text) {
-      var t = String(text).trim().replace(/\s| | /g, '');
-      if (!t) return null;
-      /* a group mark only counts between groups of three ("1,234", never "1,5"): otherwise "1,5" would be read as 15 (decision 0076) */
-      var esc = function (x) { return x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); };
-      if (t.indexOf(group) >= 0 && !new RegExp('^[-−]?\\d{1,3}(' + esc(group) + '\\d{3})+(' + esc(dec) + '\\d*)?$').test(t)) return NaN;
-      t = t.split(group).join('');
-      if (dec !== '.') t = t.replace(dec, '.');
-      t = t.replace(/^−/, '-');
-      if (!/^-?(\d+\.?\d*|\.\d+)$/.test(t)) return NaN;
-      return parseFloat(t);
-    }
+    function parse(text) { return String(text).trim() ? S4.util.number(f, text) : null; }
     function clamp(n) { if (min !== null && n < min) n = min; if (max !== null && n > max) n = max; return n; }
     function round(n) { var base = min !== null ? min : 0; var k = Math.round((n - base) / step); return +(base + k * step).toFixed(places + 2); }
-    function format() { var n = parse(input.value); if (n !== null && !isNaN(n)) S4.util.put(input, fmt.format(n)); }
+    /* what the page or the app wrote is a number as code writes it (1234.5), whatever the language; what a person typed is not */
+    function format() { var v = input.value.trim(), n = /^-?\d+(\.\d+)?$/.test(v) ? +v : parse(v); if (n !== null && !isNaN(n)) S4.util.put(input, fmt.format(n)); }
     format();
 
     /* the buttons: minus before the value, plus after it */
-    var mk = function (icon, label) {
+    var mk = function (icon) {
       var b = document.createElement('button'); b.type = 'button'; b.className = 's4-icon-button s4-number-field-step'; b.tabIndex = -1;
       if (f.hasAttribute('data-inline')) b.dataset.size = 'xs';
-      b.setAttribute('aria-label', label + (labelText ? ' ' + labelText : ''));
       var i = document.createElement('span'); i.className = 's4-icon'; b.appendChild(i); S4.icon.set(i, icon);
       return b;
     };
-    var minus = mk('minus', 'Decrease'), plus = mk('plus', 'Increase');
+    var minus = mk('minus'), plus = mk('plus');
     [minus, plus].forEach(S4.util.own);
     minus.dataset.dir = '-1'; plus.dataset.dir = '1';
     (prefix || input).before(minus);
@@ -10359,14 +10473,12 @@ S4.register('table', 'table.s4-table', function (table) {
 
     function message(n) {
       if (n === null) return '';
-      if (isNaN(n)) return input.dataset.msgNumber || 'Enter a number.';
-      var range = min !== null && max !== null ? 'Enter ' + fmt.format(min) + ' to ' + fmt.format(max) + '.' : '';
-      if (min !== null && n < min) return input.dataset.msgMin || range || 'Enter ' + fmt.format(min) + ' or more.';
-      if (max !== null && n > max) return input.dataset.msgMax || range || 'Enter ' + fmt.format(max) + ' or less.';
+      if (isNaN(n)) return input.dataset.msgNumber || W('Enter a number.');
+      var range = min !== null && max !== null ? W('Enter {min} to {max}.', { min: fmt.format(min), max: fmt.format(max) }) : '';
+      if (min !== null && n < min) return input.dataset.msgMin || range || W('Enter {min} or more.', { min: fmt.format(min) });
+      if (max !== null && n > max) return input.dataset.msgMax || range || W('Enter {max} or less.', { max: fmt.format(max) });
       return '';
     }
-    /* the value's box is as wide as its longest value, so minus, value, unit and plus sit together in the middle */
-    var widest = Math.max(1, max !== null ? fmt.format(max).length : 0, min !== null ? fmt.format(min).length : 0);
     function size() { input.style.inlineSize = 'calc(' + Math.max(widest, input.value.length, 1) + 'ch + 2px)'; }
     function sync() {
       size();
@@ -10436,7 +10548,12 @@ S4.register('table', 'table.s4-table', function (table) {
     });
     new MutationObserver(sync).observe(input, { attributes: true, attributeFilter: ['disabled', 'readonly'] });
     S4.util.follow(input, function () { format(); sync(); });
-    sync();
+    S4.util.words(f, function () {
+      var n = parse(input.value), label = ((f.querySelector(':scope > label') || {}).textContent || input.getAttribute('aria-label') || '').trim();
+      region(); if (n !== null && !isNaN(n)) S4.util.put(input, fmt.format(n));   /* the same number in this language's figures; half a word stays */
+      minus.setAttribute('aria-label', W(label ? 'Decrease {name}' : 'Decrease', { name: label })); plus.setAttribute('aria-label', W(label ? 'Increase {name}' : 'Increase', { name: label }));
+      sync();
+    });
   });
 })();
 
@@ -10471,7 +10588,7 @@ S4.register('table', 'table.s4-table', function (table) {
     input.setAttribute('spellcheck', 'false');
     input.setAttribute('autocorrect', 'off');
     if (!input.getAttribute('pattern')) input.setAttribute('pattern', alnum ? '[A-Z0-9]{' + n + '}' : '[0-9]{' + n + '}');
-    if (!input.dataset.msgPattern) input.dataset.msgPattern = 'Enter all ' + n + ' ' + (alnum ? 'characters' : 'digits') + '.';
+    if (!input.dataset.msgPattern) S4.util.words(f).to(input, 'data-msg-pattern', alnum ? 'Enter all {n} characters.' : 'Enter all {n} digits.', { n: n });
     f.style.setProperty('--_n', n);
     f.toggleAttribute('data-many', n > 6);
     /* a group's wider gap is an empty track between boxes, so every box keeps the same width */
@@ -10547,9 +10664,9 @@ S4.register('table', 'table.s4-table', function (table) {
   var S4 = window.S4, uid = 0;
   function mk(t, c) { var e = document.createElement(t); e.className = c; return e; }
   function bytes(t) { if (!t) return 0; var m = /^\s*([\d.]+)\s*(b|kb|mb|gb)?\s*$/i.exec(t); if (!m) return +t || 0; var u = (m[2] || 'b').toLowerCase(); return +m[1] * { b: 1, kb: 1024, mb: 1048576, gb: 1073741824 }[u]; }
-  function size(n, lang) {
-    var f = function (v, d) { return new Intl.NumberFormat(lang, { maximumFractionDigits: d }).format(v); };
-    return n < 1024 ? f(n, 0) + ' B' : n < 1048576 ? f(n / 1024, 0) + ' KB' : n < 1073741824 ? f(n / 1048576, 1) + ' MB' : f(n / 1073741824, 1) + ' GB';
+  function size(n, W, el) {
+    var i = n < 1024 ? 0 : n < 1048576 ? 1 : n < 1073741824 ? 2 : 3;
+    return W(/* words */ ['{n} B', '{n} KB', '{n} MB', '{n} GB'][i], { n: S4.util.intl(el, 'NumberFormat', { maximumFractionDigits: i > 1 ? 1 : 0 }).format(n / Math.pow(1024, i)) });
   }
   function accepts(accept, file) {
     if (!accept) return true;
@@ -10561,10 +10678,10 @@ S4.register('table', 'table.s4-table', function (table) {
       return type === a;
     });
   }
-  function kinds(accept) {
+  function kinds(accept, W, el) {
     if (!accept) return '';
-    var out = accept.split(',').map(function (a) { a = a.trim(); return a === 'image/*' ? 'images' : a[0] === '.' ? a.slice(1).toUpperCase() : a.split('/').pop().toUpperCase(); });
-    return out.length > 1 ? out.slice(0, -1).join(', ') + ' or ' + out[out.length - 1] : out[0];
+    var out = accept.split(',').map(function (a) { a = a.trim(); return a === 'image/*' ? W('images') : a[0] === '.' ? a.slice(1).toUpperCase() : a.split('/').pop().toUpperCase(); });
+    return S4.util.intl(el, 'ListFormat', { type: 'disjunction' }).format(out);
   }
   function api(f) { return f._s4upload; }
   S4.upload = {
@@ -10578,14 +10695,14 @@ S4.register('table', 'table.s4-table', function (table) {
 
   S4.register('upload', '.s4-upload', function (f) {
     var input = f.querySelector('input[type="file"]'); if (!input) return;
-    var lang = (f.closest('[lang]') || document.documentElement).getAttribute('lang') || undefined;
+    var W = S4.util.words(f), sized = function (n) { return size(n, W, f); };
     var variant = f.dataset.variant || '';
     var single = variant === 'compact' || variant === 'avatar' || !input.multiple;
     var maxSize = bytes(f.dataset.maxSize), maxFiles = single ? 1 : (+f.dataset.maxFiles || 0);
     var accept = input.getAttribute('accept') || (variant === 'avatar' ? 'image/*' : '');
     if (variant === 'avatar' && !input.accept) input.accept = 'image/*';
     var labelEl = f.querySelector('.s4-upload-label');
-    var labelText = labelEl ? labelEl.textContent.trim() : (input.getAttribute('aria-label') || 'Files');
+    var labelText = labelEl ? labelEl.textContent.trim() : (input.getAttribute('aria-label') || W('Files'));
     var sup = f.querySelector('.s4-text-field-supporting');
     var helper = sup ? sup.textContent : '';
     if (!input.id) input.id = 's4-upload-' + (++uid);
@@ -10604,23 +10721,29 @@ S4.register('table', 'table.s4-table', function (table) {
         zone.innerHTML = '<span class="s4-upload-photo" aria-hidden="true"><span class="s4-upload-initials"></span></span><span class="s4-upload-badge" aria-hidden="true"><span class="s4-icon"></span></span>';
         zone.querySelector('.s4-upload-initials').textContent = f.dataset.initials || '';
         S4.icon.set(zone.querySelector('.s4-upload-badge .s4-icon'), 'camera');
-        zone.setAttribute('aria-label', f.dataset.photo ? 'Change Photo' : 'Add Photo');
+        W.to(zone, 'aria-label', f.dataset.photo ? 'Change Photo' : 'Add Photo');
       } else if (variant === 'compact') {
-        zone.innerHTML = '<span class="s4-icon" aria-hidden="true"></span><span class="s4-upload-zone-text"><span class="s4-upload-name">' + (f.dataset.chooseText || 'Choose a File') + '</span></span><span class="s4-upload-zone-action">Browse</span>';
+        zone.innerHTML = '<span class="s4-icon" aria-hidden="true"></span><span class="s4-upload-zone-text"><span class="s4-upload-name"></span></span><span class="s4-upload-zone-action"></span>';
+        W.to(zone.lastChild, '', 'Browse'); choose();
         S4.icon.set(zone.querySelector('.s4-icon'), 'attach');
       } else {
         zone.innerHTML = '<span class="s4-upload-zone-icon" aria-hidden="true"><span class="s4-icon"></span></span>' +
-          '<span class="s4-upload-zone-text"><span class="s4-upload-zone-title"><span data-pointer>Drop ' + (single ? 'a file' : 'files') + ' here or </span><span class="s4-upload-zone-choose">Choose ' + (single ? 'a File' : 'Files') + '</span></span>' +
+          '<span class="s4-upload-zone-text"><span class="s4-upload-zone-title"><span data-pointer></span><span class="s4-upload-zone-choose"></span></span>' +
           '<span class="s4-upload-zone-hint"></span></span>';
         S4.icon.set(zone.querySelector('.s4-icon'), 'upload');
-        var hint = [];
-        if (accept) hint.push(kinds(accept));
-        if (maxSize) hint.push('up to ' + size(maxSize, lang) + (single ? '' : ' each'));
-        if (maxFiles) hint.push(maxFiles + ' at most');
-        zone.querySelector('.s4-upload-zone-hint').textContent = hint.length ? hint.join(', ').replace(/^./, function (c) { return c.toUpperCase(); }) : '';
-        if (!hint.length) zone.querySelector('.s4-upload-zone-hint').remove();
+        W.to(zone.querySelector('[data-pointer]'), '', single ? 'Drop a file here or ' : 'Drop files here or ');
+        W.to(zone.querySelector('.s4-upload-zone-choose'), '', single ? 'Choose a File' : 'Choose Files');
+        var says = zone.querySelector('.s4-upload-zone-hint');
+        if (accept || maxSize || maxFiles) S4.util.words(f, function () {
+          var hint = [];
+          if (accept) hint.push(kinds(accept, W, f));
+          if (maxSize) hint.push(W(single ? 'up to {size}' : 'up to {size} each', { size: sized(maxSize) }));
+          if (maxFiles) hint.push(W('{n} at most', { n: maxFiles }));
+          says.textContent = hint.join(', ').replace(/^./, function (c) { return c.toUpperCase(); });
+        }); else says.remove();
       }
     }
+    function choose() { var z = zone.querySelector('.s4-upload-name'); if (!z) return; if (f.dataset.chooseText) z.textContent = f.dataset.chooseText; else W.to(z, '', 'Choose a File'); }
     if (labelEl) zone.setAttribute('aria-describedby', [labelEl.id, sup ? sup.id : ''].filter(Boolean).join(' '));
     else if (sup) zone.setAttribute('aria-describedby', sup.id);
     if (variant === 'avatar' && f.dataset.photo) setPhoto(f.dataset.photo);
@@ -10632,15 +10755,15 @@ S4.register('table', 'table.s4-table', function (table) {
     if (variant === 'compact' && list) list.hidden = true;
     /* compact: a Remove button over the end of the row once a file is chosen */
     if (variant === 'compact') {
-      var clr = S4.util.own(document.createElement('button')); clr.type = 'button'; clr.className = 's4-icon-button s4-upload-clear'; clr.setAttribute('aria-label', 'Remove File'); clr.hidden = true;
+      var clr = S4.util.own(document.createElement('button')); clr.type = 'button'; clr.className = 's4-icon-button s4-upload-clear'; W.to(clr, 'aria-label', 'Remove File'); clr.hidden = true;
       clr.innerHTML = '<span class="s4-icon"></span>'; S4.icon.set(clr.firstChild, 'close');
       zone.after(clr);
       clr.addEventListener('click', function () {
         var name = entries[0] ? entries[0].file.name : '';
         entries.slice().forEach(function (e) { remove(e, true); });
-        var z = zone.querySelector('.s4-upload-name'); if (z) z.textContent = f.dataset.chooseText || 'Choose a File';
+        choose();
         var m = zone.querySelector('.s4-upload-zone-meta'); if (m) m.remove();
-        f.removeAttribute('data-state'); changed(); zone.focus(); say('Removed ' + name + '.');
+        f.removeAttribute('data-state'); changed(); zone.focus(); say(W('Removed {name}.', { name: name }));
       });
       f.addEventListener('s4-change', function () { clr.hidden = !f.hasAttribute('data-filled'); });
     }
@@ -10648,9 +10771,9 @@ S4.register('table', 'table.s4-table', function (table) {
     function setPhoto(url) {
       var ph = zone.querySelector('.s4-upload-photo'); if (!ph) return;
       var img = ph.querySelector('img');
-      if (!url) { if (img) img.remove(); f.removeAttribute('data-has-photo'); zone.setAttribute('aria-label', 'Add Photo'); return; }
+      if (!url) { if (img) img.remove(); f.removeAttribute('data-has-photo'); W.to(zone, 'aria-label', 'Add Photo'); return; }
       if (!img) { img = document.createElement('img'); img.alt = ''; ph.appendChild(img); }
-      img.src = url; f.setAttribute('data-has-photo', ''); zone.setAttribute('aria-label', 'Change Photo');
+      img.src = url; f.setAttribute('data-has-photo', ''); W.to(zone, 'aria-label', 'Change Photo');
     }
     function row(e) {
       var li = mk('li', 's4-upload-item'); li.dataset.id = e.id;
@@ -10660,12 +10783,12 @@ S4.register('table', 'table.s4-table', function (table) {
       var text = mk('span', 's4-upload-text');
       var name = mk('span', 's4-upload-name'); name.textContent = e.file.name;
       var meta = mk('span', 's4-upload-meta');
-      var bar = mk('div', 's4-progress s4-upload-progress'); bar.setAttribute('aria-label', 'Uploading ' + e.file.name); bar.hidden = true;
+      var bar = mk('div', 's4-progress s4-upload-progress'); W.to(bar, 'aria-label', 'Uploading {name}', { name: e.file.name }); bar.hidden = true;
       text.appendChild(name); text.appendChild(meta); text.appendChild(bar);
       var actions = mk('span', 's4-upload-actions');
-      var retry = document.createElement('button'); retry.type = 'button'; retry.className = 's4-icon-button s4-upload-retry'; retry.setAttribute('aria-label', 'Try Again: ' + e.file.name); retry.hidden = true;
+      var retry = document.createElement('button'); retry.type = 'button'; retry.className = 's4-icon-button s4-upload-retry'; W.to(retry, 'aria-label', 'Try Again: {name}', { name: e.file.name }); retry.hidden = true;
       retry.innerHTML = '<span class="s4-icon"></span>'; S4.icon.set(retry.firstChild, 'refresh');
-      var rm = document.createElement('button'); rm.type = 'button'; rm.className = 's4-icon-button s4-upload-remove'; rm.setAttribute('aria-label', 'Remove ' + e.file.name);
+      var rm = document.createElement('button'); rm.type = 'button'; rm.className = 's4-icon-button s4-upload-remove'; W.to(rm, 'aria-label', 'Remove {name}', { name: e.file.name });
       rm.innerHTML = '<span class="s4-icon"></span>'; S4.icon.set(rm.firstChild, 'close');
       actions.appendChild(retry); actions.appendChild(rm);
       li.appendChild(thumb); li.appendChild(text); li.appendChild(actions);
@@ -10676,17 +10799,17 @@ S4.register('table', 'table.s4-table', function (table) {
       return li;
     }
     function setState(e, state, value, text) {
-      e.state = state;
+      e.state = state; e.says = function () { setState(e, e.state === 'rejected' ? 'error' : state, value, text); };
       if (e.li) e.li.setAttribute('data-state', state);
       if (variant === 'compact') { f.setAttribute('data-state', state); }
       if (!e.meta) return;
-      var sz = size(e.file.size, lang);
+      var sz = sized(e.file.size);
       e.bar.hidden = state !== 'uploading';
       e.retry.hidden = state !== 'error' || !e.retryable;
       if (state === 'uploading') {
         if (value == null) e.bar.removeAttribute('data-value'); else e.bar.setAttribute('data-value', Math.max(0, Math.min(1, value)));
-        e.meta.textContent = sz + ' · ' + (value == null ? 'Uploading…' : 'Uploading ' + Math.round(value * 100) + '%');
-      } else if (state === 'done') { e.meta.textContent = sz + ' · ' + (text || 'Uploaded'); }
+        e.meta.textContent = sz + ' · ' + (value == null ? W('Uploading…') : W('Uploading {percent}', { percent: S4.util.intl(f, 'NumberFormat', { style: 'percent' }).format(value) }));
+      } else if (state === 'done') { e.meta.textContent = sz + ' · ' + (text || W('Uploaded')); }
       else if (state === 'error') { e.meta.textContent = text; }
       else { e.meta.textContent = sz; }
       if (variant === 'compact') {
@@ -10722,7 +10845,7 @@ S4.register('table', 'table.s4-table', function (table) {
         S4.transition.reveal(e.li, { open: false }).then(gone, gone);
         if (hadFocus) (next ? next.querySelector('.s4-upload-remove') : zone).focus();
       }
-      if (!quiet) { say('Removed ' + e.file.name + '.'); changed(); }
+      if (!quiet) { say(W('Removed {name}.', { name: e.file.name })); changed(); }
     }
     function add(files) {
       var list2 = Array.prototype.slice.call(files || []);
@@ -10731,9 +10854,9 @@ S4.register('table', 'table.s4-table', function (table) {
       var added = 0, rejected = [];
       list2.forEach(function (file) {
         var reason = '';
-        if (!accepts(accept, file)) reason = (f.dataset.msgType || 'Can’t add this type of file.') + (accept ? ' Choose ' + kinds(accept) + '.' : '');
-        else if (maxSize && file.size > maxSize) reason = (f.dataset.msgSize || 'Too large: ' + size(file.size, lang) + '.') + ' The limit is ' + size(maxSize, lang) + '.';
-        else if (maxFiles && entries.filter(function (e) { return e.state !== 'rejected'; }).length >= maxFiles) reason = 'Only ' + maxFiles + ' files can be added.';
+        if (!accepts(accept, file)) reason = (f.dataset.msgType || W('Can’t add this type of file.')) + (accept ? ' ' + W('Choose {kinds}.', { kinds: kinds(accept, W, f) }) : '');
+        else if (maxSize && file.size > maxSize) reason = (f.dataset.msgSize || W('Too large: {size}.', { size: sized(file.size) })) + ' ' + W('The limit is {size}.', { size: sized(maxSize) });
+        else if (maxFiles && entries.filter(function (e) { return e.state !== 'rejected'; }).length >= maxFiles) reason = W(['Only {n} file can be added.', 'Only {n} files can be added.'], { n: maxFiles });
         var e = { id: 'f' + (++uid), file: file, state: 'ready', retryable: !reason };
         if (!reason && /^image\//.test(file.type) && window.URL && URL.createObjectURL) e.url = URL.createObjectURL(file);
         entries.push(e);
@@ -10742,7 +10865,7 @@ S4.register('table', 'table.s4-table', function (table) {
         if (reason) { setState(e, 'error', null, reason); e.state = 'rejected'; if (e.li) e.li.setAttribute('data-state', 'error'); rejected.push(file.name); S4.util.emit(f, 's4-reject', { file: file, reason: reason }); }
         else { setState(e, 'ready'); added++; }
       });
-      say((added ? (added === 1 ? 'Added ' + list2[0].name + '.' : 'Added ' + added + ' files.') : '') + (rejected.length ? ' ' + rejected.length + ' could not be added.' : ''));
+      say((added ? added === 1 ? W('Added {name}.', { name: list2[0].name }) : W(['Added {n} file.', 'Added {n} files.'], { n: added }) : '') + (rejected.length ? ' ' + W('{n} could not be added.', { n: rejected.length }) : ''));
       changed();
       entries.forEach(function (e) { if (e.state === 'ready' && !e.sent) { e.sent = true; S4.util.emit(f, 's4-upload', { id: e.id, file: e.file }); } });
     }
@@ -10754,13 +10877,14 @@ S4.register('table', 'table.s4-table', function (table) {
     var find = function (id) { return entries.find(function (e) { return e.id === id; }); };
     f._s4upload = {
       progress: function (id, v) { var e = find(id); if (e) setState(e, 'uploading', v); },
-      done: function (id, text) { var e = find(id); if (e) { setState(e, 'done', null, text); say(e.file.name + ' uploaded.'); } },
-      fail: function (id, msg) { var e = find(id); if (e) { setState(e, 'error', null, msg || 'Couldn’t upload. Check your connection and try again.'); say(e.file.name + ': ' + e.meta.textContent); } },
+      done: function (id, text) { var e = find(id); if (e) { setState(e, 'done', null, text); say(W('{name} uploaded.', { name: e.file.name })); } },
+      fail: function (id, msg) { var e = find(id); if (e) { setState(e, 'error', null, msg || W('Couldn’t upload. Check your connection and try again.')); say(e.file.name + ': ' + e.meta.textContent); } },
       list: function () { return entries.map(function (e) { return { id: e.id, file: e.file, state: e.state }; }); },
       clear: function () { entries.slice().forEach(function (e) { remove(e, true); }); if (variant === 'avatar') setPhoto(f.dataset.photo || null); changed(); },
       add: add
     };
 
+    S4.util.words(f, function () { entries.forEach(function (e) { if (e.says) { var s = e.state; e.says(); e.state = s; } }); });
     input.addEventListener('change', function () { if (own) return; add(Array.prototype.slice.call(input.files || [])); });
     /* drag and drop: an extra way, never the only one */
     var depth = 0;
@@ -10778,7 +10902,7 @@ S4.register('table', 'table.s4-table', function (table) {
     if (f.getAttribute('data-error') && sup) sup.textContent = f.getAttribute('data-error');   /* an error set in the markup */
     /* an avatar's Remove Photo button, if the page has one */
     var rmPhoto = f.querySelector('[data-upload-remove]');
-    if (rmPhoto) rmPhoto.addEventListener('click', function () { entries.slice().forEach(function (e) { remove(e, true); }); setPhoto(null); changed(); say('Photo removed.'); });
+    if (rmPhoto) rmPhoto.addEventListener('click', function () { entries.slice().forEach(function (e) { remove(e, true); }); setPhoto(null); changed(); say(W('Photo removed.')); });
   });
 })();
 
@@ -10802,8 +10926,12 @@ S4.register('table', 'table.s4-table', function (table) {
   var S4 = window.S4;
   function hm(v) { var m = /^(\d{1,2}):(\d{2})/.exec(v || ''); return m ? +m[1] * 60 + +m[2] : null; }
   function iso(min) { return String(Math.floor(min / 60)).padStart(2, '0') + ':' + String(min % 60).padStart(2, '0'); }
-  function parse(t) {
-    t = String(t || '').trim().toLowerCase().replace(/\s+/g, '');
+  function parse(t, f) {
+    t = S4.util.digits(t || '');
+    if (f) [21, 9].forEach(function (h, i) {   /* the language's own words for before and after noon */
+      S4.util.intl(f, 'DateTimeFormat', { hour: 'numeric', hour12: true }).formatToParts(new Date(2000, 0, 1, h)).forEach(function (p) { if (p.type === 'dayPeriod' && t.indexOf(p.value) >= 0) t = t.replace(p.value, '') + (i ? 'am' : 'pm'); });
+    });
+    t = t.trim().toLowerCase().replace(/\s+/g, '');
     if (!t) return null;
     var ap = null, m = /([ap])\.?m?\.?$/.exec(t);
     if (m) { ap = m[1]; t = t.slice(0, m.index); }
@@ -10820,7 +10948,6 @@ S4.register('table', 'table.s4-table', function (table) {
     else if (h > 23) return NaN;
     return h * 60 + mi;
   }
-  function span(d) { var h = Math.floor(d / 60), m = d % 60; return (h ? h + ' h' : '') + (h && m ? ' ' : '') + (m || !h ? m + ' min' : ''); }
   S4.timeField = {
     parse: parse,
     value: function (f) { return f._s4time ? f._s4time.get() : null; },
@@ -10830,11 +10957,9 @@ S4.register('table', 'table.s4-table', function (table) {
   S4.register('time-field', '.s4-time-field', function (f) {
     var input = f.querySelector(':scope > input:not([type="hidden"])'); if (!input) return;
     var hidden = f.querySelector(':scope > input[type="hidden"]');
-    var lang = (f.closest('[lang]') || document.documentElement).getAttribute('lang') || undefined;
-    var cycle = f.dataset.hourCycle;
-    var h12 = cycle ? cycle === '12' : /h1[12]/.test(new Intl.DateTimeFormat(lang, { hour: 'numeric' }).resolvedOptions().hourCycle || '');
-    var fmt = new Intl.DateTimeFormat(lang, { hour: 'numeric', minute: '2-digit', hour12: h12 });
-    var show = function (min) { return fmt.format(new Date(2000, 0, 1, Math.floor(min / 60), min % 60)); };
+    var cycle = f.dataset.hourCycle, W = S4.util.words(f), read = function () { return parse(input.value, f); };
+    var span = function (d) { var h = Math.floor(d / 60), m = d % 60; return W(!h ? '{m} min^time' : m ? '{h} h {m} min^time' : '{h} h^time', { h: h, m: m }); };
+    var show = function (min) { return S4.util.intl(f, 'DateTimeFormat', { hour: 'numeric', minute: '2-digit', hour12: cycle ? cycle === '12' : undefined }).format(new Date(2000, 0, 1, Math.floor(min / 60), min % 60)); };
     var step = Math.max(5, +f.dataset.step || 30);
     var min = hm(f.dataset.min), max = hm(f.dataset.max);
     var startField = f.dataset.rangeStart ? document.getElementById(f.dataset.rangeStart) : null;
@@ -10846,7 +10971,7 @@ S4.register('table', 'table.s4-table', function (table) {
     input.setAttribute('spellcheck', 'false');
     /* what the page or the app wrote: a time as people say it, or 14:30 */
     function take() {
-      var v = parse(input.value);
+      var v = read();
       if (typeof v !== 'number' || isNaN(v)) v = hm(input.value);
       if (v != null) S4.util.put(input, show(v));
       if (hidden) hidden.value = v == null ? '' : iso(v);
@@ -10856,7 +10981,7 @@ S4.register('table', 'table.s4-table', function (table) {
 
     var lb = S4.listbox(f, input, { autocomplete: 'list', minWidth: 200, onChoose: function (it) { set(it.minutes, true); lb.close(); } });
     var btn = S4.util.own(document.createElement('button')); btn.type = 'button'; btn.className = 's4-icon-button s4-time-field-toggle'; btn.tabIndex = -1;
-    btn.setAttribute('aria-label', 'Show Times'); btn.setAttribute('aria-controls', lb.list.id); btn.setAttribute('aria-expanded', 'false');
+    W.to(btn, 'aria-label', 'Show Times'); btn.setAttribute('aria-controls', lb.list.id); btn.setAttribute('aria-expanded', 'false');
     btn.innerHTML = '<span class="s4-icon" aria-hidden="true"></span>'; S4.icon.set(btn.firstChild, 'schedule');
     input.after(btn);
     f.addEventListener('s4-open', function (e) { if (e.target === f) btn.setAttribute('aria-expanded', 'true'); });
@@ -10866,14 +10991,14 @@ S4.register('table', 'table.s4-table', function (table) {
     function bounds() { var lo = min != null ? min : 0, hi = max != null ? max : 24 * 60 - 1, s = start(); if (s != null) lo = Math.max(lo, s + step); return [lo, hi]; }
     function message(v) {
       if (v === null) return '';
-      if (isNaN(v)) return input.dataset.msgTime || 'Enter a time like ' + show(9 * 60 + 30) + '.';
+      if (isNaN(v)) return input.dataset.msgTime || W('Enter a time like {time}.', { time: show(9 * 60 + 30) });
       var s = start();
-      if (s != null && v <= s) return input.dataset.msgRange || 'End after the start, ' + show(s) + '.';
-      if ((min != null && v < min) || (max != null && v > max)) return input.dataset.msgRange || 'Choose a time from ' + show(min != null ? min : 0) + ' to ' + show(max != null ? max : 1439) + '.';
+      if (s != null && v <= s) return input.dataset.msgRange || W('End after the start, {time}.', { time: show(s) });
+      if ((min != null && v < min) || (max != null && v > max)) return input.dataset.msgRange || W('Choose a time from {from} to {to}.', { from: show(min != null ? min : 0), to: show(max != null ? max : 1439) });
       return '';
     }
     function sync() {
-      var v = parse(input.value);
+      var v = read();
       input.setCustomValidity(message(v));
       if (!inForm && f.hasAttribute('data-error') && input.validity.valid) f.removeAttribute('data-error');
     }
@@ -10890,15 +11015,15 @@ S4.register('table', 'table.s4-table', function (table) {
         S4.util.emit(f, 's4-change', { value: v == null ? '' : iso(v), minutes: v });
       }
     }
-    f._s4time = { get: function () { var v = parse(input.value); return typeof v === 'number' && !isNaN(v) ? v : null; }, set: set };
+    f._s4time = { get: function () { var v = read(); return typeof v === 'number' && !isNaN(v) ? v : null; }, set: set };
 
     function options(q) {
       var b = bounds(), s = start(), out = [];
       for (var t = Math.ceil(b[0] / step) * step; t <= b[1]; t += step) out.push(t);
-      var digits = String(q || '').toLowerCase().replace(/[^0-9apm]/g, '');
-      var typed = parse(q);
+      var digits = S4.util.digits(q || '').toLowerCase().replace(/[^0-9apm]/g, '');
+      var typed = parse(q, f);
       if (digits) {
-        out = out.filter(function (t) { var l = show(t).toLowerCase().replace(/[^0-9apm]/g, ''); var l24 = iso(t).replace(':', ''); return l.indexOf(digits) === 0 || l24.indexOf(digits) === 0 || l24.replace(/^0/, '').indexOf(digits) === 0; });
+        out = out.filter(function (t) { var l = S4.util.digits(show(t)).toLowerCase().replace(/[^0-9apm]/g, ''); var l24 = iso(t).replace(':', ''); return l.indexOf(digits) === 0 || l24.indexOf(digits) === 0 || l24.replace(/^0/, '').indexOf(digits) === 0; });
         if (typeof typed === 'number' && !isNaN(typed) && out.indexOf(typed) < 0 && !message(typed)) out.unshift(typed);
       }
       return out.map(function (t) { return { value: iso(t), label: show(t), minutes: t, supporting: s != null ? span(t - s) : '' }; });
@@ -10906,7 +11031,7 @@ S4.register('table', 'table.s4-table', function (table) {
     function open(all) {
       var res = options(all ? '' : input.value);
       lb.render(res, '', function (it) { return it.minutes === f._s4time.get(); });
-      if (!res.length) lb.state('empty', 'No times match. Type a time like ' + show(9 * 60 + 30) + '.'); else lb.state(null);
+      if (!res.length) lb.state('empty', W('No times match. Type a time like {time}.', { time: show(9 * 60 + 30) })); else lb.state(null);
       lb.open();
       /* start at the chosen time (or the nearest), not at midnight */
       var cur = f._s4time.get(), idx = -1;
@@ -10923,14 +11048,14 @@ S4.register('table', 'table.s4-table', function (table) {
         else lb.move(e.key === 'ArrowDown' ? 1 : -1);
       } else if (e.key === 'Enter') {
         if (isOpen && lb.current()) { e.preventDefault(); set(lb.current().minutes, true); lb.close(); }
-        else { var v = parse(input.value); if (typeof v === 'number' && !isNaN(v) && !message(v)) { e.preventDefault(); set(v, 'force'); lb.close(); } }
+        else { var v = read(); if (typeof v === 'number' && !isNaN(v) && !message(v)) { e.preventDefault(); set(v, 'force'); lb.close(); } }
       } else if (e.key === 'Escape') { if (isOpen) { e.preventDefault(); e.stopPropagation(); lb.close(); } }
       else if (e.key === 'Tab') { if (isOpen) lb.close(); }
     });
     input.addEventListener('click', function () { if (!lb.isOpen() && !input.readOnly) open(true); });
     input.addEventListener('blur', function () {
       setTimeout(function () { var a = document.activeElement; if (a !== input && !f.contains(a) && !lb.pop.contains(a)) lb.close(); }, 0);   /* focus on Show Times keeps the list it opened */
-      var v = parse(input.value);
+      var v = read();
       if (typeof v === 'number' && !isNaN(v) && !message(v)) set(v, true);
       sync();
       if (!inForm && input.value && !input.validity.valid) f.setAttribute('data-error', input.validationMessage);
@@ -10942,7 +11067,9 @@ S4.register('table', 'table.s4-table', function (table) {
     new MutationObserver(function () { btn.disabled = input.disabled || input.readOnly; }).observe(input, { attributes: true, attributeFilter: ['disabled', 'readonly'] });
     btn.disabled = input.disabled || input.readOnly;
     S4.util.follow(input, take);
-    sync();
+    /* another language: the same time as it writes it; half a time a person typed stays */
+    var at = f._s4time.get(); S4.util.words(f, function () { if (at != null) S4.util.put(input, show(at)); sync(); });
+    f.addEventListener('s4-change', function (e) { at = e.detail.minutes; }); input.addEventListener('input', function () { at = f._s4time.get(); });
   });
 })();
 
@@ -10967,25 +11094,24 @@ S4.register('table', 'table.s4-table', function (table) {
   }
   S4.rating = { set: function (el, n) { if (el._s4rating) el._s4rating(n); } };
   S4.register('rating', '.s4-rating', function (r) {
-    var lang = (r.closest('[lang]') || document.documentElement).getAttribute('lang') || undefined;
+    var W = S4.util.words(r);
     var max = Math.max(1, +r.dataset.max || 5);
-    var nf = new Intl.NumberFormat(lang, { minimumFractionDigits: 0, maximumFractionDigits: 1 });
     if (!r.hasAttribute('data-input')) {
       /* ---------- display ---------- */
       var draw = function (raw) {
         raw = Math.max(0, Math.min(max, +raw || 0));
-        var v = Math.round(raw * 2) / 2;   /* the stars show halves; the number says the real value */
+        var said = S4.util.intl(r, 'NumberFormat', { maximumFractionDigits: 1 }).format(raw), v = Math.round(raw * 2) / 2;   /* the stars show halves; the number says the real value */
         r.innerHTML = '';
         var stars = span('s4-rating-stars');
         for (var i = 0; i < max; i++) stars.appendChild(star(Math.max(0, Math.min(1, v - i))));
         r.appendChild(stars);
-        r.appendChild(span('s4-rating-value', nf.format(raw)));
+        r.appendChild(span('s4-rating-value', said));
         var count = r.dataset.count;
-        if (count) r.appendChild(span('s4-rating-count', '(' + new Intl.NumberFormat(lang).format(+count) + ')'));
+        if (count) r.appendChild(span('s4-rating-count', W('({n})', { n: +count })));
         r.setAttribute('role', 'img');
-        r.setAttribute('aria-label', 'Rated ' + nf.format(raw) + ' out of ' + max + (count ? ', ' + new Intl.NumberFormat(lang).format(+count) + ' ' + (+count === 1 ? 'review' : 'reviews') : ''));
+        r.setAttribute('aria-label', W(count ? ['Rated {value} out of {max}, {n} review', 'Rated {value} out of {max}, {n} reviews'] : 'Rated {value} out of {max}', { value: said, max: max, n: +count }));
       };
-      draw(r.dataset.value);
+      S4.util.words(r, function () { draw(r.dataset.value); });
       r._s4rating = function (n) { r.dataset.value = n; draw(n); };
       return;
     }
@@ -10999,7 +11125,6 @@ S4.register('table', 'table.s4-table', function (table) {
       var lab = document.createElement('label'); lab.className = 's4-rating-star';
       var inp = document.createElement('input'); inp.type = 'radio'; inp.name = name; inp.value = String(i);
       if (required && i === 1) inp.required = true;
-      inp.setAttribute('aria-label', (labels[i - 1] ? labels[i - 1] + ', ' : '') + i + (i === 1 ? ' star' : ' stars'));
       lab.appendChild(inp); lab.appendChild(star(null));
       row.appendChild(lab); radios.push(inp);
     }
@@ -11009,7 +11134,7 @@ S4.register('table', 'table.s4-table', function (table) {
     row.after(words);
     var current = function () { var c = radios.find(function (x) { return x.checked; }); return c ? +c.value : 0; };
     var paint = function (n) { radios.forEach(function (x, k) { x.parentElement.toggleAttribute('data-on', k < n); }); };
-    var say = function (n) { S4.transition.swap(words, n ? (labels[n - 1] || n + ' of ' + max) : (r.dataset.emptyText || 'Not rated')); words.toggleAttribute('data-empty', !n); };
+    var say = function (n) { S4.transition.swap(words, n ? (labels[n - 1] || W('{n} of {max}', { n: n, max: max })) : (r.dataset.emptyText || W('Not rated'))); words.toggleAttribute('data-empty', !n); };
     var set = function (n, events) {
       radios.forEach(function (x) { x.checked = +x.value === n; });
       paint(n); say(n);
@@ -11017,6 +11142,11 @@ S4.register('table', 'table.s4-table', function (table) {
     };
     var start = Math.round(+r.dataset.value || 0);
     set(start, false);
+    S4.util.words(r, function () {
+      labels = (r.dataset.labels || '').split(',').map(function (s) { return s.trim(); });
+      radios.forEach(function (x, k) { x.setAttribute('aria-label', W(labels[k] ? ['{label}, {n} star', '{label}, {n} stars'] : ['{n} star', '{n} stars'], { label: labels[k], n: k + 1 })); });
+      if (r._s4rating) say(current());
+    });
     radios[start ? start - 1 : 0].defaultChecked = !!start;
     S4.util.follow(radios[0], function () { paint(current()); say(current()); });   /* the form is reset */
     r._s4rating = function (n) { set(Math.round(n), false); };
@@ -11037,7 +11167,7 @@ S4.register('table', 'table.s4-table', function (table) {
     r.addEventListener('pointerleave', function () { paint(current()); });
     /* .s4-form puts its message on the first radio (a rating has no field around it): show it under the stars */
     if (required) {
-      if (!radios[0].dataset.msgRequired) radios[0].dataset.msgRequired = r.dataset.msgRequired || 'Choose a rating.';
+      if (!radios[0].dataset.msgRequired) { if (r.dataset.msgRequired) radios[0].dataset.msgRequired = r.dataset.msgRequired; else W.to(radios[0], 'data-msg-required', 'Choose a rating.'); }
       var err = S4.util.own(document.createElement('div')); err.className = 's4-rating-error'; err.hidden = true; err.id = name + '-error'; r.appendChild(err);
       radios.forEach(function (x) { x.setAttribute('aria-describedby', err.id); });
       var showErr = function () { var m = radios[0].getAttribute('data-error'); err.hidden = !m; err.textContent = m || ''; r.toggleAttribute('data-error', !!m); };
@@ -11075,7 +11205,7 @@ S4.register('table', 'table.s4-table', function (table) {
     if (v.valid) return '';
     var m = v.valueMissing ? d.msgRequired : v.typeMismatch ? d.msgType : v.patternMismatch ? d.msgPattern
       : (v.rangeUnderflow || v.tooShort) ? (d.msgMin || d.msgLength) : (v.rangeOverflow || v.tooLong) ? (d.msgMax || d.msgLength) : '';
-    return m || d.msg || c.validationMessage || 'Check this field.';
+    return m || d.msg || c.validationMessage || S4.util.words(c)('Check this field.');
   }
   function check(c, show) {
     if (c.disabled || !c.willValidate) return true;
@@ -11099,16 +11229,16 @@ S4.register('table', 'table.s4-table', function (table) {
   }
   function save(form) {
     if (validate(form, false).length) return;
-    var waited = false, finished = false;
-    var done = function (ok) { finished = true; status(form, ok === false ? 'Couldn’t save' : (form.getAttribute('data-saved-text') || 'Saved'), ok !== false); };
-    status(form, form.getAttribute('data-saving-text') || 'Saving…', false);
+    var waited = false, finished = false, W = S4.util.words(form);
+    var done = function (ok) { finished = true; status(form, ok === false ? W('Couldn’t save') : (form.getAttribute('data-saved-text') || W('Saved')), ok !== false); };
+    status(form, form.getAttribute('data-saving-text') || W('Saving…'), false);
     S4.util.emit(form, 's4-save', { values: values(form), done: done, wait: function () { waited = true; } });
     if (!waited && !finished) done(true);
   }
   S4.form = {
     validate: function (form) { return !validate(form, true).length; },
     values: values,
-    saved: function (form, text) { status(form, text || 'Saved', true); }
+    saved: function (form, text) { status(form, text || S4.util.words(form)('Saved'), true); }
   };
 
   S4.register('form', 'form.s4-form', function (form) {
@@ -11194,11 +11324,9 @@ S4.register('table', 'table.s4-table', function (table) {
   function today() { return toIso(new Date()); }
 
   /* ---------- locale: names, first day of the week ---------- */
-  var L = null;
-  function locale() {
-    if (L) return L;
-    var fmt = function (o) { try { return new Intl.DateTimeFormat(undefined, o); } catch (e) { return new Intl.DateTimeFormat('en', o); } };
-    L = {
+  function locale(el) {
+    var fmt = function (o) { o.calendar = 'gregory'; return S4.util.intl(el, 'DateTimeFormat', o); };   /* the months and days it steps through */
+    return {
       full: fmt({ weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }),
       value: fmt({ year: 'numeric', month: 'short', day: 'numeric' }),
       short: fmt({ month: 'short', day: 'numeric' }),
@@ -11208,20 +11336,16 @@ S4.register('table', 'table.s4-table', function (table) {
       monthLong: fmt({ month: 'long', year: 'numeric' }),
       weekday: fmt({ weekday: 'short' }),
       weekdayLong: fmt({ weekday: 'long' }),
-      weekStart: 0
+      narrow: fmt({ weekday: 'narrow' }),
+      number: S4.util.intl(el, 'NumberFormat', { useGrouping: false }),
+      weekStart: S4.util.weekStart(el)
     };
-    try {
-      var loc = new Intl.Locale(L.value.resolvedOptions().locale);
-      var info = loc.getWeekInfo ? loc.getWeekInfo() : loc.weekInfo;
-      if (info && info.firstDay) L.weekStart = info.firstDay % 7;   /* 1 = Monday ... 7 = Sunday */
-    } catch (e) {}
-    return L;
   }
 
   function isOpen(p) { return !!p.popup && (p.popup.matches(':popover-open') || p.popup.hasAttribute('data-open')); }
 
   function setup(input) {
-    var field = input.parentElement, label = field.querySelector(':scope > label'), F = locale();
+    var field = input.parentElement, label = field.querySelector(':scope > label'), W = S4.util.words(input), F;
     var endInput = input.dataset.rangeEnd ? document.getElementById(input.dataset.rangeEnd) : null;
     var range = !!endInput;
     var p = { input: input, field: field, popup: null, closing: false };
@@ -11267,7 +11391,7 @@ S4.register('table', 'table.s4-table', function (table) {
       if (range && a && b) out = (a.slice(0, 4) === b.slice(0, 4) ? show(a, F.short) : show(a)) + ' – ' + show(b);
       else if (range && (a || b)) out = a ? show(a) + ' –' : '– ' + show(b);
       else if (a) out = show(a);
-      var hint = input.dataset.placeholder || (range ? 'Select Dates' : 'Select Date');
+      var hint = input.dataset.placeholder || W(range ? 'Select Dates' : 'Select Date');
       text.textContent = out || hint;
       if (out) btn.removeAttribute('data-empty'); else btn.setAttribute('data-empty', '');
       btn.setAttribute('aria-label', (label ? label.textContent.trim() + ': ' : '') + (out || hint));
@@ -11304,7 +11428,7 @@ S4.register('table', 'table.s4-table', function (table) {
     }
 
     function build() {
-      popup = p.popup = el('div', 's4-date-picker s4-glass', { popover: 'manual', role: 'dialog', 'aria-modal': 'true', 'aria-label': range ? 'Choose dates' : 'Choose date', 'data-view': 'days' });
+      popup = p.popup = el('div', 's4-date-picker s4-glass', { popover: 'manual', role: 'dialog', 'aria-modal': 'true', 'data-view': 'days' });
       popup.id = btn.id.replace(/-button$/, '') + '-picker';
       btn.setAttribute('aria-controls', popup.id);
 
@@ -11318,13 +11442,9 @@ S4.register('table', 'table.s4-table', function (table) {
       body = el('div', 's4-date-picker-body');
       var days = el('div', 's4-date-picker-days');
       grid = el('div', 's4-date-picker-grid', { role: 'grid', 'aria-labelledby': titleText.id });
-      var head = el('div', 's4-date-picker-row', { role: 'row' }), ws = +input.dataset.weekStart;
-      p.weekStart = ws >= 0 && ws <= 6 && input.dataset.weekStart !== '' ? ws : F.weekStart;
+      var head = el('div', 's4-date-picker-row', { role: 'row' });
       for (var w = 0; w < 7; w++) {
-        var day = make(2023, 0, 1 + p.weekStart + w);   /* 2023-01-01 is a Sunday */
-        var h = el('span', 's4-date-picker-weekday', { role: 'columnheader', 'aria-label': F.weekdayLong.format(day) });
-        h.textContent = F.weekday.format(day).slice(0, 2);
-        head.appendChild(h);
+        head.appendChild(el('span', 's4-date-picker-weekday', { role: 'columnheader' }));
       }
       grid.appendChild(head);
       for (var r = 0; r < 6; r++) {
@@ -11339,17 +11459,19 @@ S4.register('table', 'table.s4-table', function (table) {
       months = el('div', 's4-date-picker-months', { role: 'group' });
       for (var m = 0; m < 12; m++) {
         var mb = el('button', 's4-date-picker-month', { tabindex: '-1' });
-        mb.textContent = F.month.format(make(2023, m, 1)); mb.dataset.month = m;
+        mb.dataset.month = m;
         months.appendChild(mb); monthBtns.push(mb);
       }
       body.appendChild(days); body.appendChild(months);
 
       var footer = el('div', 's4-date-picker-footer');
-      var clear = el('button', 's4-button', { 'data-variant': 'text' }); clear.textContent = 'Clear';
-      todayBtn = el('button', 's4-button', { 'data-variant': 'text' }); todayBtn.textContent = 'Today';
+      var clear = el('button', 's4-button', { 'data-variant': 'text' });
+      todayBtn = el('button', 's4-button', { 'data-variant': 'text' }); W.to(clear, '', 'Clear'); W.to(todayBtn, '', 'Today');
       footer.appendChild(clear); footer.appendChild(todayBtn);
 
       popup.appendChild(header); popup.appendChild(body); popup.appendChild(footer);
+      W.to(popup, 'aria-label', range ? 'Choose dates' : 'Choose date');
+      names();
       S4.util.stand(input, popup);
       S4.util.live(input, function () { return function () { close(false); p.closing = false; }; });
 
@@ -11378,7 +11500,7 @@ S4.register('table', 'table.s4-table', function (table) {
 
       /* ----- keyboard ----- */
       grid.addEventListener('keydown', function (e) {
-        var rtl = getComputedStyle(grid).direction === 'rtl' ? -1 : 1, to = null;
+        var rtl = S4.util.rtl(grid) ? -1 : 1, to = null;
         var col = (parse(focus).getDay() - p.weekStart + 7) % 7;
         if (e.key === 'ArrowLeft') to = addDays(focus, -rtl);
         else if (e.key === 'ArrowRight') to = addDays(focus, rtl);
@@ -11394,7 +11516,7 @@ S4.register('table', 'table.s4-table', function (table) {
         moveTo(clamp(to), true);
       });
       months.addEventListener('keydown', function (e) {
-        var i = monthBtns.indexOf(document.activeElement), rtl = getComputedStyle(months).direction === 'rtl' ? -1 : 1, to = null;
+        var i = monthBtns.indexOf(document.activeElement), rtl = S4.util.rtl(months) ? -1 : 1, to = null;
         if (i < 0) return;
         if (e.key === 'ArrowLeft') to = i - rtl; else if (e.key === 'ArrowRight') to = i + rtl;
         else if (e.key === 'ArrowUp') to = i - 3; else if (e.key === 'ArrowDown') to = i + 3;
@@ -11419,6 +11541,18 @@ S4.register('table', 'table.s4-table', function (table) {
       });
     }
 
+    /* the words that stand still: the days of the week in this language's order, the months */
+    function names() {
+      var ws = +input.dataset.weekStart;
+      p.weekStart = ws >= 0 && ws <= 6 && input.dataset.weekStart !== '' ? ws : F.weekStart;
+      grid.querySelectorAll('.s4-date-picker-weekday').forEach(function (h, w) {
+        var day = make(2023, 0, 1 + p.weekStart + w), s = F.weekday.format(day);   /* 2023-01-01 is a Sunday */
+        h.setAttribute('aria-label', F.weekdayLong.format(day));
+        h.textContent = /^[a-z\u00c0-\u024f]/i.test(s) ? s.slice(0, 2) : F.narrow.format(day);   /* two letters are a Latin habit: two of an Arabic day are the article */
+      });
+      monthBtns.forEach(function (b, m) { b.textContent = F.month.format(make(2023, m, 1)); });
+    }
+
     /* ---------- drawing ---------- */
     function setDisabled(b, off) { if (off) b.setAttribute('aria-disabled', 'true'); else b.removeAttribute('aria-disabled'); }
     function render() {
@@ -11426,9 +11560,9 @@ S4.register('table', 'table.s4-table', function (table) {
       popup.setAttribute('data-view', mode);
       title.setAttribute('aria-expanded', String(mode === 'months'));
       S4.transition.swap(titleText, (mode === 'months' ? F.year : F.title).format(first));
-      title.setAttribute('aria-label', mode === 'months' ? 'Choose Day, ' + F.year.format(first) : 'Choose Month and Year, ' + F.title.format(first));
-      prev.setAttribute('aria-label', mode === 'months' ? 'Previous Year' : 'Previous Month');
-      next.setAttribute('aria-label', mode === 'months' ? 'Next Year' : 'Next Month');
+      title.setAttribute('aria-label', mode === 'months' ? W('Choose Day, {year}', { year: F.year.format(first) }) : W('Choose Month and Year, {month}', { month: F.title.format(first) }));
+      prev.setAttribute('aria-label', W(mode === 'months' ? 'Previous Year' : 'Previous Month'));
+      next.setAttribute('aria-label', W(mode === 'months' ? 'Next Year' : 'Next Month'));
       if (mode === 'months') {
         setDisabled(prev, view.y <= 1 || (min && toIso(make(view.y - 1, 11, 31)) < min));
         setDisabled(next, view.y >= 9999 || (max && toIso(make(view.y + 1, 0, 1)) > max));
@@ -11442,7 +11576,7 @@ S4.register('table', 'table.s4-table', function (table) {
       cells.forEach(function (cell) {
         var s = toIso(d), usable = inYears(d);
         cell.dataset.date = s;
-        cell.firstChild.textContent = d.getDate();
+        cell.firstChild.textContent = F.number.format(d.getDate());
         cell.setAttribute('aria-label', F.full.format(d));
         if (d.getMonth() !== view.m) cell.setAttribute('data-outside', ''); else cell.removeAttribute('data-outside');
         if (s === t) cell.setAttribute('aria-current', 'date'); else cell.removeAttribute('aria-current');
@@ -11578,7 +11712,8 @@ S4.register('table', 'table.s4-table', function (table) {
     if (range) S4.util.live(input, function (signal) { endInput.addEventListener('change', sync, { signal: signal }); });
     S4.util.follow(input, sync); if (range) S4.util.follow(endInput, sync);
     new MutationObserver(sync).observe(input, { attributes: true, attributeFilter: ['disabled', 'value', 'data-placeholder'] });
-    limits(); sync();
+    limits();
+    S4.util.words(input, function () { F = locale(input); if (popup) { names(); render(); } sync(); });
   }
 
   S4.datePicker = {
@@ -11680,6 +11815,7 @@ S4.register('slider', '.s4-slider', function (s) {
   var handle = mk('s4-slider-handle', thumb);
   var label = mk('s4-slider-value', mk('s4-slider-label', handle));
   [track, stops, thumb].forEach(function (e) { s.insertBefore(S4.util.own(e), input); });   /* the input stays last, on top */
+  var W = S4.util.words(s), nice = function () { return S4.util.intl(s, 'NumberFormat').format(input.value); };
   /* data-value="heading" (0063): label and value on one row above the track, and an optional paired number field */
   var out = null, exact = null;
   if (s.dataset.value === 'heading') {
@@ -11694,13 +11830,13 @@ S4.register('slider', '.s4-slider', function (s) {
     if (!out && !exact) { out = S4.util.own(document.createElement('output')); if (input.id) out.htmlFor = input.id; head.appendChild(out); }
     if (exact) {
       ['min', 'max', 'step'].forEach(function (a) { if (!exact.hasAttribute(a) && input.hasAttribute(a)) exact.setAttribute(a, input.getAttribute(a)); });
-      if (!exact.getAttribute('aria-label') && !exact.labels.length) exact.setAttribute('aria-label', ((head.querySelector('label') || {}).textContent || 'Value').trim() + ', Exact');
+      if (!exact.getAttribute('aria-label') && !exact.labels.length) exact.setAttribute('aria-label', W('{name}, Exact', { name: ((head.querySelector('label') || {}).textContent || W('Value')).trim() }));
       var grouped = exact.type !== 'number';
       exact.addEventListener('focus', function () { if (grouped) exact.value = input.value; });
-      exact.addEventListener('blur', function () { if (grouped) exact.value = Number(input.value).toLocaleString(); });
+      exact.addEventListener('blur', function () { if (grouped) exact.value = nice(); });
       exact.addEventListener('change', function () {
-        var v = parseFloat(String(exact.value).replace(/[^\d.\-]/g, '')); if (isNaN(v)) { exact.value = grouped ? Number(input.value).toLocaleString() : input.value; return; }
-        S4.util.put(input, v); sync(); exact.value = document.activeElement === exact || !grouped ? input.value : Number(input.value).toLocaleString();
+        var v = parseFloat(exact.value.replace(S4.util.intl(s, 'NumberFormat').format(.5)[1], '.').replace(/[^\d.\-]/g, '')); if (isNaN(v)) { exact.value = grouped ? nice() : input.value; return; }
+        S4.util.put(input, v); sync(); exact.value = document.activeElement === exact || !grouped ? input.value : nice();
         input.dispatchEvent(new Event('input', { bubbles: true })); input.dispatchEvent(new Event('change', { bubbles: true }));
       });
     }
@@ -11708,7 +11844,7 @@ S4.register('slider', '.s4-slider', function (s) {
   var css = function (k, v) { s.style.setProperty(k, v); };
   var fmt = function (v) {
     var n = Number(v), dec = (String(input.step).split('.')[1] || '').length;
-    var txt = n.toLocaleString(undefined, { minimumFractionDigits: dec, maximumFractionDigits: dec });
+    var txt = S4.util.intl(s, 'NumberFormat', { minimumFractionDigits: dec, maximumFractionDigits: dec }).format(n);
     return (s.dataset.prefix || '') + txt + (s.dataset.suffix || '');
   };
   /* the bubble stays on screen: measured on hold and layout changes (--_sh) */
@@ -11727,7 +11863,7 @@ S4.register('slider', '.s4-slider', function (s) {
     css('--_steps', steps = Math.max(1, Math.round((max - min) / step)));
     /* the number follows a held thumb; it rolls (0093, calm) only for keys and the exact field; the first drawing is plain */
     [label, out].forEach(function (e) { if (!e) return; if (e._s4said != null && !s.hasAttribute('data-dragging')) S4.transition.roll(e, fmt(v)); else { e.removeAttribute('data-s4-rolling'); e.textContent = e._s4said = fmt(v); } });
-    if (exact && document.activeElement !== exact) exact.value = exact.type === 'number' ? input.value : Number(input.value).toLocaleString();
+    if (exact && document.activeElement !== exact) exact.value = exact.type === 'number' ? input.value : nice();
     if (s.dataset.prefix || s.dataset.suffix) input.setAttribute('aria-valuetext', fmt(v));
   };
   input.addEventListener('input', function () { sync(); if (chase) chase.to(fv); S4.util.emit(s, 's4-change', { value: input.valueAsNumber }); });
@@ -11740,14 +11876,14 @@ S4.register('slider', '.s4-slider', function (s) {
   input.addEventListener('pointermove', function (e) {
     if (!('stops' in s.dataset) || !s.hasAttribute('data-dragging')) return;
     var r = input.getBoundingClientRect(), x = (e.clientX - r.left) / r.width;
-    fin = Math.min(1, Math.max(0, getComputedStyle(s).direction === 'rtl' ? 1 - x : x));
+    fin = Math.min(1, Math.max(0, S4.util.rtl(s) ? 1 - x : x));
     if (chase) return;
     s.setAttribute('data-s4-following', ''); css('--_vis', fv);
     (chase = S4.transition.chase({ from: fv, n: steps, write: function (x, end) { css('--_vis', x); if (end && !s.hasAttribute('data-dragging')) { void s.offsetWidth; s.removeAttribute('data-s4-following'); s.style.removeProperty('--_vis'); chase = null; } }, at: function () { return s.hasAttribute('data-dragging') ? fin : null; } })).to(fv);
   });
   input.addEventListener('focus', function () { if (input.matches(':focus-visible')) { rows('held'); fit(); sync(); } });
   ['pointerup', 'pointercancel', 'blur'].forEach(function (t) { input.addEventListener(t, function () { s.removeAttribute('data-dragging'); if (chase) chase.land(); rows(''); }); });
-  sync(); S4.util.follow(input, sync); S4.util.onLayoutChange(fit, s);
+  S4.util.words(s, sync); S4.util.follow(input, sync); S4.util.onLayoutChange(fit, s);
 });
 
 /* ---- swatches/swatches.js ---- */
@@ -11813,7 +11949,7 @@ S4.register('slider', '.s4-slider', function (s) {
     g.addEventListener('keydown', function (e) {
       var list = enabled(), i = list.indexOf(document.activeElement);
       if (i < 0) return;
-      var rtl = getComputedStyle(g).direction === 'rtl';
+      var rtl = S4.util.rtl(g);
       var d = { ArrowRight: rtl ? -1 : 1, ArrowDown: 1, ArrowLeft: rtl ? 1 : -1, ArrowUp: -1 }[e.key];
       var to = d ? list[(i + d + list.length) % list.length] : e.key === 'Home' ? list[0] : e.key === 'End' ? list[list.length - 1] : null;
       if (!to) return;
@@ -11836,16 +11972,22 @@ S4.register('slider', '.s4-slider', function (s) {
    .s4-swatches group: picking a picture fills the group with one swatch per suggestion. */
 (function () {
   if (!window.S4 || !S4.theme) return;
-  var NAMES = [[15, 'Red'], [40, 'Orange'], [52, 'Amber'], [65, 'Yellow'], [90, 'Lime'], [150, 'Green'], [180, 'Teal'], [200, 'Cyan'], [245, 'Blue'], [265, 'Indigo'], [285, 'Violet'], [310, 'Purple'], [330, 'Magenta'], [345, 'Pink'], [361, 'Red']];
+  var NAMES = /* words */ [[15, 'Red'], [40, 'Orange'], [52, 'Amber'], [65, 'Yellow'], [90, 'Lime'], [150, 'Green'], [180, 'Teal'], [200, 'Cyan'], [245, 'Blue'], [265, 'Indigo'], [285, 'Violet'], [310, 'Purple'], [330, 'Magenta'], [345, 'Pink'], [361, 'Red']];
   /* a color's name in words, from its hue, lightness and saturation (HSL): 'Deep Teal', 'Light Pink', 'Muted Blue', 'Brown' */
   function name(hex) {
     var c = [1, 3, 5].map(function (i) { return parseInt(hex.slice(i, i + 2), 16) / 255; }), mx = Math.max.apply(0, c), mn = Math.min.apply(0, c), d = mx - mn, l = (mx + mn) / 2;
     var s = d ? d / (1 - Math.abs(2 * l - 1)) : 0, h = !d ? 0 : mx === c[0] ? ((c[1] - c[2]) / d + 6) % 6 * 60 : mx === c[1] ? ((c[2] - c[0]) / d + 2) * 60 : ((c[0] - c[1]) / d + 4) * 60;
-    if (s < 0.12 || d < 0.06) return l < 0.3 ? 'Charcoal' : l > 0.75 ? 'Silver' : 'Gray';
+    if (s < 0.12 || d < 0.06) return l < 0.3 ? /* words */ 'Charcoal' : l > 0.75 ? /* words */ 'Silver' : /* words */ 'Gray';
     var hue = NAMES.filter(function (n) { return h < n[0]; })[0][1];
-    if ((hue === 'Yellow' || hue === 'Lime') && l < 0.45) return 'Olive';
-    if ((hue === 'Orange' || hue === 'Amber' || hue === 'Red') && l < 0.42 && s < 0.75) return l < 0.22 ? 'Deep Brown' : 'Brown';
+    if ((hue === 'Yellow' || hue === 'Lime') && l < 0.45) return /* words */ 'Olive';
+    if ((hue === 'Orange' || hue === 'Amber' || hue === 'Red') && l < 0.42 && s < 0.75) return l < 0.22 ? 'Deep Brown' : /* words */ 'Brown';
     return (l < 0.3 ? 'Deep ' : l > 0.72 ? 'Light ' : s < 0.4 ? 'Muted ' : '') + hue;
+  }
+  /* the same name in the language of the page; name() stays English, so what is suggested does not depend on who reads it */
+  var TONES = /* words */ { Deep: 'Deep {name}', Light: 'Light {name}', Muted: 'Muted {name}' };
+  function say(W, name) {
+    var m = /^(?:(Deep|Light|Muted) )?(\w+)( \d+)?$/.exec(name);
+    return (m[1] ? W(TONES[m[1]], { name: W(m[2]) }) : W(m[2])) + (m[3] || '');
   }
   /* pixels (RGBA, ImageData.data) -> suggestions; M is the color engine (window.M3Color). Pure, so the checks run it too */
   function seeds(M, data, count, variantFor) {
@@ -11857,7 +11999,7 @@ S4.register('slider', '.s4-slider', function (s) {
       out.push({ seed: hex, name: name(hex), variant: variantFor(hex) });
     });
     /* a gray picture suggests Mono */
-    if (!out.length) out = [{ seed: '#000000', name: 'Mono', variant: 'auto' }];
+    if (!out.length) out = [{ seed: '#000000', name: /* words */ 'Mono', variant: 'auto' }];
     var n = {}; out.forEach(function (o) { n[o.name] = (n[o.name] || 0) + 1; if (n[o.name] > 1) o.name += ' ' + n[o.name]; });
     return out;
   }
@@ -11873,7 +12015,7 @@ S4.register('slider', '.s4-slider', function (s) {
     var cx = cv.getContext('2d', { willReadFrequently: true }); cx.drawImage(src, 0, 0, cv.width, cv.height);
     try { return cx.getImageData(0, 0, cv.width, cv.height).data; } catch (e) { throw { reason: 'cors' }; }
   }
-  var SAY = { load: 'That picture could not be opened.', cors: 'That picture is on another site that does not allow reading its colors. Save it and pick the file instead.', empty: 'That picture has nothing to read.' };
+  var SAY = /* words */ { load: 'That picture could not be opened.', cors: 'That picture is on another site that does not allow reading its colors. Save it and pick the file instead.', empty: 'That picture has nothing to read.' };
   function image(src) {
     return new Promise(function (ok, no) {
       if (typeof src !== 'string' && !(window.Blob && src instanceof Blob)) {
@@ -11914,12 +12056,13 @@ S4.register('slider', '.s4-slider', function (s) {
   }
   S4.theme.fromImage = function (src, opts) {
     opts = opts || {};
+    var W = S4.util.words(opts.swatches);
     return image(src).then(function (im) {
       var data = pixels(im);
       return new Promise(function (ok, no) { engine(function () { if (!window.M3Color) return no({ reason: 'load' }); ok(seeds(window.M3Color, data, opts.count || 3, S4.theme.variantFor)); }); });
-    }).then(function (list) { if (opts.swatches) fill(opts.swatches, list); if (opts.done) opts.done(list); return list; }, function (e) {
+    }).then(function (list) { list.forEach(function (o) { o.name = say(W, o.name); }); if (opts.swatches) fill(opts.swatches, list); if (opts.done) opts.done(list); return list; }, function (e) {
       var r = (e && e.reason) || 'load';
-      if (opts.fail) opts.fail(r, SAY[r]); else console.warn('S4: fromImage: ' + SAY[r]);
+      if (opts.fail) opts.fail(r, W(SAY[r])); else console.warn('S4: fromImage: ' + SAY[r]);
       return [];
     });
   };
@@ -11935,7 +12078,7 @@ S4.register('slider', '.s4-slider', function (s) {
       S4.theme.fromImage(f, { swatches: box.querySelector('.s4-swatches'), fail: function (r, t) { note(t); } }).then(function (list) {
         var thumb = box.querySelector('.s4-image-color-picture'); if (!list.length) return;
         if (thumb) { var u = URL.createObjectURL(f); thumb.onload = function () { URL.revokeObjectURL(u); }; thumb.src = u; thumb.hidden = false; }
-        note(list.length === 1 ? 'One color from the picture: ' + list[0].name + '.' : list.length + ' colors from the picture: ' + list.map(function (o) { return o.name; }).join(', ') + '.');
+        note(S4.util.words(box)(['One color from the picture: {names}.', '{n} colors from the picture: {names}.'], { n: list.length, names: list.map(function (o) { return o.name; }).join(', ') }));
         S4.util.emit(box, 's4-change', { suggestions: list });
       });
       input.value = '';
@@ -11959,7 +12102,7 @@ S4.register('slider', '.s4-slider', function (s) {
      focus back to the swatch. Never a text field focused by script (decision 0049). */
 (function () {
   var S4 = window.S4, uid = 0;
-  var ACCENTS = [['Mono', '#000000'], ['Indigo', '#4f46e5'], ['Blue', '#0b57d0'], ['Teal', '#00796b'], ['Green', '#2e7d32'], ['Amber', '#b26a00'], ['Rose', '#c2185b'], ['Purple', '#7b1fa2']];
+  var ACCENTS = /* words */ [['Mono', '#000000'], ['Indigo', '#4f46e5'], ['Blue', '#0b57d0'], ['Teal', '#00796b'], ['Green', '#2e7d32'], ['Amber', '#b26a00'], ['Rose', '#c2185b'], ['Purple', '#7b1fa2']];
   function hex(v) {
     var t = String(v || '').trim().replace(/^#/, '').toLowerCase();
     if (/^[0-9a-f]{3}$/.test(t)) t = t.split('').map(function (c) { return c + c; }).join('');
@@ -11981,7 +12124,7 @@ S4.register('slider', '.s4-slider', function (s) {
 
   S4.register('color-field', '.s4-color-field', function (f) {
     var input = f.querySelector(':scope > input'); if (!input) return;
-    var labelText = ((f.querySelector(':scope > label') || {}).textContent || input.getAttribute('aria-label') || 'Color').trim();
+    var W = S4.util.words(f), label = function () { return ((f.querySelector(':scope > label') || {}).textContent || input.getAttribute('aria-label') || W('Color')).trim(); };
     var inForm = !!f.closest('form.s4-form');
     var theme = f.hasAttribute('data-theme-seed');
     input.setAttribute('autocomplete', 'off'); input.setAttribute('spellcheck', 'false'); input.setAttribute('autocapitalize', 'off');
@@ -12001,13 +12144,13 @@ S4.register('slider', '.s4-slider', function (s) {
 
     /* the panel */
     var panel = document.createElement('div'); panel.className = 's4-color-field-panel s4-glass'; panel.id = id;
-    panel.setAttribute('popover', 'manual'); panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', labelText);
+    panel.setAttribute('popover', 'manual'); panel.setAttribute('role', 'dialog');
     var tpl = f.querySelector(':scope > template');
-    var group = document.createElement('div'); group.className = 's4-swatches'; group.setAttribute('aria-label', 'Accents');
+    var group = document.createElement('div'); group.className = 's4-swatches'; W.to(group, 'aria-label', 'Accents');
     if (tpl) Array.prototype.forEach.call(tpl.content.querySelectorAll('.s4-swatch'), function (b) { group.appendChild(b.cloneNode(true)); });
-    else ACCENTS.forEach(function (a) { var b = document.createElement('button'); b.type = 'button'; b.className = 's4-swatch'; b.dataset.seed = a[1]; b.setAttribute('aria-label', a[0]); group.appendChild(b); });
-    var gl = document.createElement('div'); gl.className = 's4-color-field-heading'; gl.textContent = 'Accents';
-    var hl = document.createElement('label'); hl.className = 's4-color-field-heading'; hl.textContent = 'Hue'; hl.htmlFor = id + '-hue';
+    else ACCENTS.forEach(function (a) { var b = document.createElement('button'); b.type = 'button'; b.className = 's4-swatch'; b.dataset.seed = a[1]; W.to(b, 'aria-label', a[0]); group.appendChild(b); });
+    var gl = document.createElement('div'); gl.className = 's4-color-field-heading'; W.to(gl, '', 'Accents');
+    var hl = document.createElement('label'); hl.className = 's4-color-field-heading'; W.to(hl, '', 'Hue'); hl.htmlFor = id + '-hue';
     var hue = document.createElement('input'); hue.type = 'range'; hue.className = 's4-color-field-hue'; hue.id = id + '-hue'; hue.min = 0; hue.max = 359; hue.step = 1;
     var stops = []; for (var k = 0; k <= 360; k += 30) stops.push('hsl(' + k + ' 75% 48%)');
     hue.style.setProperty('--_hues', 'linear-gradient(to right, ' + stops.join(', ') + ')');   /* the spectrum is the content here, made from data */
@@ -12019,17 +12162,17 @@ S4.register('slider', '.s4-slider', function (s) {
     var value = hex(input.value) || '#000000';
     function paint() {
       sw.style.setProperty('--_color', value);
-      sw.setAttribute('aria-label', 'Choose ' + labelText + ': ' + (nameOf(value) || value.toUpperCase()));
+      sw.setAttribute('aria-label', W('Choose {label}: {color}', { label: label(), color: nameOf(value) || value.toUpperCase() })); panel.setAttribute('aria-label', label());
       Array.prototype.forEach.call(group.querySelectorAll('.s4-swatch'), function (b) { var on = hex(b.dataset.seed) === value; b.setAttribute('aria-pressed', String(on)); });
       var pressed = group.querySelector('.s4-swatch[aria-pressed="true"]') || group.querySelector('.s4-swatch');
       Array.prototype.forEach.call(group.querySelectorAll('.s4-swatch'), function (b) { b.tabIndex = b === pressed ? 0 : -1; });
       var hsl = toHsl(value); if (hsl[1] > 0.02) hue.value = Math.round(hsl[0]);
-      hue.setAttribute('aria-valuetext', Math.round(+hue.value) + ' degrees');
+      hue.setAttribute('aria-valuetext', W(['{n} degree', '{n} degrees'], { n: Math.round(+hue.value) }));
     }
     function nameOf(v) { var b = Array.prototype.find.call(group.querySelectorAll('.s4-swatch'), function (x) { return hex(x.dataset.seed) === v; }); return b ? b.getAttribute('aria-label') : ''; }
     function sync() {
       var ok = !input.value.trim() || !!hex(input.value);
-      input.setCustomValidity(ok ? '' : (input.dataset.msg || 'Enter a color like #4F46E5.'));
+      input.setCustomValidity(ok ? '' : (input.dataset.msg || W('Enter a color like {code}.', { code: '#4F46E5' })));
       if (!inForm && f.hasAttribute('data-error') && input.validity.valid) f.removeAttribute('data-error');
     }
     function set(v, events, fromTheme) {
@@ -12044,7 +12187,8 @@ S4.register('slider', '.s4-slider', function (s) {
       }
     }
     f._s4color = { get: function () { return value; }, set: set };
-    if (hex(input.value)) set(value, false); else paint();   /* a code that is not a color stays as written, with its error */
+    if (hex(input.value)) set(value, false);   /* a code that is not a color stays as written, with its error */
+    S4.util.words(f, function () { paint(); sync(); });
     S4.util.follow(input, function () { if (hex(input.value)) set(input.value, false); else sync(); });
     if (theme) {
       var cur = S4.theme && S4.theme().seed; if (cur) set(cur, false);
@@ -12116,22 +12260,25 @@ S4.register('slider', '.s4-slider', function (s) {
     if (t.length < 8) s = 0;
     return Math.max(0, Math.min(4, s));
   }
-  var WORDS = ['Too short', 'Weak', 'Fair', 'Good', 'Strong'];
+  var WORDS = /* words */ ['Too short', 'Weak', 'Fair', 'Good', 'Strong'];
   function tip(t, s) {
-    if (t.length < 8) return 'use at least 8 characters';
+    if (t.length < 8) return /* words */ 'use at least 8 characters';
     if (s >= 4) return '';
-    if (!/\d/.test(t) || !/[^A-Za-z0-9]/.test(t)) return 'add numbers or symbols';
-    if (t.length < 12) return 'make it longer';
-    return 'a few more words make it stronger';
+    if (!/\d/.test(t) || !/[^A-Za-z0-9]/.test(t)) return /* words */ 'add numbers or symbols';
+    if (t.length < 12) return /* words */ 'make it longer';
+    return /* words */ 'a few more words make it stronger';
   }
   S4.password = { score: score };
   S4.register('password', '.s4-password', function (f) {
     var input = f.querySelector(':scope > input'); if (!input) return;
-    var labelText = ((f.querySelector(':scope > label') || {}).textContent || 'Password').trim();
+    var W = S4.util.words(f);
     input.setAttribute('autocapitalize', 'off'); input.setAttribute('spellcheck', 'false'); input.setAttribute('autocorrect', 'off');
     /* show / hide */
     var btn = S4.util.own(document.createElement('button')); btn.type = 'button'; btn.className = 's4-icon-button s4-password-toggle';
-    btn.setAttribute('aria-label', 'Show ' + (/password/i.test(labelText) ? 'Password' : labelText));
+    S4.util.words(f, function () {
+      var l = ((f.querySelector(':scope > label') || {}).textContent || '').trim();
+      btn.setAttribute('aria-label', !l || /password/i.test(l) ? W('Show Password') : W('Show {name}', { name: l }));
+    });
     btn.setAttribute('aria-pressed', 'false');
     if (input.id) btn.setAttribute('aria-controls', input.id);
     btn.innerHTML = '<span class="s4-icon" aria-hidden="true"></span>'; S4.icon.set(btn.firstChild, 'visible');
@@ -12163,15 +12310,15 @@ S4.register('slider', '.s4-slider', function (s) {
         meter.dataset.score = String(s);
         meter.hidden = !v;
         var tipText = v ? tip(v, s) : '';
-        word.textContent = v ? 'Strength: ' + WORDS[Math.max(0, s)] + (tipText ? ', ' + tipText : '') : '';
+        word.textContent = v ? W(tipText ? 'Strength: {word}, {tip}' : 'Strength: {word}', { word: W(WORDS[Math.max(0, s)]), tip: tipText && W(tipText) }) : '';
         clearTimeout(t); t = setTimeout(function () { live.textContent = word.textContent; }, 900);
       };
-      input.addEventListener('input', update); S4.util.follow(input, update); update();
+      input.addEventListener('input', update); S4.util.follow(input, update); S4.util.words(f, update);
     }
     /* Caps Lock */
     var caps = S4.util.own(document.createElement('div')); caps.className = 's4-password-caps'; caps.hidden = true; caps.setAttribute('role', 'status');
     var ci = document.createElement('span'); ci.className = 's4-icon'; ci.setAttribute('aria-hidden', 'true'); caps.appendChild(ci); S4.icon.set(ci, 'warning');
-    caps.appendChild(document.createTextNode('Caps Lock is on'));
+    W.to(caps.appendChild(document.createElement('span')), '', 'Caps Lock is on');
     f.appendChild(caps);
     var check = function (e) { if (e.getModifierState) caps.hidden = !e.getModifierState('CapsLock'); };
     input.addEventListener('keydown', check); input.addEventListener('keyup', check);
@@ -12199,7 +12346,7 @@ S4.register('slider', '.s4-slider', function (s) {
   S4.register('inline-edit', '.s4-inline-edit', function (el) {
     var input = el.querySelector(':scope > input, :scope > textarea'); if (!input) return;
     var label = el.querySelector(':scope > label');
-    var name = (label ? label.textContent : input.getAttribute('aria-label') || 'Value').trim();
+    var W = S4.util.words(el), name = function () { return (label ? label.textContent : input.getAttribute('aria-label') || W('Value')).trim(); };
     var saved = input.value;
     input.setAttribute('autocomplete', input.getAttribute('autocomplete') || 'off');
     var hint = S4.util.own(document.createElement('span')); hint.className = 's4-icon s4-inline-edit-hint'; hint.setAttribute('aria-hidden', 'true');
@@ -12219,13 +12366,13 @@ S4.register('slider', '.s4-slider', function (s) {
       var v = input.value.trim();
       if (v === saved) { S4.util.put(input, saved); size(); return; }
       if (!input.checkValidity() || (input.required && !v)) {
-        var why = input.dataset.msg || (input.required && !v ? name + ' can’t be empty, so it was kept.' : input.validationMessage);
+        var why = input.dataset.msg || (input.required && !v ? W('{name} can’t be empty, so it was kept.', { name: name() }) : input.validationMessage);
         S4.util.put(input, saved); size(); say(why); return;
       }
       var previous = saved; saved = v; S4.util.put(input, v); size(); say('');
       S4.util.emit(el, 's4-change', { value: v, previous: previous });
       var put = function (to) { return function () { var now = saved; saved = to; S4.util.put(input, to); size(); S4.util.emit(el, 's4-change', { value: to, previous: now, undo: true }); }; };
-      if (S4.snackbar && !el.hasAttribute('data-no-undo')) S4.snackbar({ text: el.dataset.undoText || (name.charAt(0) + name.slice(1).toLowerCase()) + ' changed', action: 'Undo', onAction: put(previous), redo: put(v) });
+      if (S4.snackbar && !el.hasAttribute('data-no-undo')) S4.snackbar({ text: el.dataset.undoText || W('{name} changed', { name: name().charAt(0) + W.low(name().slice(1)) }), el: el, undo: put(previous), redo: put(v) });
     }
     input.addEventListener('keydown', function (e) {
       if (e.key === 'Enter' && input.tagName === 'INPUT') { e.preventDefault(); commit(); done(); }
@@ -12317,11 +12464,12 @@ S4.register('banner', '.s4-banner [data-dismiss]', function (btn) {
     var dec = opts.decimals != null ? opts.decimals : (el.hasAttribute('data-count-decimals') ? +el.getAttribute('data-count-decimals') : null);
     var o = kind === 'currency' ? { style: 'currency', currency: spec[1] || 'USD' } : kind === 'percent' ? { style: 'percent' } : kind === 'compact' ? { notation: 'compact' } : {};
     if (dec != null) { o.minimumFractionDigits = dec; o.maximumFractionDigits = dec; }
-    var nf; try { nf = new Intl.NumberFormat(opts.locale || document.documentElement.lang || undefined, o); } catch (e) { nf = new Intl.NumberFormat(); }
-    return function (v) { return nf.format(v); };
+    return S4.util.intl(opts.locale || el, 'NumberFormat', o).format;
   }
   function count(el, to, opts) {
     opts = opts || {}; to = +to;
+    if (!el._s4said) S4.util.words(el, function () { if (el._s4said && !el._s4count) { el.textContent = el._s4said(); el.setAttribute('aria-label', el.textContent); } });   /* another language: the same number in its own figures */
+    el._s4said = function () { return fmt(el, opts)(to); };
     var f = fmt(el, opts), from = opts.from != null ? +opts.from : 0;
     el.setAttribute('aria-label', f(to));
     if (el._s4count) cancelAnimationFrame(el._s4count);
@@ -12475,7 +12623,7 @@ S4.register('banner', '.s4-banner [data-dismiss]', function (btn) {
     var typed = '', typedAt = 0;
     menu.addEventListener('keydown', function (e) {
       var list = items(menu), i = list.indexOf(document.activeElement);
-      var rtl = getComputedStyle(menu).direction === 'rtl', toward = rtl ? 'ArrowLeft' : 'ArrowRight', back = rtl ? 'ArrowRight' : 'ArrowLeft';
+      var rtl = S4.util.rtl(menu), toward = rtl ? 'ArrowLeft' : 'ArrowRight', back = rtl ? 'ArrowRight' : 'ArrowLeft';
       var cur = document.activeElement;
       if ((e.key === toward || e.key === 'Enter' || e.key === ' ') && cur && cur.dataset && cur.dataset.submenu && menu.contains(cur)) { e.preventDefault(); openSub(cur, true); return; }
       if (e.key === back && menu._s4parent) { e.preventDefault(); close(menu); return; }
@@ -12768,18 +12916,19 @@ S4.register('banner', '.s4-banner [data-dismiss]', function (btn) {
    pressed goes into the box anyway.
    Motion: Pop. */
 (function () {
-  var S4 = window.S4, esc = S4.commands._esc, dlg, input, list, empty, shown = [], active = -1, sources = [], rowOf = new Map(), n = 0, NONE = 'No matches. Try another word.', LOOK = 'Looking…';
+  var S4 = window.S4, esc = S4.commands._esc, dlg, input, list, empty, shown = [], active = -1, sources = [], rowOf = new Map(), n = 0, W = S4.util.words();
   function text(el) { return (el.getAttribute('aria-label') || el.textContent || '').replace(/\s+/g, ' ').trim(); }
   function iconOf(el) { var i = el.querySelector('.s4-icon[data-icon]'); return i ? i.dataset.icon : ''; }
   function build() {
     if (dlg) return;
-    dlg = document.createElement('dialog'); dlg.className = 's4-dialog s4-palette'; dlg.setAttribute('aria-label', 'Command palette');
+    dlg = document.createElement('dialog'); dlg.className = 's4-dialog s4-palette'; W.to(dlg, 'aria-label', 'Command palette');
     dlg.innerHTML = '<div class="s4-search s4-palette-search" role="search"><span class="s4-icon" data-icon="search"></span>' +
-      '<input class="s4-search-input" type="search" placeholder="Search or Run a Command" aria-label="Search or run a command" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="s4-palette-list"></div>' +
-      '<ul class="s4-list s4-palette-list" id="s4-palette-list" role="listbox" aria-label="Commands"></ul>' +
+      '<input class="s4-search-input" type="search" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="s4-palette-list"></div>' +
+      '<ul class="s4-list s4-palette-list" id="s4-palette-list" role="listbox"></ul>' +
       '<p class="s4-palette-empty s4-body-medium" role="status" hidden></p>';
     document.body.appendChild(dlg);
     input = dlg.querySelector('input'); list = dlg.querySelector('ul'); empty = dlg.querySelector('.s4-palette-empty');
+    W.to(input, 'placeholder', 'Search or Run a Command'); W.to(input, 'aria-label', 'Search or run a command'); W.to(list, 'aria-label', 'Commands');
     input.addEventListener('input', ask);
     input.addEventListener('search', ask);   /* the field's own clear (Escape, the cross) fires no input event: the list follows the box (decision 0076) */
     dlg.addEventListener('keydown', function (e) {
@@ -12804,23 +12953,24 @@ S4.register('banner', '.s4-banner [data-dismiss]', function (btn) {
   function commands() {
     var out = S4.commands.list().filter(function (c) { return c.palette !== false && c.label && S4.commands.enabled(c.id); }).map(function (c) {
       var label = c.type && c.paletteLabel ? (typeof c.paletteLabel === 'function' ? c.paletteLabel() : c.paletteLabel) : c.label;
-      return { id: c.id, label: label, group: c.group || 'Commands', icon: c.icon || '', shortcut: c.shortcut || '', keywords: c.keywords || '', registered: true };
+      return { id: c.id, label: label, group: c.group || W('Commands'), icon: c.icon || '', shortcut: c.shortcut || '', keywords: c.keywords || '', registered: true };
     });
     document.querySelectorAll('[data-command]').forEach(function (el) {
       if (el.disabled || el.closest('.s4-palette')) return;
-      out.push({ label: el.dataset.command || text(el), group: el.dataset.commandGroup || 'Actions', icon: iconOf(el), shortcut: el.dataset.shortcut || '', keywords: el.dataset.commandKeywords || '', el: el });
+      out.push({ label: el.dataset.command || text(el), group: el.dataset.commandGroup || W('Actions'), icon: iconOf(el), shortcut: el.dataset.shortcut || '', keywords: el.dataset.commandKeywords || '', el: el });
     });
     var nav = document.querySelector('.s4-app .s4-nav-rail, .s4-app .s4-nav-bar');
     /* one row per thing: a destination that a command already opens ("Settings", mod+comma) is not listed twice */
     var have = {}; out.forEach(function (c) { have[c.label.toLowerCase()] = true; });
     if (nav) nav.querySelectorAll('.s4-nav-item').forEach(function (a) {
       var name = text(a.querySelector('.s4-nav-label') || a);
-      if (have[name.toLowerCase()] || have[('go to ' + name).toLowerCase()]) return;
-      out.push({ label: 'Go to ' + name, group: 'Go To', icon: iconOf(a), el: a });
+      var go = W('Go to {name}', { name: name });
+      if (have[name.toLowerCase()] || have[go.toLowerCase()]) return;
+      out.push({ label: go, group: W('Go To'), icon: iconOf(a), el: a });
     });
     if (S4.palette.theme !== false) {
       var now = (S4.theme() || {}).mode, dark = now === 'dark' || (now !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
-      out.push({ label: dark ? 'Switch to Light Mode' : 'Switch to Dark Mode', group: 'Appearance', icon: dark ? 'light-mode' : 'dark-mode', keywords: 'theme appearance', run: function () { S4.theme({ mode: dark ? 'light' : 'dark' }); } });
+      out.push({ label: W(dark ? 'Switch to Light Mode' : 'Switch to Dark Mode'), group: W('Appearance'), icon: dark ? 'light-mode' : 'dark-mode', keywords: W('theme appearance^keywords'), run: function () { S4.theme({ mode: dark ? 'light' : 'dark' }); } });
     }
     return out;
   }
@@ -12839,7 +12989,7 @@ S4.register('banner', '.s4-banner [data-dismiss]', function (btn) {
       var done = function (items, e) {
         if (no.aborted) return;   /* an answer to older words */
         stop(s); s.items = (items || []).slice(0, s.limit); if (e) { s.failed = true; console.error(e); }
-        render(true); if (shown[0] && !busy()) S4.util.say(shown.length + (shown[1] ? ' results' : ' result'));
+        render(true); if (shown[0] && !busy()) S4.util.say(W(['{n} result', '{n} results'], { n: shown.length }));
       };
       new Promise(function (ok) { if (q && s.wait) setTimeout(ok, s.wait); else ok(); }).then(function () { if (!no.aborted) return s.find(q, no); }).then(done, function (e) { done(0, e || 1); });
     });
@@ -12852,7 +13002,7 @@ S4.register('banner', '.s4-banner [data-dismiss]', function (btn) {
     shown.forEach(function (c) { c.key = 'c' + (c.id || c.group + c.label); c.group = words.length ? '' : c.group; });
     sources.forEach(function (s) {
       s.items.forEach(function (c) { shown.push(Object.assign({}, c, { key: s.id + '\n' + (c.id || c.label), group: s.group, run: function () { (c.run || s.run)(c); } })); });
-      if (s.failed) shown.push({ key: s.id + '\nfailed', group: s.group, label: 'Try Again', detail: 'Couldn’t look in ' + s.group, icon: 'refresh', stay: true });
+      if (s.failed) shown.push({ key: s.id + '\nfailed', group: s.group, label: W('Try Again'), detail: W('Couldn’t look in {name}', { name: s.group }), icon: 'refresh', stay: true });
       slow = slow || s.late;
     });
     var next = new Map(), at = list.firstChild, group, drop = function () { var x = at; at = x.nextSibling; x.remove(); }, put = function (key, html, head) {
@@ -12872,9 +13022,9 @@ S4.register('banner', '.s4-banner [data-dismiss]', function (btn) {
         (c.shortcut ? '<span class="s4-list-trailing"><kbd class="s4-kbd">' + esc(S4.desktop.format(c.shortcut)) + '</kbd></span>' : '') + '</div>').firstChild;
       o.dataset.i = i; if (!o.id) o.id = 's4-palette-o' + n++;
     });
-    if (slow) put(LOOK, LOOK, true);
+    if (slow) put('looking', esc(W('Looking…')), true);
     while (at) drop(); rowOf = next;
-    empty.hidden = !(list.hidden = !next.size); empty.textContent = busy() ? LOOK : NONE; input.removeAttribute('aria-invalid');
+    empty.hidden = !(list.hidden = !next.size); empty.textContent = W(busy() ? 'Looking…' : 'No matches. Try another word.'); input.removeAttribute('aria-invalid');
     S4.init(list);
     mark(Math.max(0, shown.findIndex(function (c) { return c.key === was; })), false, true);
   }
@@ -12955,8 +13105,11 @@ S4.register('sheet', function () {});
   S4.snackbar = function (o) {
     o = typeof o === 'string' ? { text: o } : (o || {});
     var ae = document.activeElement, opener = ae !== document.body && !ae.closest('.s4-snackbar-host') ? ae : null;
+    /* undo: fn is an Undo in the language of el (Orion's own; an app may use it), the same as { action: 'Undo', onAction: fn } */
+    var W = S4.util.words(o.el);
+    if (o.undo) { o.action = o.action || W('Undo'); o.onAction = o.undo; }
     /* an Undo is a step of the page's history too, when it keeps one (S4.undo, decision 0146): the key and the button take the same one back */
-    if (o.action === 'Undo' && o.onAction && !o.step && S4.undo) o.step = S4.undo.note({ label: o.text, undo: o.onAction, redo: o.redo, el: opener });
+    if ((o.undo || o.action === 'Undo' || o.action === W('Undo')) && o.onAction && !o.step && S4.undo) o.step = S4.undo.note({ label: o.text, undo: o.onAction, redo: o.redo, el: opener });
     if (current) { if (current.o.action) waiting.push(current.o); current.dismiss(true); }
     offset();
     var el = document.createElement('div'); el.className = 's4-snackbar';
@@ -12974,7 +13127,7 @@ S4.register('sheet', function () {});
       el.appendChild(a);
     }
     if (o.closable) {
-      var c = document.createElement('button'); c.type = 'button'; c.className = 's4-icon-button'; c.setAttribute('aria-label', 'Dismiss');
+      var c = document.createElement('button'); c.type = 'button'; c.className = 's4-icon-button'; W.to(c, 'aria-label', 'Dismiss');
       c.innerHTML = '<span class="s4-icon" data-icon="close"></span>'; c.addEventListener('click', function () { api.dismiss(false, true); });
       el.appendChild(c); S4.init(c);
     }
@@ -13645,7 +13798,7 @@ S4.register('fast-index', '.s4-index', function (rail) {
     var a = el.getBoundingClientRect(), r = t.getBoundingClientRect(), m = 8, gap = 4, rail = el.closest('.s4-nav-rail'), b, top, left;
     if (rail) {   /* in a rail: beside it, past its edge (the right in ltr, the left in rtl), centred on the item, never over the row above */
       b = rail.getBoundingClientRect(); top = a.top + a.height / 2 - r.height / 2;
-      left = getComputedStyle(rail).direction === 'rtl' ? b.left - gap - r.width : b.right + gap;
+      left = S4.util.rtl(rail) ? b.left - gap - r.width : b.right + gap;
     } else { top = a.top - gap - r.height < m ? a.bottom + gap : a.top - gap - r.height; left = a.left + a.width / 2 - r.width / 2; }
     t.style.top = Math.max(m, Math.min(top, d.clientHeight - m - r.height)) + 'px'; t.style.left = Math.max(m, Math.min(left, d.clientWidth - m - r.width)) + 'px';
     if (!(o && S4.motion.reduced())) S4.transition.emerge(t, { from: el });   /* out of what it names (0091); a word that answers an act comes and goes at once with reduced motion */
@@ -13698,4 +13851,40 @@ S4.register('fast-index', '.s4-index', function (rail) {
     anchor.addEventListener('focus', function () { if (!esc && anchor.matches(':focus-visible')) open(); });
     anchor.addEventListener('click', function (e) { e.preventDefault(); pinned = !pinned; pinned ? open() : close(); });
   });
+})();
+
+/* ---- words/words.js ---- */
+/* Words and languages (decision 0150, the words pack): replace any word Orion writes, for the page, for a language or for a part of the page.
+   Every component asks S4.util.words for its words by their English (core.js); without this pack the answer is that English, with
+   dates, numbers and sorting in the page's language all the same.
+     S4.words({ 'Clear All': 'Start Over' })                       the app's own word, in every language
+     S4.words('de', { 'Clear All': 'Alle löschen', '{n} Rows': { one: '{n} Zeile', other: '{n} Zeilen' } })
+     S4.words(element, [language,] { … })                          only inside element
+   A counted word is an object of the forms its language has (Intl.PluralRules: one, two, few, many, other, zero). A language file
+   (orion.words.de.min.js) is S4.words('de', { … }, true): what the app says for that language always wins over it.
+   The nearest region answers first, then the page, then the language file, then English; de-AT is asked before de.
+   Words, and what was counted, dated and sorted with them, change on a live page when lang changes or S4.words is called again. */
+(function () {
+  var S4 = window.S4, root = document.documentElement; if (!S4 || S4.words) return;
+  var said = new Map(), files = {}, worn = new WeakMap(), started;
+  S4.ready.then(function () { started = 1; });
+  S4.words = function () {
+    var a = [].slice.call(arguments), el = a[0].nodeType ? a.shift() : root, l = a[0].trim ? S4.util.locale(a.shift()) : '*', to = a[1] ? files : said.get(el) || {};
+    if (!a[1]) said.set(el, to);
+    to[l] = Object.assign(to[l] || {}, a[0]);
+    if (started) S4.util.speak();
+  };
+  /* what core asks: [the word or its forms, the language it is in, whether what is put into it needs its own direction]; nothing: English */
+  S4.words.find = function (el, k) {
+    var l = S4.util.locale(el), tags = [l, l && l.split('-')[0], '*'], w;
+    var look = function (map) { return map && tags.some(function (x) { var v = map[x] && map[x][k]; if (v != null) { if (x === '*') x = l; w = [v, x, /^(ar|fa|he|ur)\b/.test(x)]; } return w; }); };
+    for (var p = said.size && el; p && !look(said.get(p));) p = S4.util.outer(p);
+    if (!w && !look(said.get(root))) look(files);
+    return w;
+  };
+  /* a word written once on a node (t.to): written again when the words change, unless the app has written its own there since */
+  S4.words.worn = function (node, a, w, again) { var o = worn.get(node) || {}; worn.set(node, o); o[a] = [w, again]; };
+  S4.words.again = function () {
+    document.querySelectorAll('*').forEach(function (n) { var o = worn.get(n); for (var a in o) if ((a ? n.getAttribute(a) : n.textContent) === o[a][0]) o[a][1](); });
+  };
 })();
