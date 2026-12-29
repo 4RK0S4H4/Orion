@@ -45,6 +45,7 @@
     "test:pages": "node tests/pages.mjs templates/*.html demo/index.html index.html components/index.html components/*/*.html examples/brand-trial/index.html examples/installed-web-app/index.html --out tests/out/pages",
     "check:scopes": "node scripts/check-scopes.mjs",
     "check:words": "node scripts/check-words.mjs",
+    "check:language": "node scripts/check-language.mjs",
     "check:font": "node scripts/check-font.mjs",
     "check:clipboard": "node scripts/check-clipboard.mjs",
     "check:api": "node scripts/check-api.mjs",
