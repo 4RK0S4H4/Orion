@@ -27,7 +27,7 @@
   var esc = S4.util.esc;
   function barOf(el) { return el && el.closest ? el.closest('.s4-doc-tabs') : null; }
   function listOf(bar) { return bar.querySelector('.s4-doc-tabs-list'); }
-  function tabs(bar) { return Array.prototype.slice.call(listOf(bar).querySelectorAll(':scope > .s4-doc-tab')); }
+  function tabs(bar) { return [].slice.call(listOf(bar).querySelectorAll(':scope > .s4-doc-tab')); }
   function labelOf(tab) { return tab.querySelector('.s4-doc-tab-label'); }
   function textOf(tab) { var l = labelOf(tab); return l ? l.textContent.replace(/\s+/g, ' ').trim() : ''; }
   function current(bar) { var l = listOf(bar).querySelector('.s4-doc-tab-label[aria-selected="true"]'); return l ? l.closest('.s4-doc-tab') : null; }
@@ -123,7 +123,7 @@
     listOf(bar).insertBefore(tab, after ? after.nextElementSibling : null);
     prepare(bar, tab);
     bar.removeAttribute('data-empty');
-    if (S4.init) S4.init(tab);
+    S4.init(tab);
     if (o.select !== false) select(tab);
     fit(bar);
     return tab;
@@ -152,7 +152,7 @@
     m.innerHTML = tabs(bar).map(function (t, i) {
       return '<button class="s4-menu-item" type="button" role="menuitemradio" tabindex="-1" data-check data-index="' + i + '" aria-checked="' + (t === cur) + '"><span class="s4-icon" data-icon="check"></span><span class="s4-menu-item-text">' + esc(textOf(t)) + (t.hasAttribute('data-modified') ? ' •' : '') + '</span></button>';
     }).join('');
-    if (S4.init) S4.init(m);
+    S4.init(m);
   }
 
   S4.docTabs = { add: add, select: function (t) { select(t, false); }, close: close, reopen: reopen, move: move, modified: modified,

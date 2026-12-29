@@ -12,6 +12,8 @@
     clearTimeout(liveT); live.textContent = ''; liveT = setTimeout(function () { live.textContent = text; }, 60);
   };
 
+  /* words to look for, or to look in: small letters, no accents, no space at an end */
+  S4.util.fold = function (t) { return String(t == null ? '' : t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim(); };
   /* a drag that has begun: move(event) for each step and end(event) when it is let go or taken away, heard on el, or on the window before anything else
      hears it. still: while it answers true the page does not scroll under a finger. Returns the AbortController that ends it all: end() calls abort() */
   S4.util.drag = function (el, move, end, still) {

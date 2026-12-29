@@ -20,7 +20,7 @@
     if (!live) { live = S4.util.el('div', 's4-visually-hidden'); live.setAttribute('aria-live', 'assertive'); document.body.appendChild(live); }
     live.textContent = ''; setTimeout(function () { live.textContent = text; }, 30);
   }
-  function kids(list) { return Array.prototype.filter.call(list.children, function (c) { return !c.hidden && !c.matches('.s4-list-subheader, [data-reorder-fixed], .s4-reorder-gap'); }); }
+  function kids(list) { return [].filter.call(list.children, function (c) { return !c.hidden && !c.matches('.s4-list-subheader, [data-reorder-fixed], .s4-reorder-gap'); }); }
   function label(item) { var h = item.querySelector('.s4-list-headline, .s4-card-title, [data-reorder-label]'); return (h ? h.textContent : item.textContent).replace(/\s+/g, ' ').trim().slice(0, 60); }
 
   /* ---------- 1. reorder ---------- */
@@ -135,7 +135,7 @@
   /* the app hears it, and the page's history has it (S4.undo, decision 0146): taking it back is a move too, so the app hears that */
   var back = false;
   function moved(item, i, to, from, list) {
-    var put = function (at, where) { return function () { back = true; try { moveTo(item, at, where); } finally { back = false; } if (item.scrollIntoView) item.scrollIntoView({ block: 'nearest' }); }; };
+    var put = function (at, where) { return function () { back = true; try { moveTo(item, at, where); } finally { back = false; } item.scrollIntoView({ block: 'nearest' }); }; };
     var tell = function () { S4.util.emit(list, 's4-reorder', { item: item, from: i, to: to, fromList: from, toList: list, undo: back }); };
     if (S4.undo) S4.undo.note({ label: W(item)('{name} moved', { name: label(item) }), undo: put(i, from), redo: put(to, list), el: list }, tell); else tell();
   }
@@ -308,7 +308,7 @@
     });
     models.set(el, m); return m;
   }
-  function focusItem(x) { var f = face(x); if (f === x && !x.hasAttribute('tabindex')) x.tabIndex = -1; f.focus({ preventScroll: true }); if (f.scrollIntoView) f.scrollIntoView({ block: 'nearest' }); }
+  function focusItem(x) { var f = face(x); if (f === x && !x.hasAttribute('tabindex')) x.tabIndex = -1; f.focus({ preventScroll: true }); f.scrollIntoView({ block: 'nearest' }); }
   /* tiles in a grid: how many sit on the first line */
   function columns(el) { var xs = shown(el), top = xs[0] && xs[0].offsetTop, n = 0; while (n < xs.length && xs[n].offsetTop === top) n++; return Math.max(1, n); }
   function toggle(el, item, on) { var m = model(el), i = m.index(item); if (i >= 0) m.toggle(i, on); else { item.toggleAttribute('data-picked', on === undefined ? !item.hasAttribute('data-picked') : on); el._s4anchor = item; sync(el); } }

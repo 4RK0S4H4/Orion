@@ -83,7 +83,7 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
     requestAnimationFrame(function () { requestAnimationFrame(function () { rail.removeAttribute('data-resizing'); }); });
   }
   var auto = rail.dataset.expand === 'auto' || (!own && !rail.hasAttribute('data-expanded') && appRail !== 'collapsed');
-  if (auto && window.ResizeObserver) {
+  if (auto) {
     var host = rail.closest('.s4-app') || document.documentElement;
     S4.util.live(rail, function (signal) {
       S4.util.hold(new ResizeObserver(function () {

@@ -164,7 +164,7 @@
 
     input.addEventListener('input', function () { if (f._s4quiet) return; if (/[,;\n]/.test(input.value)) { var parts = input.value.split(/[,;\n]+/); var last = parts.pop(); parts.forEach(function (p) { add(p, true); }); input.value = last; sync(true); } refresh(); });
     input.addEventListener('paste', function (e) {
-      var text = (e.clipboardData || window.clipboardData).getData('text');
+      var text = e.clipboardData.getData('text');
       if (!/[,;\n\t]/.test(text)) return;
       e.preventDefault();
       var n = 0; text.split(/[,;\n\t]+/).forEach(function (p) { if (add(p, true)) n++; });

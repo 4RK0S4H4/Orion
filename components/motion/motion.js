@@ -243,33 +243,10 @@
   /* what a tap set in motion: at the end of the task it is still in the same frame, after the app's own handlers, which fill a view
      while it is hidden; on a touch screen the pressed control is drawn first and the view comes in the frame after, so the tap
      itself answers as fast as before (decision 0145) */
-  var touch = window.matchMedia && matchMedia('(pointer: coarse)');
+  var touch = matchMedia('(pointer: coarse)');
   function soon(fn) {
-    if (touch && touch.matches && !document.hidden) requestAnimationFrame(function () { setTimeout(fn); });
+    if (touch.matches && !document.hidden) requestAnimationFrame(function () { setTimeout(fn); });
     else Promise.resolve().then(fn);
-  }
-  /* what changes with a view outside its box (the bar's title and Back, a nav bar) never just changes: called before the change, it
-     gives what to do after it. What comes fades in, what goes fades out where it stood, over what takes its room, and what has a new place
-     glides there, its words cross-fading (swap). Both places are read while the page is laid out */
-  function beside(els) {
-    var was = els.map(function (e) { return e._s4out ? 0 : e.getBoundingClientRect(); });
-    return function () {
-      els.map(function (e) { if (e._s4out) e._s4out(); return e.getBoundingClientRect(); }).forEach(function (r, i) {
-        var e = els[i], w = was[i], x, css = e.style;
-        if (r.width && w && w.width) {
-          if (w.width === r.width && w.left === r.left) return;
-          css.setProperty('--_tw', 'calc(' + w.width + 'px - 2 * var(--s4-space-2))');   /* the old title is cut where it was cut */
-          return move(e, w.left - r.left, 0).then(function (done) { if (done) css.removeProperty('--_tw'); });
-        }
-        if (r.width) return fade(e, true);
-        if (!w || !w.width) return;
-        css.setProperty('display', 'flex', 'important');
-        x = getComputedStyle(e).position === 'sticky'; css[x ? 'marginBlockStart' : 'position'] = x ? -w.height + 'px' : 'absolute';
-        e.inert = true;
-        e._s4out = function () { e._s4out = 0; e.inert = false; css.display = css.marginBlockStart = css.position = ''; };
-        fade(e, false).then(function (done) { if (done && e._s4out) { e._s4out(); restore(e); } });
-      });
-    };
   }
   /* The old view makes way at once and the new one slides in from the side you are heading, fading in: nothing waits for a view to
      leave. along: what changes with the view outside it (beside, above).
@@ -284,10 +261,10 @@
         if (state.turn !== turn) return resolve(false);
         /* the way it reads comes from dir="", not from a computed style: that would lay the page out in the middle of the tap */
         var l = to && lead(to), d = to && travel(to, parseFloat(M.token('--s4-motion-pattern-shared-axis-distance')) || 0) * (dir < 0 ? -1 : 1) * (S4.util.right(to) ? -1 : 1);
-        var after = beside((along || []).filter(Boolean));
+        var after = along && S4.transition.beside && S4.transition.beside(along.filter(Boolean));
         if (from && from !== to) { from.hidden = true; clip(from, false); }
         if (onSwap) onSwap();
-        after();
+        if (after) after();
         if (!to) return resolve(true);
         to.hidden = false;
         state.anims = movers(to).map(function (m) { return m.animate([{ transform: 'translateX(' + d + 'px)' }, { transform: 'none' }], timing(to, 'switch', { delay: l })); })
@@ -403,7 +380,7 @@
     reveal: reveal, emerge: emerge, sharedAxis: sharedAxis, enter: enter, move: move, fade: fade, restore: restore
   };
 
-  /* app only: a website has no dialog, so its bundle goes without (scripts/build.mjs) */
+  /* app only: a website has no dialog and no app bar, so its bundle goes without (scripts/build.mjs) */
   /* ---------- scrim: the page behind a modal dims with it ---------- */
   S4.transition.scrim = function (dialog, open, opts) {
     open = open !== false;
@@ -412,6 +389,29 @@
     var a = dialog.animate([{ opacity: from }, { opacity: +open }], { duration: s.duration, easing: s.easing, pseudoElement: '::backdrop', fill: open ? 'none' : 'forwards' });
     a.id = 's4-scrim';
     return a;
+  };
+  /* what changes with a view outside its box (the bar's title and Back, a nav bar) never just changes: called before the change, it
+     gives what to do after it. What comes fades in, what goes fades out where it stood, over what takes its room, and what has a new place
+     glides there, its words cross-fading (swap). Both places are read while the page is laid out */
+  S4.transition.beside = function (els) {
+    var was = els.map(function (e) { return e._s4out ? 0 : e.getBoundingClientRect(); });
+    return function () {
+      els.map(function (e) { if (e._s4out) e._s4out(); return e.getBoundingClientRect(); }).forEach(function (r, i) {
+        var e = els[i], w = was[i], x, css = e.style;
+        if (r.width && w && w.width) {
+          if (w.width === r.width && w.left === r.left) return;
+          css.setProperty('--_tw', 'calc(' + w.width + 'px - 2 * var(--s4-space-2))');   /* the old title is cut where it was cut */
+          return move(e, w.left - r.left, 0).then(function (done) { if (done) css.removeProperty('--_tw'); });
+        }
+        if (r.width) return fade(e, true);
+        if (!w || !w.width) return;
+        css.setProperty('display', 'flex', 'important');
+        x = getComputedStyle(e).position === 'sticky'; css[x ? 'marginBlockStart' : 'position'] = x ? -w.height + 'px' : 'absolute';
+        e.inert = true;
+        e._s4out = function () { e._s4out = 0; e.inert = false; css.display = css.marginBlockStart = css.position = ''; };
+        fade(e, false).then(function (done) { if (done && e._s4out) { e._s4out(); restore(e); } });
+      });
+    };
   };
   /* end of app only */
 })();

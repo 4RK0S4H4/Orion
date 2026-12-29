@@ -5,7 +5,7 @@
      insensitive); matches is how many stay visible. data-filter-empty="<selector>" shows an element when none match.
    - Clicking the bar's empty space focuses the input. */
 (function () {
-  function norm(s) { return (s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim(); }
+  var norm = S4.util.fold;
   S4.register('search', '.s4-search', function (box) {
     var input = box.querySelector('.s4-search-input, input');
     if (!input) return;

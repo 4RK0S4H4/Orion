@@ -6,7 +6,7 @@
   function sync(list) {
     if (list.hasAttribute('data-now')) list.style.setProperty('--_now', unit(list.getAttribute('data-now')));
     if (!list.hasAttribute('role')) list.setAttribute('role', 'list');
-    Array.prototype.forEach.call(list.children, function (li) {
+    [].forEach.call(list.children, function (li) {
       if (!li.querySelector(':scope > .s4-timeline-track')) li.insertAdjacentHTML('beforeend', '<span class="s4-timeline-track" aria-hidden="true"></span>');
       var a = unit(li.getAttribute('data-start')), b = unit(li.hasAttribute('data-end') ? li.getAttribute('data-end') : 1);
       li.style.setProperty('--_start', a); li.style.setProperty('--_end', +b < +a ? a : b);

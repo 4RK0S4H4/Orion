@@ -42,7 +42,7 @@
     input.maxLength = 7;
     /* a pasted code is trimmed before the length limit cuts it ("  #abcdef " would have lost its end, decision 0076) */
     input.addEventListener('paste', function (e) {
-      var t = ((e.clipboardData || window.clipboardData || { getData: function () { return ''; } }).getData('text') || '');
+      var t = e.clipboardData.getData('text');
       if (t === t.trim() || !t.trim()) return;
       e.preventDefault(); input.setRangeText(t.trim(), input.selectionStart, input.selectionEnd, 'end'); input.dispatchEvent(new Event('input', { bubbles: true }));
     });
@@ -80,7 +80,7 @@
       var hsl = toHsl(value); if (hsl[1] > 0.02) hue.value = Math.round(hsl[0]);
       hue.setAttribute('aria-valuetext', W(['{n} degree', '{n} degrees'], { n: Math.round(+hue.value) }));
     }
-    function nameOf(v) { var b = Array.prototype.find.call(group.querySelectorAll('.s4-swatch'), function (x) { return hex(x.dataset.seed) === v; }); return b ? b.getAttribute('aria-label') : ''; }
+    function nameOf(v) { var b = [].find.call(group.querySelectorAll('.s4-swatch'), function (x) { return hex(x.dataset.seed) === v; }); return b ? b.getAttribute('aria-label') : ''; }
     function sync() {
       var ok = !input.value.trim() || !!hex(input.value);
       input.setCustomValidity(ok ? '' : (input.dataset.msg || W('Enter a color like {code}.', { code: '#4F46E5' })));
@@ -123,7 +123,7 @@
       if (!panel.matches(':popover-open') || closing) return;
       closing = true; sw.setAttribute('aria-expanded', 'false');
       if (openPanel === close) openPanel = null;
-      S4.transition.emerge(panel, { open: false }).then(function () { closing = false; try { panel.hidePopover(); } catch (e) {} S4.transition.restore && S4.transition.restore(panel); });
+      S4.transition.emerge(panel, { open: false }).then(function () { closing = false; try { panel.hidePopover(); } catch (e) {} S4.transition.restore(panel); });
       if (back !== false) sw.focus({ preventScroll: true });
     }
     sw.addEventListener('click', function () { if (input.disabled) return; panel.matches(':popover-open') && !closing ? close() : open(); });

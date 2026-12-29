@@ -383,7 +383,7 @@
       }
       if (f.cap && f.on && g <= 0.5) f.on = false; f.cap = f.took = false; f.top = box.scrollTop; f.pill(f.gap());
     },
-    pill: function (g) { var show = !this.on && g > 96; if (show !== this.shown && this.c.pill) { this.shown = show; if (!show) S4.util.release(this.c.pill, this.c.last()); S4.transition && pill(this.c.pill, show); } },
+    pill: function (g) { var show = !this.on && g > 96; if (show !== this.shown && this.c.pill) { this.shown = show; if (!show) S4.util.release(this.c.pill, this.c.last()); pill(this.c.pill, show); } },
     /* the person scrolled: up lets go at once, back at the end takes hold again */
     scrolled: function (box) {
       var up = !this.took && box.scrollTop < this.top - 1, g;   /* just told to go to the end: what moved the page was the browser, as it got shorter */

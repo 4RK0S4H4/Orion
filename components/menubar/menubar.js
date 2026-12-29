@@ -34,7 +34,7 @@
     items.forEach(function (top, i) {
       var id = bar.id + '-m' + i;
       S4.commands.build(id, top.items || [], top.label);
-      html += '<button class="s4-menubar-item" type="button" data-menu="' + id + '">' + String(top.label).replace(/[&<>"]/g, '') + '</button>';
+      html += '<button class="s4-menubar-item" type="button" data-menu="' + id + '">' + S4.util.esc(top.label) + '</button>';
     });
     bar.innerHTML = html;
     setup(bar);

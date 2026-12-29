@@ -147,7 +147,7 @@
       retry.addEventListener('click', function () { setState(e, 'uploading', 0); S4.util.emit(f, 's4-retry', { id: e.id, file: e.file }); });
       rm.addEventListener('click', function () { remove(e); });
       e.li = li; e.meta = meta; e.bar = bar; e.retry = retry;
-      if (S4.init) S4.init(li);
+      S4.init(li);
       return li;
     }
     function setState(e, state, value, text) {
@@ -201,7 +201,7 @@
       if (!quiet) { say(W('Removed {name}.', { name: e.file.name })); changed(); }
     }
     function add(files) {
-      var list2 = Array.prototype.slice.call(files || []);
+      var list2 = [].slice.call(files || []);
       if (!list2.length || zone.disabled) return;
       if (single) { entries.slice().forEach(function (e) { remove(e, true); }); list2 = list2.slice(0, 1); }
       var added = 0, rejected = [];
@@ -211,7 +211,7 @@
         else if (maxSize && file.size > maxSize) reason = (f.dataset.msgSize || W('Too large: {size}.', { size: sized(file.size) })) + ' ' + W('The limit is {size}.', { size: sized(maxSize) });
         else if (maxFiles && entries.filter(function (e) { return e.state !== 'rejected'; }).length >= maxFiles) reason = W(['Only {n} file can be added.', 'Only {n} files can be added.'], { n: maxFiles });
         var e = { id: 'f' + (++uid), file: file, state: 'ready', retryable: !reason };
-        if (!reason && /^image\//.test(file.type) && window.URL && URL.createObjectURL) e.url = URL.createObjectURL(file);
+        if (!reason && /^image\//.test(file.type)) e.url = URL.createObjectURL(file);
         entries.push(e);
         if (variant === 'avatar') { if (reason) { showError(reason); entries.pop(); } else { setPhoto(e.url); showError(null); } }
         else { list.appendChild(row(e)); if (e.li) S4.transition.reveal(e.li, { open: true }); }
@@ -238,7 +238,7 @@
     };
 
     S4.util.words(f, function () { entries.forEach(function (e) { if (e.says) { var s = e.state; e.says(); e.state = s; } }); });
-    input.addEventListener('change', function () { if (own) return; add(Array.prototype.slice.call(input.files || [])); });
+    input.addEventListener('change', function () { if (own) return; add([].slice.call(input.files || [])); });
     /* drag and drop: an extra way, never the only one */
     var depth = 0;
     zone.addEventListener('dragenter', function (e) { if (!e.dataTransfer || [].indexOf.call(e.dataTransfer.types, 'Files') < 0) return; e.preventDefault(); depth++; f.setAttribute('data-over', ''); });

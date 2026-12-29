@@ -31,7 +31,7 @@
       S4.util.words(app).to(k, 'aria-label', 'Back'); k.setAttribute('data-page-back', '');
       k.innerHTML = '<span class="s4-icon" data-icon="back"></span>';
       b.insertBefore(k, b.firstChild);
-      if (S4.init) S4.init(k);
+      S4.init(k);
     }
     return k;
   }

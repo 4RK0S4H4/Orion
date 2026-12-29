@@ -122,7 +122,7 @@
         if (!closing) return;
         closing = false;
         try { pop.hidePopover(); } catch (e) {}
-        S4.transition.restore && S4.transition.restore(pop);
+        S4.transition.restore(pop);
       });
       S4.util.emit(field, 's4-close', {});
     }
@@ -186,7 +186,7 @@
       note.setAttribute('data-kind', kind);
       if (kind === 'loading') {
         var p = S4.util.el('div', 's4-progress'); p.dataset.type = 'circular'; p.setAttribute('aria-hidden', 'true'); note.appendChild(p);
-        if (S4.init) S4.init(note);
+        S4.init(note);
       }
       var t = S4.util.el('span', 's4-combobox-note-text'); t.textContent = text; note.appendChild(t);
       if (kind === 'error' && retry) {
@@ -225,9 +225,9 @@
   /* ---------- the combobox ---------- */
   function parse(tpl) {
     var out = [];
-    Array.prototype.forEach.call(tpl.content.children, function (el) {
+    [].forEach.call(tpl.content.children, function (el) {
       var add = function (o, group) { out.push({ value: o.value, label: (o.label || o.textContent).trim(), supporting: o.dataset.supporting || '', icon: o.dataset.icon || '', group: group || '', disabled: o.disabled }); };
-      if (el.tagName === 'OPTGROUP') Array.prototype.forEach.call(el.children, function (o) { add(o, el.label); });
+      if (el.tagName === 'OPTGROUP') [].forEach.call(el.children, function (o) { add(o, el.label); });
       else if (el.tagName === 'OPTION') add(el);
     });
     return out;

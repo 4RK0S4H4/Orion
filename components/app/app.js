@@ -167,7 +167,7 @@
      data-s4-scrolling while it moves and for --s4-motion-linger after, then its pill fades out. Only where base.css draws the
      pill: a pointer (a touch screen's scrollbars are the system's), in Chromium or Firefox (Safari keeps its own); the page
      itself is marked on <html>. One passive listener for every scroller, an attribute written only when it changes. */
-  if (window.matchMedia && matchMedia('(hover: hover)').matches && window.CSS && CSS.supports && (CSS.supports('-webkit-app-region', 'drag') || !CSS.supports('selector(::-webkit-scrollbar)'))) {
+  if (matchMedia('(hover: hover)').matches && window.CSS && CSS.supports && (CSS.supports('-webkit-app-region', 'drag') || !CSS.supports('selector(::-webkit-scrollbar)'))) {
     var still = new WeakMap(), met = new WeakSet(), linger = 0, over = null, page = document.documentElement;
     /* what scrolls is marked once (data-s4-scroller, <body> for the page), and only that fades its pill (base.css): looked for under
        the pointer when the browser is idle, so nothing is laid out for it */

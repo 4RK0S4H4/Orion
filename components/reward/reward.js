@@ -37,9 +37,9 @@
   function done(el, on) { el.toggleAttribute('data-done', on !== false); }
   S4.reward = { count: count, done: done };
 
-  var io = window.IntersectionObserver ? new IntersectionObserver(function (list) {
+  var io = new IntersectionObserver(function (list) {
     list.forEach(function (x) { if (x.isIntersecting) { io.unobserve(x.target); count(x.target, x.target.getAttribute('data-count-to')); } });
-  }, { threshold: 0.4 }) : null;
+  }, { threshold: 0.4 });
 
   S4.register('reward', '.s4-done-mark', function (m) {
     if (!m.querySelector('svg')) m.insertAdjacentHTML('beforeend', CHECK);
@@ -48,6 +48,6 @@
   S4.register('reward', '[data-count-to]', function (el) {
     var f = fmt(el, {}), to = +el.getAttribute('data-count-to');
     el.setAttribute('aria-label', f(to));
-    if (io && !S4.motion.reduced()) { el.textContent = f(0); io.observe(el); } else el.textContent = f(to);
+    if (!S4.motion.reduced()) { el.textContent = f(0); io.observe(el); } else el.textContent = f(to);
   });
 })();

@@ -13,7 +13,7 @@
 (function () {
   var S4 = window.S4;
   var esc = S4.util.esc;
-  function norm(s) { return String(s == null ? '' : s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim(); }
+  var norm = S4.util.fold;
   var uid = 0;
   function copy(o) { return JSON.parse(JSON.stringify(o || {})); }
   function blank() { return { q: '', f: {}, sort: null }; }

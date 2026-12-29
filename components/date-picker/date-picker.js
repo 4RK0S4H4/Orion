@@ -9,7 +9,7 @@
    S4.datePicker.open(input) / .close(input) / .refresh(input). */
 (function () {
   var S4 = window.S4;
-  var PHONE = window.matchMedia ? matchMedia('(max-width: 599.98px)') : { matches: false };
+  var PHONE = matchMedia('(max-width: 599.98px)');
   var uid = 0, open = [];
 
   /* ---------- dates are yyyy-mm-dd strings (they compare as text); Date objects only for arithmetic, at local noon ---------- */

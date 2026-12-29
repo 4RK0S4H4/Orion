@@ -74,7 +74,7 @@
     m.classList.add('s4-command-menu');
     var slot = slotted(items);
     m.innerHTML = items.map(function (it, n) { return itemHtml(it, slot, id, n); }).join('');
-    if (S4.init) S4.init(m);   /* wires a new menu once; draws the icons of a rebuilt one */
+    S4.init(m);   /* wires a new menu once; draws the icons of a rebuilt one */
     sync(m);
     return m;
   }

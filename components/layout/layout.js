@@ -92,7 +92,7 @@
       else if (e.key === 'Enter') { e.preventDefault(); collapse(split); }
     });
     sync(split);
-    if (window.ResizeObserver) new ResizeObserver(function () { sync(split); }).observe(split);
+    new ResizeObserver(function () { sync(split); }).observe(split);
   }
 
   S4.split = { open: function (split, on) { set(split, on !== false); }, resize: function (split, px) { resize(split, px); }, collapse: collapse };

@@ -74,7 +74,7 @@
     }); });
     /* a paste is a whole code: it replaces what is there (appending to a full code would cut it off and keep the old one) */
     input.addEventListener('paste', function (e) {
-      var t = clean((e.clipboardData || window.clipboardData || { getData: function () { return ''; } }).getData('text'));
+      var t = clean(e.clipboardData.getData('text'));
       if (!t) return;
       e.preventDefault(); S4.util.put(input, t); input.dispatchEvent(new Event('input', { bubbles: true }));
     });

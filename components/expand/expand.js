@@ -29,7 +29,7 @@
     var want = x.querySelector('[data-autofocus]');
     if (!want || S4.util.typable(want)) { want = x; if (!x.hasAttribute('tabindex')) x.setAttribute('tabindex', '-1'); }
     want.focus({ preventScroll: true });
-    p.then(function (done) { if (done && x.scrollIntoView) x.scrollIntoView({ block: 'nearest', behavior: S4.motion.reduced() ? 'auto' : 'smooth' }); });
+    p.then(function (done) { if (done) x.scrollIntoView({ block: 'nearest', behavior: S4.motion.reduced() ? 'auto' : 'smooth' }); });
     S4.util.emit(x, 's4-open', { from: x._s4from });
     return p;
   }

@@ -35,7 +35,7 @@
     if (!d.hasAttribute('tabindex')) d.setAttribute('tabindex', '-1');
     return d;
   }
-  function narrow() { return window.matchMedia && window.matchMedia('(max-width: 599.98px)').matches; }
+  function narrow() { return matchMedia('(max-width: 599.98px)').matches; }
   function question(d) { return d.matches('.s4-dialog:not(.s4-palette, [data-fullscreen])'); }
   function shown(x) { return x && x.isConnected && x.getClientRects && x.getClientRects().length && !x.closest('[hidden]'); }
   /* decision 0090: anchored to its button from 600 wide (like a menu, S4.position), else the bottom card */

@@ -99,7 +99,7 @@
   function ruler(el) {
     var box = svgEl('svg', { class: 's4-chart-probe', 'aria-hidden': 'true', width: 0, height: 0 }, el), T = FACES.map(function (c) { var t = svgEl('text', { class: c }, box); t.textContent = '0000000000'; return t; });
     box.style.cssText = 'position:absolute;visibility:hidden';
-    var elW = el.clientWidth, css = getComputedStyle(el); if (!elW && ro) { box.remove(); return null; }   /* in a hidden screen */
+    var elW = el.clientWidth, css = getComputedStyle(el); if (!elW) { box.remove(); return null; }   /* in a hidden screen */
     var P = T.map(function (t) {
       var cs = getComputedStyle(t), font = cs.fontStyle + ' ' + cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily, gap = parseFloat(cs.letterSpacing) || 0, digit = t.getComputedTextLength() / 10 || parseFloat(cs.fontSize) * 0.64, k = font + gap + '/' + digit;
       return pens[k] || (pens[k] = { k: k, font: font, gap: gap, digit: digit, seen: new Map() });
@@ -322,9 +322,9 @@
   function open(el, on) { own(el, 's4-chart-table').hidden = !on; own(el, 's4-chart-toggle').setAttribute('aria-expanded', on); el.toggleAttribute('data-table', on); }
 
   /* ---------- a chart ---------- */
-  var io = window.IntersectionObserver ? new IntersectionObserver(function (seen) {
+  var io = new IntersectionObserver(function (seen) {
     seen.forEach(function (x) { if (!x.isIntersecting) return; io.unobserve(x.target); x.target._s4rv = 2; var svg = x.target.querySelector(':scope > .s4-chart-plot > svg'); if (svg) requestAnimationFrame(function () { requestAnimationFrame(function () { svg.removeAttribute('data-reveal'); }); }); });
-  }, { threshold: 0.25 }) : null;
+  }, { threshold: 0.25 });
 
   /* one drawing for one reason: a chart nobody has given numbers yet is not drawn (it has no news, not No Data), and one in a
      hidden screen is drawn when it is shown (the ResizeObserver says so), at the width it then has */
@@ -684,7 +684,7 @@
       table(el, sheet, name);
       var note = own(el, 's4-chart-note'); if (!said.length) { if (note) note.remove(); } else { if (!note) { note = h('p', 's4-chart-note'); plot.after(note); } note.textContent = said.join(' '); }
       if (!el._s4rv) {   /* first drawing: on screen while the page first draws it is simply there; anywhere else it reveals when it is seen */
-        el._s4rv = booting && place0.bottom > 0 && place0.top < innerHeight || !io ? 2 : 1;
+        el._s4rv = booting && place0.bottom > 0 && place0.top < innerHeight ? 2 : 1;
         if (el._s4rv === 1) io.observe(el);
       }
       if (el._s4rv === 1) svg.setAttribute('data-reveal', '');
@@ -723,7 +723,7 @@
      (GitHub #53: a figure added and drawn at once was drawn again when Orion started it) */
   function watch(el, now) {
     if (!now && !S4.util.once(el, 'chart')) return;
-    if (ro) ro.observe(el);
+    ro.observe(el);
     var said; S4.util.words(el, function () { if (said) draw(el); said = 1; });   /* its words and numbers in the language the page now has */
   }
   S4.chart = function (el, data) { draw(el, data); watch(el); };
@@ -764,7 +764,7 @@
     if (custom) custom.addEventListener('change', function () { send(rangeOf(ctl, 'custom')); });
   });
 
-  var ro = window.ResizeObserver ? new ResizeObserver(function (seen) {
+  var ro = new ResizeObserver(function (seen) {
     /* redraw on the next frame, never inside the observer (drawing changes the figure's height, which browsers report as a
        loop), and only when its width is not the one it was drawn at: the first report, a change of height and a chart hidden
        and shown again are no reason (round 119, GitHub #53) */
@@ -772,7 +772,7 @@
       var el = x.target, w = x.contentRect.width; if (!w || el._s4raf || Math.abs(w - el._s4w) < 1) return;
       el._s4raf = requestAnimationFrame(function () { el._s4raf = 0; draw(el); });
     });
-  }) : null;
+  });
   S4.register('chart', '.s4-chart', function (el) { if (S4.util.once(el, 'chart')) { draw(el); watch(el, 1); } });
   /* drawn before the page's own type was in: its labels were measured in another face */
   if (document.fonts && document.fonts.status === 'loading') document.fonts.ready.then(function () { document.querySelectorAll('.s4-chart[data-drawn]').forEach(function (el) { if (!el._s4w) return; var pen = ruler(el); if (!pen) { el._s4w = 0; return; } pen.done(); if (pen.id !== el._s4pen) draw(el); }); });

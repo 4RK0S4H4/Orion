@@ -98,7 +98,7 @@
       if (bad.length) {
         e.preventDefault();
         var first = wrap(bad[0]);
-        if (first.scrollIntoView) first.scrollIntoView({ block: 'center', behavior: S4.motion.reduced() ? 'auto' : 'smooth' });
+        first.scrollIntoView({ block: 'center', behavior: S4.motion.reduced() ? 'auto' : 'smooth' });
         S4.util.emit(form, 's4-invalid', { fields: bad });
         return;
       }

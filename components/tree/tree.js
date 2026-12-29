@@ -38,7 +38,7 @@
   function visible(tree) {
     var out = [];
     (function walk(list) {
-      Array.prototype.forEach.call(list.children, function (li) {
+      [].forEach.call(list.children, function (li) {
         if (!li.classList.contains('s4-tree-item') || li.hasAttribute('data-loading')) return;
         out.push(li);
         if (isOpen(li) && !li.hasAttribute('data-closing')) { var g = groupOf(li); if (g) walk(g); }
@@ -53,14 +53,14 @@
     item.tabIndex = 0; item.focus({ preventScroll: true });
     if (scroll !== false) reveal(item);
   }
-  function reveal(item) { var r = rowOf(item); if (r && r.scrollIntoView) r.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
+  function reveal(item) { var r = rowOf(item); if (r) r.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
 
   /* ---------- structure ---------- */
   function prepare(tree) {
     if (!tree.getAttribute('role')) tree.setAttribute('role', 'tree');
     var menu = tree.dataset.itemMenu;
     (function walk(list, level) {
-      Array.prototype.forEach.call(list.children, function (li) {
+      [].forEach.call(list.children, function (li) {
         if (!li.classList.contains('s4-tree-item')) return;
         if (li.hasAttribute('data-loading')) { li.setAttribute('role', 'none'); return; }
         li.setAttribute('role', 'treeitem');
@@ -84,7 +84,7 @@
       });
     })(tree, 1);
     if (!focused(tree)) { var first = tree.querySelector('.s4-tree-item[aria-selected="true"]') || tree.querySelector('.s4-tree-item[role="treeitem"]'); if (first) first.tabIndex = 0; }
-    if (S4.init) S4.init(tree);
+    S4.init(tree);
   }
   function nodeHtml(n) {
     var kids = n.children && n.children.length, lazy = n.lazy && !kids, folder = Array.isArray(n.children) || lazy;
@@ -132,12 +132,12 @@
       item.removeAttribute('aria-busy');
       render(tree, nodes || [], g);
       if (!(nodes || []).length) say('', W('Empty'));
-      if (S4.transition && isOpen(item)) S4.transition.reveal(g, { open: true });
+      if (isOpen(item)) S4.transition.reveal(g, { open: true });
     }, function () {
       item.removeAttribute('aria-busy');
       item.setAttribute('data-lazy', '');
       say('', W('Could not load.'), '<button class="s4-button" data-variant="text" data-size="xs" type="button" data-tree-retry>' + esc(W('Retry')) + '</button>');
-      if (S4.init) S4.init(g);
+      S4.init(g);
     });
   }
 
@@ -280,7 +280,7 @@
       else if (e.key === outward) { e.preventDefault(); if (groupOf(item) && isOpen(item)) { open(item, false); return; } to = parentItem(item); if (!to) return; }
       else if (e.key === 'Enter' && !mod) { e.preventDefault(); if (apple && !e.shiftKey) rename(item); else if (groupOf(item)) open(item); else S4.util.emit(tree, 's4-select', { item: item }); return; }
       else if (e.key === 'F2') { e.preventDefault(); rename(item); return; }
-      else if (e.key === '*') { e.preventDefault(); var p = item.parentElement; Array.prototype.forEach.call(p.children, function (s) { if (s.classList.contains('s4-tree-item') && groupOf(s)) open(s, true); }); return; }
+      else if (e.key === '*') { e.preventDefault(); var p = item.parentElement; [].forEach.call(p.children, function (s) { if (s.classList.contains('s4-tree-item') && groupOf(s)) open(s, true); }); return; }
       else if (mod && !e.shiftKey && e.key.toLowerCase() === 'x') { e.preventDefault(); cut(selected(tree).length ? selected(tree) : [item]); return; }
       else if (mod && !e.shiftKey && e.key.toLowerCase() === 'v' && clip) { e.preventDefault(); paste(item); return; }
       else if (e.key.length === 1 && /\S/.test(e.key) && !mod && !e.altKey) {

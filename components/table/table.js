@@ -27,7 +27,7 @@
    rows, inline editing with Undo, a row actions menu, the selection bar, a column menu and the states. See README. */
 (function () {
   var S4 = window.S4;
-  var slice = function (l) { return Array.prototype.slice.call(l); };
+  var slice = function (l) { return [].slice.call(l); };
   var esc = S4.util.esc;
   function store(key, val) {
     if (!key) return null;
@@ -164,7 +164,7 @@
       this.wrap.addEventListener('scroll', function () { self.edges(); }, { passive: true });
       /* laid out in the next frame, not inside the observer: a layout that changes the wrap's size from within its own
          notification looped WebKit's ResizeObserver on paper (issue 124) */
-      if (window.ResizeObserver) new ResizeObserver(function () { S4.util.measure(look); }).observe(this.wrap);
+      new ResizeObserver(function () { S4.util.measure(look); }).observe(this.wrap);
     }
     var look = function () { return self.look(); };
     S4.util.measure(look);
@@ -215,7 +215,7 @@
       store(this.key, o);
     },
     /* dense rows for a mouse (data-dense-rows, decision 0146): 8 to each side of a cell instead of 16 */
-    slim: function () { return this.table.hasAttribute('data-dense-rows') && window.matchMedia && matchMedia('(pointer: fine)').matches ? 16 : 0; },
+    slim: function () { return this.table.hasAttribute('data-dense-rows') && matchMedia('(pointer: fine)').matches ? 16 : 0; },
     min: function (c) { return c.kind === 'field' ? Math.max(64, textWidth([c.label], c.th) * 0.5 + 48) - this.slim() : 0; },
     layout: function () { this.look()(); },
     /* measure the widths the browser chose once, then hold them: table-layout fixed from here on. Reads first, returns the
@@ -385,7 +385,7 @@
   var HAY = new WeakMap();
   function hay(r, fs) {
     var c = HAY.get(r), v = fs.map(function (f) { return r[f]; });
-    if (!c || c.v.length !== v.length || c.v.some(function (x, i) { return x !== v[i]; })) HAY.set(r, c = { v: v, s: v.map(function (x) { return x == null ? '' : String(x).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }).join('\0') });
+    if (!c || c.v.length !== v.length || c.v.some(function (x, i) { return x !== v[i]; })) HAY.set(r, c = { v: v, s: v.map(S4.util.fold).join('\0') });
     return c.s;
   }
   S4.tableHay = hay;
@@ -403,7 +403,7 @@
     count: function (vs) { return vs.length; }
   };
 
-  function paper() { return !!window.matchMedia && matchMedia('print').matches; }
+  function paper() { return !!matchMedia('print').matches; }
   function Data(table, opts) {
     var self = this;
     this.table = table; this.opts = opts || {};
@@ -430,7 +430,7 @@
       this.wrap.setAttribute('data-virtual', '');
       this.wrap.addEventListener('scroll', function () { self.schedule(); }, { passive: true });
       var wide = 0, rove = function () { self.headRove(); };   /* which header controls show is asked in the next frame: another part may have written in this one */
-      if (window.ResizeObserver) new ResizeObserver(function (e) {
+      new ResizeObserver(function (e) {
         self.viewport = 0; self.headH = null; var w = e[0].contentRect.width;
         if (w !== wide) { wide = w; self.known = {}; self.sure = self.measuredRow = false; }   /* another width wraps the words otherwise */
         self.schedule(); if (self.headRoving) S4.util.measure(rove);
@@ -477,7 +477,7 @@
         c.auto = 1;
         var f = self.fmt(c), edit = self.input(c), custom = !edit && self.opts.cell && self.opts.cell[c.field];
         var data = custom ? drawnWidth(self.table, c.th, sample.map(function (r) { return custom(r[c.field], r); })) - pad : textWidth(sample.map(function (r) { return f(r[c.field]); }), self.table) + (edit ? 16 : 0);
-        var touch = window.matchMedia && matchMedia('(hover: none)').matches;
+        var touch = matchMedia('(hover: none)').matches;
         var head = textWidth([c.label], c.th) + (c.th.hasAttribute('aria-sort') ? 24 : 0) + (touch && self.table.hasAttribute('data-column-menu') ? 36 : 0);
         var agg = c.th.getAttribute('data-total'); if (agg && AGG[agg]) head = Math.max(head, textWidth([self.fmt(c, agg)(AGG[agg](self.rows.map(function (r) { return r[c.field]; }))).replace(/\p{Nd}/gu, function (c) { return c > '9' ? c : '0'; })], c.th));   /* the total (tabular figures, all as wide as a 0) is the widest figure of its column (it was cut: “$672,4…”) */
         c.width = Math.round(Math.min(320, Math.max(self.c.min(c), data, head) + pad));
@@ -507,7 +507,7 @@
     },
     now: function () { if (this.due) this.draw(this.told !== false); return this; },
     filter: function (fn) { this.pred = fn || null; return this.ask(); },
-    search: function (q, fields) { this.query = String(q || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim(); this.searchFields = fields || null; return this.ask(); },
+    search: function (q, fields) { this.query = S4.util.fold(q); this.searchFields = fields || null; return this.ask(); },
     sort: function (field, dir) {
       this.sortBy = field && dir && dir !== 'none' ? { field: field, dir: dir } : null;
       this.c.cols.forEach(function (c) { if (c.th.hasAttribute('aria-sort')) c.th.setAttribute('aria-sort', this.sortBy && c.field === field ? dir : 'none'); }, this);
@@ -935,7 +935,7 @@
       if (!el || !tr.contains(el)) return null;
       if (el === tr) return { row: true };
       var td = el.closest('td, th'); if (!td) return { row: true };
-      var q = td.querySelectorAll('button, a[href], input'), k = Array.prototype.indexOf.call(q, el);
+      var q = td.querySelectorAll('button, a[href], input'), k = [].indexOf.call(q, el);
       return { cell: td.cellIndex, k: el === td ? -1 : k };
     },
     focusBack: function (tr, spot) {
@@ -1270,7 +1270,7 @@
 
 S4.register('table', 'table.s4-table', function (table) {
   if (S4.tableWrap) S4.tableCue(S4.tableWrap(table));
-  var slice = function (l) { return Array.prototype.slice.call(l); };
+  var slice = function (l) { return [].slice.call(l); };
   var bodies = function () { return slice(table.tBodies); };
   var bodyRows = function () { return bodies().reduce(function (a, b) { return a.concat(slice(b.rows)); }, []); };
   var headRow = function () { var h = table.tHead; return h && h.rows.length ? h.rows[h.rows.length - 1] : null; };
@@ -1384,7 +1384,7 @@ S4.register('table', 'table.s4-table', function (table) {
   function paint(tr) { var b = tr.querySelector('[data-check] input[type="checkbox"]'); tr.setAttribute('aria-selected', !!(b && b.checked)); }
   function rove(tr, focus) {
     rows().forEach(function (r) { var want = r === tr ? 0 : -1; if (r.tabIndex !== want) r.tabIndex = want; });
-    if (focus) { tr.focus({ preventScroll: true }); if (tr.scrollIntoView) tr.scrollIntoView({ block: 'nearest' }); }
+    if (focus) { tr.focus({ preventScroll: true }); tr.scrollIntoView({ block: 'nearest' }); }
   }
   function controls(tr) { return slice(tr.querySelectorAll('a[href], button, input, select, textarea')).filter(function (x) { return !x.disabled && x.getClientRects().length; }); }
   if (multi) {
