@@ -48,10 +48,10 @@ export function minCss(css) {
     .replace(/([^{};]*)(?=\{)/g, (sel) => (sel[0] === '@' ? sel : sel.replace(/ \+ /g, '+')))
     .replace(/([{;])outline:none(?=[;}!])/g, '$1outline:0').replace(/([{;])background:transparent(?=[;}!])/g, '$1background:none')
     .replace(/#([0-9a-f])\1([0-9a-f])\2([0-9a-f])\3(?![\w-])/gi, '#$1$2$3')
-    .replace(/::(before|after)\b/g, ':$1').replace(/\((width|height) ([<>]=?) /g, '($1$2').replace(/@media \(/g, '@media(');   /* the same values, shorter (round 125) */
+    .replace(/::(before|after)\b/g, ':$1').replace(/\((width|height) ([<>]=?) /g, '($1$2').replace(/@media \(/g, '@media(').replace(/\(forced-colors:active\)/g, '(forced-colors)');   /* on or off: the feature by its name alone asks the same (round 156) */   /* the same values, shorter (round 125) */
   css = css.replace(/--_[a-zA-Z][\w-]*/g, (m) => short.get(m) || m);
   const plain = mergeSame(mergeLayers(css)).replace(/\{([^{}]*)\}/g, (m, body) => '{' + declarations(body).map(tight).join(';') + '}'), ordered = proven(plain, inOrder(plain));
-  return mergeRules(ordered).replace(/(=?)\u0000(\d+)\u0000(\]?)/g, (m, eq, i, end) => eq + (eq && end && /^["']-?[A-Za-z_][\w-]*["']$/.test(keep[+i]) ? keep[+i].slice(1, -1) : keep[+i]) + end);
+  return mergeRules(gather(ordered)).replace(/(=?)\u0000(\d+)\u0000(\]?)/g, (m, eq, i, end) => eq + (eq && end && /^["']-?[A-Za-z_][\w-]*["']$/.test(keep[+i]) ? keep[+i].slice(1, -1) : keep[+i]) + end);
 }
 /* One order for the declarations of a rule. Order decides which of two declarations wins, so a line may only pass another when neither can
    touch what the other sets, in any browser and any state. Each property is in one FAMILY below, with everything it can override, reset or
@@ -109,11 +109,14 @@ caption-side
 grid-area grid-auto-columns grid-auto-flow grid-auto-rows grid-column grid-row grid-template grid-template-areas grid-template-columns grid-template-rows
 align-content align-items align-self justify-content justify-items justify-self place-content place-items
 gap row-gap column-gap
-font-synthesis-small-caps
+font-synthesis font-synthesis-small-caps
 scroll-padding-block scroll-padding-block-start scroll-padding-block-end scroll-padding-inline
 resize
 box-sizing
 direction
+unicode-bidi
+hyphens
+hyphenate-limit-chars
 vector-effect
 width height inline-size block-size min-width min-height min-inline-size min-block-size max-width max-height max-inline-size max-block-size
 text-underline-offset
@@ -176,9 +179,12 @@ export function declarations(body) {   /* 'a:b;c:d(;)' -> ['a:b', 'c:d(;)'] */
   return d;
 }
 /* in a value (never a custom property's, which a script may read, nor a selector) no space is needed after a closing bracket unless a + or - of
-   its own follows, and -1 times something is that times -1, the way it is mostly written */
+   its own follows, and -1 times something is that times -1, the way it is mostly written. A size along or across the line, and a side before
+   or after it, is written by its older name: in horizontal writing, all that Orion draws, both names are one property in the cascade (round 156) */
+const OLD = [[/^(m(?:in|ax)-)?inline-size:/, '$1width:'], [/^(m(?:in|ax)-)?block-size:/, '$1height:'], [/^(margin|padding)-block-start:/, '$1-top:'], [/^(margin|padding)-block-end:/, '$1-bottom:'], [/^inset-block-start:/, 'top:'], [/^inset-block-end:/, 'bottom:']];
 export function tight(d) {
   const i = d.indexOf(':'); if (/^(--|animation)/.test(d)) return d;   /* an animation's pattern keeps its spaces: check:motion reads it as written */
+  for (const [re, to] of OLD) if (re.test(d)) return tight(d.replace(re, to));
   return d.slice(0, i) + d.slice(i).replace(/\) (?=[a-z#\d.%\u0000]|-[\w-])/gi, ')').replace(/calc\(-1\*(var\(--[\w-]+\))\)/g, 'calc($1*-1)');
 }
 const nameOf = (x) => x.slice(0, x.indexOf(':')).trim();
@@ -186,9 +192,17 @@ export function inOrder(css) {
   return css.replace(/\{([^{}]*)\}/g, (m, body) => {
     const d = declarations(body), f = d.map((x) => familyOf(nameOf(x)));
     if (d.length < 2 || f.includes(-1)) return m;
-    const at = f.map((x) => (typeof x === 'string' ? CUSTOM : x)), out = d.map((x, i) => i).sort((a, b) => at[a] - at[b] || a - b);
-    return '{' + out.map((i) => d[i]).join(';') + '}';
+    const at = f.map((x) => (typeof x === 'string' ? CUSTOM : x)), out = d.map((x, i) => i).sort((a, b) => at[a] - at[b] || a - b).map((i) => d[i]);
+    return '{' + LIKE.reduce(byValue, out).join(';') + '}';
   });
+}
+/* the color roles and the type scale of a rule, each a long run of private lines that cannot meet, stand by what they are set to, so equal
+   values are neighbours (round 156); a name set twice leaves its run as it was written */
+const LIKE = ['--md-sys-color-', '--md-sys-typescale-'];
+function byValue(d, start) {
+  const run = d.filter((x) => x.startsWith(start)); if (run.length < 3 || new Set(run.map(nameOf)).size !== run.length) return d;
+  const key = (x) => x.slice(x.indexOf(':')) + x; run.sort((a, b) => (key(a) < key(b) ? -1 : 1));
+  return d.map((x) => (x.startsWith(start) ? run.shift() : x));
 }
 /* what must hold for one rule before and after: the same lines, and every family's in the same sequence. Says what does not */
 export function sameWinners(before, after) {
@@ -262,6 +276,57 @@ function mergeRules(css) {
     rule.lastIndex = joined ? at : end - b.length - two.length - 3;
   }
   return css;
+}
+
+/* round 156 (to make room, decision 0150): two blocks of the same @media, @container or @supports, or two rules with the same selector, that
+   stand apart in one block become one where the later of them can move up: when no rule between sets anything of the families it sets, so
+   no winner changes (the same test the order of declarations rests on). The build then reads both stylesheets again, family by family:
+   every line that could meet another in the cascade stands in the sequence it had */
+const still = (n) => /^@(keyframes|property)\b/.test(n.head || ''), wall = (n) => n.raw || (n.head[0] === '@' && !/^@(media|container|supports|layer)\b/.test(n.head));
+function nodes(css) {
+  const out = []; let i = 0;
+  while (i < css.length) {
+    let j = i; while (j < css.length && css[j] !== '{' && css[j] !== ';') j++;
+    if (css[j] !== '{') { out.push({ raw: css.slice(i, j + 1) }); i = j + 1; continue; }
+    let k = j + 1; for (let deep = 1; deep; k++) if (css[k] === '{') deep++; else if (css[k] === '}') deep--;
+    const n = { head: css.slice(i, j), body: css.slice(j + 1, k - 1) }; if (/^@(media|container|supports|layer)\b/.test(n.head)) n.kids = nodes(n.body);
+    out.push(n); i = k;
+  }
+  return out;
+}
+const write = (list) => list.map((n) => n.raw || `${n.head}{${n.kids ? write(n.kids) : n.body}}`).join('');
+function sets(n) {
+  if (n.sets) return n.sets;
+  const to = new Set(); if (wall(n)) to.add(-1); else if (n.kids) n.kids.forEach((k) => sets(k).forEach((x) => to.add(x))); else for (const d of declarations(n.body)) to.add(familyOf(nameOf(d)));
+  return (n.sets = to);
+}
+function gatherIn(list) {
+  for (const n of list) if (n.kids) n.kids = gatherIn(n.kids);
+  const left = new Map(); for (const n of list) if (n.head) left.set(n.head, (left.get(n.head) || 0) + 1);   /* how many of a head are still to come */
+  for (let i = 0; i < list.length; i++) {
+    if (list[i] && list[i].head) left.set(list[i].head, left.get(list[i].head) - 1);
+    if (!list[i] || still(list[i]) || wall(list[i]) || !left.get(list[i].head)) continue;
+    const passed = new Set();
+    for (let j = i + 1; j < list.length; j++) {
+      const a = list[i], b = list[j]; if (!b || still(b)) continue; if (wall(b)) break;
+      const f = sets(b);
+      if (a.head === b.head && !a.kids === !b.kids && !/^@layer/.test(a.head) && !f.has(-1) && !passed.has(-1) && ![...f].some((x) => passed.has(x))) {
+        if (a.kids) a.kids = gatherIn([...a.kids, ...b.kids]); else a.body += (a.body && b.body ? ';' : '') + b.body;
+        a.sets = null; list[j] = null; left.set(b.head, left.get(b.head) - 1); if (!left.get(b.head)) break;
+      } else f.forEach((x) => passed.add(x));
+    }
+  }
+  return list.filter(Boolean);
+}
+/* what each family's lines are, in sequence, with the conditions and the selector each stands under */
+export function lineUp(css) {
+  const by = new Map(), put = (k, x) => { if (!by.has(k)) by.set(k, []); by.get(k).push(x); }, walk = (list, under) => { for (const n of list) { if (n.raw || wall(n) || still(n)) put('as it is', under + write([n])); else if (n.kids) walk(n.kids, `${under}${n.head} / `); else for (const d of declarations(n.body)) put(familyOf(nameOf(d)), `${under}${n.head} {${d}}`); } };
+  walk(nodes(css), ''); return by;
+}
+export function gather(css) {
+  const out = write(gatherIn(nodes(css))), a = lineUp(css), b = lineUp(out);
+  for (const k of new Set([...a.keys(), ...b.keys()])) if ((a.get(k) || []).join('\n') !== (b.get(k) || []).join('\n')) throw new Error(`minify: gathering changed what wins in ${k}: ${(a.get(k) || []).find((x, i) => x !== (b.get(k) || [])[i])}`);
+  return out;
 }
 
 const WORD = /[A-Za-z0-9_$\\\u0080-￿]/;

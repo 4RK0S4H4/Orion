@@ -4,13 +4,14 @@
       a lost line; each swap is refused, and the order itself leaves each alone;
    2. every rule of the stylesheet, read before and after: the same lines, and in each family the same sequence;
    3. the families are right: what a browser says each property sets is set by no other family (each browser checks what it knows);
-   4. a value written shorter is the same value to the browser.
+   4. a value written shorter, and a property under its older name (width for inline-size), is the same to the browser.
+   In 2 also: rules with one head that stand apart become one only when nothing between them could meet theirs (round 156).
    2 also runs inside every build, which stops on it. Usage: node tests/minify.mjs [--browser=firefox|webkit] */
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, resolve } from 'node:path';
-import { FAMILIES, declarations, familyOf, inOrder, sameWinners, tight } from '../scripts/minify.mjs';
+import { FAMILIES, declarations, familyOf, gather, inOrder, lineUp, sameWinners, tight } from '../scripts/minify.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..'), which = (process.argv.find((a) => a.startsWith('--browser=')) || '=chromium').split('=')[1];
 let pw; try { pw = await import('playwright'); } catch { try { pw = createRequire(resolve('x.js'))('playwright'); } catch { pw = createRequire(import.meta.url)('playwright'); } }
@@ -32,6 +33,11 @@ let moved = 0; const wrong = rules.filter(([s, d]) => { const o = declarations(i
 expect(rules.length > 2500 && moved > 500 && !wrong.length, `${rules.length} rules, ${moved} with lines in another place, every winner the same`, wrong.map((w) => w[0]).slice(0, 5));
 const names = new Set(rules.flatMap(([, d]) => d.map((x) => x.slice(0, x.indexOf(':')).trim())).filter((p) => !p.startsWith('--')));
 console.log(`        left as written, being in no family: ${[...names].filter((p) => familyOf(p) === -1).join(', ')}`);
+const APART = ['.a{color:red}.b{color:blue}.a{color:green}', '@media(hover:hover){.a{top:0}}.b{inset:auto}@media(hover:hover){.c{left:0}}', '.a{--x:1}.b{--x:2}.a{--x:3}', '.a{color:red}.b{made-up:1}.a{top:0}', '@layer x{.a{color:red}}@layer y{.b{top:0}}@layer x{.c{gap:0}}', '.a{color:red}@font-face{font-family:x}.a{top:0}'];
+expect(APART.every((c) => gather(c) === c), `${APART.length} rules or blocks with one head that must stay apart do`, APART.filter((c) => gather(c) !== c));
+expect(gather('.a{color:red}.b{top:0}.a{gap:0}') === '.a{color:red;gap:0}.b{top:0}' && gather('@media(hover:hover){.a{top:0}}.b{color:red}@media(hover:hover){.c{left:0}}') === '@media(hover:hover){.a{top:0}.c{left:0}}.b{color:red}', 'and two with nothing between them that could meet theirs become one');
+expect([...lineUp('.a{color:red}.b{color:blue}').values()].join() !== [...lineUp('.b{color:blue}.a{color:red}').values()].join(), 'the build\'s own proof sees a line that changed places');
+expect(inOrder('x{--md-sys-color-b:#222;--md-sys-color-a:#333;--md-sys-color-c:#222}') === 'x{--md-sys-color-b:#222;--md-sys-color-c:#222;--md-sys-color-a:#333}' && inOrder('x{--md-sys-color-b:#3;--md-sys-color-a:#2;--md-sys-color-b:#1}') === 'x{--md-sys-color-b:#3;--md-sys-color-a:#2;--md-sys-color-b:#1}', 'color roles stand by value, and as written when one is set twice');
 
 console.log('3. the families, asked of ' + which);
 const all = FAMILIES.flat(); expect(new Set(all).size === all.length, 'each property is in one family');
