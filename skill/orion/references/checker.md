@@ -22,6 +22,9 @@ is. It downloads nothing. `--static` runs only the static half. Exit codes: 0 cl
 clean but the browser checks did not run (say so when you hand over: contrast, overflow, motion and the screenshots were
 not checked).
 
+**A password in the address** (decision 0148). It fails a named password field in a form without `method="post"`, read from the markup, so also
+with `--static`. Write the method even when a script takes the send over: the script may not have loaded.
+
 **What a person sees** (decision 0144). It fails:
 
 - words over a picture (an image, a video, a canvas, a background picture or gradient) under 4.5:1, or 3:1 when large, measured on the picture's own

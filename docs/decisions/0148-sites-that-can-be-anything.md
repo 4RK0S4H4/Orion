@@ -32,10 +32,18 @@ branding. Although we definitely want this to be able to be used for any type of
    and a title's line would lie over the words below it.
 9. **A picture and its words, one above the other, are always the words and then the picture** (`.s4-edge-pair` under 840), whichever side the picture has on a wide screen.
 
+10. **The words and the button are always on the first screen.** At first a photo cover on a phone was never shorter than 208% of its width, to keep the words on the
+    calm part. Safari with its bars shows 390 by 664, so the button fell under the fold and the bar's copy of it came, went and came again. The cover is one screen
+    now, the picture keeps its height and is cut at the side away from the words, and the bar's copy waits until the cover's button has gone up past it.
+11. **A photo is never mirrored** for a right-to-left page: it may hold a face or lettering. Its words stay on its calm side.
+12. **Paper and a browser without scripts get a whole page too:** in print the picture stands above the words, because the dark colors are for screens only and
+    a photo keeps its own; with no script the bar has its ground, its name and its button from the start.
+13. **A form that holds a password is `method="post"`.** The first sign-in page here was not, and put the password in the address. The page checker fails it.
+
 ## What it amends
 
 - **0046 (motion):** the eight patterns have times of their own. What is led by the scroll has none, so it is not one of them: it may be used only by the scene
-  pack, only on transform and opacity, and `check:motion` allows it in that one file. The change from page to page is Switch.
+  pack, only on transform and opacity, and `check:motion` allows it in that one file, where it reads the keyframes too. The change from page to page is Switch.
 - **0055 and 0057 (dials, sites):** a brand's own title typeface and colors are one proven set on the whole page, not dials. A toned band may reach both edges with
   `data-edge="full"`; without it, it is an inset rounded block as before.
 - **0066 (light sites):** "never a pack beside the site bundle" has one exception, this pack, which is written against the site bundle. It has its own

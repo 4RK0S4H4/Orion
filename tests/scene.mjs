@@ -5,6 +5,10 @@
      pairs        words and their picture are one above the other in the same order on a phone; the menu button's icon is in its middle
      cover        words and icons on the picture read at every width, at rest and while the header turns to glass over it, light and dark
      header       the cover's own button is the action while it can be seen; the bar's copy comes after it, and can always be reached by key
+     phone        at 390 x 664 the words and the button are on the first screen, and the bar's copy of the button comes once
+     right to left  the words stay on the calm side of a photo; a screen mirrors
+     paper        the picture stands above the words, the words read on white, the story is laid out without the scroll
+     no script    the bar has its ground, its name and its button; a password is never in the address; theme-color is the page's ground
      story        the picture holds while the steps pass, the wheel moves the page as far as anywhere else, nothing is left half there
      still        with less motion, and in a browser without scroll timelines, every word shows and the picture fills the story
      pages        from page to page the header stays still and the page changes softly; plain when asked, and with less motion
@@ -81,10 +85,12 @@ for (const path of PAGES) { const p = await open(path);
 /* the cover, at every width the checker looks at, light and dark; and the bar while the page moves under it */
 if (name === 'chromium') for (const path of PAGES) for (const colorScheme of ['light', 'dark']) {
   const p = await open(path, { colorScheme });
-  for (const [width, height] of [[320, 568], [390, 844], [600, 900], [839, 900], [840, 900], [1024, 768], [1280, 720], [1920, 1080], [2560, 1300]].filter(([w]) => colorScheme === 'light' || w === 390 || w === 1280)) {
+  for (const [width, height] of [[320, 568], [390, 664], [390, 844], [600, 900], [839, 900], [840, 900], [1024, 768], [1280, 720], [1920, 1080], [2560, 1300]].filter(([w]) => colorScheme === 'light' || w === 390 || w === 1280)) {
     await p.setViewportSize({ width, height }); await to(p, 0); await p.waitForTimeout(120);
     const tag = `${path} ${colorScheme} ${width}x${height}`;
     lap(tag);
+    const foot = await p.evaluate(() => { const f = document.querySelector('.s4-cover .s4-cover-foot'); return f ? Math.round(f.getBoundingClientRect().bottom - innerHeight) : 0; });
+    ok(foot <= 0, `${tag}: the foot of the cover's words is ${foot}px below the first screen`);
     ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${tag}: the page scrolls sideways`);
     for (const x of await pictureAudit(p, 3)) ok(false, `${tag}: ${x}`);
     for (const x of (await sceneAudit(p)).filter((x) => x.kind === 'error' || /title/.test(x.text))) ok(false, `${tag}: ${x.text}`);
@@ -120,6 +126,52 @@ lap('the bar');
   await to(p, 900); await p.waitForTimeout(500); ok(await copy() === 1, `the bar's button does not come once the cover's has gone (opacity ${await copy()})`);
   await to(p, 0); await p.waitForTimeout(500); await p.evaluate(() => document.querySelector('.s4-site-nav li:last-child a').focus()); if (name !== 'webkit') { await p.keyboard.press('Tab'); await p.waitForTimeout(300); ok(await copy() === 1 && await p.evaluate(() => document.activeElement.hasAttribute('data-keep')), 'the bar\'s button cannot be seen when a key lands on it'); }
   await p.context().close(); }
+
+/* a phone in Safari with its bars showing (390 x 664), and one far too short for the cover: the words and the button stand on the first screen
+   where the screen has room for them, the picture is as it was on a tall one, and the bar's copy comes once, after the button has gone up */
+for (const [path, height] of [['templates/restaurant.html', 844], ['templates/restaurant.html', 664], ['templates/product.html', 664], ['templates/restaurant.html', 320]]) {
+  const p = await open(path, { viewport: { width: 390, height } }), tag = `${path} at 390x${height}`;
+  const r = await p.evaluate(() => { const q = (s) => document.querySelector(s).getBoundingClientRect(), bar = q('.s4-site-header').bottom; return { bar, title: q('.s4-cover h1').top, foot: q('.s4-cover-foot .s4-button').bottom, cover: q('.s4-cover').height, picture: q('.s4-cover-picture').height, low: q('.s4-cover-picture').bottom - q('.s4-cover').bottom }; });
+  if (height >= 664) ok(r.foot <= height && r.title >= r.bar, `${tag}: the title or the button is off the first screen (${JSON.stringify(r)})`);
+  if (path.includes('restaurant') && height >= 664) ok(Math.abs(r.cover - height) < 1 && Math.abs(r.picture - Math.max(height, 720)) < 1 && Math.abs(r.low) < 1, `${tag}: the cover is not one screen with its picture whole at the foot (${JSON.stringify(r)})`);
+  const seen = []; for (let y = 0; y <= Math.max(900, r.cover + 200); y += 40) { await to(p, y); await p.waitForTimeout(60); seen.push(await p.evaluate(() => !document.querySelector('.s4-site-header').matches('[data-lead], :not([data-scrolled])'))); }
+  ok(!seen[0] && seen[seen.length - 1] && seen.filter((x, i) => i && x !== seen[i - 1]).length === 1, `${tag}: the bar's copy of the button does not come once and stay (${seen.map(Number).join('')})`);
+  await to(p, 0); await p.waitForTimeout(80); await to(p, 1e6); await p.waitForTimeout(120); ok(await p.evaluate(() => !document.querySelector('.s4-site-header').hasAttribute('data-lead')), `${tag}: the bar's button does not come after a jump to the end of the page`);
+  await p.context().close(); }
+
+/* a right-to-left page on a wide screen: the photo is not turned round, so the words stay on its calm side, inside the screen */
+{ const p = await open('templates/restaurant.html'), at = () => p.evaluate(() => { const b = document.querySelector('.s4-cover-head').getBoundingClientRect(); return { left: b.left, right: b.right, mid: innerWidth / 2 }; }), ltr = await at();
+  await p.evaluate(() => { document.documentElement.dir = 'rtl'; }); await p.waitForTimeout(150); const rtl = await at();
+  ok(ltr.right <= ltr.mid && rtl.right <= rtl.mid && rtl.left >= 0, `right to left, the words lie on the photo's subject (${JSON.stringify(rtl)})`);
+  if (name === 'chromium') for (const x of await pictureAudit(p, 3)) ok(false, `templates/restaurant.html right to left at 1280: ${x}`);
+  await p.goto(BASE + 'templates/product.html'); await p.evaluate(() => { document.documentElement.dir = 'rtl'; }); await p.waitForTimeout(150); const r = await p.evaluate(() => [document.querySelector('.s4-cover-words').getBoundingClientRect().left, document.querySelector('.s4-cover-picture').getBoundingClientRect().right]);
+  ok(r[0] >= r[1] - 1, `right to left, a cover with a screen does not mirror (words from ${r[0]}, picture to ${r[1]})`); await p.context().close(); }
+
+/* paper: the words stand under the picture in the light colors, nothing holds and nothing waits */
+for (const path of ['templates/restaurant.html', 'templates/product.html', 'components/scene/scene.html']) for (const width of [794, 1123]) {
+  const p = await open(path, { viewport: { width, height: 1000 }, colorScheme: 'dark' }), tag = `${path} on paper ${width} wide`; await p.emulateMedia({ media: 'print' }); await p.waitForTimeout(150);
+  const r = await p.evaluate(() => {
+    const box = (s) => document.querySelector(s).getBoundingClientRect(), c = document.createElement('canvas').getContext('2d', { willReadFrequently: true }), rgb = (v) => { c.clearRect(0, 0, 1, 1); c.fillStyle = v; c.fillRect(0, 0, 1, 1); return c.getImageData(0, 0, 1, 1).data; };
+    const L = (v) => { const [r, g, b] = [...rgb(v)].map((x) => (x /= 255) <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+    const words = [...document.querySelectorAll('.s4-cover h1, .s4-cover .s4-site-lead')].map((e) => 1.05 / (L(getComputedStyle(e).color) + 0.05)), steps = getComputedStyle(document.querySelector('.s4-story-steps')), hold = getComputedStyle(document.querySelector('.s4-story-picture'));
+    return { picture: box('.s4-cover-picture').height, gap: box('.s4-cover-head').top - box('.s4-cover-picture').bottom, foot: box('.s4-cover-foot').top - box('.s4-cover-head').bottom, over: box('.s4-site-header').bottom - box('.s4-cover').top, words: Math.min(...words), hold: hold.position, steps: Math.max(parseFloat(steps.paddingTop), parseFloat(steps.rowGap) || 0), moving: document.getAnimations().filter((a) => /^s4-(scene|story)/.test(a.animationName || '')).length, wait: [...document.querySelectorAll('[data-arrive]')].filter((e) => getComputedStyle(e).opacity !== '1').length };
+  });
+  ok(r.picture > 100 && r.gap >= 0 && r.foot > 0 && r.over < 1, `${tag}: the picture does not stand above the words, below the bar (${JSON.stringify(r)})`); ok(r.words >= 4.5, `${tag}: the cover's words are ${r.words.toFixed(2)}:1 on white paper`);
+  ok(r.hold !== 'sticky' && r.steps < 200 && !r.moving && !r.wait, `${tag}: the story is still laid out for the scroll (${JSON.stringify(r)})`); await p.context().close(); }
+
+/* no script: the bar is the page's own, with its name and its button, on the cover too */
+{ const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, javaScriptEnabled: false }), p = await ctx.newPage(); await p.goto(BASE + 'templates/restaurant.html'); await p.waitForTimeout(300);
+  const r = await p.evaluate(() => { const h = document.querySelector('.s4-site-header'), k = getComputedStyle(h.querySelector('[data-keep]')); return { none: matchMedia('(scripting: none)').matches, logo: getComputedStyle(h.querySelector('.s4-site-logo')).visibility, keep: k.opacity, tap: k.pointerEvents, back: getComputedStyle(h).backgroundColor }; });
+  if (!r.none && name !== 'chromium') said.push('this engine does not say when scripts are off'); else ok(r.none && r.logo === 'visible' && r.keep === '1' && r.tap !== 'none' && !/, 0\)$|transparent/.test(r.back), `with no script the bar has no ground, name or button (${JSON.stringify(r)})`); await ctx.close(); }
+
+/* signing in never puts the password in the address, with the script and without it */
+for (const js of [true, false]) { const ctx = await browser.newContext({ javaScriptEnabled: js }), p = await ctx.newPage(), sent = []; p.on('request', (q) => sent.push(q.method() + ' ' + q.url())); await p.goto(BASE + 'templates/product-sign-in.html'); await p.fill('#em', 'mara@example.com'); await p.fill('#pw', 'not-a-real-one'); await p.click('main [type="submit"]'); await p.waitForTimeout(500);
+  ok(!/not-a-real-one|password=/.test(p.url() + sent.join()), `signing in ${js ? '' : 'with no script '}puts the password in the address`); if (js) ok(/product-sign-in\.html$/.test(p.url()), `signing in leaves for ${p.url()}`); await ctx.close(); }
+
+/* the browser's own bar has the page's ground */
+for (const path of readdirSync(join(root, 'templates')).filter((f) => /^(product|restaurant).*\.html$/.test(f))) for (const colorScheme of ['light', 'dark']) { const p = await open('templates/' + path, { colorScheme });
+  const r = await p.evaluate(() => { const c = document.createElement('canvas').getContext('2d'), rgb = (v) => { c.fillStyle = v; c.fillRect(0, 0, 1, 1); return [...c.getImageData(0, 0, 1, 1).data].slice(0, 3).join(); }, m = [...document.querySelectorAll('meta[name="theme-color"]')].find((x) => !x.media || matchMedia(x.media).matches); return [m && rgb(m.content), rgb(getComputedStyle(document.body).backgroundColor)]; });
+  ok(r[0] === r[1], `templates/${path} ${colorScheme}: theme-color is ${r[0]}, the page is ${r[1]}`); await p.context().close(); }
 
 /* the story */
 { const p = await open('components/scene/scene.html'), S = await p.evaluate(() => { const r = document.querySelector('.s4-story').getBoundingClientRect(); return { top: r.top + scrollY, h: r.height }; });

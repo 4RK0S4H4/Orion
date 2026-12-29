@@ -74,7 +74,7 @@ import { quiet, arm } from './quiet.mjs';
 import { sceneAudit } from './scene.mjs';
 import { pictureAudit, widthsAudit, loadAudit, mountAudit } from './sight.mjs';
 import { needsOf, linkedPacks, iconsOf, script } from './packs.mjs';
-import { markupAudit } from './markup.mjs';
+import { markupAudit, passwordAudit } from './markup.mjs';
 
 /* what only the browser pass checks: named in the line printed when it cannot run (round 138) */
 const BROWSER_CHECKS = 'contrast as rendered (glass too), sideways scroll, console and script errors, failed requests, unknown classes and icons as rendered (the markup was read: classes and icons a script adds were not), dial values, words split or boxes too narrow, mid-motion frames, where questions and the cursor go, nothing-just-changes, sliders and switches, focus rings, selected rows, nav highlights, charts, sections, Title Case and filled-button warnings, the browser\'s own parts, packs a script renders, and the two screenshots';
@@ -474,6 +474,7 @@ function staticPass(page) {
   let lean = null;   /* the lean bundle (decision 0069): what the page needs from what it writes, then from what it renders */
   if (!/^https?:/.test(page) && existsSync(resolve(page))) {
     html = readFileSync(resolve(page), 'utf8');
+    passwordAudit(html).forEach((x) => errors.add(x));
     const sheets = [], names = new Set(), local = (href) => { const f = resolve(dirname(resolve(page)), href.split('?')[0]); return existsSync(f) ? f : null; };
     let n = 0;
     for (const m of html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/gi)) {

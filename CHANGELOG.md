@@ -44,6 +44,13 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 - **The page checker** measures icons on pictures, names the least shade that passes on a cover, and fails a title that is cut, a gradient as a shade, a character that is not loaded, a page that takes the scroll, and words that never
   come with less motion.
 - The review lab is `explore/sites-3.html`. The motion scrubber can freeze motion inside a lab's frames: `S4Scrub.watch(frame.contentWindow)`.
+- **On a short phone screen** (Safari with its bars) the cover's words and button are on the first screen, and the bar's copy of the button comes once instead of coming, going and coming.
+- **Print:** the picture stands above the words, which were dark ink on a dark photo, and a story is laid out without the scroll's gaps.
+- **Right to left,** the words of a photo cover stay on its calm side. **With no script** the bar shows its ground, its name and its button.
+- **The page checker fails a password field in a form that is not `method="post"`:** the browser would put the password in the address. `product-sign-in.html` did; it and `sign-in.html` post now.
+- **`check:motion` reads the keyframes the scroll leads** and fails anything but transform and opacity. `npm test` runs `test:scene`, and `test:sitephone` runs every template on the site bundle.
+- **The skill carries only the pictures its templates show** (336 KB less). The build writes the number of app and site templates wherever it is stated.
+- `NOTICE.md` names the three title typefaces and says where the pictures come from.
 - **Fixed:** on a phone the icon of a site's menu button stood 8 px left of the button's middle, which showed while the button was filled (every site).
 
 ### Checks

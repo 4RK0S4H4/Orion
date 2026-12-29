@@ -56,7 +56,7 @@ runs one check again and again (four at a time loads the runner like the suite's
    that transfer more than the page kind's budget in `scripts/budgets.mjs` (site total; lean bundle, font and icons; full bundle).
 
 7b. **`npm run test:sitephone`** (`tests/site-phone.mjs`, round 122, decision 0121, GitHub #32, under a minute): every site page
-   (the landing, blog, docs, pricing and site templates and the hub) as an iPhone (390 and 430, touch, Safari's user agent),
+   (every template on the site bundle, read from the folder, and the hub) as an iPhone (390 and 430, touch, Safari's user agent),
    upright with no inset, as a Home Screen page (59px top, 34px bottom) and on its side (812 wide, 50px each side). The safe
    areas are simulated: each page is served under `/_inset/<top>,<right>,<bottom>,<left>/` and every `env(safe-area-inset-*)`
    in the CSS and pages served is rewritten to those pixels. One table in the log: sideways scroll, targets under 44, smallest

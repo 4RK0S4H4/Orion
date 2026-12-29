@@ -356,7 +356,7 @@ for (const ex of existsSync(join(root, 'examples')) ? readdirSync(join(root, 'ex
     const GROUPS_ = (await import('node:fs')).readFileSync(join(root, 'scripts/build.mjs'), 'utf8').match(/const GROUPS = \[([\s\S]*?)\n\];/)[1];
     const groups = [...GROUPS_.matchAll(/\['([^']+)', \[([^\]]*)\]\]/g)].map((m) => [m[1], m[2].match(/'[^']+'/g).map((x) => x.slice(1, -1))]);
     const nComp = groups.reduce((n, [, v]) => n + v.length, 0);
-    const all = htmlIn('templates').filter((f) => !f.endsWith('/index.html')), tpl = all.filter((f) => !all.some((g) => f !== g && f.startsWith(g.replace('.html', '-')))).length;   /* product-pricing.html is a page of product.html, not a template of its own */
+    const all = htmlIn('templates').filter((f) => !f.endsWith('/index.html')), whole = all.filter((f) => !all.some((g) => f !== g && f.startsWith(g.replace('.html', '-')))), tpl = whole.length;   /* product-pricing.html is a page of product.html, not a template of its own */
     const title = (n) => { const f = join(comp, n, 'README.md'); const t = existsSync(f) ? (readFileSync(f, 'utf8').match(/^# (.+)$/m) || [])[1] : n; return (t || n).replace(/\s*\(.*\)$/, ''); };
     const esc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
     const cards = groups.map(([g, names]) => `<section class="s4-card" aria-labelledby="hc-${g.toLowerCase().replace(/[^a-z]+/g, '-')}"><div class="s4-card-body"><h3 class="s4-card-title" id="hc-${g.toLowerCase().replace(/[^a-z]+/g, '-')}">${esc(g)} <span class="hb-count">${names.length}</span></h3><div class="s4-chip-set">` +
@@ -378,6 +378,13 @@ for (const ex of existsSync(join(root, 'examples')) ? readdirSync(join(root, 'ex
     for (const f of ['skill/orion/SKILL.md', 'docs/framework.md']) {
       const t0 = outputs[f] || readFileSync(join(root, f), 'utf8'), t = t0.replace(/\b\d+ components\b/g, `${nComp} components`);
       if (!/\b\d+ components\b/.test(t0)) problems.push(`${f} no longer states the component count`);
+      if (t !== t0) outputs[f] = t;
+    }
+    /* and the number of templates */
+    const nSite = whole.filter((f) => /<body class="s4-site"/.test(readFileSync(join(root, f), 'utf8'))).length;
+    for (const f of ['skill/orion/SKILL.md', 'docs/framework.md', 'README.md']) {
+      const t0 = outputs[f] || readFileSync(join(root, f), 'utf8'), t = t0.replace(/\b\d+ (?=complete starters|starters)/g, `${tpl} `).replace(/\b\d+ app templates\b/g, `${tpl - nSite} app templates`).replace(/\b\d+ site templates\b/g, `${nSite} site templates`);
+      if (!/\b\d+ app templates\b/.test(t0) || !/\b\d+ site templates\b/.test(t0)) problems.push(`${f} no longer states how many app and site templates there are`);
       if (t !== t0) outputs[f] = t;
     }
   }
@@ -424,9 +431,12 @@ for (const page of pages.filter((p) => p !== 'index.html').concat(pages.includes
   });
   if (out !== src) outputs[page] = out;
 }
+/* the skill carries the pictures its templates show; the reference pages' own (components/scene, components/characters) stay here */
+const shown = new Set(readdirSync(join(root, 'templates')).filter((f) => f.endsWith('.html') && f !== 'index.html').flatMap((f) => [...readFileSync(join(root, 'templates', f), 'utf8').matchAll(/pictures\/([\w-]+\.webp)/g)].map((m) => m[1])));
+if (existsSync(join(root, 'skill/orion/templates/pictures'))) for (const f of readdirSync(join(root, 'skill/orion/templates/pictures'))) if (!shown.has(f)) problems.push(`skill/orion/templates/pictures/${f}: no template shows it; take it out of the skill`);
 const copies = {
   ...Object.fromEntries(characterFiles.map((f) => ['skill/orion/assets/characters/' + f, 'components/characters/' + f])),
-  ...Object.fromEntries(readdirSync(join(root, 'templates/pictures')).map((f) => ['skill/orion/templates/pictures/' + f, 'templates/pictures/' + f])),
+  ...Object.fromEntries(readdirSync(join(root, 'templates/pictures')).filter((f) => shown.has(f)).map((f) => ['skill/orion/templates/pictures/' + f, 'templates/pictures/' + f])),
   'skill/orion/assets/icons.js': 'components/assets/icons.js',
   'skill/orion/assets/inter-variable.woff2': 'components/assets/inter-variable.woff2',
   'demo/icons.js': 'components/assets/icons.js',

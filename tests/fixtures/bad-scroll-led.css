@@ -1,0 +1,11 @@
+/* known bad (decision 0148; npm run check:motion reads this file on every run): the scroll leads a size, a filter and keyframes that are
+   not there. The first rule is as it should be. */
+@media (prefers-reduced-motion: no-preference) {
+  .a { animation: ok-led linear both; animation-timeline: view(); }
+  .b { animation: bad-led-size linear both; animation-timeline: view(); }
+  .c { animation: bad-led-blur linear both; animation-timeline: view(); }
+  .d { animation: bad-led-gone linear both; animation-timeline: view(); }
+}
+@keyframes ok-led { from { opacity: 0; transform: translateY(var(--s4-space-5)); } }
+@keyframes bad-led-size { from { transform: none; block-size: 0; } to { opacity: 1; } }
+@keyframes bad-led-blur { to { filter: blur(var(--s4-space-1)); } }

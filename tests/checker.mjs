@@ -29,6 +29,8 @@
      bad-tap-ring.html  a menu item that draws a ring when a tap opened its menu (issue 201)
      bad-cover-words / -icon / -gradient / -fit.html, bad-character.html, bad-scroll-taken / -snap.html, bad-still-words.html  a site's scene: words or a
                         menu icon its picture hides, a gradient as shade, a title that is cut, a character that is not loaded, a page that takes the scroll, words that wait for a motion that never comes (decision 0148)
+     bad-password-get.html  a password field in a form that is not method="post", so it lands in the address (decision 0148)
+     bad-scroll-led.css  (check:motion) a size and a filter that the scroll leads (decision 0148)
      bad-bend-flat.html  (check:motion) a chevron that flips over flat with rotateX (issue 191)
      bad-swap.html      a toggle whose label changes with nothing moving (decision 0093)
     ok-swap-slow.html  known-good: the same toggle with a real cross-fade, on a page stalled past the end of it (round 146)
@@ -339,6 +341,7 @@ const CASES = [
   ['bad-cover-word.html', /the cover's title "Quiethill" is too large for its column, so "Quiethill" breaks inside the word: --s4-fit: [\d.]+/, 'a cover title that breaks inside a word (0148)'],
   ['bad-character.html', /data-character="nobody"[^\n]*no character of that name is loaded/, 'a character named but not loaded (0148)'],
   ['bad-scroll-taken.html', /takes the scroll away from the person \(something cancels the wheel/, 'a site that steers the scroll (0148)'],
+  ['bad-password-get.html', /the password field "Password" is in a form that is not method="post"[^\n]*decision 0148/, 'a password sent in the address (0148)'],
   ['bad-scroll-snap.html', /snaps to its sections \(scroll-snap-type: mandatory\)/, 'a site that snaps to its sections (0148)'],
   ['bad-still-words.html', /"More words\." cannot be read with less motion/, 'words that never come with less motion (0148)'],
   ['bad-site-gap.html', /unknown class \.s4-rating on [^\n]*nothing in Orion or the page defines it/, 'a site part the site bundle lacks (round 138)'],
@@ -477,6 +480,8 @@ const hasBig = spawnSync(process.execPath, [join(root, 'scripts/check-motion.mjs
 expect(hasBig.status === 1 && (hasBig.stderr.match(/bad-has-container\.html:\d+  .*on a large container/g) || []).length === 4, `check:motion fails a :has() on a large container that styles what is inside it, all four rules, and passes the container itself, a row and a field (decision 0138; exit ${hasBig.status})`);
 const hasPart = spawnSync(process.execPath, [join(root, 'scripts/check-motion.mjs'), join(root, 'tests/fixtures/bad-has-part.html')], { encoding: 'utf8' });
 expect(hasPart.status === 1 && (hasPart.stderr.match(/bad-has-part\.html:\d+  .*before the rule's last part/g) || []).length === 4, `check:motion fails a :has() before the rule's last part, and nothing else (exit ${hasPart.status})`);
+const led = spawnSync(process.execPath, [join(root, 'scripts/check-motion.mjs'), join(root, 'tests/fixtures/bad-scroll-led.css')], { encoding: 'utf8' });
+expect(led.status === 1 && (led.stderr.match(/bad-scroll-led\.css:\d+  @keyframes \S+ changes "(block-size|filter)"/g) || []).length === 2, `check:motion fails a size and a filter the scroll leads, and passes transform and opacity (decision 0148; exit ${led.status})`);
 const clipGood = spawnSync(process.execPath, [join(root, 'scripts/check-clipboard.mjs'), join(root, 'tests/fixtures/ok-clipboard-library.html'), join(root, 'tests/fixtures/ok-clipboard-minified.html')], { encoding: 'utf8' });
 expect(clipGood.status === 0, `check:clipboard passes a library's own writeText and a minified marked helper (GitHub #13; exit ${clipGood.status})`);
 const clipOk = spawnSync(process.execPath, [join(root, 'scripts/check-clipboard.mjs')], { encoding: 'utf8' });

@@ -87,6 +87,12 @@ without a shadow or a line.
 - **Words on a picture are measured** by the page checker at eight widths, icons too. When they fail it names the
   least `data-shade` that passes. Use two pictures, a tall one and a wide one with its subject at the end side; one
   picture stretched over both puts the words on the subject. What is cropped is cropped on the far side of the words.
+- **The words and the button are on the first screen,** also on a phone whose browser bars take a fifth of it. The picture is not squeezed with the
+  screen: on a short one it is cut at the side away from the words. So keep its subject clear of that edge.
+- **A photo is not turned round** on a right-to-left page (it may hold a face, a hand or lettering), so from 840 its words stay on the left,
+  where its calm part is. A screen of an app does change sides: give it a screen of the right-to-left app. `--s4-cover-at` moves the
+  picture inside the cover (an `object-position`, the same in both directions).
+- **On paper** the picture stands above the words and a story is laid out without the scroll. Nothing to add.
 - **Never a gradient** as a shade, and never a shadow or an outline round a screen.
 - **What moves follows the scroll and never steers it.** No snapping, no wheel handlers. With less motion, or in a browser
   without scroll timelines, the page is still and every word shows; there is no script in place of it.
@@ -96,4 +102,4 @@ without a shadow or a line.
 ## Accessibility
 
 The picture's `alt` says what it shows. The words are ordinary headings and paragraphs in reading order. The bar's waiting
-button can always be reached by key, and shows when it has the focus. `npm run test:scene` holds all of this in three browsers.
+button can always be reached by key, and shows when it has the focus. With no script the bar has its own ground, its name and its button from the start. `npm run test:scene` holds all of this in three browsers.

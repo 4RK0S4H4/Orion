@@ -44,7 +44,7 @@
   <div class="s4-edge-pair">
     <section class="s4-site-section" aria-labelledby="name"><div class="ty-in">
       <h1 class="s4-site-title" id="name">Sign In</h1>
-      <form class="s4-form s4-stack" action="product.html" novalidate>
+      <form class="s4-form s4-stack" id="signin" action="product.html" method="post" novalidate>   <!-- always post: a form without it puts the password in the address -->
         <div class="s4-text-field"><input id="em" name="email" type="email" autocomplete="email" required data-msg-required="Enter the email you joined with." data-msg-type="That does not look like an email. Check for the @."><label for="em">Email</label></div>
         <div class="s4-text-field"><input id="pw" name="password" type="password" autocomplete="current-password" required data-msg-required="Enter your password."><label for="pw">Password</label></div>
         <div><button class="s4-button" data-variant="filled" data-size="m" type="submit">Sign In</button></div>
@@ -68,5 +68,13 @@
 <script src="icons-site.js" defer></script>
 <script src="orion.site.min.js" defer></script>
 <script src="orion.scene.min.js" defer></script>
+<script>
+/* A template has no server to sign in to, so it says so instead of sending. In your own site take this script out: the form posts to its action. */
+document.getElementById('signin').addEventListener('s4-submit', function (e) {
+  e.preventDefault();
+  var go = this.querySelector('[type="submit"]'); go.disabled = true; go.textContent = 'Signing In…';
+  setTimeout(function () { go.disabled = false; go.textContent = 'Sign In'; S4.snackbar('Signed in. Your overview opens here.'); }, 900);
+});
+</script>
 </body>
 </html>

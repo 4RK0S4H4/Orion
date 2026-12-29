@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-/* The website layouts on a phone (issue #32, round 122). Every site page (body.s4-site: the landing, blog, docs, pricing and
-   site templates and the hub, index.html) as an iPhone: 390 and 430 wide, a touch screen with the meta viewport honoured
+/* The website layouts on a phone (issue #32, round 122). Every site page (every template that is
+   body.s4-site, and the hub, index.html) as an iPhone: 390 and 430 wide, a touch screen with the meta viewport honoured
    (isMobile) and Safari's user agent, in both color modes, and with three sets of safe areas:
      tab     Safari in a tab, upright: no inset (the browser's own bars hold the edges)
      home    added to the Home Screen, or any page drawn under the status bar (viewport-fit=cover, which every site
@@ -24,7 +24,7 @@
      footer     clear of the home indicator, its words clear of the sides
      sides      (side view) no words under the notch
    Usage: node tests/site-phone.mjs [--browser=chromium|webkit] [--only=text] */
-import { readFileSync, existsSync, statSync } from 'node:fs';
+import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
@@ -37,7 +37,8 @@ const BROWSER = arg('browser', 'chromium'), ONLY = arg('only', '');
 let pw;
 try { pw = await import('playwright'); } catch { try { pw = createRequire(resolve('x.js'))('playwright'); } catch { pw = createRequire(import.meta.url)('playwright'); } }
 
-const PAGES = ['templates/landing.html', 'templates/blog.html', 'templates/docs.html', 'templates/pricing.html', 'templates/site.html', 'index.html'].filter((p) => p.includes(ONLY));
+/* every template on the site bundle, read from the folder so a new one is never left out, and the hub */
+const PAGES = [...readdirSync(join(root, 'templates')).filter((f) => f.endsWith('.html') && /<body class="s4-site"/.test(readFileSync(join(root, 'templates', f), 'utf8'))).map((f) => 'templates/' + f), 'index.html'].filter((p) => p.includes(ONLY));
 const UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1';
 const VIEWS = [
   { name: '390 tab', w: 390, h: 844, scheme: 'dark', inset: { top: 0, right: 0, bottom: 0, left: 0 } },

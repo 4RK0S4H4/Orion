@@ -465,7 +465,7 @@ dial value in markup (`S4.theme.audit()`). Never invent a value. [0055, 0067, 00
 - **Eight named patterns, nothing else**: State, Ink, Morph, Bend, Reveal, Emerge, Switch, Loop. CSS uses only pattern
   tokens (`--s4-motion-<pattern>`); script only `S4.transition.<pattern>()`; components never call `element.animate()` or
   pick a spring. `npm run check:motion` rejects anything else. Never add a pattern without the owner. [0046, 0091]
-- **What the scroll leads** has no time of its own and is not a ninth pattern: only the scene pack uses it (`animation-timeline: view()`), only on transform and opacity, inside `prefers-reduced-motion:
+- **What the scroll leads** has no time of its own and is not a ninth pattern: only the scene pack uses it (`animation-timeline: view()`), only on transform and opacity (`check:motion` reads its keyframes), on a screen, inside `prefers-reduced-motion:
   no-preference` and `@supports`, and the page is whole without it. It never takes the scroll: no snapping, no wheel handler. [0148]
 - **Only transform and opacity animate** a surface: never its size (width, height, inset, padding), clip-path, blur or
   backdrop-filter; nothing is cloned. [0022, 0091] **A fill, an ink or a highlight that slides changes size by transform
@@ -1169,7 +1169,9 @@ purpose. Everything below lives in `base.css` (core, site and tokens bundles) un
 - **Plain Orion is the default.** A character is an opt-in for a brand look the person asked for or the site plainly needs (a restaurant, an event), never for a tool. [0148]
 - **The scene pack** (`orion.scene.min.css`, `.js`) beside the site bundle: `.s4-cover` (a screen, a picture beside the words, or a photo under them), `.s4-bleed`, `.s4-edge-pair`,
   `data-edge="full"`, `.s4-story`, `[data-arrive]`, `[data-drift]` and a soft change from page to page. Words and icons on a cover are measured at every width the checker uses; the shade
-  is one even tone (`data-shade`). A title fills its column and never breaks a word. In an edge pair on a phone the words come first, then their picture. A screen on the cover is in the other mode than the page. A picture with small words brings a phone-size one for each step, whole, which goes with its words. The bar's `data-keep` button waits while the cover's own can be seen. [0148]
+  is one even tone (`data-shade`). A title fills its column and never breaks a word. In an edge pair on a phone the words come first, then their picture. A screen on the cover is in the other mode than the page. A picture with small words brings a phone-size one for each step, whole, which goes with its words. The bar's `data-keep` button waits until the cover's own has gone up past it, so it comes once. The words and the
+  button of a cover are on the first screen (390 by 664 included), and a photo on a shorter phone is cut at the side away from them. A photo is not mirrored right to left: its words keep to its calm side. On paper the
+  picture stands above the words and nothing is laid out for the scroll. With no script the bar has its ground, name and button. [0148]
 - **Characters** (`<html data-character>`, `components/characters/*.json`): title typeface, colors in light and dark, corners. `scripts/characters.mjs` proves every pair before it writes the file. [0148]
 - `data-density="roomy"` is for sites only (§5). [0056]
 - On a phone [0121]: the header carries the top safe area (an announcement above it takes it instead); the side padding
@@ -1177,6 +1179,7 @@ purpose. Everything below lives in `base.css` (core, site and tokens bundles) un
   (`--_below`), never over them, and stop short of the home indicator and the sides; everything you tap is at least 44 by
   44 (a link in running text aside: footer links a full target under 840 or on a coarse pointer, the announcement's link and headings that are links a 48px layer); fields
   have 16px text or more (Safari zooms into a smaller one). `npm run test:sitephone`; the page checker's `phone.mjs`.
+- **A form with a password is `method="post"`**, also when a script takes the send over: any other puts the password in the address. The page checker fails it. [0148]
 - Site templates: landing, pricing, blog, docs, site (studio) [0057]; product (a tool's site, four pages) and restaurant (three pages) with the scene pack [0148].
 
 ## 15. Bundles, packs and budgets
