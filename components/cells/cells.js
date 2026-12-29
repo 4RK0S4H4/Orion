@@ -147,7 +147,7 @@
       tr._s4c = vis().map(function (x, v) {
         var h = d.cell(x, row, id, name), was = tr.cells[v];
         if (h !== old[v] || was.hasAttribute('aria-invalid') || typed(id, x)) {
-          tmp.innerHTML = h; var td = tmp.firstChild, had = was.contains(document.activeElement), tab = was === stop || was.contains(stop);
+          tmp.innerHTML = h; d.c.place(tmp.firstChild, x); var td = tmp.firstChild, had = was.contains(document.activeElement), tab = was === stop || was.contains(stop);
           td.querySelectorAll('a[href], button, input').forEach(function (q) { q.tabIndex = -1; });
           if (ed && ed.input.parentNode === was) return old[v] = null;   /* being typed in: drawn when it is done */
           was.replaceWith(td);

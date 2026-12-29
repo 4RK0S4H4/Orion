@@ -236,8 +236,8 @@
     <a class="s4-nav-item" href="#biscuit" data-view="biscuit"><span class="s4-nav-indicator"><span class="s4-icon" data-icon="pet"></span></span><span class="s4-nav-label">Biscuit</span></a>
   </nav>
 </div>
-<script src="../components/assets/icons-phosphor-bold-duotone.js?v=7a0c6c7"></script>
-<script src="../components/orion.core.min.js?v=8e18f67"></script>
+<script src="../components/assets/icons-phosphor-bold-duotone.js?v=5ecda2f"></script>
+<script src="../components/orion.core.min.js?v=79015fa"></script>
 <script>
 /* Fetch's brand: the tennis ball (fidelity keeps it chartreuse), pure grays, rounded display, lively motion (decisions 0055, 0056) */
 S4.theme.restore('fetch-theme', { mode: 'system', seed: '#c8e021', variant: 'fidelity', display: 'rounded', energy: 'lively' }, { only: ['mode'] });
@@ -281,7 +281,7 @@ S4.theme.restore('fetch-theme', { mode: 'system', seed: '#c8e021', variant: 'fid
     document.getElementById('ft-sub').textContent = v.dataset.subtitle || '';
     document.getElementById('ft-call').hidden = v.dataset.view !== 'chat';
   }
-  document.querySelector('.s4-app').addEventListener('s4-change', function (e) { sync(e.detail.view); });
+  document.querySelector('.s4-app').addEventListener('s4-change', function (e) { if (e.target === this) sync(e.detail.value); });
   setTimeout(function () { sync(); });
   if (!location.hash || location.hash === '#chat') window.scrollTo({ top: document.body.scrollHeight });
 })();

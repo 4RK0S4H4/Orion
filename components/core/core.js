@@ -12,7 +12,7 @@
   if (window.S4 && window.S4.version) return;
   var root = document.documentElement;
   var S4 = window.S4 = { version: '2.3.0' };   /* written by scripts/build.mjs from package.json; never edit by hand */
-  var scriptSrc = (document.currentScript && document.currentScript.src) || '';
+  var me = document.currentScript || {}, scriptSrc = me.src || '';   /* as a module (scripts/modules.mjs) this is an object of the module's own */
 
   /* ---------- the engine: one pass over new markup, and an end for what leaves (decision 0138) ----------
      S4.register(name, selector, init): init(el) runs once for every element that matches, in the page at the start or added
@@ -130,7 +130,7 @@
     go(S4); return S4.ready;
   };
   function boot() { if (root.getAttribute('data-s4-start') !== 'manual') S4.start(); }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else setTimeout(boot);
+  if (!me.hold) if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else setTimeout(boot);   /* hold: the module, which starts when it is asked */
 
   /* ---------- how focus arrived (issues 62, 64) ----------
      data-s4-focus on <html> is "pointer" when the last focus came from a tap or a click and "key" otherwise. A text input
@@ -482,7 +482,8 @@
   /* a page on the site icon set (icons-site.js, decision 0068) that asks for an icon outside it loads the full set file
      from the same folder once; the full set replaces the registry and every icon is drawn again */
   var fullIcons;
-  function load(src, then, fail) { var s = document.createElement('script'); s.src = src; s.onload = then; s.onerror = fail; document.head.appendChild(s); }
+  /* a page whose policy lets in scripts by a nonce has one on its own script tags: the files Orion fetches carry it too (decision 0151) */
+  function load(src, then, fail) { var s = document.createElement('script'), n = document.querySelector('script[nonce]'); if (n) s.nonce = n.nonce; s.src = src; s.onload = then; s.onerror = fail; document.head.appendChild(s); }
   function loadFullIcons(url) {
     if (fullIcons) return; fullIcons = 1;
     var pack = window.S4_ICONS;
@@ -495,15 +496,18 @@
   /* each picture is parsed once and copied; el._s4icon is the name it shows */
   var pictures = {};
   function drawIcons(scope) { S4.util.all(scope, '.s4-icon[data-icon]').forEach(drawIcon); }
+  /* the hinge, the lift and the turn of a chevron that bends (base.css): put on by script, since a page with a strict security policy
+     ignores a style="" in markup that a script writes (decision 0151) */
+  function arms(el) { var g = el.querySelector('[data-arms]'); if (g) g.getAttribute('data-arms').split(',').forEach(function (v, i) { g.style.setProperty(['--_o', '--_lift', '--_turn'][i], v); }); }
   function drawIcon(el) {
     var reg = window.S4_ICONS, name = el.getAttribute('data-icon'), p = pictures[name], body;
     if (!reg || name == null || el._s4icon === name || !el.classList.contains('s4-icon')) return;
-    if (el.getAttribute('data-s4-drawn') === name && el.firstElementChild) { el._s4icon = name; return; }   /* drawn in the markup a script wrote (table.js) */
+    if (el.getAttribute('data-s4-drawn') === name && el.firstElementChild) { el._s4icon = name; arms(el); return; }   /* drawn in the markup a script wrote (table.js) */
     if (!p) {
       body = reg.icons[name];
       if (!body && reg.full) { loadFullIcons(reg.full); return; }   /* the site icon set lacks it: fetch the whole set once, then draw */
       if (!body) { console.warn('S4: unknown icon "' + name + '"'); return; }
-      p = document.createElement('template'); p.innerHTML = '<svg viewBox="' + reg.viewBox + '" aria-hidden="true" focusable="false">' + body + '</svg>'; p = pictures[name] = p.content.firstChild;
+      p = document.createElement('template'); p.innerHTML = '<svg viewBox="' + reg.viewBox + '" aria-hidden="true" focusable="false">' + body + '</svg>'; p = pictures[name] = p.content.firstChild; arms(p);
     }
     el.replaceChildren(p.cloneNode(true)); el._s4icon = name;
     if (!el.hasAttribute('aria-label') && !el.hasAttribute('aria-hidden')) el.setAttribute('aria-hidden', 'true');
@@ -540,7 +544,7 @@
      S4.theme.accents, e.g. 'blue'); 'mono' (black and white) is one choice among them, not the rule. */
   var state = { seed: null, variant: 'auto', mode: 'system', contrast: 0, surfaces: 'neutral' };
   /* m3color.js sits next to orion.js (skill assets) or in components/assets/ (repo); <script data-m3color="..."> overrides. */
-  var m3src = (document.currentScript && document.currentScript.dataset.m3color) ||
+  var m3src = (me.dataset || {}).m3color ||
     (scriptSrc.indexOf('/components/') >= 0 ? scriptSrc.slice(0, scriptSrc.indexOf('/components/')) + '/components/assets/m3color.js'
                                            : scriptSrc.replace(/[^/]*$/, '') + 'm3color.js');
   /* one request however many calls arrive before it loads (issue 107: two theme calls fetched it twice) */
@@ -552,19 +556,9 @@
     load(m3src, function () { var w = colorWaiting; colorWaiting = null; w.forEach(function (f) { f(); }); },
       function () { colorWaiting = null; console.error('S4: could not load ' + m3src + ' (see data-m3color)'); });
   }
-  /* the pure part of the color engine (colorKit) ships inside m3color.js, which loads only when a seed is set: its source
-     is components/core/color-kit.js (round 0071, so the core runtime stays small) */
-  var kit = null;
-  function K() {
-    if (kit) return kit;
-    var n = function (name, d) { var v = parseFloat(S4.util.css(name)); return isNaN(v) ? d : v; };
-    /* a brand file raises the default FAB's tint at :root, so it also carries the owner's floors it started from */
-    var floors = S4.util.css('--s4-brand-floors').replace(/["']/g, '').split(/\s+/).map(parseFloat);
-    var k = n('--s4-glass-backdrop-contrast-float', 1), br = n('--s4-glass-backdrop-brightness-float', 1);
-    var filt = function (v) { return Math.min(255, Math.max(0, ((v - 127.5) * k + 127.5) * br)); };
-    return (kit = window.S4ColorKit(window.M3Color, { fab: floors[0] || n('--s4-glass-tint-opacity-fab', 0.75), color: floors[1] || n('--s4-glass-tint-opacity-fab-color', 0.9), lo: filt(0), hi: filt(255) }));
-  }
-  function schemeFor(dark, c, cfg) { return K().schemeFor(dark, c, cfg || state); }
+  /* the color engine's other half, what it writes to the page, ships inside m3color.js, which loads only when a color is asked for: its source
+     is components/core/color-kit.js (rounds 0071 and 158, so the core runtime stays small) */
+  function K() { return window.S4ColorKit; }
   /* Brand files (decision 0063): a page linking the CSS scripts/brand.mjs wrote paints its brand on the first frame; it
      names its schemes in --s4-brand ("seed/variant/surfaces"), and a matching seed generates nothing. Medium contrast
      (0.5) is not in the file and is generated. */
@@ -581,47 +575,17 @@
     try { if (css) localStorage.setItem(S4.theme.key + ':color', css); else localStorage.removeItem(S4.theme.key + ':color'); } catch (e) {}
   }
   function writeColor() {
-    var el = document.getElementById('s4-dynamic-color');
-    var done = function () { writeScoped(); metaThemeColor(); S4.util.emit(document, 's4-theme', S4.theme()); };
-    if (!state.seed || brandFile()) { if (el) el.remove(); cacheColor(null); return done(); }
-    loadColor(function () {
-      var css = K().pageCss(state, state.contrast);
-      el = document.getElementById('s4-dynamic-color');
-      if (!el) { el = document.createElement('style'); el.id = 's4-dynamic-color'; document.head.appendChild(el); }
-      el.textContent = css;
-      cacheColor(css);
-      done();
-    });
+    /* the <style> a page's head put there before the first paint has done its work */
+    var id = 's4-dynamic-color', el = document.getElementById(id), done = function (css) { if (el) el.remove(); if (K()) K().sheet(id, css); cacheColor(css); writeScoped(); metaThemeColor(); S4.util.emit(document, 's4-theme', S4.theme()); };
+    if (!state.seed || brandFile()) return done('');
+    loadColor(function () { done(K().page().pageCss(state, state.contrast)); });
   }
   /* Scoped accents (issue 52): data-accent="blue | #0b57d0" on any element (optional data-accent-variant and
      data-surfaces="tinted"), or S4.theme({ seed, variant, surfaces }, element). Each distinct scheme is written once,
      keyed by data-s4-accent-id; contrast follows the page. */
-  var scoped = {};
-  function accentCfg(node) {
-    var raw = node.getAttribute('data-accent'), seed = raw && (S4.theme.accents[raw.toLowerCase()] || raw);
-    if (!seed || !HEX.test(seed)) return null;
-    var v = node.getAttribute('data-accent-variant');
-    return { seed: seed, variant: v || 'auto', variantSet: !!v && v !== 'auto', surfaces: node.getAttribute('data-surfaces') === 'tinted' ? 'tinted' : 'neutral' };
-  }
   function writeScoped() {
     var nodes = S4.util.all(document, '[data-accent]:not(html)');
-    if (!nodes.length && !document.getElementById('s4-scoped-color')) return;
-    loadColor(function () {
-      var c = state.contrast >= 1 ? 1 : state.contrast, css = '', used = {};
-      nodes.forEach(function (node) {
-        var cfg = accentCfg(node);
-        if (!cfg) { node.removeAttribute('data-s4-accent-id'); return; }
-        var key = (cfg.seed + '-' + (cfg.variantSet ? cfg.variant : '') + '-' + cfg.surfaces + '-' + c).toLowerCase().replace(/[^a-z0-9-]/g, '');
-        node.setAttribute('data-s4-accent-id', key);
-        if (!scoped[key]) scoped[key] = K().scopedCss('[data-s4-accent-id="' + key + '"]', [':scope', ':scope [data-theme]', ':scope [data-gray]'],
-          schemeFor(false, c, cfg), schemeFor(true, c, cfg), schemeFor(false, 1, cfg), schemeFor(true, 1, cfg));
-        used[key] = scoped[key];
-      });
-      Object.keys(used).forEach(function (k) { css += used[k]; });
-      var el = document.getElementById('s4-scoped-color');
-      if (!el) { el = document.createElement('style'); el.id = 's4-scoped-color'; document.head.appendChild(el); }
-      el.textContent = '@layer s4.tokens{' + css + '}';
-    });
+    if (nodes.length || K()) loadColor(function () { K().scoped(nodes, state.contrast); });
   }
   function metaThemeColor() {
     requestAnimationFrame(function () {
@@ -825,12 +789,17 @@
   }
   /* the variant a seed gets when none is named (see AUTO_VARIANT); needs m3color.js, so it answers 'vibrant' until that has loaded */
   S4.theme.variantFor = function (seed) {
-    return window.M3Color && seed ? K().variantFor(seed) : 'vibrant';
+    return window.M3Color && seed ? K().page().variantFor(seed) : 'vibrant';
   };
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', metaThemeColor);
-  /* 0100: data-s4-moving keeps a switch knob the on size and color until its travel ends */
+  /* One event for every control (decision 0151): s4-change, whose detail.value is what the control holds now. The browser's own
+     controls say it here, on their .s4- element, when they say change; a field that reads its value another way (a number, a time, a
+     date) leaves how in _s4tell, or 0 when it says it by itself. A row's checkbox does not: its table says what is picked. */
   document.addEventListener('change', function (e) {
-    var l = e.target.closest('.s4-switch');
+    var i = e.target, l = i.closest('.s4-checkbox, .s4-radio, .s4-switch, .s4-text-field');
+    if (l && l._s4tell !== 0 && !i.closest('[data-check]')) S4.util.emit(l, 's4-change', l._s4tell ? l._s4tell() : { value: i.type === 'checkbox' ? i.checked : i.value });
+    /* 0100: data-s4-moving keeps a switch knob the on size and color until its travel ends */
+    l = i.closest('.s4-switch');
     /* by the clock, not finished promises (WebKit settles them late, issue 210); the knob turns to its off look as the spring's tail starts */
     if (l) { l.dataset.s4Moving = ''; clearTimeout(l._m); l._m = setTimeout(function () { delete l.dataset.s4Moving; }, S4.motion.spring('ink').duration * .7); }
   });

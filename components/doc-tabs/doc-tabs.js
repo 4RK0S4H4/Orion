@@ -71,7 +71,7 @@
     if (focus) labelOf(tab).focus({ preventScroll: true });
     reveal(tab);
     lastBar = bar;
-    if (old !== tab) S4.util.emit(bar, 's4-change', { tab: tab, index: tabs(bar).indexOf(tab), panel: panelOf(tab) });
+    if (old !== tab) S4.util.emit(bar, 's4-change', { value: mine ? mine.id : null, tab: tab, index: tabs(bar).indexOf(tab), panel: mine });
   }
   /* where a tab stands and what fits is read before the next frame, with every other part's (S4.util.measure, decision 0145) */
   function reveal(tab) {

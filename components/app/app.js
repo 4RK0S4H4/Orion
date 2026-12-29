@@ -88,7 +88,7 @@
       a = document.activeElement;
       if (s.move || !a || a === document.body || left.some(function (v) { return v.contains(a); })) focusView(to);
     } });
-    S4.util.emit(app, 's4-change', { view: name, previous: from && from !== to ? from.dataset.view : null });
+    S4.util.emit(app, 's4-change', { value: name, view: name, previous: from && from !== to ? from.dataset.view : null });
     return true;
   }
   /* go to a view: its navigation item is clicked for the app's own handlers (which may refuse with preventDefault), and the

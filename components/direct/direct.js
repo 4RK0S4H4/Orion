@@ -107,7 +107,7 @@
       var shown = item.getBoundingClientRect();
       if (!cancel) gap.parentElement.insertBefore(item, gap);   /* the touch is over: now the item really moves */
       gap.remove();
-      if (keep === null) item.removeAttribute('style'); else item.setAttribute('style', keep);
+      item.style.cssText = keep || ''; if (keep === null) item.removeAttribute('style');
       var rest = item.getBoundingClientRect();
       item.removeAttribute('data-dragging'); document.documentElement.removeAttribute('data-s4-dragging');
       var settled = S4.transition.move(item, shown.left - rest.left, shown.top - rest.top);   /* it settles where it belongs */

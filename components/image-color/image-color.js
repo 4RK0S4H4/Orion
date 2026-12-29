@@ -86,8 +86,8 @@
     if (window.M3Color) return cb();
     var s = document.querySelector('script[src*="m3color"]'), hint = document.querySelector('script[data-m3color]');
     if (!s) {
-      s = document.createElement('script');
-      s.src = (hint && hint.dataset.m3color) || (own.indexOf('/components/') >= 0 ? own.slice(0, own.indexOf('/components/')) + '/components/assets/m3color.js' : own.replace(/[^/]*$/, '') + 'm3color.js');
+      s = document.createElement('script'); var n = document.querySelector('script[nonce]'); if (n) s.nonce = n.nonce;
+      s.src = (hint || me || { dataset: {} }).dataset.m3color || (own.indexOf('/components/') >= 0 ? own.slice(0, own.indexOf('/components/')) + '/components/assets/m3color.js' : own.replace(/[^/]*$/, '') + 'm3color.js');
       document.head.appendChild(s);
     }
     s.addEventListener('load', function () { cb(); });
@@ -118,7 +118,7 @@
         var thumb = box.querySelector('.s4-image-color-picture'); if (!list.length) return;
         if (thumb) { var u = URL.createObjectURL(f); thumb.onload = function () { URL.revokeObjectURL(u); }; thumb.src = u; thumb.hidden = false; }
         note(S4.util.words(box)(['One color from the picture: {names}.', '{n} colors from the picture: {names}.'], { n: list.length, names: list.map(function (o) { return o.name; }).join(', ') }));
-        S4.util.emit(box, 's4-change', { suggestions: list });
+        S4.util.emit(box, 's4-change', { value: list, suggestions: list });
       });
       input.value = '';
     });

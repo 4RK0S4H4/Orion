@@ -19,11 +19,11 @@ S4.register('chip', '.s4-chip[data-type="filter"]', function (c) {
       S4.util.all(set, '.s4-chip[data-type="filter"][aria-pressed="true"]').forEach(function (o) {
         if (o.closest('[data-select]') !== set) return;
         o.setAttribute('aria-pressed', 'false');
-        S4.util.emit(o, 's4-change', { pressed: false });
+        S4.util.emit(o, 's4-change', { value: false, pressed: false });
       });
     }
     c.setAttribute('aria-pressed', !on);
-    S4.util.emit(c, 's4-change', { pressed: !on });
+    S4.util.emit(c, 's4-change', { value: !on, pressed: !on });
   });
 });
 

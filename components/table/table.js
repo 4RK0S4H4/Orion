@@ -116,7 +116,8 @@
     var kinds = {}, rows = htmls.map(function (h) { h = String(h == null ? '' : h); return { h: h, n: h.replace(/<[^>]*>/g, '').length, k: h.replace(/>[^<]*|"[^"]*"/g, '') }; });
     var pick = rows.sort(function (a, b) { return b.n - a.n; }).filter(function (r) { kinds[r.k] = (kinds[r.k] || 0) + 1; return kinds[r.k] < 7; }).slice(0, 60);
     var tr = document.createElement('tr'), host = table, box = tr;
-    tr.innerHTML = '<td' + (isNum(th) ? ' class="s4-num"' : '') + '>' + pick.map(function (r) { return '<div style="inline-size:max-content;white-space:nowrap">' + r.h + '</div>'; }).join('');
+    tr.innerHTML = '<td' + (isNum(th) ? ' class="s4-num"' : '') + '>' + pick.map(function (r) { return '<div>' + r.h + '</div>'; }).join('');
+    slice(tr.cells[0].children).forEach(function (d) { d.style.cssText = 'inline-size:max-content;white-space:nowrap'; });
     while (host.parentElement && !host.getClientRects().length) host = host.parentElement;
     if (host === table) table.tBodies[0].appendChild(tr);
     else {
@@ -245,9 +246,10 @@
       var total = vis.reduce(function (a, c) { return a + c.width; }, 0);
       var extra = Math.max(0, room - total), tight = total > room && S4.tableFit && vis[0].least && S4.tableFit.share(vis, room);
       if (tight) total = vis.reduce(function (a, c, i) { return a + tight[i]; }, 0);
-      var html = vis.map(function (c, i) { c.is = tight ? tight[i] : c.width + (c === fill ? extra : 0); return '<col style="width:' + c.is + 'px">'; }).join('') + '<!--' + (total + extra) + '-->';
+      var html = vis.map(function (c, i) { c.is = tight ? tight[i] : c.width + (c === fill ? extra : 0); return '<col data-w="' + c.is + '">'; }).join('') + '<!--' + (total + extra) + '-->';
       if (this.html !== html || !t.hasAttribute('data-fixed')) {   /* the same widths: nothing to write, nothing to lay out */
         this.colgroup.innerHTML = this.html = html;
+        slice(this.colgroup.children).forEach(function (x) { x.style.width = x.dataset.w + 'px'; });   /* widths, offsets and lengths by script: a strict security policy ignores style="" in markup a script writes (decision 0151) */
         t.style.setProperty('--_table-w', (total + extra) + 'px');
         t.setAttribute('data-fixed', '');
       }
@@ -270,10 +272,12 @@
       this.edgeKey = this.lastStart + '|' + this.firstEnd;
       this.edges();
     },
+    /* and the cells of a row that has just been written, one for each column on show (only: the one cell there is) */
+    place: function (tr, only) { this.visible().forEach(function (c, i) { var td = only ? c === only && tr : c.pin && tr.cells[i]; if (td && c.pin) td.style.setProperty('--_pin-at', 'var(--s4-pin-' + c.field + ',0px)'); }); },
     /* the tonal edge shows only while something is under it */
     edges: function () { if (this.wrap) S4.util.measure(edgeLook(this.wrap)); },
     style: function (c) {
-      return c.pin ? ' data-pin="' + c.pin + '" style="--_pin-at:var(--s4-pin-' + c.field + ',0px)"' + (c.field === this.lastStart || c.field === this.firstEnd ? ' data-pin-edge' : '') : '';
+      return c.pin ? ' data-pin="' + c.pin + '"' + (c.field === this.lastStart || c.field === this.firstEnd ? ' data-pin-edge' : '') : '';
     },
     grips: function () {
       var self = this;
@@ -589,9 +593,10 @@
       host.querySelectorAll('[data-table-skeleton]').forEach(function (part) {
         if (part.children.length) return;
         var n = Math.max(1, +part.getAttribute('data-table-skeleton') || 6), cols = vis.filter(function (c) { return c.kind === 'field'; }).slice(0, 6), html = '<div class="s4-table-skeleton-head">' + cols.map(function () { return '<span class="s4-skeleton" data-shape="text"></span>'; }).join('') + '</div>';
-        for (var i = 0; i < n; i++) html += '<div class="s4-table-skeleton-row">' + cols.map(function (c, k) { return '<span class="s4-skeleton" data-shape="text" style="inline-size:' + [72, 88, 56, 64, 80, 48][(i + k) % 6] + '%"></span>'; }).join('') + '</div>';
+        for (var i = 0; i < n; i++) html += '<div class="s4-table-skeleton-row">' + cols.map(function (c, k) { return '<span class="s4-skeleton" data-shape="text" data-w="' + [72, 88, 56, 64, 80, 48][(i + k) % 6] + '"></span>'; }).join('') + '</div>';
         part.classList.add('s4-table-skeleton'); part.style.setProperty('--_cols', String(cols.length));
         part.innerHTML = html; part.setAttribute('aria-hidden', 'true');
+        part.querySelectorAll('[data-w]').forEach(function (x) { x.style.inlineSize = x.dataset.w + '%'; });
       });
     },
     /* ---------- painting what is on screen ---------- */
@@ -685,7 +690,7 @@
           if (agg && AGG[agg] && c.kind === 'field') { var vals = it.list.map(function (i) { return self.rows[i][c.field]; }); return '<td class="s4-num"' + pin + ' data-label="' + esc(c.label) + '">' + esc(self.fmt(c, agg)(AGG[agg](vals))) + '</td>'; }
           return '<td' + pin + ' data-label=""></td>';
         }).join('');
-        return tr;
+        this.c.place(tr); return tr;
       }
       var row = this.rows[it.i], id = this.id(row, it.i);
       tr.dataset.id = id;
@@ -709,7 +714,7 @@
       if (this.multi()) tr.setAttribute('aria-selected', this.selected.has(id));
       var name = this.name(row), cells = [];
       for (var k = 0; k < vis.length; k++) cells.push(this.cell(vis[k], row, id, name));
-      tr.innerHTML = cells.join(''); tr._s4c = cells;
+      tr.innerHTML = cells.join(''); tr._s4c = cells; this.c.place(tr);
       if (this.opts.row) this.opts.row(tr, row);
       /* one Tab stop for the whole table (the current row): what is inside a row is reached with the arrow keys */
       tr.querySelectorAll('a[href], button, input, select, textarea, [tabindex]:not([tabindex="-1"])').forEach(function (x) { x.tabIndex = -1; });
@@ -770,7 +775,7 @@
         if (c === first) return '<th scope="row"' + pin + '>' + esc(W('Total')) + ' <span class="s4-table-foot-count">' + esc(nouns || own ? W('{n} {noun}', { n: view.length, noun: W.title(W.form(nouns || { one: own, other: own }, view.length)) }) : W(['{n} Row', '{n} Rows'], { n: view.length })) + '</span></th>';
         if (agg && AGG[agg]) { var v = AGG[agg](view.map(function (i) { return rows[i][c.field]; })); return '<td class="s4-num"' + pin + ' data-label="' + esc(agg === 'avg' ? W('Average {name}', { name: c.label }) : agg === 'count' ? W('Count of {name}', { name: c.label }) : c.label) + '">' + esc(self.fmt(c, agg)(v)) + '</td>'; }
         return '<td' + pin + ' data-label=""></td>';
-      }).join('') + '</tr>';
+      }).join('') + '</tr>'; this.c.place(foot.rows[0]);
     },
     /* ---------- focus: one row is in the Tab order; arrows move ---------- */
     roving: function () {

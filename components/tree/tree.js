@@ -126,7 +126,7 @@
     if (!fn) return;
     item.removeAttribute('data-lazy');
     item.setAttribute('aria-busy', 'true');
-    var say = function (spin, t, more) { g.innerHTML = '<li class="s4-tree-item s4-tree-loading" data-loading role="none"><div class="s4-tree-row" style="--_depth:' + (+item.getAttribute('aria-level')) + '"><span class="s4-tree-toggle" aria-hidden="true"></span>' + spin + '<span class="s4-tree-label">' + esc(t) + '</span>' + (more || '') + '</div></li>'; }, W = S4.util.words(tree);
+    var say = function (spin, t, more) { g.innerHTML = '<li class="s4-tree-item s4-tree-loading" data-loading role="none"><div class="s4-tree-row"><span class="s4-tree-toggle" aria-hidden="true"></span>' + spin + '<span class="s4-tree-label">' + esc(t) + '</span>' + (more || '') + '</div></li>'; g.querySelector('.s4-tree-row').style.setProperty('--_depth', +item.getAttribute('aria-level')); }, W = S4.util.words(tree);
     say('<span class="s4-tree-spinner" aria-hidden="true"></span>', W('Loading…'));
     Promise.resolve().then(function () { return fn(item); }).then(function (nodes) {
       item.removeAttribute('aria-busy');
@@ -159,7 +159,7 @@
       focus: function (i) { var to = visible(tree)[i]; if (to) { focus(to); lastItem = to; } return i; },
       page: function () { var r = tree.querySelector('.s4-tree-row'), h = r ? r.offsetHeight : 40, box = tree.closest('.s4-split-pane, .s4-pane, .s4-nav-rail') || tree; return Math.max(1, Math.floor(Math.min(box.clientHeight || 400, innerHeight) / h) - 1); },
       apply: function (added, removed) { added.forEach(function (x) { x.setAttribute('aria-selected', 'true'); }); removed.forEach(function (x) { x.setAttribute('aria-selected', 'false'); }); },
-      changed: function (d) { S4.util.emit(tree, 's4-change', { items: selected(tree), item: lastItem, added: d.added, removed: d.removed, why: d.why }); }
+      changed: function (d) { S4.util.emit(tree, 's4-change', { value: selected(tree).map(function (x) { return x.dataset.id || null; }), items: selected(tree), item: lastItem, added: d.added, removed: d.removed, why: d.why }); }
     });
     models.set(tree, m); return m;
   }

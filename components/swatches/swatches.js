@@ -53,7 +53,7 @@
       var was = b.getAttribute('aria-pressed') === 'true';
       select(seed); stop(b);
       if (was) return;
-      S4.util.emit(g, 's4-change', { seed: seed, swatch: b });
+      S4.util.emit(g, 's4-change', { value: seed, seed: seed, swatch: b });
       if (theme) S4.theme({ seed: seed, variant: g.dataset.variant || S4.theme().variant || 'auto' });
     });
     g.addEventListener('focusin', function (e) { var b = e.target.closest('.s4-swatch'); if (b) stop(b); });

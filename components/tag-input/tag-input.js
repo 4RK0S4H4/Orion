@@ -58,6 +58,7 @@
     if (max) { counter = S4.util.own(S4.util.el('span', 's4-text-field-counter')); counter.setAttribute('aria-hidden', 'true'); f.appendChild(counter); }
     var lb = S4.listbox ? S4.listbox(f, input, { multi: true, onChoose: function (it) { if (it.create) add(it.value, true); else add(it.label, false, it.value); after(); } }) : null;
 
+    f._s4tell = 0;   /* s4-change is said here, not by core.js */
     function chipEls() { return S4.util.all(chips, ':scope > .s4-chip:not([data-leaving])'); }
     function values() { return chipEls().map(function (c) { return c.dataset.value; }); }
     function has(v) { var n = norm(v).trim(); return chipEls().some(function (c) { return norm(c.dataset.label).trim() === n || norm(c.dataset.value).trim() === n; }); }
@@ -73,7 +74,7 @@
         f._s4quiet = true;
         input.dispatchEvent(new Event('change', { bubbles: true }));
         f._s4quiet = false;
-        S4.util.emit(f, 's4-change', { values: values() });
+        S4.util.emit(f, 's4-change', { value: values(), values: values() });
       }
     }
     function chip(label, value) {

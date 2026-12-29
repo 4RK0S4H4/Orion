@@ -232,7 +232,7 @@
       this.chips(); this.drawViews(); this.drawSort(); this.counts(); this.syncPanel();
       if (this.el.hasAttribute('data-url')) this.writeUrl();
       this.announce();
-      S4.util.emit(this.el, 's4-change', { state: copy(this.state), count: t ? t.view.length : null, total: t ? t.rows.length : null, view: this.view });
+      S4.util.emit(this.el, 's4-change', { value: copy(this.state), state: copy(this.state), count: t ? t.view.length : null, total: t ? t.rows.length : null, view: this.view });
     },
     /* after a change made here: the selected view stays selected while it still matches; otherwise no view is current */
     after: function () { var v = this.viewOf(this.view); if (v && !same(v.state, this.state)) this.modified = true; else this.modified = false; this.apply(); },

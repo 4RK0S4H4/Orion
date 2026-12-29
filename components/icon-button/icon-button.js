@@ -1,6 +1,6 @@
 /* Icon button behaviour: toggle icon buttons.
    <button class="s4-icon-button" data-toggle aria-pressed="false" aria-label="Favorite" data-icon-on="favorite">
-   Click flips aria-pressed and fires s4-toggle { pressed }. Optional data-icon-on / data-icon-off swap the icon and
+   Click flips aria-pressed and fires s4-change { value } (true or false). Optional data-icon-on / data-icon-off swap the icon and
    data-label-on / data-label-off swap the aria-label. Icon buttons in a selecting button group are handled by
    button-group.js. */
 S4.register('icon-button', '.s4-icon-button[data-toggle]', function (b) {
@@ -18,7 +18,9 @@ S4.register('icon-button', '.s4-icon-button[data-toggle]', function (b) {
     if (g) { setTimeout(sync); return; }
     b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true');
     sync();
-    S4.util.emit(b, 's4-toggle', { pressed: b.getAttribute('aria-pressed') === 'true' });
+    var on = b.getAttribute('aria-pressed') === 'true';
+    S4.util.emit(b, 's4-change', { value: on });
+    S4.util.emit(b, 's4-toggle', { pressed: on });   /* its name until 3.0 (decision 0151) */
   });
   sync();
 });

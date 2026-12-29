@@ -281,7 +281,7 @@ S4.theme.restore('fetch-theme', { mode: 'system', seed: '#c8e021', variant: 'fid
     document.getElementById('ft-sub').textContent = v.dataset.subtitle || '';
     document.getElementById('ft-call').hidden = v.dataset.view !== 'chat';
   }
-  document.querySelector('.s4-app').addEventListener('s4-change', function (e) { sync(e.detail.view); });
+  document.querySelector('.s4-app').addEventListener('s4-change', function (e) { if (e.target === this) sync(e.detail.value); });
   setTimeout(function () { sync(); });
   if (!location.hash || location.hash === '#chat') window.scrollTo({ top: document.body.scrollHeight });
 })();

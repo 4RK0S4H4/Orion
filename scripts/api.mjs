@@ -131,7 +131,7 @@ const INTERNAL = `spacer id input fields size ask compute draw curKey keyOf find
   spacers renumber make missed name detailId cell hasTotals totals roving row go targets activate multi selectModel pageSize paintPick pick hiddenPicks syncAll
   selectionChanged focusSpot focusBack focusedRow keepPlace read commit wire hear keys scrollCell headTargets under hint headRove headTo headKeys columnMenus fillColMenu say
   cellAttrs columns.visible columns.fold columns.folded columns.pinSort columns.headerOrder columns.save columns.slim columns.min columns.layout columns.look columns.lay columns.pins columns.edges
-  columns.style columns.grips columns.say columns.syncGrips columns.col columns.changed fmt typed typing`.split(/\s+/).map((n) => n + '()');
+  columns.style columns.place columns.grips columns.say columns.syncGrips columns.col columns.changed fmt typed typing`.split(/\s+/).map((n) => n + '()');
 export function tableDocs(readme) {
   const sec = ((readme || '').split('### Every method, option and event')[1] || '').split('\n### ')[0], out = [];
   for (const block of sec.split('\n\n')) {

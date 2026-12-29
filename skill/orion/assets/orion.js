@@ -15,7 +15,7 @@
   if (window.S4 && window.S4.version) return;
   var root = document.documentElement;
   var S4 = window.S4 = { version: '2.3.0' };   /* written by scripts/build.mjs from package.json; never edit by hand */
-  var scriptSrc = (document.currentScript && document.currentScript.src) || '';
+  var me = document.currentScript || {}, scriptSrc = me.src || '';   /* as a module (scripts/modules.mjs) this is an object of the module's own */
 
   /* ---------- the engine: one pass over new markup, and an end for what leaves (decision 0138) ----------
      S4.register(name, selector, init): init(el) runs once for every element that matches, in the page at the start or added
@@ -133,7 +133,7 @@
     go(S4); return S4.ready;
   };
   function boot() { if (root.getAttribute('data-s4-start') !== 'manual') S4.start(); }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else setTimeout(boot);
+  if (!me.hold) if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else setTimeout(boot);   /* hold: the module, which starts when it is asked */
 
   /* ---------- how focus arrived (issues 62, 64) ----------
      data-s4-focus on <html> is "pointer" when the last focus came from a tap or a click and "key" otherwise. A text input
@@ -485,7 +485,8 @@
   /* a page on the site icon set (icons-site.js, decision 0068) that asks for an icon outside it loads the full set file
      from the same folder once; the full set replaces the registry and every icon is drawn again */
   var fullIcons;
-  function load(src, then, fail) { var s = document.createElement('script'); s.src = src; s.onload = then; s.onerror = fail; document.head.appendChild(s); }
+  /* a page whose policy lets in scripts by a nonce has one on its own script tags: the files Orion fetches carry it too (decision 0151) */
+  function load(src, then, fail) { var s = document.createElement('script'), n = document.querySelector('script[nonce]'); if (n) s.nonce = n.nonce; s.src = src; s.onload = then; s.onerror = fail; document.head.appendChild(s); }
   function loadFullIcons(url) {
     if (fullIcons) return; fullIcons = 1;
     var pack = window.S4_ICONS;
@@ -498,15 +499,18 @@
   /* each picture is parsed once and copied; el._s4icon is the name it shows */
   var pictures = {};
   function drawIcons(scope) { S4.util.all(scope, '.s4-icon[data-icon]').forEach(drawIcon); }
+  /* the hinge, the lift and the turn of a chevron that bends (base.css): put on by script, since a page with a strict security policy
+     ignores a style="" in markup that a script writes (decision 0151) */
+  function arms(el) { var g = el.querySelector('[data-arms]'); if (g) g.getAttribute('data-arms').split(',').forEach(function (v, i) { g.style.setProperty(['--_o', '--_lift', '--_turn'][i], v); }); }
   function drawIcon(el) {
     var reg = window.S4_ICONS, name = el.getAttribute('data-icon'), p = pictures[name], body;
     if (!reg || name == null || el._s4icon === name || !el.classList.contains('s4-icon')) return;
-    if (el.getAttribute('data-s4-drawn') === name && el.firstElementChild) { el._s4icon = name; return; }   /* drawn in the markup a script wrote (table.js) */
+    if (el.getAttribute('data-s4-drawn') === name && el.firstElementChild) { el._s4icon = name; arms(el); return; }   /* drawn in the markup a script wrote (table.js) */
     if (!p) {
       body = reg.icons[name];
       if (!body && reg.full) { loadFullIcons(reg.full); return; }   /* the site icon set lacks it: fetch the whole set once, then draw */
       if (!body) { console.warn('S4: unknown icon "' + name + '"'); return; }
-      p = document.createElement('template'); p.innerHTML = '<svg viewBox="' + reg.viewBox + '" aria-hidden="true" focusable="false">' + body + '</svg>'; p = pictures[name] = p.content.firstChild;
+      p = document.createElement('template'); p.innerHTML = '<svg viewBox="' + reg.viewBox + '" aria-hidden="true" focusable="false">' + body + '</svg>'; p = pictures[name] = p.content.firstChild; arms(p);
     }
     el.replaceChildren(p.cloneNode(true)); el._s4icon = name;
     if (!el.hasAttribute('aria-label') && !el.hasAttribute('aria-hidden')) el.setAttribute('aria-hidden', 'true');
@@ -543,7 +547,7 @@
      S4.theme.accents, e.g. 'blue'); 'mono' (black and white) is one choice among them, not the rule. */
   var state = { seed: null, variant: 'auto', mode: 'system', contrast: 0, surfaces: 'neutral' };
   /* m3color.js sits next to orion.js (skill assets) or in components/assets/ (repo); <script data-m3color="..."> overrides. */
-  var m3src = (document.currentScript && document.currentScript.dataset.m3color) ||
+  var m3src = (me.dataset || {}).m3color ||
     (scriptSrc.indexOf('/components/') >= 0 ? scriptSrc.slice(0, scriptSrc.indexOf('/components/')) + '/components/assets/m3color.js'
                                            : scriptSrc.replace(/[^/]*$/, '') + 'm3color.js');
   /* one request however many calls arrive before it loads (issue 107: two theme calls fetched it twice) */
@@ -555,19 +559,9 @@
     load(m3src, function () { var w = colorWaiting; colorWaiting = null; w.forEach(function (f) { f(); }); },
       function () { colorWaiting = null; console.error('S4: could not load ' + m3src + ' (see data-m3color)'); });
   }
-  /* the pure part of the color engine (colorKit) ships inside m3color.js, which loads only when a seed is set: its source
-     is components/core/color-kit.js (round 0071, so the core runtime stays small) */
-  var kit = null;
-  function K() {
-    if (kit) return kit;
-    var n = function (name, d) { var v = parseFloat(S4.util.css(name)); return isNaN(v) ? d : v; };
-    /* a brand file raises the default FAB's tint at :root, so it also carries the owner's floors it started from */
-    var floors = S4.util.css('--s4-brand-floors').replace(/["']/g, '').split(/\s+/).map(parseFloat);
-    var k = n('--s4-glass-backdrop-contrast-float', 1), br = n('--s4-glass-backdrop-brightness-float', 1);
-    var filt = function (v) { return Math.min(255, Math.max(0, ((v - 127.5) * k + 127.5) * br)); };
-    return (kit = window.S4ColorKit(window.M3Color, { fab: floors[0] || n('--s4-glass-tint-opacity-fab', 0.75), color: floors[1] || n('--s4-glass-tint-opacity-fab-color', 0.9), lo: filt(0), hi: filt(255) }));
-  }
-  function schemeFor(dark, c, cfg) { return K().schemeFor(dark, c, cfg || state); }
+  /* the color engine's other half, what it writes to the page, ships inside m3color.js, which loads only when a color is asked for: its source
+     is components/core/color-kit.js (rounds 0071 and 158, so the core runtime stays small) */
+  function K() { return window.S4ColorKit; }
   /* Brand files (decision 0063): a page linking the CSS scripts/brand.mjs wrote paints its brand on the first frame; it
      names its schemes in --s4-brand ("seed/variant/surfaces"), and a matching seed generates nothing. Medium contrast
      (0.5) is not in the file and is generated. */
@@ -584,47 +578,17 @@
     try { if (css) localStorage.setItem(S4.theme.key + ':color', css); else localStorage.removeItem(S4.theme.key + ':color'); } catch (e) {}
   }
   function writeColor() {
-    var el = document.getElementById('s4-dynamic-color');
-    var done = function () { writeScoped(); metaThemeColor(); S4.util.emit(document, 's4-theme', S4.theme()); };
-    if (!state.seed || brandFile()) { if (el) el.remove(); cacheColor(null); return done(); }
-    loadColor(function () {
-      var css = K().pageCss(state, state.contrast);
-      el = document.getElementById('s4-dynamic-color');
-      if (!el) { el = document.createElement('style'); el.id = 's4-dynamic-color'; document.head.appendChild(el); }
-      el.textContent = css;
-      cacheColor(css);
-      done();
-    });
+    /* the <style> a page's head put there before the first paint has done its work */
+    var id = 's4-dynamic-color', el = document.getElementById(id), done = function (css) { if (el) el.remove(); if (K()) K().sheet(id, css); cacheColor(css); writeScoped(); metaThemeColor(); S4.util.emit(document, 's4-theme', S4.theme()); };
+    if (!state.seed || brandFile()) return done('');
+    loadColor(function () { done(K().page().pageCss(state, state.contrast)); });
   }
   /* Scoped accents (issue 52): data-accent="blue | #0b57d0" on any element (optional data-accent-variant and
      data-surfaces="tinted"), or S4.theme({ seed, variant, surfaces }, element). Each distinct scheme is written once,
      keyed by data-s4-accent-id; contrast follows the page. */
-  var scoped = {};
-  function accentCfg(node) {
-    var raw = node.getAttribute('data-accent'), seed = raw && (S4.theme.accents[raw.toLowerCase()] || raw);
-    if (!seed || !HEX.test(seed)) return null;
-    var v = node.getAttribute('data-accent-variant');
-    return { seed: seed, variant: v || 'auto', variantSet: !!v && v !== 'auto', surfaces: node.getAttribute('data-surfaces') === 'tinted' ? 'tinted' : 'neutral' };
-  }
   function writeScoped() {
     var nodes = S4.util.all(document, '[data-accent]:not(html)');
-    if (!nodes.length && !document.getElementById('s4-scoped-color')) return;
-    loadColor(function () {
-      var c = state.contrast >= 1 ? 1 : state.contrast, css = '', used = {};
-      nodes.forEach(function (node) {
-        var cfg = accentCfg(node);
-        if (!cfg) { node.removeAttribute('data-s4-accent-id'); return; }
-        var key = (cfg.seed + '-' + (cfg.variantSet ? cfg.variant : '') + '-' + cfg.surfaces + '-' + c).toLowerCase().replace(/[^a-z0-9-]/g, '');
-        node.setAttribute('data-s4-accent-id', key);
-        if (!scoped[key]) scoped[key] = K().scopedCss('[data-s4-accent-id="' + key + '"]', [':scope', ':scope [data-theme]', ':scope [data-gray]'],
-          schemeFor(false, c, cfg), schemeFor(true, c, cfg), schemeFor(false, 1, cfg), schemeFor(true, 1, cfg));
-        used[key] = scoped[key];
-      });
-      Object.keys(used).forEach(function (k) { css += used[k]; });
-      var el = document.getElementById('s4-scoped-color');
-      if (!el) { el = document.createElement('style'); el.id = 's4-scoped-color'; document.head.appendChild(el); }
-      el.textContent = '@layer s4.tokens{' + css + '}';
-    });
+    if (nodes.length || K()) loadColor(function () { K().scoped(nodes, state.contrast); });
   }
   function metaThemeColor() {
     requestAnimationFrame(function () {
@@ -828,12 +792,17 @@
   }
   /* the variant a seed gets when none is named (see AUTO_VARIANT); needs m3color.js, so it answers 'vibrant' until that has loaded */
   S4.theme.variantFor = function (seed) {
-    return window.M3Color && seed ? K().variantFor(seed) : 'vibrant';
+    return window.M3Color && seed ? K().page().variantFor(seed) : 'vibrant';
   };
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', metaThemeColor);
-  /* 0100: data-s4-moving keeps a switch knob the on size and color until its travel ends */
+  /* One event for every control (decision 0151): s4-change, whose detail.value is what the control holds now. The browser's own
+     controls say it here, on their .s4- element, when they say change; a field that reads its value another way (a number, a time, a
+     date) leaves how in _s4tell, or 0 when it says it by itself. A row's checkbox does not: its table says what is picked. */
   document.addEventListener('change', function (e) {
-    var l = e.target.closest('.s4-switch');
+    var i = e.target, l = i.closest('.s4-checkbox, .s4-radio, .s4-switch, .s4-text-field');
+    if (l && l._s4tell !== 0 && !i.closest('[data-check]')) S4.util.emit(l, 's4-change', l._s4tell ? l._s4tell() : { value: i.type === 'checkbox' ? i.checked : i.value });
+    /* 0100: data-s4-moving keeps a switch knob the on size and color until its travel ends */
+    l = i.closest('.s4-switch');
     /* by the clock, not finished promises (WebKit settles them late, issue 210); the knob turns to its off look as the spring's tail starts */
     if (l) { l.dataset.s4Moving = ''; clearTimeout(l._m); l._m = setTimeout(function () { delete l.dataset.s4Moving; }, S4.motion.spring('ink').duration * .7); }
   });
@@ -1809,7 +1778,7 @@
         if (!off[name] && lg.querySelectorAll('[aria-pressed="true"]').length <= 1) return;   /* one series always stays */
         off[name] = !off[name];
         b.focus(); draw(el);
-        S4.util.emit(el, 's4-change', { type: 'series', name: name, shown: !off[name] });
+        S4.util.emit(el, 's4-change', { type: 'series', name: name, value: !off[name], shown: !off[name] });
       });
     }
   }
@@ -2291,7 +2260,7 @@
 
 /* ---- button/button.js ---- */
 /* Button behaviour: toggle buttons. <button class="s4-button" data-toggle aria-pressed="false">
-   Click flips aria-pressed and fires s4-toggle { pressed }. Optional data-label-on / data-label-off swap the text label (a cross-fade, decision 0093);
+   Click flips aria-pressed and fires s4-change { value } (true or false). Optional data-label-on / data-label-off swap the text label (a cross-fade, decision 0093);
    data-icon-on / data-icon-off swap the icon. Buttons in a connected group are handled by button-group.js. */
 S4.register('button', '.s4-button[data-toggle]', function (b) {
   if (!b.hasAttribute('aria-pressed')) b.setAttribute('aria-pressed', 'false');
@@ -2306,7 +2275,9 @@ S4.register('button', '.s4-button[data-toggle]', function (b) {
     if (b.closest('.s4-button-group')) return;
     b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true');
     sync(1);
-    S4.util.emit(b, 's4-toggle', { pressed: b.getAttribute('aria-pressed') === 'true' });
+    var on = b.getAttribute('aria-pressed') === 'true';
+    S4.util.emit(b, 's4-change', { value: on });
+    S4.util.emit(b, 's4-toggle', { pressed: on });   /* its name until 3.0 (decision 0151) */
   });
   sync();
 });
@@ -2314,7 +2285,7 @@ S4.register('button', '.s4-button[data-toggle]', function (b) {
 /* ---- icon-button/icon-button.js ---- */
 /* Icon button behaviour: toggle icon buttons.
    <button class="s4-icon-button" data-toggle aria-pressed="false" aria-label="Favorite" data-icon-on="favorite">
-   Click flips aria-pressed and fires s4-toggle { pressed }. Optional data-icon-on / data-icon-off swap the icon and
+   Click flips aria-pressed and fires s4-change { value } (true or false). Optional data-icon-on / data-icon-off swap the icon and
    data-label-on / data-label-off swap the aria-label. Icon buttons in a selecting button group are handled by
    button-group.js. */
 S4.register('icon-button', '.s4-icon-button[data-toggle]', function (b) {
@@ -2332,7 +2303,9 @@ S4.register('icon-button', '.s4-icon-button[data-toggle]', function (b) {
     if (g) { setTimeout(sync); return; }
     b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true');
     sync();
-    S4.util.emit(b, 's4-toggle', { pressed: b.getAttribute('aria-pressed') === 'true' });
+    var on = b.getAttribute('aria-pressed') === 'true';
+    S4.util.emit(b, 's4-change', { value: on });
+    S4.util.emit(b, 's4-toggle', { pressed: on });   /* its name until 3.0 (decision 0151) */
   });
   sync();
 });
@@ -2598,7 +2571,7 @@ S4.register('fab', '.s4-fab-label', function (label) {
       a = document.activeElement;
       if (s.move || !a || a === document.body || left.some(function (v) { return v.contains(a); })) focusView(to);
     } });
-    S4.util.emit(app, 's4-change', { view: name, previous: from && from !== to ? from.dataset.view : null });
+    S4.util.emit(app, 's4-change', { value: name, view: name, previous: from && from !== to ? from.dataset.view : null });
     return true;
   }
   /* go to a view: its navigation item is clicked for the app's own handlers (which may refuse with preventDefault), and the
@@ -3351,7 +3324,7 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
       chosen = true;
       flip(!rail.hasAttribute('data-expanded'));
       sync();
-      S4.util.emit(rail, 's4-toggle', { expanded: rail.hasAttribute('data-expanded') });
+      S4.util.emit(rail, 's4-toggle', { open: rail.hasAttribute('data-expanded'), expanded: rail.hasAttribute('data-expanded') });
       return;
     }
     S4.navPill.pick(rail, e);
@@ -3391,7 +3364,7 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
   grip.setAttribute('aria-valuemin', MIN); grip.setAttribute('aria-valuemax', MAX);
   rail.appendChild(grip);
   function now() { return Math.round(rail.getBoundingClientRect().width); }
-  function setOpen(on) { chosen = true; flip(on); sync(); S4.util.emit(rail, 's4-toggle', { expanded: on }); }
+  function setOpen(on) { chosen = true; flip(on); sync(); S4.util.emit(rail, 's4-toggle', { open: on, expanded: on }); }
   function size(px) {
     px = Math.round(Math.max(MIN, Math.min(MAX, px)));
     rail.style.setProperty('--s4-nav-rail-expanded-width', px + 'px');
@@ -3434,7 +3407,7 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
    - Panels (aria-controls) switch with the shared axis pattern (Switch): the new panel takes the old one's place at once
      and slides in from the side of the newly selected tab.
    - Keys: Left / Right move and select (wrapping), Home / End go to the first / last tab. Roving tabindex.
-   - Fires s4-change { tab, index, panel } on the tab list. Select from code with tab.click(). */
+   - Fires s4-change { value (the panel's id), tab, index, panel } on the tab list. Select from code with tab.click(). */
 (function () {
   function panelOf(tab) { var id = tab.getAttribute('aria-controls'); return id ? document.getElementById(id) : null; }
   var uid = 0;
@@ -3483,7 +3456,7 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
       var from = old && panelOf(old), to = panelOf(tab);   /* shared axis from motion/motion.js */
       if (to) S4.transition.sharedAxis(from, to, dir, axisState); else if (from) from.hidden = true;
       S4.util.measure(function () { var write = place(true); return function () { write(); reveal(tab, true); }; });
-      S4.util.emit(list, 's4-change', { tab: tab, index: all.indexOf(tab), panel: panelOf(tab) });
+      S4.util.emit(list, 's4-change', { value: tab.getAttribute('aria-controls'), tab: tab, index: all.indexOf(tab), panel: to });
     }
 
     /* ---------- setup ---------- */
@@ -4296,7 +4269,7 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
     if (focus) labelOf(tab).focus({ preventScroll: true });
     reveal(tab);
     lastBar = bar;
-    if (old !== tab) S4.util.emit(bar, 's4-change', { tab: tab, index: tabs(bar).indexOf(tab), panel: panelOf(tab) });
+    if (old !== tab) S4.util.emit(bar, 's4-change', { value: mine ? mine.id : null, tab: tab, index: tabs(bar).indexOf(tab), panel: mine });
   }
   /* where a tab stands and what fits is read before the next frame, with every other part's (S4.util.measure, decision 0145) */
   function reveal(tab) {
@@ -5079,7 +5052,7 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
     if (!fn) return;
     item.removeAttribute('data-lazy');
     item.setAttribute('aria-busy', 'true');
-    var say = function (spin, t, more) { g.innerHTML = '<li class="s4-tree-item s4-tree-loading" data-loading role="none"><div class="s4-tree-row" style="--_depth:' + (+item.getAttribute('aria-level')) + '"><span class="s4-tree-toggle" aria-hidden="true"></span>' + spin + '<span class="s4-tree-label">' + esc(t) + '</span>' + (more || '') + '</div></li>'; }, W = S4.util.words(tree);
+    var say = function (spin, t, more) { g.innerHTML = '<li class="s4-tree-item s4-tree-loading" data-loading role="none"><div class="s4-tree-row"><span class="s4-tree-toggle" aria-hidden="true"></span>' + spin + '<span class="s4-tree-label">' + esc(t) + '</span>' + (more || '') + '</div></li>'; g.querySelector('.s4-tree-row').style.setProperty('--_depth', +item.getAttribute('aria-level')); }, W = S4.util.words(tree);
     say('<span class="s4-tree-spinner" aria-hidden="true"></span>', W('Loading…'));
     Promise.resolve().then(function () { return fn(item); }).then(function (nodes) {
       item.removeAttribute('aria-busy');
@@ -5112,7 +5085,7 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
       focus: function (i) { var to = visible(tree)[i]; if (to) { focus(to); lastItem = to; } return i; },
       page: function () { var r = tree.querySelector('.s4-tree-row'), h = r ? r.offsetHeight : 40, box = tree.closest('.s4-split-pane, .s4-pane, .s4-nav-rail') || tree; return Math.max(1, Math.floor(Math.min(box.clientHeight || 400, innerHeight) / h) - 1); },
       apply: function (added, removed) { added.forEach(function (x) { x.setAttribute('aria-selected', 'true'); }); removed.forEach(function (x) { x.setAttribute('aria-selected', 'false'); }); },
-      changed: function (d) { S4.util.emit(tree, 's4-change', { items: selected(tree), item: lastItem, added: d.added, removed: d.removed, why: d.why }); }
+      changed: function (d) { S4.util.emit(tree, 's4-change', { value: selected(tree).map(function (x) { return x.dataset.id || null; }), items: selected(tree), item: lastItem, added: d.added, removed: d.removed, why: d.why }); }
     });
     models.set(tree, m); return m;
   }
@@ -5578,7 +5551,7 @@ S4.register('accordion', '.s4-accordion', function (acc) {
       var shown = item.getBoundingClientRect();
       if (!cancel) gap.parentElement.insertBefore(item, gap);   /* the touch is over: now the item really moves */
       gap.remove();
-      if (keep === null) item.removeAttribute('style'); else item.setAttribute('style', keep);
+      item.style.cssText = keep || ''; if (keep === null) item.removeAttribute('style');
       var rest = item.getBoundingClientRect();
       item.removeAttribute('data-dragging'); document.documentElement.removeAttribute('data-s4-dragging');
       var settled = S4.transition.move(item, shown.left - rest.left, shown.top - rest.top);   /* it settles where it belongs */
@@ -6090,7 +6063,8 @@ S4.register('accordion', '.s4-accordion', function (acc) {
     var kinds = {}, rows = htmls.map(function (h) { h = String(h == null ? '' : h); return { h: h, n: h.replace(/<[^>]*>/g, '').length, k: h.replace(/>[^<]*|"[^"]*"/g, '') }; });
     var pick = rows.sort(function (a, b) { return b.n - a.n; }).filter(function (r) { kinds[r.k] = (kinds[r.k] || 0) + 1; return kinds[r.k] < 7; }).slice(0, 60);
     var tr = document.createElement('tr'), host = table, box = tr;
-    tr.innerHTML = '<td' + (isNum(th) ? ' class="s4-num"' : '') + '>' + pick.map(function (r) { return '<div style="inline-size:max-content;white-space:nowrap">' + r.h + '</div>'; }).join('');
+    tr.innerHTML = '<td' + (isNum(th) ? ' class="s4-num"' : '') + '>' + pick.map(function (r) { return '<div>' + r.h + '</div>'; }).join('');
+    slice(tr.cells[0].children).forEach(function (d) { d.style.cssText = 'inline-size:max-content;white-space:nowrap'; });
     while (host.parentElement && !host.getClientRects().length) host = host.parentElement;
     if (host === table) table.tBodies[0].appendChild(tr);
     else {
@@ -6219,9 +6193,10 @@ S4.register('accordion', '.s4-accordion', function (acc) {
       var total = vis.reduce(function (a, c) { return a + c.width; }, 0);
       var extra = Math.max(0, room - total), tight = total > room && S4.tableFit && vis[0].least && S4.tableFit.share(vis, room);
       if (tight) total = vis.reduce(function (a, c, i) { return a + tight[i]; }, 0);
-      var html = vis.map(function (c, i) { c.is = tight ? tight[i] : c.width + (c === fill ? extra : 0); return '<col style="width:' + c.is + 'px">'; }).join('') + '<!--' + (total + extra) + '-->';
+      var html = vis.map(function (c, i) { c.is = tight ? tight[i] : c.width + (c === fill ? extra : 0); return '<col data-w="' + c.is + '">'; }).join('') + '<!--' + (total + extra) + '-->';
       if (this.html !== html || !t.hasAttribute('data-fixed')) {   /* the same widths: nothing to write, nothing to lay out */
         this.colgroup.innerHTML = this.html = html;
+        slice(this.colgroup.children).forEach(function (x) { x.style.width = x.dataset.w + 'px'; });   /* widths, offsets and lengths by script: a strict security policy ignores style="" in markup a script writes (decision 0151) */
         t.style.setProperty('--_table-w', (total + extra) + 'px');
         t.setAttribute('data-fixed', '');
       }
@@ -6244,10 +6219,12 @@ S4.register('accordion', '.s4-accordion', function (acc) {
       this.edgeKey = this.lastStart + '|' + this.firstEnd;
       this.edges();
     },
+    /* and the cells of a row that has just been written, one for each column on show (only: the one cell there is) */
+    place: function (tr, only) { this.visible().forEach(function (c, i) { var td = only ? c === only && tr : c.pin && tr.cells[i]; if (td && c.pin) td.style.setProperty('--_pin-at', 'var(--s4-pin-' + c.field + ',0px)'); }); },
     /* the tonal edge shows only while something is under it */
     edges: function () { if (this.wrap) S4.util.measure(edgeLook(this.wrap)); },
     style: function (c) {
-      return c.pin ? ' data-pin="' + c.pin + '" style="--_pin-at:var(--s4-pin-' + c.field + ',0px)"' + (c.field === this.lastStart || c.field === this.firstEnd ? ' data-pin-edge' : '') : '';
+      return c.pin ? ' data-pin="' + c.pin + '"' + (c.field === this.lastStart || c.field === this.firstEnd ? ' data-pin-edge' : '') : '';
     },
     grips: function () {
       var self = this;
@@ -6563,9 +6540,10 @@ S4.register('accordion', '.s4-accordion', function (acc) {
       host.querySelectorAll('[data-table-skeleton]').forEach(function (part) {
         if (part.children.length) return;
         var n = Math.max(1, +part.getAttribute('data-table-skeleton') || 6), cols = vis.filter(function (c) { return c.kind === 'field'; }).slice(0, 6), html = '<div class="s4-table-skeleton-head">' + cols.map(function () { return '<span class="s4-skeleton" data-shape="text"></span>'; }).join('') + '</div>';
-        for (var i = 0; i < n; i++) html += '<div class="s4-table-skeleton-row">' + cols.map(function (c, k) { return '<span class="s4-skeleton" data-shape="text" style="inline-size:' + [72, 88, 56, 64, 80, 48][(i + k) % 6] + '%"></span>'; }).join('') + '</div>';
+        for (var i = 0; i < n; i++) html += '<div class="s4-table-skeleton-row">' + cols.map(function (c, k) { return '<span class="s4-skeleton" data-shape="text" data-w="' + [72, 88, 56, 64, 80, 48][(i + k) % 6] + '"></span>'; }).join('') + '</div>';
         part.classList.add('s4-table-skeleton'); part.style.setProperty('--_cols', String(cols.length));
         part.innerHTML = html; part.setAttribute('aria-hidden', 'true');
+        part.querySelectorAll('[data-w]').forEach(function (x) { x.style.inlineSize = x.dataset.w + '%'; });
       });
     },
     /* ---------- painting what is on screen ---------- */
@@ -6659,7 +6637,7 @@ S4.register('accordion', '.s4-accordion', function (acc) {
           if (agg && AGG[agg] && c.kind === 'field') { var vals = it.list.map(function (i) { return self.rows[i][c.field]; }); return '<td class="s4-num"' + pin + ' data-label="' + esc(c.label) + '">' + esc(self.fmt(c, agg)(AGG[agg](vals))) + '</td>'; }
           return '<td' + pin + ' data-label=""></td>';
         }).join('');
-        return tr;
+        this.c.place(tr); return tr;
       }
       var row = this.rows[it.i], id = this.id(row, it.i);
       tr.dataset.id = id;
@@ -6683,7 +6661,7 @@ S4.register('accordion', '.s4-accordion', function (acc) {
       if (this.multi()) tr.setAttribute('aria-selected', this.selected.has(id));
       var name = this.name(row), cells = [];
       for (var k = 0; k < vis.length; k++) cells.push(this.cell(vis[k], row, id, name));
-      tr.innerHTML = cells.join(''); tr._s4c = cells;
+      tr.innerHTML = cells.join(''); tr._s4c = cells; this.c.place(tr);
       if (this.opts.row) this.opts.row(tr, row);
       /* one Tab stop for the whole table (the current row): what is inside a row is reached with the arrow keys */
       tr.querySelectorAll('a[href], button, input, select, textarea, [tabindex]:not([tabindex="-1"])').forEach(function (x) { x.tabIndex = -1; });
@@ -6744,7 +6722,7 @@ S4.register('accordion', '.s4-accordion', function (acc) {
         if (c === first) return '<th scope="row"' + pin + '>' + esc(W('Total')) + ' <span class="s4-table-foot-count">' + esc(nouns || own ? W('{n} {noun}', { n: view.length, noun: W.title(W.form(nouns || { one: own, other: own }, view.length)) }) : W(['{n} Row', '{n} Rows'], { n: view.length })) + '</span></th>';
         if (agg && AGG[agg]) { var v = AGG[agg](view.map(function (i) { return rows[i][c.field]; })); return '<td class="s4-num"' + pin + ' data-label="' + esc(agg === 'avg' ? W('Average {name}', { name: c.label }) : agg === 'count' ? W('Count of {name}', { name: c.label }) : c.label) + '">' + esc(self.fmt(c, agg)(v)) + '</td>'; }
         return '<td' + pin + ' data-label=""></td>';
-      }).join('') + '</tr>';
+      }).join('') + '</tr>'; this.c.place(foot.rows[0]);
     },
     /* ---------- focus: one row is in the Tab order; arrows move ---------- */
     roving: function () {
@@ -7594,7 +7572,7 @@ S4.register('table', 'table.s4-table', function (table) {
       tr._s4c = vis().map(function (x, v) {
         var h = d.cell(x, row, id, name), was = tr.cells[v];
         if (h !== old[v] || was.hasAttribute('aria-invalid') || typed(id, x)) {
-          tmp.innerHTML = h; var td = tmp.firstChild, had = was.contains(document.activeElement), tab = was === stop || was.contains(stop);
+          tmp.innerHTML = h; d.c.place(tmp.firstChild, x); var td = tmp.firstChild, had = was.contains(document.activeElement), tab = was === stop || was.contains(stop);
           td.querySelectorAll('a[href], button, input').forEach(function (q) { q.tabIndex = -1; });
           if (ed && ed.input.parentNode === was) return old[v] = null;   /* being typed in: drawn when it is done */
           was.replaceWith(td);
@@ -8288,7 +8266,7 @@ S4.register('table', 'table.s4-table', function (table) {
       this.chips(); this.drawViews(); this.drawSort(); this.counts(); this.syncPanel();
       if (this.el.hasAttribute('data-url')) this.writeUrl();
       this.announce();
-      S4.util.emit(this.el, 's4-change', { state: copy(this.state), count: t ? t.view.length : null, total: t ? t.rows.length : null, view: this.view });
+      S4.util.emit(this.el, 's4-change', { value: copy(this.state), state: copy(this.state), count: t ? t.view.length : null, total: t ? t.rows.length : null, view: this.view });
     },
     /* after a change made here: the selected view stays selected while it still matches; otherwise no view is current */
     after: function () { var v = this.viewOf(this.view); if (v && !same(v.state, this.state)) this.modified = true; else this.modified = false; this.apply(); },
@@ -8880,7 +8858,9 @@ S4.register('table', 'table.s4-table', function (table) {
       var date = day.getAttribute('data-date'), on = day.getAttribute('aria-pressed') !== 'true';
       if (day.getAttribute('aria-disabled') === 'true' || (!on && el.hasAttribute('data-pick'))) return;   /* a picked day stays picked (data-pick) */
       select(el, on ? date : '');
-      S4.util.emit(el, 's4-select', { date: on ? date : null, marks: on ? (day.getAttribute('data-marks') || '').split(/\s+/).filter(Boolean) : [] });
+      var to = on ? date : null, marks = on ? (day.getAttribute('data-marks') || '').split(/\s+/).filter(Boolean) : [];
+      S4.util.emit(el, 's4-change', { value: to, marks: marks });
+      S4.util.emit(el, 's4-select', { date: to, marks: marks });   /* its name until 3.0 (decision 0151) */
     });
     /* arrow keys move between days, as in any grid of dates */
     el.addEventListener('keydown', function (e) {
@@ -9007,7 +8987,7 @@ S4.register('table', 'table.s4-table', function (table) {
       var said = S4.util.el('span', 's4-visually-hidden'); said.setAttribute('role', 'status');
       bar.append(wrap, copy, said);
       (head || fig).appendChild(bar);
-      wrap.addEventListener('click', function () { var on = !fig.hasAttribute('data-wrap'); fig.toggleAttribute('data-wrap', on); wrap.setAttribute('aria-pressed', on); S4.util.emit(fig, 's4-change', { wrap: on }); });
+      wrap.addEventListener('click', function () { var on = !fig.hasAttribute('data-wrap'); fig.toggleAttribute('data-wrap', on); wrap.setAttribute('aria-pressed', on); S4.util.emit(fig, 's4-change', { value: on, wrap: on }); });
       copy.addEventListener('click', function () {
         var t = textOf(fig);
         var done = function (ok) {
@@ -10137,13 +10117,12 @@ S4.register('table', 'table.s4-table', function (table) {
       lb.close(); syncBtn(); validity();
       if (!inForm) f.removeAttribute('data-error');
       fire(input);
-      S4.util.emit(f, 's4-change', { value: it.value, label: it.label, item: it });
     }
     function clear() {
       current = null; S4.util.put(input, ''); if (hidden) hidden.value = '';
       lb.close(); syncBtn(); validity(); fire(input);
-      S4.util.emit(f, 's4-change', { value: '', label: '', item: null });
     }
+    f._s4tell = function () { return { value: current ? current.value : free ? input.value : '', label: current ? current.label : free ? input.value : '', item: current }; };   /* s4-change, with every change of the input (core.js) */
     f._s4combo = { set: function (v) { var it = all.concat(results).find(function (x) { return x.value === v || x.label === v; }); if (it) { current = it; S4.util.put(input, it.label); if (hidden) hidden.value = it.value; } else if (free) { S4.util.put(input, v); } syncBtn(); validity(); } };
     /* the words written by the app, or a reset form */
     S4.util.follow(input, function () { current = matchText(); if (hidden) hidden.value = current ? current.value : free ? input.value : ''; syncBtn(); validity(); });
@@ -10254,6 +10233,7 @@ S4.register('table', 'table.s4-table', function (table) {
     if (max) { counter = S4.util.own(S4.util.el('span', 's4-text-field-counter')); counter.setAttribute('aria-hidden', 'true'); f.appendChild(counter); }
     var lb = S4.listbox ? S4.listbox(f, input, { multi: true, onChoose: function (it) { if (it.create) add(it.value, true); else add(it.label, false, it.value); after(); } }) : null;
 
+    f._s4tell = 0;   /* s4-change is said here, not by core.js */
     function chipEls() { return S4.util.all(chips, ':scope > .s4-chip:not([data-leaving])'); }
     function values() { return chipEls().map(function (c) { return c.dataset.value; }); }
     function has(v) { var n = norm(v).trim(); return chipEls().some(function (c) { return norm(c.dataset.label).trim() === n || norm(c.dataset.value).trim() === n; }); }
@@ -10269,7 +10249,7 @@ S4.register('table', 'table.s4-table', function (table) {
         f._s4quiet = true;
         input.dispatchEvent(new Event('change', { bubbles: true }));
         f._s4quiet = false;
-        S4.util.emit(f, 's4-change', { values: values() });
+        S4.util.emit(f, 's4-change', { value: values(), values: values() });
       }
     }
     function chip(label, value) {
@@ -10503,7 +10483,6 @@ S4.register('table', 'table.s4-table', function (table) {
       if (events && input.value !== before) {
         input.dispatchEvent(new Event('input', { bubbles: true }));
         input.dispatchEvent(new Event('change', { bubbles: true }));
-        S4.util.emit(f, 's4-change', { value: n });
       }
     }
     function by(d) {
@@ -10513,6 +10492,7 @@ S4.register('table', 'table.s4-table', function (table) {
       set(n + d, true);
       if (document.activeElement !== input) say();
     }
+    f._s4tell = function () { return { value: f._s4num.get() }; };   /* s4-change, with every change of the input (core.js) */
     f._s4num = { get: function () { var n = parse(input.value); return n === null || isNaN(n) ? null : n; }, set: set };
 
     /* hold to repeat: once at once, then after a pause again and again, a little faster as it goes */
@@ -10829,7 +10809,8 @@ S4.register('table', 'table.s4-table', function (table) {
       syncInput();
       if (f.hasAttribute('data-error') && variant !== 'avatar' && f.hasAttribute('data-filled')) showError(null);
       own = true; input.dispatchEvent(new Event('change', { bubbles: true })); own = false;
-      S4.util.emit(f, 's4-change', { files: entries.filter(function (e) { return e.state !== 'rejected'; }).map(function (e) { return { id: e.id, file: e.file, state: e.state }; }) });
+      var now = entries.filter(function (e) { return e.state !== 'rejected'; }).map(function (e) { return { id: e.id, file: e.file, state: e.state }; });
+      S4.util.emit(f, 's4-change', { value: now, files: now });
     }
     function remove(e, quiet) {
       if (!quiet) { var ev = new CustomEvent('s4-remove', { bubbles: true, cancelable: true, detail: { id: e.id, file: e.file } }); if (!f.dispatchEvent(ev)) return; }
@@ -11012,9 +10993,9 @@ S4.register('table', 'table.s4-table', function (table) {
         input.dispatchEvent(new Event('input', { bubbles: true }));
         input.dispatchEvent(new Event('change', { bubbles: true }));
         f._s4quiet = false;
-        S4.util.emit(f, 's4-change', { value: v == null ? '' : iso(v), minutes: v });
       }
     }
+    f._s4tell = function () { var v = f._s4time.get(); return { value: v == null ? '' : iso(v), minutes: v }; };   /* s4-change, with every change of the input (core.js) */
     f._s4time = { get: function () { var v = read(); return typeof v === 'number' && !isNaN(v) ? v : null; }, set: set };
 
     function options(q) {
@@ -11408,11 +11389,14 @@ S4.register('table', 'table.s4-table', function (table) {
       return true;
     }
     function commit(a, b) {
+      field._s4tell = 0;   /* two inputs change here: said once, below */
       var changed = write(input, a);
       if (range) changed = write(endInput, b) || changed;
-      sync();
-      if (changed) S4.util.emit(field, 's4-change', range ? { value: a, start: a, end: b } : { value: a });
+      sync(); field._s4tell = tell;
+      if (changed) S4.util.emit(field, 's4-change', tell());
     }
+    function tell() { var v = input.value; return range ? { value: v, start: v, end: endInput.value } : { value: v }; }
+    field._s4tell = tell;   /* s4-change, with a change of the input that did not come from here (core.js) */
 
     /* ---------- state while open ---------- */
     var view = { y: 0, m: 0 }, focus = '', mode = 'days', start = '', end = '', preview = '';
@@ -11773,11 +11757,11 @@ S4.register('chip', '.s4-chip[data-type="filter"]', function (c) {
       S4.util.all(set, '.s4-chip[data-type="filter"][aria-pressed="true"]').forEach(function (o) {
         if (o.closest('[data-select]') !== set) return;
         o.setAttribute('aria-pressed', 'false');
-        S4.util.emit(o, 's4-change', { pressed: false });
+        S4.util.emit(o, 's4-change', { value: false, pressed: false });
       });
     }
     c.setAttribute('aria-pressed', !on);
-    S4.util.emit(c, 's4-change', { pressed: !on });
+    S4.util.emit(c, 's4-change', { value: !on, pressed: !on });
   });
 });
 
@@ -11944,7 +11928,7 @@ S4.register('slider', '.s4-slider', function (s) {
       var was = b.getAttribute('aria-pressed') === 'true';
       select(seed); stop(b);
       if (was) return;
-      S4.util.emit(g, 's4-change', { seed: seed, swatch: b });
+      S4.util.emit(g, 's4-change', { value: seed, seed: seed, swatch: b });
       if (theme) S4.theme({ seed: seed, variant: g.dataset.variant || S4.theme().variant || 'auto' });
     });
     g.addEventListener('focusin', function (e) { var b = e.target.closest('.s4-swatch'); if (b) stop(b); });
@@ -12049,8 +12033,8 @@ S4.register('slider', '.s4-slider', function (s) {
     if (window.M3Color) return cb();
     var s = document.querySelector('script[src*="m3color"]'), hint = document.querySelector('script[data-m3color]');
     if (!s) {
-      s = document.createElement('script');
-      s.src = (hint && hint.dataset.m3color) || (own.indexOf('/components/') >= 0 ? own.slice(0, own.indexOf('/components/')) + '/components/assets/m3color.js' : own.replace(/[^/]*$/, '') + 'm3color.js');
+      s = document.createElement('script'); var n = document.querySelector('script[nonce]'); if (n) s.nonce = n.nonce;
+      s.src = (hint || me || { dataset: {} }).dataset.m3color || (own.indexOf('/components/') >= 0 ? own.slice(0, own.indexOf('/components/')) + '/components/assets/m3color.js' : own.replace(/[^/]*$/, '') + 'm3color.js');
       document.head.appendChild(s);
     }
     s.addEventListener('load', function () { cb(); });
@@ -12081,7 +12065,7 @@ S4.register('slider', '.s4-slider', function (s) {
         var thumb = box.querySelector('.s4-image-color-picture'); if (!list.length) return;
         if (thumb) { var u = URL.createObjectURL(f); thumb.onload = function () { URL.revokeObjectURL(u); }; thumb.src = u; thumb.hidden = false; }
         note(S4.util.words(box)(['One color from the picture: {names}.', '{n} colors from the picture: {names}.'], { n: list.length, names: list.map(function (o) { return o.name; }).join(', ') }));
-        S4.util.emit(box, 's4-change', { suggestions: list });
+        S4.util.emit(box, 's4-change', { value: list, suggestions: list });
       });
       input.value = '';
     });
@@ -12188,6 +12172,7 @@ S4.register('slider', '.s4-slider', function (s) {
         if (theme && !fromTheme) S4.theme({ seed: h === '#000000' ? null : h });
       }
     }
+    f._s4tell = 0;   /* s4-change is said here, not by core.js */
     f._s4color = { get: function () { return value; }, set: set };
     if (hex(input.value)) set(value, false);   /* a code that is not a color stays as written, with its error */
     S4.util.words(f, function () { paint(); sync(); });

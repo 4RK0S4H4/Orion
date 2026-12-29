@@ -102,7 +102,7 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
       chosen = true;
       flip(!rail.hasAttribute('data-expanded'));
       sync();
-      S4.util.emit(rail, 's4-toggle', { expanded: rail.hasAttribute('data-expanded') });
+      S4.util.emit(rail, 's4-toggle', { open: rail.hasAttribute('data-expanded'), expanded: rail.hasAttribute('data-expanded') });
       return;
     }
     S4.navPill.pick(rail, e);
@@ -142,7 +142,7 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
   grip.setAttribute('aria-valuemin', MIN); grip.setAttribute('aria-valuemax', MAX);
   rail.appendChild(grip);
   function now() { return Math.round(rail.getBoundingClientRect().width); }
-  function setOpen(on) { chosen = true; flip(on); sync(); S4.util.emit(rail, 's4-toggle', { expanded: on }); }
+  function setOpen(on) { chosen = true; flip(on); sync(); S4.util.emit(rail, 's4-toggle', { open: on, expanded: on }); }
   function size(px) {
     px = Math.round(Math.max(MIN, Math.min(MAX, px)));
     rail.style.setProperty('--s4-nav-rail-expanded-width', px + 'px');

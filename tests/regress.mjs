@@ -481,10 +481,10 @@ if (!FROM) {
     say(m.set && m.pill === m.cur && m.step === m.cur && m.page === m.cur, `${scheme}, Mono: the nav highlight, the current step and the current page are the mid gray ${m.cur} (highlight ${m.pill}, step ${m.step}, page ${m.page})`);
     say(m.group === m.inv && +ratio(m.cur, m.inv) >= 1.5 && +ratio(m.cur, m.primary) >= 1.5, `${scheme}, Mono: a button group's pick stays the inverted pill ${m.group}; where you are stands ${ratio(m.cur, m.inv)}:1 from a pick and ${ratio(m.cur, m.primary)}:1 from the filled button (1.5 needed)`);
     await page.evaluate(() => S4.theme({ seed: 'blue' }));
-    await page.waitForFunction(() => !!document.getElementById('s4-dynamic-color')); await Q.quiet(page);
+    await page.waitForFunction(() => document.adoptedStyleSheets.some((s) => s.cssRules.length)); await Q.quiet(page);
     const s = await read();
     say(!s.set && s.pill === s.nav && s.step === s.primary && s.page === s.inv && s.group === s.inv, `${scheme}, blue: --s4-color-current is unset; the highlight is the accent's (${s.pill}), the step primary (${s.step}), the page and the pick inverse-surface (${s.page}, ${s.group}), as before`);
-    await page.evaluate(() => S4.theme({ seed: 'mono' })); await page.waitForFunction(() => !document.getElementById('s4-dynamic-color')); await Q.quiet(page);
+    await page.evaluate(() => S4.theme({ seed: 'mono' })); await page.waitForFunction(() => !document.adoptedStyleSheets.some((s) => s.cssRules.length)); await Q.quiet(page);
     const b = await read();
     say(b.set && b.pill === b.cur && b.step === b.cur && b.page === b.cur, `${scheme}, back to Mono: the mid gray again (${b.pill}, ${b.step}, ${b.page})`);
   }

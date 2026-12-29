@@ -5,7 +5,7 @@
    - Panels (aria-controls) switch with the shared axis pattern (Switch): the new panel takes the old one's place at once
      and slides in from the side of the newly selected tab.
    - Keys: Left / Right move and select (wrapping), Home / End go to the first / last tab. Roving tabindex.
-   - Fires s4-change { tab, index, panel } on the tab list. Select from code with tab.click(). */
+   - Fires s4-change { value (the panel's id), tab, index, panel } on the tab list. Select from code with tab.click(). */
 (function () {
   function panelOf(tab) { var id = tab.getAttribute('aria-controls'); return id ? document.getElementById(id) : null; }
   var uid = 0;
@@ -54,7 +54,7 @@
       var from = old && panelOf(old), to = panelOf(tab);   /* shared axis from motion/motion.js */
       if (to) S4.transition.sharedAxis(from, to, dir, axisState); else if (from) from.hidden = true;
       S4.util.measure(function () { var write = place(true); return function () { write(); reveal(tab, true); }; });
-      S4.util.emit(list, 's4-change', { tab: tab, index: all.indexOf(tab), panel: panelOf(tab) });
+      S4.util.emit(list, 's4-change', { value: tab.getAttribute('aria-controls'), tab: tab, index: all.indexOf(tab), panel: to });
     }
 
     /* ---------- setup ---------- */

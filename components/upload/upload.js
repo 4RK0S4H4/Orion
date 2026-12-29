@@ -182,7 +182,8 @@
       syncInput();
       if (f.hasAttribute('data-error') && variant !== 'avatar' && f.hasAttribute('data-filled')) showError(null);
       own = true; input.dispatchEvent(new Event('change', { bubbles: true })); own = false;
-      S4.util.emit(f, 's4-change', { files: entries.filter(function (e) { return e.state !== 'rejected'; }).map(function (e) { return { id: e.id, file: e.file, state: e.state }; }) });
+      var now = entries.filter(function (e) { return e.state !== 'rejected'; }).map(function (e) { return { id: e.id, file: e.file, state: e.state }; });
+      S4.util.emit(f, 's4-change', { value: now, files: now });
     }
     function remove(e, quiet) {
       if (!quiet) { var ev = new CustomEvent('s4-remove', { bubbles: true, cancelable: true, detail: { id: e.id, file: e.file } }); if (!f.dispatchEvent(ev)) return; }

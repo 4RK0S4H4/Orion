@@ -393,6 +393,15 @@ for (const ex of existsSync(join(root, 'examples')) ? readdirSync(join(root, 'ex
     }
   }
 }
+/* ---------- the same scripts as modules, for apps built from modules (decision 0151) ----------
+   components/*.mjs beside the .min.js files and the icon files, written by scripts/modules.mjs. The skill ships that script, not the
+   modules: an app that needs them makes them from the files it has. */
+{
+  const { modules } = await import('./modules.mjs'), at = (dir) => Object.fromEntries(Object.entries(outputs).filter(([f]) => dirname(f) === dir && /\.js$/.test(f)).map(([f, t]) => [f.split('/').pop(), t]));
+  for (const [f, t] of Object.entries(modules(at('components'), { color: './assets/m3color.js', needs: PACK_NEEDS }))) outputs['components/' + f] = t;
+  for (const [f, t] of Object.entries(modules(at('components/assets')))) if (f !== 'orion.page.mjs') outputs['components/assets/' + f] = t;
+  outputs['skill/orion/scripts/modules.mjs'] = readFileSync(join(root, 'scripts/modules.mjs'), 'utf8');
+}
 /* ---------- the version stamp and the upgrade path (decision 0075) ----------
    Every template, example and the Showcase says which Orion its markup was written for (<meta name="orion">, kept equal to
    package.json here; core.js warns when the files loaded are another version). The public API is snapshotted into

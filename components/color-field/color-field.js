@@ -97,6 +97,7 @@
         if (theme && !fromTheme) S4.theme({ seed: h === '#000000' ? null : h });
       }
     }
+    f._s4tell = 0;   /* s4-change is said here, not by core.js */
     f._s4color = { get: function () { return value; }, set: set };
     if (hex(input.value)) set(value, false);   /* a code that is not a color stays as written, with its error */
     S4.util.words(f, function () { paint(); sync(); });

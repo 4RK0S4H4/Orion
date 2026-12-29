@@ -295,7 +295,7 @@
         if (!off[name] && lg.querySelectorAll('[aria-pressed="true"]').length <= 1) return;   /* one series always stays */
         off[name] = !off[name];
         b.focus(); draw(el);
-        S4.util.emit(el, 's4-change', { type: 'series', name: name, shown: !off[name] });
+        S4.util.emit(el, 's4-change', { type: 'series', name: name, value: !off[name], shown: !off[name] });
       });
     }
   }

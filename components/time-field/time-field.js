@@ -103,9 +103,9 @@
         input.dispatchEvent(new Event('input', { bubbles: true }));
         input.dispatchEvent(new Event('change', { bubbles: true }));
         f._s4quiet = false;
-        S4.util.emit(f, 's4-change', { value: v == null ? '' : iso(v), minutes: v });
       }
     }
+    f._s4tell = function () { var v = f._s4time.get(); return { value: v == null ? '' : iso(v), minutes: v }; };   /* s4-change, with every change of the input (core.js) */
     f._s4time = { get: function () { var v = read(); return typeof v === 'number' && !isNaN(v) ? v : null; }, set: set };
 
     function options(q) {

@@ -1,4 +1,4 @@
-/* Orion's color kit (decision 0063): the pure part of the color engine, no DOM, no S4. The build appends it to
+/* Orion's color kit (decision 0063): the pure part of the color engine, no DOM, no S4, and after it what the engine writes to the page. The build appends it to
    components/assets/m3color.js (the Material Color Utilities bundle, components/core/m3color.vendor.js), which core.js
    loads only when a page sets a seed, so the core runtime does not carry it (round 0071). scripts/brand.mjs and
    scripts/check-accent.mjs run or read exactly this file, so a brand file is what the browser would have written. */
@@ -194,5 +194,40 @@ function colorKit(M, glass) {
   return { AUTO_VARIANT: AUTO_VARIANT, variantFor: variantFor, schemeFor: schemeFor, scopedCss: scopedCss, pageCss: pageCss, brandKeys: brandKeys, series: series, seriesFor: seriesFor, NEUTRAL: NEUTRAL, views: views, apart: apart };
 }
 /* color-kit:end */
+  /* What the engine writes to the page (round 158: it was in core.js, which every page carries). core.js calls it once this file is here. */
+  var kit, sheets = {}, made = {};
+  /* the kit with this page's glass */
+  colorKit.page = function () {
+    if (kit) return kit;
+    var css = window.S4.util.css, n = function (name, d) { var v = parseFloat(css(name)); return isNaN(v) ? d : v; };
+    /* a brand file raises the default FAB's tint at :root, so it also carries the owner's floors it started from */
+    var floors = css('--s4-brand-floors').replace(/["']/g, '').split(/\s+/).map(parseFloat);
+    var k = n('--s4-glass-backdrop-contrast-float', 1), br = n('--s4-glass-backdrop-brightness-float', 1);
+    var filt = function (v) { return Math.min(255, Math.max(0, ((v - 127.5) * k + 127.5) * br)); };
+    return (kit = colorKit(window.M3Color, { fab: floors[0] || n('--s4-glass-tint-opacity-fab', 0.75), color: floors[1] || n('--s4-glass-tint-opacity-fab-color', 0.9), lo: filt(0), hi: filt(255) }));
+  };
+  /* CSS that Orion writes is a sheet the document adopts, not a <style> element: a strict security policy (style-src without
+     unsafe-inline) throws those away (decision 0151) */
+  colorKit.sheet = function (id, css) {
+    var s = sheets[id], all = Array.from(document.adoptedStyleSheets);
+    if (!s && !css) return;
+    if (!s) s = sheets[id] = new CSSStyleSheet();
+    s.replaceSync(css); if (all.indexOf(s) < 0) document.adoptedStyleSheets = all.concat(s);
+  };
+  /* the accents of regions: each distinct scheme written once, keyed by data-s4-accent-id; contrast follows the page */
+  colorKit.scoped = function (nodes, contrast) {
+    var c = contrast >= 1 ? 1 : contrast, used = {}, names = window.S4.theme.accents;
+    nodes.forEach(function (node) {
+      var raw = node.getAttribute('data-accent'), seed = raw && (names[raw.toLowerCase()] || raw), v = node.getAttribute('data-accent-variant'), kit = colorKit.page();
+      if (!seed || !/^#[0-9a-f]{6}$/i.test(seed)) { node.removeAttribute('data-s4-accent-id'); return; }
+      var cfg = { seed: seed, variant: v || 'auto', variantSet: !!v && v !== 'auto', surfaces: node.getAttribute('data-surfaces') === 'tinted' ? 'tinted' : 'neutral' };
+      var key = (cfg.seed + '-' + (cfg.variantSet ? cfg.variant : '') + '-' + cfg.surfaces + '-' + c).toLowerCase().replace(/[^a-z0-9-]/g, '');
+      node.setAttribute('data-s4-accent-id', key);
+      used[key] = made[key] = made[key] || kit.scopedCss('[data-s4-accent-id="' + key + '"]', [':scope', ':scope [data-theme]', ':scope [data-gray]'],
+        kit.schemeFor(false, c, cfg), kit.schemeFor(true, c, cfg), kit.schemeFor(false, 1, cfg), kit.schemeFor(true, 1, cfg));
+    });
+    var css = Object.keys(used).map(function (k) { return used[k]; }).join('');
+    colorKit.sheet('s4-scoped-color', css && '@layer s4.tokens{' + css + '}');
+  };
   window.S4ColorKit = colorKit;
 })();

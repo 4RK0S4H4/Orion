@@ -116,11 +116,14 @@
       return true;
     }
     function commit(a, b) {
+      field._s4tell = 0;   /* two inputs change here: said once, below */
       var changed = write(input, a);
       if (range) changed = write(endInput, b) || changed;
-      sync();
-      if (changed) S4.util.emit(field, 's4-change', range ? { value: a, start: a, end: b } : { value: a });
+      sync(); field._s4tell = tell;
+      if (changed) S4.util.emit(field, 's4-change', tell());
     }
+    function tell() { var v = input.value; return range ? { value: v, start: v, end: endInput.value } : { value: v }; }
+    field._s4tell = tell;   /* s4-change, with a change of the input that did not come from here (core.js) */
 
     /* ---------- state while open ---------- */
     var view = { y: 0, m: 0 }, focus = '', mode = 'days', start = '', end = '', preview = '';

@@ -101,7 +101,6 @@
       if (events && input.value !== before) {
         input.dispatchEvent(new Event('input', { bubbles: true }));
         input.dispatchEvent(new Event('change', { bubbles: true }));
-        S4.util.emit(f, 's4-change', { value: n });
       }
     }
     function by(d) {
@@ -111,6 +110,7 @@
       set(n + d, true);
       if (document.activeElement !== input) say();
     }
+    f._s4tell = function () { return { value: f._s4num.get() }; };   /* s4-change, with every change of the input (core.js) */
     f._s4num = { get: function () { var n = parse(input.value); return n === null || isNaN(n) ? null : n; }, set: set };
 
     /* hold to repeat: once at once, then after a pause again and again, a little faster as it goes */

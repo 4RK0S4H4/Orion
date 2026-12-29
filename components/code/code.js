@@ -110,7 +110,7 @@
       var said = S4.util.el('span', 's4-visually-hidden'); said.setAttribute('role', 'status');
       bar.append(wrap, copy, said);
       (head || fig).appendChild(bar);
-      wrap.addEventListener('click', function () { var on = !fig.hasAttribute('data-wrap'); fig.toggleAttribute('data-wrap', on); wrap.setAttribute('aria-pressed', on); S4.util.emit(fig, 's4-change', { wrap: on }); });
+      wrap.addEventListener('click', function () { var on = !fig.hasAttribute('data-wrap'); fig.toggleAttribute('data-wrap', on); wrap.setAttribute('aria-pressed', on); S4.util.emit(fig, 's4-change', { value: on, wrap: on }); });
       copy.addEventListener('click', function () {
         var t = textOf(fig);
         var done = function (ok) {

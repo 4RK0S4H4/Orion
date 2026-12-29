@@ -102,7 +102,9 @@
       var date = day.getAttribute('data-date'), on = day.getAttribute('aria-pressed') !== 'true';
       if (day.getAttribute('aria-disabled') === 'true' || (!on && el.hasAttribute('data-pick'))) return;   /* a picked day stays picked (data-pick) */
       select(el, on ? date : '');
-      S4.util.emit(el, 's4-select', { date: on ? date : null, marks: on ? (day.getAttribute('data-marks') || '').split(/\s+/).filter(Boolean) : [] });
+      var to = on ? date : null, marks = on ? (day.getAttribute('data-marks') || '').split(/\s+/).filter(Boolean) : [];
+      S4.util.emit(el, 's4-change', { value: to, marks: marks });
+      S4.util.emit(el, 's4-select', { date: to, marks: marks });   /* its name until 3.0 (decision 0151) */
     });
     /* arrow keys move between days, as in any grid of dates */
     el.addEventListener('keydown', function (e) {

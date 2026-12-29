@@ -28,7 +28,8 @@ function minPath(d) {
 const minSvg = (body) => body.replace(/\sd="([^"]+)"/g, (m, d) => ` d="${minPath(d)}"`);
 /* Bend (issue 191): a chevron that turns over is two arms hinged where they meet, so its strokes keep their thickness and
    length all the way. chevron-down and chevron-up are drawn as two strokes from the hinge (the set's own centre line and
-   weight); --_o is the hinge, --_lift how far it travels to the other chevron's hinge, --_turn how far the second arm
+   weight); data-arms holds three lengths that core.js puts on as --_o, --_lift and --_turn (a style="" would be thrown away by a strict
+   security policy, decision 0151): --_o is the hinge, --_lift how far it travels to the other chevron's hinge, --_turn how far the second arm
    swings (the first swings back the same). With --s4-bend: 1 on the icon or any parent, base.css swings the arms in the
    plane, through a straight line at halfway, and the hinge travels, so the end is exactly the other chevron. */
 const ARMS = {   /* per set: stroke weight and the centre line of chevron-down (hinge, start-side end, end-side end); up is the mirror */
@@ -42,7 +43,7 @@ function arms(set, name) {
   if (!from) return null;
   const ang = (p, h) => Math.atan2(p[1] - h[1], p[0] - h[0]) * 180 / Math.PI;
   const turn = ang(to[2], to[0]) - ang(from[2], from[0]), [h, s, e] = from;
-  return `<g class="s4-arms" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="${a.w}" style="--_o:${h[0]}px ${h[1]}px;--_lift:${to[0][1] - h[1]}px;--_turn:${num(turn.toFixed(2))}deg"><path d="M${h[0]} ${h[1]}L${s[0]} ${s[1]}"/><path d="M${h[0]} ${h[1]}L${e[0]} ${e[1]}"/></g>`;
+  return `<g class="s4-arms" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="${a.w}" data-arms="${h[0]}px ${h[1]}px,${to[0][1] - h[1]}px,${num(turn.toFixed(2))}deg"><path d="M${h[0]} ${h[1]}L${s[0]} ${s[1]}"/><path d="M${h[0]} ${h[1]}L${e[0]} ${e[1]}"/></g>`;
 }
 /* Figures and checks inside an icon that mirrors in right-to-left (decision 0150): the numbered list's 1 and 2 and the checklist's checks move
    to the other side with it but are never drawn backwards, so each is a path of its own, marked data-f, and base.css turns it back in place.
