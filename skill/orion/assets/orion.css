@@ -1862,7 +1862,7 @@
 
   /* code, keys and what a computer printed are read left to right in every language, dots, slashes and signs included; a phone number in a link
      and an amount go by what they hold: −$12.50 keeps its sign first, an Arabic amount reads its own way (decision 0150) */
-  :where(pre, code, kbd, samp, .s4-keys, .s4-code-file):dir(rtl) { direction: ltr; unicode-bidi: isolate; }
+  :where(pre, code, kbd, samp):dir(rtl) { direction: ltr; unicode-bidi: isolate; }
   a[href^="tel:"], .s4-amount { unicode-bidi: plaintext; }
 
   /* ---------- the shared state layer: a content-colored overlay at the state-layer opacity ----------
@@ -9263,6 +9263,7 @@
     font-family: var(--md-ref-typeface-mono);
     font-size: var(--md-sys-typescale-body-small-size);
     overflow-wrap: anywhere;
+    unicode-bidi: plaintext;   /* ../a.js keeps its dots first in right-to-left */
   }
   .s4-code-actions { display: flex; align-items: center; gap: var(--s4-space-1); margin-inline-start: auto; }
   /* a block with no head: the buttons float in the top end corner */
@@ -9363,7 +9364,7 @@
     font-size: 0.9em;
     overflow-wrap: anywhere;
   }
-  .s4-keys { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--s4-space-1); vertical-align: middle; }
+  .s4-keys { direction: ltr; display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--s4-space-1); vertical-align: middle; }
 
   @media (forced-colors: active) {
     .s4-code { border: 1px solid CanvasText; }
