@@ -19,6 +19,8 @@
   .demo-home { grid-template-columns: minmax(0, 1fr) minmax(18rem, 22rem); }
   .demo-home-aside { position: sticky; inset-block-start: var(--s4-space-4); }
 }
+/* a week over the New Year has a name of two lines (December 28, 2026 – January 3, 2027): they stand in the row of the buttons beside it, so nothing below moves as it is drawn */
+#demo-week .s4-month-title { margin-block: calc(var(--s4-space-1) * -1); }
 .demo-section-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s4-space-2); margin-block-end: calc(var(--s4-space-2) * -1); padding-inline-start: var(--s4-space-4); }
 .demo-lede { margin: 0 0 var(--s4-space-4); max-inline-size: var(--s4-layout-content-reading); }
 
