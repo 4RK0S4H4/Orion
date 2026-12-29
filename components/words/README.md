@@ -11,7 +11,7 @@ English is built in and needs none of this. Dates, numbers, sorting, plural form
 <script src="orion.words.de.min.js"></script>               <!-- after the pack: Orion in German -->
 ```
 
-The full bundle (`orion.css`, `orion.js`) holds the pack; no bundle holds a language. Beside the site bundle the pack is linked in the same way.
+There are files for Arabic (`ar`), Bengali (`bn`), French (`fr`), German (`de`), Japanese (`ja`) and Spanish (`es`). The full bundle (`orion.css`, `orion.js`) holds the pack; no bundle holds a language. Beside the site bundle the pack is linked in the same way.
 
 ## Say another word
 

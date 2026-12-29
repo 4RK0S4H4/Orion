@@ -26,7 +26,8 @@ Hand-written (not generated). Open it when an app is not in English, is in more 
 1. **Set `lang`, on every page.** Orion's dates, times, numbers, sorting, plural forms and the first day of the week go by it, and so does the page checker. `dir="rtl"` belongs beside a language written from right to left. A part in
    another language says both: `<section lang="en" dir="ltr">`; a few words in a line only `lang`.
 2. **Write the app's own words in the markup,** in that language. Every template is in English: replace all of it, `aria-label`, `placeholder`, `data-tooltip`, `data-title`, `<title>` and the script's messages included.
-3. **Link the language's file** for the words Orion writes itself ("Clear All", "3 selected", what a screen reader hears). The languages there are: `assets/orion.words.<lang>.min.js`. With `orion.css` and `orion.js` the pack is
+3. **Link the language's file** for the words Orion writes itself ("Clear All", "3 selected", what a screen reader hears). There are files for Arabic (`ar`), Bengali (`bn`), French (`fr`), German (`de`), Japanese (`ja`) and
+   Spanish (`es`): `assets/orion.words.<lang>.min.js`. With `orion.css` and `orion.js` the pack is
    in already and only this file is linked. A website links the pack and the file beside `orion.site.min.*` in the same way.
 4. **No file for the language?** Set `lang` all the same: dates, numbers and sorting follow. Then give Orion the words this app shows with `S4.words` (below), and say that the others are still English.
 

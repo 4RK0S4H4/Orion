@@ -41,7 +41,7 @@ What each way is for:
   figures and small caps kept); an app that needs a character it lacks follows `typography.md` ("Inter for apps") and loads `inter-variable.woff2`.
   Most templates already use it (see their header comment). Prototypes and one-file pages keep the full bundle: `orion.css`/`orion.js`
   are its readable source; a page people load links `orion.min.css`/`orion.min.js`, the same code without comments (about 196 KB gzip against 344).
-- **An app in another language** (decision 0150): the `words` pack and, after it, that language's file `orion.words.<lang>.min.js` (about 8 KB; the pack is in `orion.css`/`orion.js` already, and stands beside the
+- **An app in another language** (decision 0150): the `words` pack and, after it, that language's file `orion.words.<lang>.min.js` (8 to 10 KB; the pack is in `orion.css`/`orion.js` already, and stands beside the
   site bundle too). `lang` and `dir`, the app's own words, several languages at once: `languages.md`.
 - **An app that brings its own elements** (a framework app moving to Orion in steps, GitHub #6, #12): `orion.tokens.min.css`
   (tokens, modes, dials and base only, about 16 KB gzip) and `orion.input.min.js` (the keyboard-or-pointer attributes

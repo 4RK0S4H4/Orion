@@ -11,7 +11,7 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 ### Words and region (round 156, decision 0150)
 
 - **Every word Orion writes can be another one**, for the page, for a language or for a part of the page, with `S4.words` (the new words pack, `components/words/`). English stays built in, and a page that asks for nothing shows what it showed.
-- **A language is one file,** `orion.words.<lang>.min.js`, loaded only by a page that wants it (German is 7.9 KB). `npm run check:language` holds each one complete: every word, every plural form, every name put in.
+- **A language is one file,** `orion.words.<lang>.min.js`, loaded only by a page that wants it (8 to 10 KB): Arabic, Bengali, French, German, Japanese and Spanish. `npm run check:language` holds each one complete: every word, every plural form, every name put in.
   No language file has been read by a native speaker yet, and each says so.
 - **The dashboard template is in English, German and Arabic,** with Language in its More menu. It opens in English and looks as it did.
 - **The skill builds in the language of the request,** and asks when it can't tell (`references/languages.md`).

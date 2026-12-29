@@ -275,7 +275,7 @@ Markup, the list of forms and how to add a language: `components/words/README.md
 - **One source of language: the nearest `lang`** (`S4.util.locale`), never the browser's while the page has one. Dates, times, numbers, percent, lists, sorting, plural forms, typed numbers and
   the first day of the week (`data-week-start` wins) follow it, and follow it again when it changes on a live page; what is half typed stays. What stands elsewhere in the page has the `lang` and
   `dir` of the part it belongs to. Counts have the language's thousands separator, in English too.
-- **A language is one file** (`components/words/<lang>.js`, built to `orion.words.<lang>.min.js`), in no bundle: linked after the words pack, or fetched when the person picks it. It holds every word,
+- **A language is one file** (Arabic, Bengali, French, German, Japanese and Spanish; `components/words/<lang>.js`, built to `orion.words.<lang>.min.js`), in no bundle: linked after the words pack, or fetched when the person picks it. It holds every word,
   every plural form, every placeholder, and says in its first comment whether a native speaker has read it. None has been read yet.
 - `check:language` fails a string in a component's script that reaches a person without being asked for, and an incomplete language file.
 - **A template in three languages:** `dashboard.html` opens in English and has German and Arabic in its More menu; the choice is kept. A language is named in its own words, in a menu or a setting,
@@ -1271,7 +1271,7 @@ purpose. Everything below lives in `base.css` (core, site and tokens bundles) un
   | Site | css 44, js 30, font 70, icons 12, total 150 |
   | App core | css 44, js 40 (in use 41.0 and 36.6 since the extras pack took six components out, 0122; was 44.0 and 39.9) |
   | Packs | data 36 (34.1; 41.6 while it drew charts and code, 0140), commands 12, desktop 13, direct 10, inputs 35, sitekit 10, copy 8 [0099], fit 1 [0109], imagecolor 3.5 [0108], charts 19.5 (18.5: the one drawer, and the forms 0140 lists), spark 1.5, code 5 [0140], extras 9.4 [0122], cells 13.2 [0146], workspace 13.6 [0147], assistant 15 [0149], words 1.2 [0150] |
-  | One language | 12 (German 7.9), in no bundle [0150] |
+  | One language | 12 (7.8 to 9.7 for the first six), in no bundle [0150] |
   | Lean template | 170; app icons 28; app font 118 |
   | Tokens-only / input script | css 17 / 0.5 |
   | Full bundle | css 71.4, js 168.9 (168.5 until the words pack, 0150; 157.6 until the assistant, 0149; 70.6/147.5 until the workspace, 0147; 69.3/136.9 until cells, 0146; 68/130 until the charts pack, 0118; 67/127 until the fit and imagecolor packs, 0108, 0109; 66/124 until the copy pack, 0099); a full page transfers at most 355 KB (345 until the charts pack, 340 until fit and imagecolor) |

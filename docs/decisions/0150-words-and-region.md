@@ -19,7 +19,7 @@ word has no translation. A page that asks for nothing shows what it showed.
 ## Two: the words pack, and one file for each language
 
 `S4.words` is a pack of its own (1.1 KB). It says another word for the page, for a language, or for one part of the page. Core keeps only the asking, because every component asks and few apps
-answer. A language is one file, `orion.words.<lang>.min.js`, linked after the pack or fetched when the person picks it; no bundle holds one.
+answer. A language is one file, `orion.words.<lang>.min.js`, linked after the pack or fetched when the person picks it; no bundle holds one. The first six are Arabic, Bengali, French, German, Japanese and Spanish.
 
 The nearest answer wins: the part of the page, then the page, then the language file, then English. An app's word always wins over a language file, whichever came first. `de-AT` is asked
 before `de`. The labels and messages a component already takes in its markup or options (`data-msg-required`, `data-label-expand`, `S4.assistant.words`) win over all of it.
@@ -76,7 +76,7 @@ Every component asks, so the asking had to fit in core and site limits that were
 0138 kept the names of functions, so that a profile of a finished app says `paint()`. They are still kept: only functions that never had one changed.
 
 Core, the site bundle and every other pack are inside the limits they had. **The full script's limit grew by what the words pack itself adds, 0.35 KB, from 168.5 to 168.9** (0099). The full stylesheet stays at 71.4.
-A language file has a limit of its own, 12 KB; German is 7.9.
+A language file has a limit of its own, 12 KB; the first six are 7.8 to 9.7.
 
 ## A template in three languages
 
