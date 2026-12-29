@@ -135,7 +135,7 @@
   /* the rail sizes its FAB, not data-collapsed: the label's column is free (fab.css fixes it to the measured width, issue 190) */
   .s4-nav-rail .s4-fab > :not(.s4-icon) { margin: 0; max-width: none; grid-template-columns: auto; white-space: normal; }
   /* collapsed, the hidden label must not wrap into a tall column */
-  .s4-nav-rail:not([data-expanded], [data-s4-moving]) .s4-fab > :not(.s4-icon) { white-space: nowrap; }
+  .s4-nav-rail:not([data-expanded], [data-s4-moving]) :is(.s4-nav-label, .s4-fab > :not(.s4-icon)) { white-space: nowrap; }
   .s4-nav-rail:is([data-expanded], [data-s4-moving]) .s4-fab { white-space: normal; overflow-wrap: anywhere; text-align: start; }
 
   /* ---------- items: rows ---------- */
@@ -146,8 +146,8 @@
     justify-content: flex-start;
     gap: var(--s4-space-3);
     inline-size: 100%;
-    block-size: var(--_row);
-    min-block-size: 0;
+    block-size: max-content;   /* a label of two lines makes its row taller; one line is the row */
+    min-block-size: var(--_row);
     padding-inline: calc((var(--_row) - var(--s4-size-icon)) / 2);
     border-radius: min(calc(var(--_row) / 2), var(--s4-shape-nav-indicator));
     overflow: hidden;
