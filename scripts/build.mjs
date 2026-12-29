@@ -69,7 +69,7 @@ const outputs = {
    original, and inside a line drops only the spaces no token needs (issue 109). scripts/minify.mjs holds both. */
 const { minCss, minJs, shortNames, shortMarks } = await import('./minify.mjs');
 /* a name the templates or the reference pages use stays (apps copy them), and so do the four an app most often sets, though none was ever public */
-{ const said = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? said(join(dir, e.name)) : /\.(m?js|md|html)$/.test(e.name) && !/^orion\./.test(e.name) && e.name !== 'components.md' ? [readFileSync(join(dir, e.name), 'utf8')] : []));
+{ const said = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? said(join(dir, e.name)) : /\.(m?js|md|html)$/.test(e.name) && !/^orion\./.test(e.name) && e.name !== 'components.md' && e.name !== 'index.single.html' ? [readFileSync(join(dir, e.name), 'utf8')] : []));
   shortNames(cssRepo, [comp, join(root, 'skill/orion/scripts'), join(root, 'skill/orion/references'), join(root, 'templates')].flatMap(said).join('\n') + ' --_bg --_fg --_fg-variant --_glass-tint ');
   /* the same for the private marks Orion's scripts leave on elements (el._s4key): what a page, a checker or a test reads stays */
   const pages = ['skill/orion/scripts', 'skill/orion/references', 'templates', 'demo', 'explore', 'examples', 'tests/fixtures', 'migrations'].filter((d) => existsSync(join(root, d))).flatMap((d) => said(join(root, d)))
