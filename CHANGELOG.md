@@ -22,7 +22,7 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
   full-width digits as 0 to 9, as number and time fields did. The filter's range also reads a number the way the page's language writes it.
 - **The upload zone's line is one sentence** with a place for its button (`Drop a file here or {button}`), so a language may put the button first or in the middle.
 - **A language file without the words pack, or before it, is reported** by the page checker, `packs.mjs` and the build; a page that calls `S4.words` needs the pack.
-- **Fixed:** an answer of the assistant that was not on the screen when the language changed kept its old button words; the upgrade script knows language files.
+- **Fixed:** an answer of the assistant that was not on the screen when the language changed kept its old button words; an answer that ended in a number and a full stop ("There are 12.") lost them; the upgrade script knows language files.
 
 ### Words and region: typefaces, right to left, long words (round 156, decision 0150)
 

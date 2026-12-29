@@ -32,7 +32,7 @@ const MADE = {
     <div class="s4-text-field s4-number-field" id="num"><label for="n">Litres</label><input id="n"></div>
     <div class="s4-text-field s4-time-field" id="time"><label for="t">Time</label><input id="t"></div></form>
     <div class="s4-text-field s4-color-field" id="color"><label for="c">Color</label><input id="c" value="#0b57d0"></div>
-    <div class="s4-slider" id="slider"><div class="s4-slider-head"><label for="s">Jobs</label><input type="text" id="x" inputmode="numeric"></div><input type="range" id="s" min="0" max="5000" value="10"></div>`),
+    <div class="s4-slider" data-value="heading" id="slider"><div class="s4-slider-head"><label for="s">Jobs</label><input type="text" id="x" inputmode="numeric"></div><input type="range" id="s" min="0" max="5000" value="10"></div>`),
   '/drop.html': page0('<div class="s4-upload" id="one"><input type="file" name="a"></div><div class="s4-upload" id="many"><input type="file" name="b" multiple></div>'),
   '/versions.html': page0('<section class="s4-assistant" id="chat" aria-label="Assistant"><ol class="s4-thread" aria-label="Conversation"></ol><div class="s4-assistant-foot"><form class="s4-composer s4-glass"><div class="s4-text-field"><textarea rows="1" aria-label="Question"></textarea></div><button class="s4-icon-button" type="submit" aria-label="Send"><span class="s4-icon" data-icon="send"></span></button></form></div></section>')
 };

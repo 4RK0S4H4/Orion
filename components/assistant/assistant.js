@@ -293,7 +293,7 @@
     end: function (state) {
       var a = this, chat = a.chat, w = chat.words; if (!a.live()) return;
       a.state = state; clearTimeout(a.idle); a.wait.remove(); a.li.setAttribute('data-state', state); if (state !== 'done') a.ctrl.abort();
-      a.parts.forEach(function (p) { if (p instanceof Text) { p.src = p.src.replace(/\s+([#>*+\-|`~•]+|\d+[.)])?\s*$/, ''); p.draw(false); } else p.end(); });   /* cut off at a mark with nothing after it: the mark goes */
+      a.parts.forEach(function (p) { if (p instanceof Text) { p.src = p.src.replace(/(\s+[#>*+\-|`~•]+|\n\s*\d+[.)])?\s*$/, ''); p.draw(false); } else p.end(); });   /* cut off at a mark with nothing after it: the mark goes. A number is one only where a line begins: "There are 12." keeps it */
       a.li.querySelectorAll('span[data-source]').forEach(function (e) { e.replaceWith('[' + e.textContent + ']'); });
       a.foot = h('div', 's4-assistant-acts');
       if (state !== 'done' && !a.left) { var s = h('p', 's4-assistant-end'); if (state === 'failed') s.append(icon('error')); s.append(a.error && state === 'failed' ? a.error : w.to(h('span'), '', state === 'failed' ? 'error' : 'stopped')); a.foot.append(s, retry(w)); }
