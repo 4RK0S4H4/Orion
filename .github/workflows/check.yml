@@ -22,6 +22,7 @@ permissions:
 #   suite-webkit (1..4), suite-firefox     the production suite and the reach passes, a quarter each (round 0120: four, and
 #                                          WebKit's dial presets shared out among its four; slider and motion frames in its 4th)
 #   language (chromium, webkit, firefox)   test:language: German, Arabic, Bengali, Japanese and long words on every page (round 156)
+#   frameworks (chromium, webkit, firefox) test:frameworks: strict security, one event, modules, React, htmx and Turbo (round 158)
 #   speed (phone, desktop, grown app, words)   test:speed, test:desktop, test:words and test:mount
 #   labs                                   the quick path's own checks (changed lab pages and the lab answers)
 #   pages, browsers (webkit), browsers (firefox)   aggregates: one name each for branch protection; they pass only when
@@ -125,6 +126,10 @@ jobs:
       - run: npm run check
       # The suite's shards cover every page run exactly once (no browser needed)
       - run: npm run test:shard
+      # The modules where there is no page, the package's names, and the types with a strict TypeScript program (round 158, decision 0151)
+      - run: npm install --prefix tests/frameworks --no-package-lock --ignore-scripts --no-audit --no-fund && npm run test:modules
+        env:
+          S4_EXPECT_TYPES: '1'
       # The skill's scripts with no Playwright at all (round 138, GitHub #40): the page checker's static half, its one line
       # naming the browser checks it skipped, packs.mjs and upgrade.mjs --init
       - run: npm run test:static
@@ -275,6 +280,35 @@ jobs:
       - run: npm run test:workspace -- --browser=${{ matrix.browser }} --only=1,2,3,4,7,8,9,12   # folding, commands, focus, what a pane holds, arrangements (decision 0147)
       - run: npm run test:assistant -- --browser=${{ matrix.browser }} --only=1,2,3,4,5,6,7,8,9,11,14   # all but what needs the DevTools protocol (decision 0149)
       - run: npm run test:minify -- --browser=${{ matrix.browser }}
+
+  # Orion where a page is not only its own, once per engine (round 158, decision 0151): a strict Content-Security-Policy on every
+  # component page and template, one s4-change from every control, the modules, the React example in examples/react, htmx and Turbo.
+  # React, htmx and Turbo come from npm in the exact versions the two package.json files name; nothing of them is in the repo.
+  frameworks:
+    needs: plan
+    if: needs.plan.outputs.full == 'true'
+    name: frameworks (${{ matrix.browser }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit, firefox]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/playwright
+        with:
+          browser: ${{ matrix.browser }}
+      - run: npm install --prefix examples/react --no-package-lock --ignore-scripts --no-audit --no-fund && npm install --prefix tests/frameworks --no-package-lock --ignore-scripts --no-audit --no-fund
+      - run: npm run test:frameworks -- --browser=${{ matrix.browser }} --shots=tests/out/frameworks
+        env:
+          S4_EXPECT_DEPS: '1'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: output-frameworks-${{ matrix.browser }}
+          path: tests/out
+          if-no-files-found: ignore
 
   # A page in another language, once per engine (round 156, decision 0150): no cut glyph, no sideways scroll at 390 and with text at
   # 200%, icons that point mirrored, figures and code from left to right, and lang changed on a page in use.
@@ -449,7 +483,7 @@ jobs:
   # passed: on the full path every heavy job must be success (and "labs" skipped); on the quick path the heavy jobs must be
   # skipped on purpose and "labs" success. Anything else (failure, cancelled, a skip that was not planned) fails.
   pages:
-    needs: [plan, suite-chromium, site-pages, site-checker, site-misc, language, speed, labs]
+    needs: [plan, suite-chromium, site-pages, site-checker, site-misc, language, frameworks, speed, labs]
     if: always()
     runs-on: ubuntu-latest
     steps:
@@ -466,7 +500,7 @@ jobs:
           [ "$LABS" = "$want_labs" ] || { echo "::error::labs ended $LABS, expected $want_labs"; exit 1; }
   browsers-webkit:
     name: browsers (webkit)
-    needs: [plan, suite-webkit, language, speed]
+    needs: [plan, suite-webkit, language, frameworks, speed]
     if: always()
     runs-on: ubuntu-latest
     steps:
@@ -481,7 +515,7 @@ jobs:
           for r in $HEAVY; do [ "$r" = "$want" ] || { echo "::error::a job behind browsers (webkit) ended $r, expected $want"; exit 1; }; done
   browsers-firefox:
     name: browsers (firefox)
-    needs: [plan, suite-firefox, language, speed]
+    needs: [plan, suite-firefox, language, frameworks, speed]
     if: always()
     runs-on: ubuntu-latest
     steps:
