@@ -35,6 +35,7 @@
     "test:checker": "node tests/checker.mjs",
     "test:back": "node tests/back.mjs",
     "test:navigate": "node tests/navigate.mjs",
+    "test:region": "node tests/region.mjs",
     "test:lifecycle": "node tests/lifecycle.mjs",
     "test:held": "node tests/held.mjs",
     "test:scroller": "node tests/scroller.mjs",
