@@ -50,15 +50,19 @@ const [server, O] = await listen(serve), browser = await pw[name].launch(), fail
 const say = (ok, what) => { console.log(`  ${ok ? '✓' : '✗'} ${what}`); if (!ok) fails.push(what); };
 const part = async (id, fn) => { if (only.length && !only.includes(id)) return; const t = Date.now(); console.log(id); try { await fn(); } catch (e) { fails.push(`${id}: ${e.message.split('\n')[0]}`); console.log('  ✗ ' + e.stack.split('\n').slice(0, 4).join('\n    ')); } console.log(`  (${((Date.now() - t) / 1000).toFixed(0)} s)`); };
 const pause = (n) => new Promise((f) => setTimeout(f, n));
-const watch = () => { window.__refused = []; document.addEventListener('securitypolicyviolation', (e) => { window.__refused.push({ what: e.effectiveDirective, blocked: e.blockedURI, from: (e.sourceFile || '').replace(location.origin, ''), line: e.lineNumber, sample: e.sample, at: e.target && e.target.outerHTML ? e.target.outerHTML.slice(0, 160) : '' }); });
-  new MutationObserver((all) => all.forEach((m) => m.addedNodes.forEach((n) => { if (n.localName === 'style') (window.__styles = window.__styles || []).push(n.outerHTML.slice(0, 200)); }))).observe(document, { childList: true, subtree: true }); };
+const watch = () => { window.__refused = []; document.addEventListener('securitypolicyviolation', (e) => { window.__refused.push({ what: e.effectiveDirective, blocked: e.blockedURI, from: (e.sourceFile || '').replace(location.origin, ''), line: e.lineNumber, sample: e.sample, at: e.target && e.target.outerHTML ? e.target.outerHTML.slice(0, 160) : '' }); }); };
 const open = async (url, { width = 1280, before = [], dark } = {}) => {
   const page = await browser.newPage({ viewport: { width, height: 900 }, colorScheme: dark ? 'dark' : 'light' }); page.said = [];
   page.on('pageerror', (e) => page.said.push('error: ' + e.message)); page.on('console', (m) => { if (/^(error|warning)$/.test(m.type())) page.said.push(m.text()); });
   await page.addInitScript(watch); for (const b of before) await page.addInitScript(b);
   await page.goto(url, { waitUntil: 'load' }); return page;
 };
-const shot = async (page, id) => { if (shots) { mkdirSync(shots, { recursive: true }); await page.screenshot({ path: join(shots, `${id}-${name}.png`) }); } };
+/* taking a picture in WebKit puts a <style> of the browser driver's own in the page, which a strict policy refuses: what the picture adds is not counted */
+const shot = async (page, id) => {
+  if (!shots) return; mkdirSync(shots, { recursive: true });
+  const said = page.said.length, n = await page.evaluate(() => window.__refused.length); await page.screenshot({ path: join(shots, `${id}-${name}.png`) }); await pause(50);
+  page.said.length = said; await page.evaluate((n) => { window.__refused.length = n; }, n);
+};
 const shell = (body, { head = '', attr = '', scripts = '<script src="/components/assets/icons.js"></script><script src="/components/orion.js"></script>' } = {}) => `<!doctype html><html lang="en" ${attr}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Frameworks</title><link rel="stylesheet" href="/components/orion.css">${head}</head><body>${body}${scripts}</body></html>`;
 const need = (dir) => { const at = join(root, dir, 'node_modules'); if (existsSync(at)) return at; if (process.env.S4_EXPECT_DEPS) throw new Error(`npm install --prefix ${dir} first`); console.log(`  - skipped: npm install --prefix ${dir} first`); return null; };
 
@@ -70,7 +74,7 @@ await part('csp', async () => {
     for (let u; (u = todo.shift());) {
       const page = await open(`${O}/${u}?strict`);
       try {
-        used += await page.evaluate(async () => {
+        const pressed = await page.evaluate(async () => {
           const wait = (n) => new Promise((f) => setTimeout(f, n)); await S4.ready; await wait(120); let n = 0;
           const main = document.body;
           for (const s of ['.s4-tab[aria-selected="false"]', '.s4-button-group[data-select] > [aria-pressed="false"]', '[data-toggle]', 'summary', '[data-expand]', '.s4-text-field-select', '.s4-table-sort', '.s4-chip[data-type="filter"]', '.s4-tree-toggle', '[data-menu]', '[data-dialog]', '[data-sheet]']) {
@@ -79,7 +83,7 @@ await part('csp', async () => {
             document.querySelectorAll('dialog[open]').forEach((d) => S4.dialog.close(d, '')); document.querySelectorAll('.s4-menu').forEach((m) => S4.menu.close(m, false)); await wait(40);
           }
           return n;
-        });
+        }); used += pressed;
       } catch (e) { bad.push(`${u}: ${e.message.split('\n')[0]}`); }
       /* what a page's own demo script writes as style="" is the page's: Orion's files are what must hold (and a refusal that names no file) */
       const refused = (await page.evaluate(() => window.__refused)).filter((v) => !/~\w+-\d+\.js/.test(v.from));
