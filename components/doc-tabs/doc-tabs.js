@@ -168,7 +168,7 @@
     var menu = S4.util.el('div', 's4-menu'); menu.id = bar.id + '-tab-menu';
     var k = function (s) { return S4.desktop ? '<kbd class="s4-kbd">' + S4.desktop.format(s) + '</kbd>' : ''; };
     var draw = function (W) {
-      var right = S4.util.rtl(bar);   /* the tab before stands on the right there */
+      var right = (bar.closest('[dir]') || 0).dir === 'rtl';   /* the tab before stands on the right there. The attribute, not the style: asked while the tabs are drawn, a style is a layout (test:mount) */
       W.to(menu, 'aria-label', 'Tab Actions');
       menu.innerHTML = '<button class="s4-menu-item" type="button" data-value="close"><span class="s4-menu-item-text">' + esc(W('Close')) + '</span>' + k('mod+w') + '</button>' +
       '<button class="s4-menu-item" type="button" data-value="others"><span class="s4-menu-item-text">' + esc(W('Close Others')) + '</span></button>' +

@@ -41,7 +41,7 @@
   };
   var WATCH = ['data-icon'], SVG = 'http://www.w3.org/2000/svg';
   var mo = new MutationObserver(function (list) { run(changed(list)); });
-  function observe() { mo.observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: WATCH }); }
+  function observe() { mo.observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: WATCH }); }
   /* what a batch of changes leaves to do: the outermost elements that were added, and the ones whose attribute changed ([el]) */
   function changed(list) {
     var added = new Set(), one = new Set(), gone, known = new Map(), out = [];
@@ -240,7 +240,21 @@
   }
   function english(el) { return /^en\b/.test(locale(el) || 'en'); }
   /* new Intl[kind] in the language of el (or a language itself), made once for each set of options */
-  function intl(el, kind, opts) { var l = locale(el); if (kind === 'ListFormat' && english(el)) l = 'en-GB'; /* a, b and c: no comma before the and, as Orion writes */ var k = l + kind + JSON.stringify(opts); return made[k] = made[k] || new Intl[kind](l, opts); }
+  function intl(el, kind, opts) {
+    var l = locale(el); if (kind === 'ListFormat' && english(el)) l = 'en-GB'; /* a, b and c: no comma before the and, as Orion writes */
+    var k = l + kind + JSON.stringify(opts), f = made[k], g;
+    if (!f) { f = made[k] = new Intl[kind](l, opts); if (opts && /cur|unit/.test(opts.style)) { g = f.format; Object.defineProperty(f, 'format', { value: function (v) { return piece(l, g(v)); } }); } }
+    return f;
+  }
+  /* a number and what belongs to it (a sign, a currency, a unit) as one piece in text that runs from right to left: the currency whole, to the left of the
+     digits, as Arabic, Hebrew, Persian and Urdu have it ("US$ 29,100", never "$US 29,100"), and nothing round it pulled in. Intl's own marks do neither. In
+     a language written from left to right it is the text as it was */
+  function piece(el, t) {
+    if (!RTL.test(locale(el))) return t;
+    var first = /^\P{Nd}*[A-Z\p{Sc}]/iu.test(t);   /* a currency that is written before the digits: that piece runs from left to right */
+    return (first ? '\u2066' : '\u2067') + t.replace(/(\u200e.)\u200f/, '$1').replace(first ? /\p{Nd}.*/u : /(?<=\s\u200f?)[A-Z].*/i, '\u2068$&\u2069') + '\u2069';
+  }
+  var RTL = /^(ar|ckb|dv|fa|he|ps|sd|ug|ur|yi)\b/;
   function form(x, n, l) { return x[intl(l, 'PluralRules').select(n)] || x.other; }
   function words(el, fn) {
     var t = function (en, v) {
@@ -249,7 +263,7 @@
       return v ? w.replace(/\{(\w+)\}/g, function (m, k) {
         var a = v[k]; if (a == null) return m;
         if (a.toFixed) a = intl(el, 'NumberFormat').format(a);
-        return x[2] ? '\u2068' + a + '\u2069' : a;   /* a name in another script keeps its own direction and moves nothing around it */
+        return RTL.test(x[1]) ? '\u2068' + a + '\u2069' : a;   /* a name in another script keeps its own direction and moves nothing around it */
       }) : w;
     }, say = function () { fn(t); };
     t.to = function (node, a, en, v) {
@@ -284,7 +298,7 @@
     esc: function (t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); },
     /* text a person typed, with its digits as computers read them: 0 to 9 for the Arabic, Persian, Hindi, Bengali and full-width ones, no marks of
        direction. Every field that reads a number, a time or a code asks this first (round 156) */
-    digits: function (t) { return String(t).replace(/[\u200e\u200f\u061c]/g, '').replace(/[٠-٩۰-۹०-९০-৯０-９]/g, function (c) { c = c.charCodeAt(); return (c >> 8 === 9 ? c - 6 : c) & 15; }); },
+    digits: function (t) { return String(t).replace(/[\u200e\u200f\u061c\u2066-\u2069]/g, '').replace(/[٠-٩۰-۹०-९০-৯０-９]/g, function (c) { c = c.charCodeAt(); return (c >> 8 === 9 ? c - 6 : c) & 15; }); },
     css: function (name, el) { return getComputedStyle(el || root).getPropertyValue(name).trim(); },
     /* true for anything that brings up a keyboard. Decision 0049: a script never moves focus into one of these;
        only the person does, by tapping it (opening something with a key press is the one exception, see S4.palette) */
@@ -368,13 +382,12 @@
     speak: speak,
     wear: wear,
     intl: intl,
+    piece: piece,
     measure: measure,
     placed: placed,
     tracks: tracks,
     modal: modal,   /* called by the dialog script with showModal(), so the lock is part of the same style pass */
     live: link,
-    /* observer for as long as signal lasts (one that watches only its own element needs none: it goes with the element) */
-    hold: function (observer, signal) { signal.addEventListener('abort', function () { observer.disconnect(); }); return observer; },
     /* a new element with its class; a button never submits a form it happens to stand in */
     el: function (tag, cls) { var e = document.createElement(tag); if (tag === 'button') e.type = 'button'; e.className = cls; return e; },
     /* a node the component made: a copy of the page's markup, or a server's, holds it too, without what made it work, and the
@@ -590,31 +603,33 @@
   function metaThemeColor() {
     requestAnimationFrame(function () {
       var m = document.querySelector('meta[name="theme-color"]:not([media])');
-      if (!m) { m = document.createElement('meta'); m.name = 'theme-color'; document.head.appendChild(m); }
+      if (!m) { m = document.head.appendChild(document.createElement('meta')); m.name = 'theme-color'; }
       m.content = S4.util.css('background-color', document.body);   /* the page's own tone (0143) */
     });
   }
-  var FACES = ['serif', 'rounded', 'mono', 'system', 'geometric', 'humanist'];
-  var TYPE = ['inter'].concat(FACES, 'custom');   /* a typeface: a preset name, or any font-family ("custom") */
+  var FACES = 'serif|rounded|mono|system|geometric|humanist';
+  function face(v) { return !v || FACES.split('|').indexOf(v) >= 0; }   /* one Orion names, or none */
+  var TYPE = 'inter|' + FACES + '|custom';   /* a typeface: a preset name, or any font-family ("custom") */
+  /* [its key in S4.theme, its values, the one that is there without it when that is not the first, its attribute when it is not data- and the key, the property a typeface of one's own goes in] */
   var BRAND = [
-    { key: 'corners', attr: 'data-corners', base: 'round', v: ['round', 'soft', 'firm'] },
-    { key: 'gray', attr: 'data-gray', base: 'pure', v: ['pure', 'warm', 'cool'] },
-    { key: 'page', attr: 'data-page', base: null, v: ['plain', 'soft'] },   /* no value: an app is soft, a website plain (brand.css, 0143) */
-    { key: 'display', attr: 'data-type-display', base: 'inter', prop: '--md-ref-typeface-brand', v: TYPE },
-    { key: 'text', attr: 'data-type-text', base: 'inter', prop: '--md-ref-typeface-plain', v: TYPE },
-    { key: 'displayWeight', attr: 'data-type-display-weight', base: 'semibold', v: ['semibold', 'regular', 'medium'] },   /* regular, medium: for a display face lighter than Inter (decision 0060) */
-    { key: 'energy', attr: 'data-energy', base: 'standard', v: ['calm', 'standard', 'lively'] },   /* motion energy: calm, standard, lively (motion.css, motion.js) */
-    { key: 'scale', attr: 'data-scale', base: 'default', v: ['default', 'compact', 'large'] },   /* type and spacing together: compact, default, large (scale.css, decision 0066) */
-    { key: 'headings', attr: 'data-headings', base: 'default', v: ['default', 'tight', 'editorial'] },   /* heading style: default, tight, editorial (brand.css, decision 0066) */
+    ['corners', 'round|soft|firm'],
+    ['gray', 'pure|warm|cool'],
+    ['page', 'plain|soft', null],   /* no value: an app is soft, a website plain (brand.css, 0143) */
+    ['display', TYPE, , 'type-display', 'brand'],
+    ['text', TYPE, , 'type-text', 'plain'],
+    ['displayWeight', 'semibold|regular|medium', , 'type-display-weight'],   /* regular, medium: for a display face lighter than Inter (decision 0060) */
+    ['energy', 'calm|standard|lively', 'standard'],   /* motion energy: calm, standard, lively (motion.css, motion.js) */
+    ['scale', 'default|compact|large'],   /* type and spacing together: compact, default, large (scale.css, decision 0066) */
+    ['headings', 'default|tight|editorial'],   /* heading style: default, tight, editorial (brand.css, decision 0066) */
     /* issue 108: every dial S4.theme.dials lists is a key of S4.theme (decision 0076 (6)); density and the app defaults were
        only attributes, so S4.theme({ density: 'roomy' }) did nothing and said nothing */
-    { key: 'density', attr: 'data-density', base: 'comfortable', v: ['comfortable', 'compact', 'auto', 'roomy'] },   /* comfortable, compact, auto, roomy (density.css; roomy for content sites) */
-    { key: 'buttons', attr: 'data-buttons', base: 'filled', v: ['filled', 'tonal'] },   /* app defaults (defaults.css, decision 0056): the unmarked variant */
-    { key: 'cards', attr: 'data-cards', base: 'elevated', v: ['filled', 'elevated'] },
-    { key: 'lists', attr: 'data-lists', base: 'plain', v: ['plain', 'segmented'] },
-    { key: 'rail', attr: 'data-rail', base: 'auto', v: ['auto', 'expanded', 'collapsed'] },
-    { key: 'scrollbar', attr: 'data-scrollbar', base: 'orion', v: ['orion', 'system'] }   /* system: the browser's own scrollbars in a region (decision 0134) */
-  ];
+    ['density', 'comfortable|compact|auto|roomy'],   /* comfortable, compact, auto, roomy (density.css; roomy for content sites) */
+    ['buttons', 'filled|tonal'],   /* app defaults (defaults.css, decision 0056): the unmarked variant */
+    ['cards', 'filled|elevated', 'elevated'],
+    ['lists', 'plain|segmented'],
+    ['rail', 'auto|expanded|collapsed'],
+    ['scrollbar', 'orion|system']   /* system: the browser's own scrollbars in a region (decision 0134) */
+  ].map(function (d) { var v = d[1].split('|'); return { key: d[0], attr: 'data-' + (d[3] || d[0]), base: d[2] === undefined ? v[0] : d[2], prop: d[4] && '--md-ref-typeface-' + d[4], v: v }; });
   /* Dial values (decision 0067): each dial takes a short list of values; S4.theme warns on any other and writes nothing;
      the same list audits markup (S4.theme.audit, the page checker). A typeface may be any font-family ("custom"). */
   var COLOR = ['mode', 'seed', 'variant', 'surfaces'];
@@ -703,7 +718,7 @@
         if (!(d.key in opts)) return;
         var v = opts[d.key];
         if (!brandOk(d, v, el)) return;
-        if (!d.prop || !v || v === d.base || FACES.indexOf(v) >= 0) { attr(d.attr, v); if (d.prop) el.style.removeProperty(d.prop); return; }
+        if (!d.prop || v === d.base || face(v)) { attr(d.attr, v); if (d.prop) el.style.removeProperty(d.prop); return; }
         attr(d.attr, 'custom'); el.style.setProperty(d.prop, v);
       });
       if ('seed' in opts || 'variant' in opts || 'surfaces' in opts) writeScoped();
@@ -743,7 +758,7 @@
       var v = opts[d.key]; if (v === d.base || !v) v = null;
       state[d.key] = v;
       if (!d.prop) return put(d.attr, v);
-      var preset = !v || FACES.indexOf(v) >= 0;
+      var preset = face(v);
       put(d.attr, v && (preset ? v : 'custom'));
       if (preset) root.style.removeProperty(d.prop); else root.style.setProperty(d.prop, v);
     });
@@ -781,7 +796,7 @@
     S4.theme(o);
     return !!saved;
   };
-  function read(key) { try { return JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) { return null; } }
+  function read(key) { try { return JSON.parse(localStorage.getItem(key)); } catch (e) { return null; } }
   function save(key) {
     var t = S4.theme(), only = S4.theme.only;
     if (only) { var o = read(key) || {}; only.forEach(function (n) { o[n] = t[n]; }); t = o; }   /* other keys in a shared save stay as they were */

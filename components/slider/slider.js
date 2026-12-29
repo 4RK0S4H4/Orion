@@ -38,7 +38,7 @@ S4.register('slider', '.s4-slider', function (s) {
   var fmt = function (v) {
     var n = Number(v), dec = (String(input.step).split('.')[1] || '').length;
     var txt = S4.util.intl(s, 'NumberFormat', { minimumFractionDigits: dec, maximumFractionDigits: dec }).format(n);
-    return (s.dataset.prefix || '') + txt + (s.dataset.suffix || '');
+    return S4.util.piece(s, (s.dataset.prefix || '') + txt + (s.dataset.suffix || ''));
   };
   /* the bubble stays on screen: measured on hold and layout changes (--_sh) */
   var fit = function () {

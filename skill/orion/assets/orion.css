@@ -1861,9 +1861,9 @@
   .s4-icon:not([data-mirror="off"]):dir(rtl) [data-f] { transform: scaleX(-1); transform-box: fill-box; transform-origin: 50%; }
 
   /* code, keys and what a computer printed are read left to right in every language, dots, slashes and signs included; a phone number in a link
-     and an amount go by what they hold: −$12.50 keeps its sign first, an Arabic amount reads its own way (decision 0150) */
+     and a unit beside a field go by what they hold: +44 keeps its sign first, US$ and °C stay whole (decision 0150) */
   :where(pre, code, kbd, samp):dir(rtl) { direction: ltr; unicode-bidi: isolate; }
-  a[href^="tel:"], .s4-amount { unicode-bidi: plaintext; }
+  a[href^="tel:"], .s4-text-field-affix { unicode-bidi: plaintext; }
 
   /* ---------- the shared state layer: a content-colored overlay at the state-layer opacity ----------
      Every interactive S4 component is listed here once, so hover, focus and press look identical everywhere.
@@ -2058,13 +2058,11 @@
     --md-sys-typescale-body-medium-tracking: -0.1px;
     --md-sys-typescale-body-small-size: 11px;
     --md-sys-typescale-body-small-line-height: 15px;
-    --md-sys-typescale-body-small-tracking: 0px;
     --md-sys-typescale-label-large-size: 13px;
     --md-sys-typescale-label-large-line-height: 18px;
     --md-sys-typescale-label-large-tracking: -0.1px;
     --md-sys-typescale-label-medium-size: 11px;
     --md-sys-typescale-label-medium-line-height: 15px;
-    --md-sys-typescale-label-medium-tracking: 0px;
     --md-sys-typescale-label-small-size: 11px;
     --md-sys-typescale-label-small-line-height: 15px;
     --md-sys-typescale-label-small-tracking: 0.1px;
@@ -2134,13 +2132,11 @@
     --md-sys-typescale-body-medium-tracking: -0.1px;
     --md-sys-typescale-body-small-size: 13px;
     --md-sys-typescale-body-small-line-height: 17px;
-    --md-sys-typescale-body-small-tracking: 0px;
     --md-sys-typescale-label-large-size: 15px;
     --md-sys-typescale-label-large-line-height: 22px;
     --md-sys-typescale-label-large-tracking: -0.1px;
     --md-sys-typescale-label-medium-size: 13px;
     --md-sys-typescale-label-medium-line-height: 17px;
-    --md-sys-typescale-label-medium-tracking: 0px;
     --md-sys-typescale-label-small-size: 12px;
     --md-sys-typescale-label-small-line-height: 17px;
     --md-sys-typescale-label-small-tracking: 0.1px;
@@ -2701,7 +2697,7 @@
     --md-sys-typescale-emphasized-headline-small-weight: calc(var(--md-ref-typeface-weight-medium) + 100);
     --md-sys-typescale-emphasized-title-large-weight: calc(var(--md-ref-typeface-weight-medium) + 100);
   }
-  /* the letter spacing in the tokens is tuned for Inter (and suits the system face); any other face starts from its own */
+  /* the letter spacing in the tokens is tuned for Inter (and suits the system face); any other face starts from its own (body small and label medium have none to take back) */
   :where([data-type-display="serif"], [data-type-display="rounded"], [data-type-display="mono"], [data-type-display="geometric"], [data-type-display="humanist"], [data-type-display="custom"]) {
     --md-sys-typescale-display-large-tracking: 0px;
     --md-sys-typescale-display-medium-tracking: 0px;
@@ -2716,9 +2712,7 @@
     --md-sys-typescale-title-small-tracking: 0px;
     --md-sys-typescale-body-large-tracking: 0px;
     --md-sys-typescale-body-medium-tracking: 0px;
-    --md-sys-typescale-body-small-tracking: 0px;
     --md-sys-typescale-label-large-tracking: 0px;
-    --md-sys-typescale-label-medium-tracking: 0px;
     --md-sys-typescale-label-small-tracking: 0px;
   }
 
@@ -7161,7 +7155,7 @@
   /* the header sits flush with the top of a scrolling wrap: its ring is drawn inside so the wrap never cuts it */
   .s4-table-sort:focus-visible { outline-offset: calc(var(--s4-focus-ring-width) * -1); }
   .s4-table th:is([aria-sort="ascending"], [aria-sort="descending"]) { color: var(--md-sys-color-on-surface); }
-  .s4-table th:is([aria-sort="ascending"], [aria-sort="descending"]) .s4-table-sort .s4-icon { opacity: 1; }
+  .s4-table th:is([aria-sort="ascending"], [aria-sort="descending"]) .s4-table-sort .s4-icon, .s4-table-hint[data-on] { opacity: 1; }
   .s4-table th[aria-sort="ascending"] .s4-table-sort .s4-icon { --s4-bend: 1; }   /* Bend: the chevron's arms swing at their hinge (base.css, issue 191) */
 
   /* ---------- selectable rows: a checkbox column ---------- */
@@ -7208,7 +7202,6 @@
     font-size: var(--md-sys-typescale-label-medium-size); line-height: var(--md-sys-typescale-label-medium-line-height);
     opacity: 0; pointer-events: none; transition: opacity var(--s4-motion-state);
   }
-  .s4-table-hint[data-on] { opacity: 1; }
   @media (pointer: coarse) { .s4-table-hint:not([data-keys]) { min-block-size: 0; margin: 0; max-block-size: 0; overflow: hidden; } }   /* a phone has no keyboard until one is used: the first navigation key inside the table sets data-keys (table.js), on any pointer (decision 0069) */
   @media print { .s4-table-hint { display: none; } }
 
@@ -7315,7 +7308,7 @@
   @media (forced-colors: active) {
     .s4-table-wrap { border: 1px solid CanvasText; }
     .s4-table tr[tabindex]::before { display: none; }
-    .s4-table tbody tr:has(> [data-check] input:checked) { outline: var(--s4-focus-ring-width) solid Highlight; outline-offset: calc(var(--s4-focus-ring-width) * -1); }
+    .s4-table tbody tr:has(> [data-check] input:checked), .s4-table tbody tr[data-picked] { outline: var(--s4-focus-ring-width) solid Highlight; outline-offset: calc(var(--s4-focus-ring-width) * -1); }
   }
 }
 
@@ -7577,7 +7570,6 @@
 
   @media (forced-colors: active) {
     .s4-table[data-fixed] [data-pin][data-pin-edge] { border-inline-color: CanvasText; }
-    .s4-table tbody tr[data-picked] { outline: var(--s4-focus-ring-width) solid Highlight; outline-offset: calc(var(--s4-focus-ring-width) * -1); }
     .s4-table-grip::before { background: CanvasText; opacity: 1; }
     .s4-table-skeleton { border: 1px solid CanvasText; }
   }
@@ -8119,6 +8111,7 @@
     font-variant-numeric: tabular-nums;
     font-feature-settings: "tnum" 1;
     letter-spacing: -0.03em;
+    unicode-bidi: isolate;   /* its parts in the order of its own language, whatever stands beside it (decision 0150) */
     max-inline-size: 100%;
     overflow-wrap: break-word;   /* a figure is never split while its line has room for it: a column or a row keeps as wide as its figures (decision 0141), and only one wider than the whole box wraps rather than running off (0073) */
   }
@@ -8134,11 +8127,12 @@
     font-size: .5em;
     font-weight: var(--md-sys-typescale-label-large-weight);
     letter-spacing: 0;
+    unicode-bidi: plaintext;   /* US$ and °C stay whole in text that runs from right to left */
     color: var(--md-sys-color-on-surface-variant);
   }
   .s4-amount-cur { vertical-align: .62em; margin-inline-end: .08em; }
   .s4-amount-unit { margin-inline-start: .2em; }
-  .s4-amount-mark, .s4-amount-delta { margin-inline-start: var(--s4-space-2); letter-spacing: 0; }
+  .s4-amount-mark, .s4-amount-delta { margin-inline-start: var(--s4-space-2); }
   .s4-amount-mark[hidden] { display: none; }
   .s4-amount-delta {
     opacity: 0;

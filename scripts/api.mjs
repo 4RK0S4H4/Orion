@@ -49,10 +49,9 @@ function sources({ read, list }) {
 function dials(core) {
   const m = core.match(/var DIALS = (\{[\s\S]*?\n\s*\});/);
   if (!m) return {};
-  const faces = (core.match(/var FACES = (\[[^\]]*\])/) || [])[1] || '[]';
   /* the brand dials carry their own values (v) since round 142; DIALS adds them in BRAND's order */
-  const brand = (core.match(/var BRAND = (\[[\s\S]*?\n\s*\]);/) || [])[1] || '[]';
-  try { return vm.runInNewContext(`var FACES = ${faces}, TYPE = ['inter'].concat(FACES, 'custom'), D = (${m[1]}); (${brand}).forEach(function (d) { if (d.v) D[d.attr] = d.v; }); D`, {}); } catch (e) { return {}; }
+  const brand = (core.match(/var FACES = [\s\S]*?var BRAND = \[[\s\S]*?\n\s*\](\.map\(.*\))?;/) || ['var BRAND = [];'])[0];
+  try { return vm.runInNewContext(`${brand} var D = (${m[1]}); BRAND.forEach(function (d) { if (d.v) D[d.attr] = d.v; }); D`, {}); } catch (e) { return {}; }
 }
 const cssClasses = (css) => uniq(words(css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/url\([^)]*\)|"[^"]*"|'[^']*'/g, ''), /\.(s4-[a-z0-9-]+)/g));
 const cssValues = (css) => uniq(words(css, /\[(data-[a-z0-9-]+="[^"]*")\]/g).map((p) => p.replace('="', '=').slice(0, -1)));

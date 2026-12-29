@@ -105,7 +105,10 @@ const sitePartsSkill = inlineCss(comp, '.').filter((p, i) => SITE_CSS.includes(i
 const siteCssRepo = siteFont(banner('site stylesheet') + sitePartsRepo.join('\n'), 'assets/inter-site.woff2');
 const siteCssSkill = siteFont(banner('site stylesheet') + sitePartsSkill.join('\n'), 'inter-site.woff2');
 if (siteCssRepo.includes('inter-variable.woff2') || !siteCssRepo.includes('inter-site.woff2')) problems.push('site bundle: the @font-face in base.css no longer matches; point it at inter-site.woff2');
-const siteJs = banner('site runtime') + jsOrder.filter((f) => SITE_JS.includes(f)).map((f) => `/* ---- ${f} ---- */\n${compJs(f).trim()}\n`).join('\n');
+/* what only an app needs in a file both use: between "app only" and "end of app only" (round 156: motion.js, the scrim of a dialog) */
+const siteOnly = (t) => t.replace(/\/\* app only[\s\S]*?\/\* end of app only \*\//g, '');
+const siteJs = banner('site runtime') + jsOrder.filter((f) => SITE_JS.includes(f)).map((f) => `/* ---- ${f} ---- */\n${siteOnly(compJs(f)).trim()}\n`).join('\n');
+if (/transition\.scrim =/.test(siteJs)) problems.push('site bundle: a part marked "app only" is still in it');
 outputs['components/orion.site.min.css'] = minBanner('site stylesheet') + minCss(siteCssRepo);
 outputs['components/orion.site.min.js'] = minBanner('site runtime') + minJs(siteJs);
 outputs['skill/orion/assets/orion.site.min.css'] = minBanner('site stylesheet') + minCss(siteCssSkill);
