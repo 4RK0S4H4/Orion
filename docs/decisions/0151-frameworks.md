@@ -62,12 +62,12 @@ The 191 `--md-*` names would become `--s4-*`, the old ones aliases until 4.0. `s
 
 | Stylesheet | now | renamed, no aliases | with aliases on `:root` |
 |---|---|---|---|
-| full (71.4 KB) | 4 | 554 | **837 over** |
-| site (44 KB) | 790 | 1,150 | **253 over** |
-| core (44 KB) | 2,729 | 3,053 | 1,648 |
-| tokens only (17 KB) | 1,716 | 1,860 | 471 |
+| full (71.4 KB) | 1 | 554 | **838 over** |
+| site (44 KB) | 805 | 1,168 | **235 over** |
+| core (44 KB) | 2,742 | 3,063 | 1,659 |
+| tokens only (17 KB) | 1,724 | 1,870 | 481 |
 
-Aliases on `:root` alone are also wrong in a themed region, where a color must be read again; in every region they cost 60 to 70 bytes more. They don't fit, and no limit is raised for them. Three ways on, for the owner:
+Aliases on `:root` alone are also wrong in a themed region, where a color must be read again; in every region they cost 50 to 70 bytes more. They don't fit, and no limit is raised for them. Three ways on, for the owner:
 
 1. **Aliases in a file of their own** (about 1.5 KB) that only an app not yet upgraded links. The bundles get smaller. *Suggested.*
 2. **No aliases.** `upgrade.mjs` renames every use, which is all 0136 asks for. A color in an app's own script text that it can't see goes missing.
