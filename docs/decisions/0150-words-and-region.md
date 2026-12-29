@@ -97,6 +97,7 @@ on "ر.س." than on "US$" in one column. Read from left to right "US$ 29,100" is
 
 - **Fixed at the source.** `S4.util.intl(el, 'NumberFormat', { style: 'currency' | 'unit' })` in Arabic, Hebrew, Persian, Urdu and the other languages written from right to left returns a formatter whose `format` puts the amount in an isolate, and the
   currency or the digits in one inside it. Table cells and totals, chart axes, readouts and tables, stats, numbers that count up and every app that asks `S4.util.intl` have it with nothing to change. `formatToParts` is the language's own.
+  Safari knows no isolates in a drawing (SVG), so a chart writes the same picture with embeddings.
   `Intl`'s marks stay where they say on which side the sign stands (at the left of 0 to 9, at the right of ٠ to ٩).
 - `S4.util.piece(el, text)` is the same for a number that a unit was put to by hand: a slider's `data-prefix` and `data-suffix`. A unit beside a field goes by what it holds, so `US$` and `°C` are whole.
 - A number that is typed or pasted with these marks is read as before (`S4.util.digits` drops them).
