@@ -24,7 +24,7 @@
      S4.register(name, init) is the older form: init(scope) runs for every element added, with S4.util.once.
      A batch of changes costs one pass: two queries of what was added, every init, then what they asked to measure (all
      reads, then all writes); what the inits add themselves is taken up in the same pass. */
-  var defs = [], live = new Map(), links = new WeakMap(), owned = new WeakSet(), byClass = {}, cache = {}, attrs = [], ready = false, busy = false, go;
+  var defs = [], live = new Map(), links = new WeakMap(), owned = new WeakSet(), byClass = {}, cache = {}, attrs = [], ready = false, busy = false, back, go;
   S4.register = function (name, sel, init) {
     /* the same part of the same component twice is one file loaded twice (the full bundle beside a pack, or a page written again
        with its scripts): it is set up once, on whatever the page holds now */
@@ -70,9 +70,10 @@
       if (!roots.length) { lookNow(); roots = changed(mo.takeRecords()); }
     }
     busy = false;
+    if (back) { back = 0; if (S4.words) S4.words.again(); }   /* a part is in the page again: the words written once on it, in the language of where it stands now */
   }
   function pass(roots, only) {
-    var jobs = [], icons = [], put = function (hit, el) { if (!only || hit.d === only) (jobs[hit.d.at] = jobs[hit.d.at] || []).push(el); };
+    var one, jobs = [], icons = [], put = function (hit, el) { if (!only || hit.d === only) { (jobs[hit.d.at] = jobs[hit.d.at] || []).push(el); back = back || !one && !only && hit.d.seen.has(el); } };
     var classes = function (el) {
       var c = el.getAttribute('class'), hits = c && cache[c];
       if (!c) return;
@@ -83,7 +84,7 @@
     var named = function (el) { attrs.forEach(function (h) { if (el.matches(h.sel)) put(h, el); }); };
     var sel = attrs.map(function (h) { return h.sel; }).join();
     roots.forEach(function (el) {
-      var one = Array.isArray(el); if (one) el = el[0];
+      one = Array.isArray(el); if (one) el = el[0];
       if (el.nodeType === 1) { classes(el); named(el); }
       if (one || !el.firstElementChild) return;
       /* what Orion drew into markup that was copied after it ran, or came from a server that had run it: drawn again below */
@@ -181,9 +182,9 @@
 
   var layoutFns = [], layoutQueued = false;
   function layoutChanged(list) {
-    if (list && list.some && list.some(function (r) { return !r.target._s4of && /^(lang|dir)$/.test(r.attributeName); })) spoken = 1;
+    if (list && list.some) list.forEach(function (r) { if (!r.target._s4of && /^(lang|dir)$/.test(r.attributeName)) spoken.add(r.target); });
     if (layoutQueued) return; layoutQueued = true;
-    requestAnimationFrame(function () { layoutQueued = false; if (spoken) { spoken = 0; if (S4.words) S4.words.again(); voices.forEach(safe); } layoutFns.slice().forEach(function (f) { try { f(); } catch (e) { /* one script's failure never stops the rest */ } }); lookNow(); });
+    requestAnimationFrame(function () { layoutQueued = false; if (spoken.size) retell(); layoutFns.slice().forEach(function (f) { try { f(); } catch (e) { /* one script's failure never stops the rest */ } }); lookNow(); });
   }
   new MutationObserver(layoutChanged).observe(root, { attributes: true, subtree: true, attributeFilter: ['dir', 'lang', 'data-scale', 'data-density', 'data-headings', 'data-corners', 'data-type-display', 'data-type-text', 'data-type-display-weight'] });
   /* and when a face arrives (issue 200): Safari laid a FAB's label out in a narrower face first, measured it there, and
@@ -228,20 +229,25 @@
      t.to(node, attribute or '' for its text, English, values) writes one, and writes it again when the language or the words change.
      t.low(name) is a name as it stands inside a sentence, t.form({ one: …, other: … }, n) a noun of the app's own beside a number. S4.util.words(el, fn) runs fn(t) now and
      at each such change, for as long as el is in the page: for a part that draws itself. */
-  var voices = new Set(), spoken, made = {}, tag = {};
+  var voices = new Map(), spoken = new Set(), made = {}, tag = {};   /* spoken: where the language, the direction or the words changed since the last frame */
   /* one step out: the element a part belongs to when it stands elsewhere in the page (S4.util.stand) */
   function outer(p) { return p._s4of || p.parentElement; }
+  /* what the nearest element that has the attribute says; never the property, which on a form is its field of that name */
+  function near(p, a) { for (var v; p && p.getAttribute && !(v = p.getAttribute(a)); p = outer(p)); return v; }
+  /* the text runs from right to left where el stands, by the nearest dir: no style is asked for, so no layout (S4.util.rtl asks the style) */
+  function right(el) { return /rtl/i.test(near(el, 'dir')); }
   /* the language of el, as Intl takes it: the nearest lang attribute; undefined (the reader's own) when there is none or it is no language */
   function locale(el) {
-    var l = el && el.trim ? el : '', p = l ? 0 : el;
-    for (; p && !(l = p.lang); p = outer(p));
-    if (!((l = l || root.lang) in tag)) try { tag[l] = Intl.getCanonicalLocales(l)[0]; } catch (e) { tag[l] = undefined; }
+    var l = el && el.trim ? el : near(el, 'lang') || root.lang;
+    if (!(l in tag)) try { tag[l] = Intl.getCanonicalLocales(l)[0]; } catch (e) { tag[l] = undefined; }
     return tag[l];
   }
   function english(el) { return /^en\b/.test(locale(el) || 'en'); }
-  /* new Intl[kind] in the language of el (or a language itself), made once for each set of options */
+  /* new Intl[kind] in the language of el (or a language itself), made once for each set of options. Dates are Gregorian in every language, as the date
+     field and the month step through them, unless opts.calendar or the page's own lang (fa-u-ca-persian) asks for another */
   function intl(el, kind, opts) {
     var l = locale(el); if (kind === 'ListFormat' && english(el)) l = 'en-GB'; /* a, b and c: no comma before the and, as Orion writes */
+    if (kind[0] === 'D' && !/-ca-/.test(l)) opts = Object.assign({ calendar: 'gregory' }, opts);
     var k = l + kind + JSON.stringify(opts), f = made[k], g;
     if (!f) { f = made[k] = new Intl[kind](l, opts); if (opts && /cur|unit/.test(opts.style)) { g = f.format; Object.defineProperty(f, 'format', { value: function (v) { return piece(l, g(v)); } }); } }
     return f;
@@ -255,6 +261,19 @@
     return (first ? '\u2066' : '\u2067\u200f') + t.replace(/\u200f/g, '').replace(first ? /\p{Nd}.*/u : /(?<=\s)[A-Z\p{Sc}].*/iu, '\u2068$&\u2069') + '\u2069';
   }
   var RTL = /^(ar|ckb|dv|fa|he|ps|sd|ug|ur|yi)\b/;
+  /* a number a person typed, read strictly in the language of el, never coerced (decision 0076): a sign, digits, that language's decimal
+     mark, its thousands mark only between whole groups ("1,234.5" is 1234.5 in English, "1.234,5" in German; "1,5" is refused in
+     English, not 15), spaces ignored. "abc", "1e3", "12abc" and "" give NaN. marks(el) is [decimal mark, thousands mark, how long a group between two marks is] */
+  function marks(el) {
+    var p = intl(el, 'NumberFormat').formatToParts(1234567.8), at = function (k) { return p.filter(function (x) { return x.type === k; }).map(function (x) { return x.value; }); };
+    return [at('decimal')[0] || '.', at('group')[0] || ',', (at('integer')[1] || '000').length];
+  }
+  function number(el, text) {
+    var m = marks(el), t = S4.util.digits(text == null ? '' : text).replace(/\s/g, '').replace(/\u2212/g, '-');
+    if (m[1].trim()) t = t.replace(/x/g, '?').split(m[1]).join('x');
+    t = t.split(m[0]).join('.');
+    return new RegExp('^[+-]?(\\d{1,3}(x\\d{' + m[2] + '})*x\\d{3}|\\d+)?(\\.\\d*)?$').test(t) && /\d/.test(t) ? +t.replace(/x/g, '') : NaN;
+  }
   function form(x, n, l) { return x[intl(l, 'PluralRules').select(n)] || x.other; }
   function words(el, fn) {
     var t = function (en, v) {
@@ -268,21 +287,26 @@
     }, say = function () { fn(t); };
     t.to = function (node, a, en, v) {
       var w = t(en, v); if (S4.words) S4.words.worn(node, a, w, function () { t.to(node, a, en, v); });
-      if (a) node.setAttribute(a, w); else node.textContent = w;
+      if (a) put(a, w, node); else if (node.textContent !== w) node.textContent = w;
     };
     t.form = function (x, n) { return form(x, n, locale(el)); };   /* the app's own noun: { one: 'row', other: 'rows' } and what else its language has */
     t.low = function (x) { return english(el) ? x.toLowerCase() : x; };   /* a name inside a sentence: small letters are an English habit (German nouns keep theirs) */
     t.title = function (x) { return english(el) ? x.replace(/(^|\s)\S/g, function (c) { return c.toUpperCase(); }) : x; };   /* Title Case is an English habit too */
-    if (fn) link(el, function () { say(); voices.add(say); return function () { voices.delete(say); }; });
+    if (fn) link(el, function () { say(); voices.set(say, el); return function () { voices.delete(say); }; });
     return t;
   }
-  function speak() { spoken = 1; layoutChanged(); }
+  /* the words of el, or of the page, have changed */
+  function speak(el) { spoken.add(el || root); layoutChanged(); }
+  /* the parts in what changed say their words again, and only they: a part that stands elsewhere counts where it belongs */
+  function retell() {
+    var l = spoken; spoken = new Set(); if (S4.words) S4.words.again();
+    voices.forEach(function (el, say) { while (el && !l.has(el)) el = outer(el); if (el || l.has(root)) safe(say); });
+  }
   /* a part of el that stands elsewhere in the page (a menu, a tip) has the lang and dir it would have had beside el, where those round it are others */
   function wear(node, el) {
     node._s4of = el;
     ['lang', 'dir'].forEach(function (a) {
-      var near = function (p) { for (var v; p && !(v = p.getAttribute(a)); p = outer(p)); return v; }, v = near(el);
-      if (v && v !== near(node.parentElement)) node.setAttribute(a, v); else node.removeAttribute(a);
+      var v = near(el, a); put(a, v !== near(node.parentElement, a) && v, node);
     });
   }
 
@@ -296,9 +320,10 @@
     rtl: function (el) { return getComputedStyle(el).direction === 'rtl'; },
     /* text put into markup a script writes */
     esc: function (t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); },
-    /* text a person typed, with its digits as computers read them: 0 to 9 for the Arabic, Persian, Hindi, Bengali and full-width ones, no marks of
-       direction. Every field that reads a number, a time or a code asks this first (round 156) */
-    digits: function (t) { return String(t).replace(/[\u200e\u200f\u061c\u2066-\u2069]/g, '').replace(/[٠-٩۰-۹०-९০-৯０-９]/g, function (c) { c = c.charCodeAt(); return (c >> 8 === 9 ? c - 6 : c) & 15; }); },
+    /* text a person typed, with its digits as computers read them: 0 to 9 for the Arabic, Hindi, Bengali, Myanmar, Thai, full-width ones and every other
+       script's (they start at 6 in the scripts of India, at 0 elsewhere; Limbu's, which do neither, stay), no marks of direction. Every field that reads
+       a number, a time or a code asks this first (round 156) */
+    digits: function (t) { return String(t).replace(/[\u200e\u200f\u061c\u2066-\u2069]/g, '').replace(/(?=[٠-９])(?![᥆-᥏])\p{Nd}/gu, function (c) { c = c.charCodeAt(); return (c >> 8 > 8 && c < 3584 ? c - 6 : c) & 15; }); },
     css: function (name, el) { return getComputedStyle(el || root).getPropertyValue(name).trim(); },
     /* true for anything that brings up a keyboard. Decision 0049: a script never moves focus into one of these;
        only the person does, by tapping it (opening something with a key press is the one exception, see S4.palette) */
@@ -379,10 +404,13 @@
     words: words,
     locale: locale,
     outer: outer,
+    right: right,
     speak: speak,
     wear: wear,
     intl: intl,
     piece: piece,
+    marks: marks,
+    number: number,
     measure: measure,
     placed: placed,
     tracks: tracks,

@@ -454,8 +454,8 @@
       var now = S4.util.locale(table), typing = self.W && self.typing(); if (typing) { typing.addEventListener('blur', function () { setTimeout(again); }, { once: true }); } else again();
       function again() {
         if (!self.loaded) return;
-        if (was !== now) { was = now; self.c.cols.forEach(function (c) { if (c.auto) c.width = 0; }); self.size(); }
-        self.known = {}; self.ask(true);
+        var same = was === now; if (!same) { was = now; self.c.cols.forEach(function (c) { if (c.auto) c.width = 0; }); self.size(); }
+        self.known = {}; self.ask(same ? 1 : true);
       }
     });
     this.headKeys();
@@ -501,9 +501,11 @@
     },
     /* setRows, filter, search, sort and group draw once however many are called together (GitHub #56, decision 0138): after the
        app's own script, or as soon as anything of the table is read (view, items, a row, the selection); now() draws at once,
-       for a script that reads the page's own rows right after */
-    ask: function (columns) {
-      var self = this; if (columns !== true) this.told = false;
+       for a script that reads the page's own rows right after. quiet: no view event; 1: the same rows in the same order, only written again (other
+       words, another direction), so nothing is filtered or sorted */
+    ask: function (quiet) {
+      var self = this; if (!quiet) this.told = false;
+      this.same = quiet === 1 && (!this.due || this.same);
       if (!this.due) { this.due = true; Promise.resolve().then(function () { self.now(); }); }
       return this;
     },
@@ -547,7 +549,7 @@
       if (this.told === false) columns = false;   /* a change of what is shown is waiting: it is told, whoever draws */
       this.due = false; this.told = true;
       var keep = this.keepKey !== undefined ? this.keepKey : this.curKey(); this.keepKey = undefined;
-      this.compute();
+      if (!this.same) this.compute();
       this.estimate();
       this.heights = new Float64Array(this.items.length);
       for (var i = 0; i < this.items.length; i++) this.heights[i] = this.known[this.keyOf(this.items[i])] || this.est[this.items[i].t];
@@ -1314,16 +1316,13 @@ S4.register('table', 'table.s4-table', function (table) {
   }
 
   /* ---------- sorting ---------- */
-  var NUM = /^[\s(+\-−\p{Sc}]*\d[\d,.\s\u2019']*%?\s*\p{Sc}?\)?$/u;
+  /* a figure with its sign, its brackets for a loss, its percent and its currency ("$1,234", "US$ 5", "SAR 5" with the hard space Intl writes): the figure */
+  var NUM = /^(?:[\s(+\-−]|[A-Z]*\p{Sc}[A-Z]*|\P{Nd}+\u00a0)*(\d[\d,.٫٬\s\u2019']*)[%٪]?(?:\s*[A-Z]*\p{Sc}[A-Z]*|\u00a0\P{Nd}+)?\)?$/u;
   function key(cell) {
     if (!cell) return { n: null, s: '' };
-    var own = cell.hasAttribute('data-value'), raw = own ? cell.getAttribute('data-value') : S4.util.digits(cell.textContent).trim();
-    if (own ? raw !== '' && !isNaN(+raw) : NUM.test(raw)) {
-      var neg = /^[\s]*[(\-−]/.test(raw);
-      var n = parseFloat((own ? raw : raw.split(S4.util.marks(table)[1]).join('').replace(S4.util.marks(table)[0], '.')).replace(/[^\d.]/g, ''));
-      if (!isNaN(n)) return { n: neg ? -n : n, s: raw };
-    }
-    return { n: null, s: raw };
+    var own = cell.getAttribute('data-value'), raw = own ?? S4.util.digits(cell.textContent).trim(), m = own == null && NUM.exec(raw);
+    var n = own ? +own : m ? S4.util.number(table, m[1].replace(/[\u2019']/g, '')) * (/^\P{Nd}*[(\-−]/u.test(raw) ? -1 : 1) : NaN;
+    return { n: isNaN(n) ? null : n, s: raw };
   }
   function sort(col, dir) {
     var before = new Map(), by = S4.util.intl(table, 'Collator', { numeric: true, sensitivity: 'base' }).compare;

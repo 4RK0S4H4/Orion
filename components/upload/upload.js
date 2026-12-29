@@ -54,7 +54,6 @@
     var accept = input.getAttribute('accept') || (variant === 'avatar' ? 'image/*' : '');
     if (variant === 'avatar' && !input.accept) input.accept = 'image/*';
     var labelEl = f.querySelector('.s4-upload-label');
-    var labelText = labelEl ? labelEl.textContent.trim() : (input.getAttribute('aria-label') || W('Files'));
     var sup = f.querySelector('.s4-text-field-supporting');
     var helper = sup ? sup.textContent : '';
     if (!input.id) input.id = 's4-upload-' + (++uid);
@@ -104,7 +103,7 @@
 
     /* ---------- the list ---------- */
     var list = f.querySelector('.s4-upload-list');
-    if (!list && variant !== 'avatar') { list = S4.util.own(S4.util.el('ul', 's4-upload-list')); list.setAttribute('aria-label', labelText); (sup || input).after(list); }
+    if (!list && variant !== 'avatar') { list = S4.util.own(S4.util.el('ul', 's4-upload-list')); if (labelEl) list.setAttribute('aria-labelledby', labelEl.id); else if (input.getAttribute('aria-label')) list.setAttribute('aria-label', input.getAttribute('aria-label')); else W.to(list, 'aria-label', 'Files'); (sup || input).after(list); }
     if (variant === 'compact' && list) list.hidden = true;
     /* compact: a Remove button over the end of the row once a file is chosen */
     if (variant === 'compact') {

@@ -283,7 +283,7 @@
       function enter() {
         if (state.turn !== turn) return resolve(false);
         /* the way it reads comes from dir="", not from a computed style: that would lay the page out in the middle of the tap */
-        var l = to && lead(to), d = to && travel(to, parseFloat(M.token('--s4-motion-pattern-shared-axis-distance')) || 0) * (dir < 0 ? -1 : 1) * ((to.closest('[dir]') || 0).dir === 'rtl' ? -1 : 1);
+        var l = to && lead(to), d = to && travel(to, parseFloat(M.token('--s4-motion-pattern-shared-axis-distance')) || 0) * (dir < 0 ? -1 : 1) * (S4.util.right(to) ? -1 : 1);
         var after = beside((along || []).filter(Boolean));
         if (from && from !== to) { from.hidden = true; clip(from, false); }
         if (onSwap) onSwap();
@@ -365,7 +365,7 @@
     if (from !== to && (a.length !== b.length || a.some(function (p, i) { return !(i % 2) && p !== b[i]; }))) return swap(el, to, from, v);
     if (from === to) return;   /* already there, or rolling there (its text is the new words from the first frame) */
     if (M.reduced() || !(v == null ? el.getClientRects().length : v)) { el.textContent = to; return; }
-    var dir = n(to) < n(from) ? 'down' : 'up', f = document.createDocumentFragment(), q = '', right = (el.closest('[dir]') || 0).dir === 'rtl';
+    var dir = n(to) < n(from) ? 'down' : 'up', f = document.createDocumentFragment(), q = '', right = S4.util.right(el);
     b.forEach(function (p, i) {
       var o = i % 2 ? a[i] : p, k = Math.max(o.length, p.length), x, y, w = f;
       if (right && i % 2) { w = part('', '', ''); w.dir = 'ltr'; f.append(q, w); q = ''; }   /* a rolling digit is a box, and boxes run from right to left where the text does */

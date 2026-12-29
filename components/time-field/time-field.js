@@ -49,6 +49,7 @@
     var input = f.querySelector(':scope > input:not([type="hidden"])'); if (!input) return;
     var hidden = f.querySelector(':scope > input[type="hidden"]');
     var cycle = f.dataset.hourCycle, W = S4.util.words(f), read = function () { return parse(input.value, f); };
+    var at;   /* the time the field holds, whoever set it (NaN: not a time) */
     var span = function (d) { var h = Math.floor(d / 60), m = d % 60; return W(!h ? '{m} min^time' : m ? '{h} h {m} min^time' : '{h} h^time', { h: h, m: m }); };
     var show = function (min) { return S4.util.intl(f, 'DateTimeFormat', { hour: 'numeric', minute: '2-digit', hour12: cycle ? cycle === '12' : undefined }).format(new Date(2000, 0, 1, Math.floor(min / 60), min % 60)); };
     var step = Math.max(5, +f.dataset.step || 30);
@@ -89,7 +90,7 @@
       return '';
     }
     function sync() {
-      var v = read();
+      var v = at = read();
       input.setCustomValidity(message(v));
       if (!inForm && f.hasAttribute('data-error') && input.validity.valid) f.removeAttribute('data-error');
     }
@@ -159,7 +160,6 @@
     btn.disabled = input.disabled || input.readOnly;
     S4.util.follow(input, take);
     /* another language: the same time as it writes it; half a time a person typed stays */
-    var at = f._s4time.get(); S4.util.words(f, function () { if (at != null) S4.util.put(input, show(at)); sync(); });
-    f.addEventListener('s4-change', function (e) { at = e.detail.minutes; }); input.addEventListener('input', function () { at = f._s4time.get(); });
+    S4.util.words(f, function () { if (at || at === 0) S4.util.put(input, show(at)); sync(); });
   });
 })();

@@ -27,7 +27,7 @@
       if (/\s/.test((p[first ? c + 1 : c - 1] || {}).value)) gap = '\u00a0';
       if (first !== was) first ? whole.before(cur) : end.after(cur);
     }
-    if ((el.closest('[dir]') || 0).dir === 'rtl') {
+    if (S4.util.right(el)) {
       (cur && first ? cur : whole).before(put('\u2066'));
       (unit && first && !/[\u0590-\u08ff]/.test(unit.textContent) ? unit : end).after(put('\u2069'));
     }

@@ -12,19 +12,6 @@
     clearTimeout(liveT); live.textContent = ''; liveT = setTimeout(function () { live.textContent = text; }, 60);
   };
 
-  /* a number a person typed, read strictly in the language of el, never coerced (decision 0076): a sign, digits, that language's decimal
-     mark, its thousands mark only between whole groups ("1,234.5" is 1234.5 in English, "1.234,5" in German; "1,5" is refused in
-     English, not 15), spaces ignored. "abc", "1e3", "12abc" and "" give NaN. marks(el) is [decimal mark, thousands mark, how long a group between two marks is] */
-  S4.util.marks = function (el) {
-    var p = S4.util.intl(el, 'NumberFormat').formatToParts(1234567.8), at = function (k) { return p.filter(function (x) { return x.type === k; }).map(function (x) { return x.value; }); };
-    return [at('decimal')[0] || '.', at('group')[0] || ',', (at('integer')[1] || '000').length];
-  };
-  S4.util.number = function (el, text) {
-    var m = S4.util.marks(el), t = S4.util.digits(text == null ? '' : text).replace(/\s/g, '').replace(/\u2212/g, '-');
-    if (m[1].trim()) t = t.replace(/x/g, '?').split(m[1]).join('x');
-    t = t.split(m[0]).join('.');
-    return new RegExp('^[+-]?(\\d{1,3}(x\\d{' + m[2] + '})*x\\d{3}|\\d+)?(\\.\\d*)?$').test(t) && /\d/.test(t) ? +t.replace(/x/g, '') : NaN;
-  };
   /* the day a week starts on where el's language is spoken: 0 is Sunday, 1 Monday, 6 Saturday (decision 0150) */
   S4.util.weekStart = function (el) {
     var l = S4.util.intl(el, 'DateTimeFormat').resolvedOptions().locale, i;

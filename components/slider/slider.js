@@ -8,7 +8,7 @@ S4.register('slider', '.s4-slider', function (s) {
   var handle = mk('s4-slider-handle', thumb);
   var label = mk('s4-slider-value', mk('s4-slider-label', handle));
   [track, stops, thumb].forEach(function (e) { s.insertBefore(S4.util.own(e), input); });   /* the input stays last, on top */
-  var W = S4.util.words(s), nice = function () { return S4.util.intl(s, 'NumberFormat').format(input.value); };
+  var W = S4.util.words(s), nice = function (plain) { return S4.util.intl(s, 'NumberFormat', { useGrouping: !plain, maximumFractionDigits: 20 }).format(input.value); };   /* the value as the page's language writes it; plain: with no marks between thousands, to be typed over */
   /* data-value="heading" (0063): label and value on one row above the track, and an optional paired number field */
   var out = null, exact = null;
   if (s.dataset.value === 'heading') {
@@ -25,11 +25,11 @@ S4.register('slider', '.s4-slider', function (s) {
       ['min', 'max', 'step'].forEach(function (a) { if (!exact.hasAttribute(a) && input.hasAttribute(a)) exact.setAttribute(a, input.getAttribute(a)); });
       if (!exact.getAttribute('aria-label') && !exact.labels.length) exact.setAttribute('aria-label', W('{name}, Exact', { name: ((head.querySelector('label') || {}).textContent || W('Value')).trim() }));
       var grouped = exact.type !== 'number';
-      exact.addEventListener('focus', function () { if (grouped) exact.value = input.value; });
+      exact.addEventListener('focus', function () { if (grouped) exact.value = nice(1); });
       exact.addEventListener('blur', function () { if (grouped) exact.value = nice(); });
       exact.addEventListener('change', function () {
-        var v = parseFloat(S4.util.digits(exact.value).replace(S4.util.intl(s, 'NumberFormat').format(.5)[1], '.').replace(/[^\d.\-]/g, '')); if (isNaN(v)) { exact.value = grouped ? nice() : input.value; return; }
-        S4.util.put(input, v); sync(); exact.value = document.activeElement === exact || !grouped ? input.value : nice();
+        var v = grouped ? S4.util.number(s, exact.value.replace(s.dataset.prefix || '%', '').replace(s.dataset.suffix || '%', '').replace(/[%\p{Sc}]/gu, '')) : exact.valueAsNumber; if (isNaN(v)) { exact.value = grouped ? nice() : input.value; return; }
+        S4.util.put(input, v); sync(); exact.value = grouped ? nice(document.activeElement === exact) : input.value;
         input.dispatchEvent(new Event('input', { bubbles: true })); input.dispatchEvent(new Event('change', { bubbles: true }));
       });
     }
