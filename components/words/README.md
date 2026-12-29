@@ -72,6 +72,7 @@ A key of the app's that is also one of Orion's changes Orion's word too. Where t
 | `W.low(name)` | a name inside a sentence: small letters in English only |
 | `W.form({ one: …, other: … }, n)` | a noun the app gave, beside a number |
 | `S4.util.intl(el, 'DateTimeFormat', options)` | every date, number, list and comparison: an `Intl` object in `el`'s language, made once. Never `toLocaleString()` and never `navigator.language` |
+| `S4.util.piece(el, '40 GB')` | a number the script puts a currency or a unit to by hand: one piece in text that runs from right to left. `S4.util.intl` with a `currency` or a `unit` does it by itself |
 | `S4.util.number(el, text)`, `S4.util.digits(text)` | a number as a person typed it, read in that language |
 | `S4.util.weekStart(el)`, `S4.util.locale(el)`, `S4.util.rtl(el)` | the first day of the week, the language, the direction |
 | `S4.util.stand(el, node)` | a menu, a tip or a panel that stands elsewhere in the page: it gets the `lang` and `dir` of `el` |

@@ -277,6 +277,9 @@ Markup, the list of forms and how to add a language: `components/words/README.md
   `dir` of the part it belongs to. Counts have the language's thousands separator, in English too.
 - **A language is one file** (Arabic, Bengali, French, German, Japanese and Spanish; `components/words/<lang>.js`, built to `orion.words.<lang>.min.js`), in no bundle: linked after the words pack, or fetched when the person picks it. It holds every word,
   every plural form, every placeholder, and says in its first comment whether a native speaker has read it. None has been read yet.
+- **An amount is one piece in text that runs from right to left:** sign, digits and currency stand together, the currency whole and to the left of the digits ("US$ 29,100", "$ 29,100" in Hebrew, "−$۸٬۶۰۰" in Persian, "-$8,600" in Urdu).
+  `S4.util.intl(el, 'NumberFormat', …)` with a currency or a unit writes it so, for every component and for apps; `S4.util.piece(el, text)` does it for a number the app puts a unit to itself. `.s4-amount` orders its parts by the language
+  (`84.320 $` in German) and starts at the reading side; a page in English is as it was written. Digits keep their order while they roll. Proof: `test:language`'s `money` part, by where each character is drawn.
 - **Figures of any script are typed as they are written:** Arabic, Persian, Hindi, Bengali and full-width digits count as 0 to 9 in every field that takes a number or a code
   (`S4.util.digits`), so a field never drops what a person's own keyboard types.
 - A language file needs the words pack, linked before it. `packs.mjs`, the page checker (`bad-words-pack.html`) and the build report one without it.

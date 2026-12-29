@@ -2339,6 +2339,16 @@ S4.amount.set(el, 1326.5, { delta: '+$42', change: 42, label: 'This month' });  
 | `.s4-amount-mark` | a `.s4-status` with a chevron: `chevron-up` (tone success) or `chevron-down` (warning); never color alone: the shape and `aria-label` "Up" / "Down" | hidden |
 | `.s4-amount-delta` | a `.s4-status`, `aria-hidden`; fades in with the roll and out after about two seconds | empty |
 | `data-decimals` | decimals `S4.amount.set` writes (0 for none) | 2 |
+| `data-currency="USD"` | Orion writes the currency's sign the way the page's language does (`$` in English and German, `US$` in Arabic), into `.s4-amount-cur` | the sign in the markup |
+| `data-value="84320"` | the number as code writes it: Orion writes its figures, again when the language changes | the figures in the markup |
+
+**In other languages** (decision 0150). Write the parts in English order; Orion puts the currency where the page's `lang` has it: `$84,320`, German `84.320 $` with a space that does not break. In a language written from right to left the
+amount starts at the right, the currency stands to the left of the number, the sign stays by the digits, and the change mark comes after both. A page in English is left as it was written, wherever its currency stands. With
+`data-currency` and `data-value` an app in several languages has nothing else to do:
+
+```html
+<span class="s4-amount" data-value="84320" data-currency="USD" data-decimals="0"><span class="s4-amount-cur">$</span><span class="s4-amount-whole">84,320</span></span>
+```
 
 **API.** `S4.amount.format(n, { decimals })` returns `{ whole, dec }` in the page's language. `S4.amount.set(el, value, opts)`
 rolls the whole part and the decimals (`S4.transition.roll`), and with `opts.change` (a number: its sign picks the mark) shows the mark, with `opts.delta` (ready words such as `+$42`) shows the delta, and says the
