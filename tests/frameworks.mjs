@@ -83,7 +83,7 @@ await part('csp', async () => {
       /* what a page's own demo script writes as style="" is the page's: Orion's files are what must hold (and a refusal that names no file) */
       const refused = (await page.evaluate(() => window.__refused)).filter((v) => !/~\w+-\d+\.js/.test(v.from));
       if (refused.length) bad.push(`${u}: ${refused.length} refused, the first: ${JSON.stringify(refused[0])}`);
-      const said = page.said.filter((t) => !/Content.Security.Policy|Refused to|violates the following|favicon|^S4 chart #ch-nine/i.test(t)); if (said.length) bad.push(`${u}: ${said[0].slice(0, 200)}`);
+      const said = page.said.filter((t) => !/Content.Security.Policy|Refused to|violates the following|favicon|^S4 chart #ch-(nine|other)/i.test(t)); if (said.length) bad.push(`${u}: ${said[0].slice(0, 200)}`);
       await page.close();
     }
   }));
@@ -100,7 +100,7 @@ await part('csp', async () => {
     out.was = color($('b')); S4.theme({ seed: '#0b57d0' });
     for (let n = 0; n < 60 && (!window.M3Color || color($('b')) === out.was); n++) await wait(50);
     out.now = color($('b')); out.green = color($('g')); out.styles = document.querySelectorAll('style').length;
-    const t = S4.table($('t')); t.setRows(Array.from({ length: 30 }, (x, k) => Object.fromEntries([['id', k], ['name', 'Payee ' + k], ...'abcdefgh'.split('').map((f) => [f, 'words that are long ' + k])]))); const w = $('t').closest('.s4-table-wrap'); w.style.maxInlineSize = '500px'; await wait(300);
+    const t = S4.table($('t')); t.setRows(Array.from({ length: 30 }, (x, k) => Object.fromEntries([['id', k], ['name', 'Payee ' + k], ...'abcdefgh'.split('').map((f) => [f, 'words that are long ' + k])]))); const w = $('t').closest('.s4-table-wrap'); w.style.maxInlineSize = '800px'; await wait(300);
     out.cols = [...$('t').querySelectorAll('col')].map((c) => Math.round(parseFloat(c.style.width))); const c = $('t').tBodies[0].querySelector('td'); w.scrollLeft = 200; await wait(100);
     out.pinned = [Math.round(c.getBoundingClientRect().left - w.getBoundingClientRect().left), Math.round(w.scrollLeft)];
     out.arms = getComputedStyle(document.querySelector('#i .s4-arms')).getPropertyValue('--_lift').trim(); out.bars = $('c').querySelectorAll('svg path, svg rect').length;

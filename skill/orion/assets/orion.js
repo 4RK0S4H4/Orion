@@ -12897,8 +12897,8 @@ S4.register('banner', '.s4-banner [data-dismiss]', function (btn) {
     opener.setAttribute('aria-haspopup', 'dialog');
     opener.addEventListener('click', function (e) {
       e.preventDefault();
-      var d = el(opener.dataset.dialog || opener.dataset.sheet);
-      if (d && d.open && d._s4modeless) close(d, ''); else open(d, { from: opener });   /* a tool panel's button also puts it away */
+      var id = opener.dataset.dialog || opener.dataset.sheet, d = el(id);
+      if (d && d.open && d._s4modeless) close(d, ''); else open(id, { from: opener });   /* a tool panel's button also puts it away */
     });
   });
   S4.register('dialog', 'dialog.s4-dialog, dialog.s4-bottom-sheet, dialog.s4-side-sheet', function (d) {
