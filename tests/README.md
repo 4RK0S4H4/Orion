@@ -155,13 +155,16 @@ pack loaded, streams and data. `--browser=`, `--only=` and `--shots=` as above.
 at 390 and with text at 200%: no glyph is cut, nothing scrolls sideways, no words stand outside their control, icons that point are mirrored and no other; then what is read from left to right in every language,
 faces and spacing, `lang` changed on a page in use, and the dashboard template's own switch between English, German and Arabic. The parts run side by side. `--browser=`, `--only=de,ar,bn,ja,long,direction,faces,live,switch`, `--pages=` and `--shots=dir`.
 
+**`npm run test:scene`** (`tests/scene.mjs`, decision 0148; Chromium in `site-misc`, the other two in `lifecycle`): sites with a scene. Covers read at every width, the bar and its waiting button, a short phone, a photo in a
+right-to-left page, a title in Arabic, paper, no script, less motion, a story, page to page, a bar that is copied and a cover that comes and goes; each fault put back must fail. `--browser=` and `--laps`.
+
 **`npm run test:minify`** (`tests/minify.mjs`, decision 0149): the .min files write each rule's declarations in one order. Known-bad swaps are refused, every rule of the stylesheet has the same winners
 before and after, rules gathered from two places meet nothing on the way (round 156), the families of properties are checked against what the browser says each property sets, and values written shorter compute to the same. `--browser=` asks another browser.
 
 **`npm run test:frameworks`** (`tests/frameworks.mjs`, decision 0151; CI job `frameworks`, three engines): Orion in other people's code. `csp`: every component's page and every template under a strict
 policy, with something pressed on each, and theming, a region's color, columns, a chart and a tree on one page, and scripts let in by a nonce. `events`: 18 controls each say `s4-change` with their value, the older
-names too, and a lost menu says so. `modules`: importing touches nothing. `react`: the example of `examples/react`, drawn in the browser and by the server, put in and taken out 30 times. `copies`: htmx and
-Turbo swap, keep and put back markup. It needs `npm install --prefix examples/react` and `--prefix tests/frameworks`; without them those parts are skipped (`S4_EXPECT_DEPS=1` fails instead).
+names too, and a lost menu says so. `modules`: importing touches nothing, and the scene pack brings what it stands on. `react`: the example of `examples/react`, drawn in the browser and by the server, put in and taken out 30 times. `copies`: htmx and
+Turbo swap, keep and put back markup, a site's bar on its cover too. It needs `npm install --prefix examples/react` and `--prefix tests/frameworks`; without them those parts are skipped (`S4_EXPECT_DEPS=1` fails instead).
 `--browser=`, `--only=` and `--shots=` as above.
 
 **`npm run test:modules`** (`tests/modules.mjs`, no browser): every module imports in Node with no page, `package.json` leads to files that exist, and TypeScript holds a program written against `orion.d.ts`

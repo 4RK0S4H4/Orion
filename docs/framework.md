@@ -191,6 +191,7 @@ classes, attributes and `S4.` names belong to which pack; `scripts/packs.mjs` an
 | Glass | `npm run check:glass` | Text on glass stays AA over pure black and white backdrops across 97 color schemes; text on the tints of items on glass; FAB icons 3:1. |
 | Bundle | `npm run check:bundle` | Every generated file (bundle, skill assets, references, templates, cache stamps) is fresh. |
 | API | `npm run check:api` | No public name disappears without a migration entry; renames point at real names; released files never change (decision 0075). `npm run test:upgrade` proves it and the upgrade script on fixture apps. |
+| Sites with a scene | `npm run test:scene`, `npm run check:characters` | Covers, the held picture, the bar, paper, no script and less motion in three engines; every color pair of a character (decision 0148). |
 | Frameworks | `npm run test:frameworks`, `npm run test:modules` | A strict security policy, one event for each control, modules and types, the React example, htmx and Turbo, in three engines (decision 0151). |
 | Pages | `node skill/orion/scripts/check.mjs page.html` | Console errors, unknown icons, overflow, rendered contrast (also on glass), app-CSS rule lint; 390 dark + 1280 light. |
 
