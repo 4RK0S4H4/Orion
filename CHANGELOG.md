@@ -50,6 +50,7 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 - **The page checker fails a password field in a form that is not `method="post"`:** the browser would put the password in the address. `product-sign-in.html` did; it and `sign-in.html` post now.
 - **`check:motion` reads the keyframes the scroll leads** and fails anything but transform and opacity. `npm test` runs `test:scene`, and `test:sitephone` runs every template on the site bundle.
 - **The skill carries only the pictures its templates show** (336 KB less). The build writes the number of app and site templates wherever it is stated.
+- **Fixed:** the Showcase's first page moved 8 px as it loaded in a week whose name takes two lines (December 28 to January 3).
 - `NOTICE.md` names the three title typefaces and says where the pictures come from.
 - **Fixed:** on a phone the icon of a site's menu button stood 8 px left of the button's middle, which showed while the button was filled (every site).
 

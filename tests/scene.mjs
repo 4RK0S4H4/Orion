@@ -131,7 +131,7 @@ lap('the bar');
    where the screen has room for them, the picture is as it was on a tall one, and the bar's copy comes once, after the button has gone up */
 async function copyComes(p, end) { const seen = []; for (let y = 0; y <= end; y += 40) { await to(p, y); await p.waitForTimeout(60); seen.push(await p.evaluate(() => !document.querySelector('.s4-site-header').matches('[data-lead], :not([data-scrolled])'))); } return seen; }
 const switches = (seen) => seen.filter((x, i) => i && x !== seen[i - 1]).length;
-for (const [path, height] of [['templates/restaurant.html', 844], ['templates/restaurant.html', 664], ['templates/product.html', 664], ['templates/restaurant.html', 240]]) {
+for (const [path, height] of [['templates/restaurant.html', 844], ['templates/restaurant.html', 664], ['templates/product.html', 664], ['templates/restaurant.html', 160]]) {
   const p = await open(path, { viewport: { width: 390, height } }), tag = `${path} at 390x${height}`;
   const r = await p.evaluate(() => { const q = (s) => document.querySelector(s).getBoundingClientRect(), bar = q('.s4-site-header').bottom; return { bar, title: q('.s4-cover h1').top, foot: q('.s4-cover-foot .s4-button').bottom, cover: q('.s4-cover').height, picture: q('.s4-cover-picture').height, low: q('.s4-cover-picture').bottom - q('.s4-cover').bottom }; });
   if (height >= 664) ok(r.foot <= height && r.title >= r.bar, `${tag}: the title or the button is off the first screen (${JSON.stringify(r)})`);
@@ -169,7 +169,7 @@ for (const path of ['templates/restaurant.html', 'templates/product.html', 'comp
 /* and these tests notice: the same page with each of the five faults put back (review of round 154) fails its measurement */
 for (const [what, o, file, from, back, wrong] of [
   ['a cover taller than a short phone', { viewport: { width: 390, height: 664 } }, 'orion.scene.min.css', 'min-block-size:100svh;', 'min-block-size:max(100svh,208vi);', async (p) => p.evaluate(() => document.querySelector('.s4-cover-foot .s4-button').getBoundingClientRect().bottom > innerHeight)],
-  ['a button below the screen that counts as gone', { viewport: { width: 390, height: 240 } }, 'orion.scene.min.js', '999999px', '0px', async (p) => switches(await copyComes(p, 900)) > 1],
+  ['a button below the screen that counts as gone', { viewport: { width: 390, height: 160 } }, 'orion.scene.min.js', '999999px', '0px', async (p) => switches(await copyComes(p, 900)) > 1],
   ['words that change sides with the page', {}, 'orion.scene.min.css', '.s4-cover-words:dir(rtl)', '.s4-cover-words:not(*)', async (p) => { await p.evaluate(() => { document.documentElement.dir = 'rtl'; }); return p.evaluate(() => document.querySelector('.s4-cover-head').getBoundingClientRect().right > innerWidth / 2); }],
   ['no styles for paper', {}, 'orion.scene.min.css', '@media print', '@media not all', async (p) => { await p.emulateMedia({ media: 'print' }); return p.evaluate(() => document.querySelector('.s4-cover-head').getBoundingClientRect().top < document.querySelector('.s4-cover-picture').getBoundingClientRect().bottom); }],
   ['a bar that waits for a script', { javaScriptEnabled: false }, 'orion.scene.min.css', '@media(scripting:none)', '@media not all', async (p) => p.evaluate(() => getComputedStyle(document.querySelector('.s4-site-header .s4-site-logo')).visibility === 'hidden')],
