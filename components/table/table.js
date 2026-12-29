@@ -281,7 +281,7 @@
         if (c.kind !== 'field' || c.th.querySelector(':scope > .s4-table-grip')) return;
         var g = S4.util.el('span', 's4-table-grip'); g.tabIndex = 0;
         g.setAttribute('role', 'separator'); g.setAttribute('aria-orientation', 'vertical'); self.W.to(g, 'aria-label', 'Resize {name}', { name: c.label });
-        g.setAttribute('aria-valuemin', String(Math.round(self.min(c))));
+        g.setAttribute('aria-valuemin', Math.round(self.min(c)));
         g.setAttribute('aria-valuemax', '960');
         c.th.appendChild(g); c.grip = g;
         g.addEventListener('keydown', function (e) {
@@ -321,7 +321,7 @@
       this.syncGrips();
     },
     say: function (text) { if (this.table._s4data) this.table._s4data.say(text); },
-    syncGrips: function () { var W = this.W; this.cols.forEach(function (c) { if (c.grip) { c.grip.setAttribute('aria-valuenow', String(Math.round(c.width))); c.grip.setAttribute('aria-valuetext', W('{n} pixels', { n: Math.round(c.width) })); } }); },
+    syncGrips: function () { var W = this.W; this.cols.forEach(function (c) { if (c.grip) { c.grip.setAttribute('aria-valuenow', Math.round(c.width)); c.grip.setAttribute('aria-valuetext', W('{n} pixels', { n: Math.round(c.width) })); } }); },
     col: function (field) { return this.cols.filter(function (c) { return c.field === field; })[0]; },
     width: function (field, px, live) {
       var c = this.col(field); if (!c) return;
@@ -550,7 +550,7 @@
       this.dirty = true;
       if (keep) { var at = this.find(keep); this.current = at >= 0 ? at : Math.min(this.current, Math.max(0, this.items.length - 1)); }
       this.rendered.forEach(function (tr) { tr.remove(); }); this.rendered.clear();
-      this.table.setAttribute('aria-rowcount', String(this.items.length + 1 + (this.hasTotals() ? 1 : 0)));
+      this.table.setAttribute('aria-rowcount', this.items.length + 1 + (this.hasTotals() ? 1 : 0));
       this.totals();
       this.syncAll();
       /* where it was scrolled to when last seen (nothing is read after all this is written), but no lower than the new end */
@@ -669,11 +669,11 @@
       if (this.top.firstChild.style.blockSize !== a) this.top.firstChild.style.blockSize = a;
       if (this.bottom.firstChild.style.blockSize !== b) this.bottom.firstChild.style.blockSize = b;
     },
-    renumber: function (tr, i) { tr.dataset.n = String(i); tr.setAttribute('aria-rowindex', String(i + 2)); },
+    renumber: function (tr, i) { tr.dataset.n = String(i); tr.setAttribute('aria-rowindex', i + 2); },
     /* ---------- one row ---------- */
     make: function (it, n) {
       var tr = document.createElement('tr'), vis = this.c.visible(), self = this;
-      tr.dataset.n = String(n); tr.setAttribute('aria-rowindex', String(n + 2));
+      tr.dataset.n = String(n); tr.setAttribute('aria-rowindex', n + 2);
       if (it.t === 'g') {
         tr.className = 's4-table-group';
         var collapsed = this.collapsed.has(it.key), firstField = vis.filter(function (c) { return c.kind === 'field'; })[0];
@@ -706,7 +706,7 @@
       }
       tr.tabIndex = -1;
       if (this.selected.has(id)) tr.setAttribute('data-picked', '');
-      if (this.multi()) tr.setAttribute('aria-selected', String(this.selected.has(id)));
+      if (this.multi()) tr.setAttribute('aria-selected', this.selected.has(id));
       var name = this.name(row), cells = [];
       for (var k = 0; k < vis.length; k++) cells.push(this.cell(vis[k], row, id, name));
       tr.innerHTML = cells.join(''); tr._s4c = cells;
@@ -833,7 +833,7 @@
     pageSize: function () { return Math.max(1, Math.floor((this.wrap ? this.wrap.clientHeight : 480) / (this.est ? this.est.r : 52)) - 2); },
     paintPick: function (id, on) {
       var tr = this.rendered.get('r' + id);
-      if (tr) { tr.toggleAttribute('data-picked', on); tr.setAttribute('aria-selected', String(on)); var b = tr.querySelector('[data-check] input'); if (b) b.checked = on; }
+      if (tr) { tr.toggleAttribute('data-picked', on); tr.setAttribute('aria-selected', on); var b = tr.querySelector('[data-check] input'); if (b) b.checked = on; }
     },
     /* one row on or off (or flipped), without the event: pick() then selectionChanged(), or use select() */
     pick: function (id, on) {
@@ -886,7 +886,7 @@
       id = String(id); if (open === undefined) open = !this.expanded.has(id);
       if (open === this.expanded.has(id)) return;
       var self = this, tr = this.rendered.get('r' + id), btn = tr && tr.querySelector('.s4-table-expand');
-      if (btn) btn.setAttribute('aria-expanded', String(open));
+      if (btn) btn.setAttribute('aria-expanded', open);
       if (open) {
         this.expanded.add(id); this.redraw();
         var d = this.rendered.get('d' + id), body = d && d.querySelector('.s4-table-detail-body');
@@ -908,7 +908,7 @@
       this.items.forEach(function (it, i) { var k = self.keyOf(it); self.heights[i] = k in oldKeys ? oldKeys[k] : self.est[it.t]; });
       this.dirty = true;
       if (keep) { var at = this.find(keep); if (at >= 0) this.current = at; }
-      this.table.setAttribute('aria-rowcount', String(this.items.length + 1 + (this.hasTotals() ? 1 : 0)));
+      this.table.setAttribute('aria-rowcount', this.items.length + 1 + (this.hasTotals() ? 1 : 0));
       this.totals();
       this.paint();
     },
@@ -1381,7 +1381,7 @@ S4.register('table', 'table.s4-table', function (table) {
     apply: function (added, removed) { var set = function (on) { return function (tr) { var x = tr.querySelector('[data-check] input[type="checkbox"]'); if (x && x.checked !== on) x.checked = on; paint(tr); }; }; added.forEach(set(true)); removed.forEach(set(false)); syncAll(); },
     changed: function (d) { S4.util.emit(table, 's4-change', { type: 'select', rows: selected(), count: selected().length, added: d.added, removed: d.removed, why: d.why }); }
   });
-  function paint(tr) { var b = tr.querySelector('[data-check] input[type="checkbox"]'); tr.setAttribute('aria-selected', String(!!(b && b.checked))); }
+  function paint(tr) { var b = tr.querySelector('[data-check] input[type="checkbox"]'); tr.setAttribute('aria-selected', !!(b && b.checked)); }
   function rove(tr, focus) {
     rows().forEach(function (r) { var want = r === tr ? 0 : -1; if (r.tabIndex !== want) r.tabIndex = want; });
     if (focus) { tr.focus({ preventScroll: true }); if (tr.scrollIntoView) tr.scrollIntoView({ block: 'nearest' }); }

@@ -8,7 +8,7 @@
   var norm = function (s) { return !s || String(s).toLowerCase() === '#000000' ? null : String(s).toLowerCase(); };
   S4.register('swatches', '.s4-swatches', function (g) {
     if (!g.hasAttribute('role')) g.setAttribute('role', 'group');
-    var items = function () { return [].slice.call(g.querySelectorAll('.s4-swatch')); };
+    var items = function () { return S4.util.all(g, '.s4-swatch'); };
     var enabled = function () { return items().filter(function (b) { return !b.disabled; }); };
     items().forEach(function (b) {
       var seed = b.getAttribute('data-seed') || '#000000';

@@ -10,6 +10,7 @@
      - classes, attributes and S4.* names the page writes, never inside a comment (HTML, CSS or JavaScript);
      - an attribute a pack scopes to one of its components (index.packs[p].scoped: data-today to .s4-month, data-stack to
        .s4-chart) only when the page also uses that component: an app's own data-today on its own grid needs nothing;
+     - a language file (orion.words.de.min.js) is made of the words pack's S4.words, so it needs that pack, before it (round 156);
      - markup a pack upgrades by its element (MARKUP: an <input type="date"> in a text field is the inputs pack's date picker).
    A page's own script given as a separate file is wrapped in <script>…</script> (script()) so its comments are read as
    JavaScript comments.
@@ -73,6 +74,7 @@ export function needsOf(src, index) {
     for (const a of attrs) if (p.attrs.includes(a) && (!(p.scoped || {})[a] || hasScope(tokens, p.scoped[a]))) add(name, a);
     for (const m of new Set([...text.matchAll(/\bS4\.([A-Za-z]+)(\.[A-Za-z]+)?/g)].flatMap((x) => [x[1], x[1] + (x[2] || '')]))) if (p.names.includes(m)) add(name, 'S4.' + m);   /* S4.table, S4.theme.fromImage */
   }
+  if (index.packs.words) for (const m of text.matchAll(LANGUAGE_FILE)) add('words', /\.$/.test(m[0]) ? 'a language file' : m[0] + '.min.js');
   /* a part two packs both carry (the selection bar) is there with either; alone on a page it asks for the first */
   for (const [c, any] of Object.entries(index.shared || {})) if (tokens.has(c) && !any.some((p) => packs.has(p))) add(any[0], '.' + c);
   for (const m of MARKUP) if (index.packs[m.pack] && m.test.test(text) && (!m.scope || hasScope(tokens, [m.scope]))) add(m.pack, m.why);
@@ -100,6 +102,22 @@ export function iconsOf(src) {
   return { want, loaded, switches, problem };
 }
 
+/* a language file (orion.words.de.min.js), or a script that puts its name together ('orion.words.' + lang + '.min.js') */
+const LANGUAGE_FILE = /\borion\.words\.(?!min\.)[\w-]*/g;
+/* what a page that says Orion's words in another language, or in its own, still has to load, for any bundle: a language file calls S4.words, which
+   is in orion.words.min.js and in the full bundle, so it runs after either of them. Returns what is wrong, as sentences (round 156, decision 0150) */
+export function wordsProblems(src) {
+  const text = uncomment(src);
+  /* in the order the browser runs them: scripts with defer (and modules) after every other; async whenever it comes, so as if at the worst moment */
+  const tags = [...text.replace(/(<script\b[^>]*>)[\s\S]*?<\/script>/gi, '$1').matchAll(/<script\b[^>]*?\bsrc\s*=\s*["']?([^"'\s>]+)[^>]*>/gi)].map((m, i) => ({ file: m[1].split(/[?#]/)[0].split('/').pop(), at: (/\sdefer\b|\stype=["']?module\b/i.test(m[0]) ? 1e6 : 0) + i, async: /\sasync\b/i.test(m[0]) }));
+  const hold = tags.filter((t) => /^(orion|orion\.min|orion\.words\.min)\.js$/.test(t.file)), from = Math.min(...hold.map((t) => (t.async ? Infinity : t.at)));
+  if (/\bS4\.words\s*=[^=]/.test(text)) return [];   /* a page with Orion written into it */
+  const files = tags.filter((t) => /^orion\.words\.(?!min\.)[\w-]+(\.min)?\.js$/.test(t.file));
+  if (!hold.length) return files.length ? files.map((t) => `loads ${t.file} without orion.words.min.js, whose S4.words it calls; link orion.words.min.js before it`)
+    : tags.some((t) => /^orion\./.test(t.file)) && /\bS4\.words\s*\(/.test(text) ? ['calls S4.words without orion.words.min.js, which holds it; link it after Orion\'s other scripts'] : [];
+  return files.filter((t) => t.async || t.at < from).map((t) => `runs ${t.file} before ${hold[0].file}, whose S4.words it calls; link it after that, with the same defer`);
+}
+
 /* the packs a page links (orion.<pack>.min.css) */
 export function linkedPacks(src, index) {
   const out = new Set();
@@ -118,7 +136,7 @@ export function siteGaps(src, dir) {
   const classes = [...new Set(text.match(/\bs4-[a-z0-9-]+/g) || [])].filter((c) => inFull.has(c) && !inSite.has(c));
   const namesOf = (js) => new Set([...(js || '').matchAll(/\bS4\.([A-Za-z]+)\s*=[^=]/g)].map((m) => m[1]));
   const siteNames = namesOf(siteJs), fullNames = namesOf(fullJs);
-  const names = siteJs ? [...new Set([...text.matchAll(/\bS4\.([A-Za-z]+)\b/g)].map((m) => m[1]))].filter((n) => fullNames.has(n) && !siteNames.has(n)) : [];
+  const names = siteJs ? [...new Set([...text.matchAll(/\bS4\.([A-Za-z]+)\b/g)].map((m) => m[1]))].filter((n) => fullNames.has(n) && !siteNames.has(n) && n !== 'words') : [];   /* the words pack goes beside the site bundle: wordsProblems */
   return { classes, names: names.map((n) => 'S4.' + n) };
 }
 
@@ -133,6 +151,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url) && process.argv[2]) {
     .map((f) => join(dirname(process.argv[2]), f)).filter((f) => existsSync(f));
   const src = [page, ...own.map((f) => script(readFileSync(f, 'utf8')))].join('\n');
   const site = /<body[^>]*class="[^"]*\bs4-site\b/.test(page), lean = /orion\.core\.min\.(css|js)/.test(uncomment(page));
+  for (const w of wordsProblems(src)) { console.error(`WORDS: the page ${w}`); process.exitCode = 1; }
   if (own.length) console.log(`read with the page: ${own.map((f) => f.split('/').pop()).join(', ')}`);
   if (site && !lean) {
     /* a website on the site bundle (or the full one): what references/sites.md says, not the app's lean packs */

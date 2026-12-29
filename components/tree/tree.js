@@ -64,7 +64,7 @@
         if (!li.classList.contains('s4-tree-item')) return;
         if (li.hasAttribute('data-loading')) { li.setAttribute('role', 'none'); return; }
         li.setAttribute('role', 'treeitem');
-        li.setAttribute('aria-level', String(level));
+        li.setAttribute('aria-level', level);
         if (!li.hasAttribute('tabindex')) li.tabIndex = -1;
         if (!li.hasAttribute('aria-selected')) li.setAttribute('aria-selected', 'false');
         if (menu) li.dataset.contextMenu = menu;
@@ -105,7 +105,7 @@
     on = on == null ? !isOpen(item) : !!on;
     if (on === isOpen(item) && !item.hasAttribute('data-closing')) return;
     var tree = treeOf(item);
-    item.setAttribute('aria-expanded', String(on));
+    item.setAttribute('aria-expanded', on);
     if (on) {
       item.removeAttribute('data-closing');
       g.hidden = false;
@@ -143,7 +143,7 @@
 
   /* ---------- selection ---------- */
   var anchors = new WeakMap();
-  function selected(tree) { return Array.prototype.slice.call(tree.querySelectorAll('.s4-tree-item[aria-selected="true"]')); }
+  function selected(tree) { return S4.util.all(tree, '.s4-tree-item[aria-selected="true"]'); }
   /* selecting is the shared model (decision 0078): the items you can see, in order, keyed by the item itself; the
      markup (aria-selected) is the data. A plain arrow or click selects the one it lands on (as in a source list). */
   var models = new WeakMap(), lastItem = null;

@@ -241,7 +241,7 @@
         if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); return; }
         if (e.key !== 'Tab') return;
         /* Tab cycles inside the popup */
-        var list = Array.prototype.filter.call(popup.querySelectorAll('button'), function (b) {
+        var list = S4.util.all(popup, 'button').filter(function (b) {
           return b.tabIndex >= 0 && !b.disabled && getComputedStyle(b).visibility !== 'hidden';
         });
         if (!list.length) return;
@@ -268,7 +268,7 @@
     function render() {
       var first = make(view.y, view.m, 1), t = today();
       popup.setAttribute('data-view', mode);
-      title.setAttribute('aria-expanded', String(mode === 'months'));
+      title.setAttribute('aria-expanded', mode === 'months');
       S4.transition.swap(titleText, (mode === 'months' ? F.year : F.title).format(first));
       title.setAttribute('aria-label', mode === 'months' ? W('Choose Day, {year}', { year: F.year.format(first) }) : W('Choose Month and Year, {month}', { month: F.title.format(first) }));
       prev.setAttribute('aria-label', W(mode === 'months' ? 'Previous Year' : 'Previous Month'));
@@ -295,7 +295,7 @@
         d.setDate(d.getDate() + 1);
       });
       monthBtns.forEach(function (b, m) {
-        b.setAttribute('aria-pressed', String(m === view.m));
+        b.setAttribute('aria-pressed', m === view.m);
         b.setAttribute('aria-label', F.monthLong.format(make(view.y, m, 1)));
         setDisabled(b, (min && toIso(make(view.y, m + 1, 0)) < min) || (max && toIso(make(view.y, m, 1)) > max));
         b.tabIndex = m === view.m ? 0 : -1;
@@ -308,7 +308,7 @@
       if (lo && hi && hi < lo) { var x = lo; lo = hi; hi = x; }
       cells.forEach(function (cell) {
         var s = cell.dataset.date, sel = !!lo && s >= lo && s <= hi;
-        cell.setAttribute('aria-selected', String(sel));
+        cell.setAttribute('aria-selected', sel);
         if (sel && lo !== hi) cell.setAttribute('data-range', s === lo ? 'start' : s === hi ? 'end' : 'in'); else cell.removeAttribute('data-range');
       });
     }

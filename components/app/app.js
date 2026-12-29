@@ -27,7 +27,7 @@
 (function () {
   /* shared axis lives in motion/motion.js (S4.transition.sharedAxis) */
 
-  function views(app) { return [].slice.call(app.querySelectorAll('.s4-view[data-view]')); }
+  function views(app) { return S4.util.all(app, '.s4-view[data-view]'); }
   function find(app, name) { return views(app).filter(function (v) { return v.dataset.view === name; })[0]; }
 
   /* the view itself takes the focus (never a field in it, decision 0049): a region named by its title */

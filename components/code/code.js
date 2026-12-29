@@ -90,7 +90,7 @@
   }
   function textOf(fig) { return fig._s4src ? fig._s4src.text.replace(/\n$/, '') : (fig.querySelector('pre > code') || fig).textContent; }
   function button(W, label, icon, cls) {
-    var b = document.createElement('button'); b.type = 'button'; b.className = cls;
+    var b = S4.util.el('button', cls);
     if (icon) { b.dataset.size = 'xs'; W.to(b, 'aria-label', label); b.innerHTML = '<span class="s4-icon" data-icon="' + icon + '"></span>'; }
     else { b.dataset.variant = 'text'; b.dataset.size = 'xs'; W.to(b, '', label); }
     return b;
@@ -105,12 +105,12 @@
     var bar = fig.querySelector('.s4-code-actions');
     if (!bar && !fig.hasAttribute('data-no-actions')) {
       bar = S4.util.own(S4.util.el('div', 's4-code-actions'));
-      var wrap = button(W, /* words */ 'Wrap', null, 's4-button'); wrap.setAttribute('aria-pressed', String(fig.hasAttribute('data-wrap')));
+      var wrap = button(W, /* words */ 'Wrap', null, 's4-button'); wrap.setAttribute('aria-pressed', fig.hasAttribute('data-wrap'));
       var copy = button(W, /* words */ 'Copy Code', 'copy', 's4-icon-button');
       var said = S4.util.el('span', 's4-visually-hidden'); said.setAttribute('role', 'status');
       bar.append(wrap, copy, said);
       (head || fig).appendChild(bar);
-      wrap.addEventListener('click', function () { var on = !fig.hasAttribute('data-wrap'); fig.toggleAttribute('data-wrap', on); wrap.setAttribute('aria-pressed', String(on)); S4.util.emit(fig, 's4-change', { wrap: on }); });
+      wrap.addEventListener('click', function () { var on = !fig.hasAttribute('data-wrap'); fig.toggleAttribute('data-wrap', on); wrap.setAttribute('aria-pressed', on); S4.util.emit(fig, 's4-change', { wrap: on }); });
       copy.addEventListener('click', function () {
         var t = textOf(fig);
         var done = function (ok) {

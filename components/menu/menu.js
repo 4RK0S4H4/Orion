@@ -8,14 +8,14 @@
    S4.menu.open(menu, anchor) / S4.menu.close(menu) / S4.position(popup, anchor, { align, gap, side }). */
 (function () {
   var S4 = window.S4;
-  function items(menu) { return [].filter.call(menu.querySelectorAll('.s4-menu-item'), function (i) { return !i.disabled && i.getAttribute('aria-disabled') !== 'true'; }); }
+  function items(menu) { return S4.util.all(menu, '.s4-menu-item').filter(function (i) { return !i.disabled && i.getAttribute('aria-disabled') !== 'true'; }); }
 
   /* S4.position (placing a popup next to its anchor) lives in core.js: menus, tooltips, pickers and questions use it */
 
   function isOpen(menu) { return menu.matches(':popover-open') || menu.hasAttribute('data-open'); }
   /* a submenu's chain: the menus it was opened from */
   function ancestors(menu) { var out = []; for (var p = menu._s4parent; p && out.indexOf(p) < 0; p = p._s4parent) out.push(p); return out; }
-  function openChildren(menu) { return [].filter.call(document.querySelectorAll('.s4-menu'), function (o) { return o !== menu && isOpen(o) && !o._s4closing && ancestors(o).indexOf(menu) >= 0; }); }
+  function openChildren(menu) { return S4.util.all(document, '.s4-menu').filter(function (o) { return o !== menu && isOpen(o) && !o._s4closing && ancestors(o).indexOf(menu) >= 0; }); }
   /* every item says what it is and is reached by the arrows; read again at each opening, for items the app wrote since */
   function ready(menu) {
     items(menu).forEach(function (i) {
@@ -34,7 +34,7 @@
     var pad = parseFloat(getComputedStyle(menu).paddingTop) || 0;
     var from = menu._s4from = menu._s4parent ? S4.position(menu, anchor, { side: true, gap: 0, inset: pad }) : S4.position(menu, anchor, { align: menu.dataset.align });
     var keep = ancestors(menu);
-    [].forEach.call(document.querySelectorAll('.s4-menu'), function (o) { if (o !== menu && isOpen(o) && keep.indexOf(o) < 0) close(o, false); });
+    S4.util.all(document, '.s4-menu').forEach(function (o) { if (o !== menu && isOpen(o) && keep.indexOf(o) < 0) close(o, false); });
     if (anchor) anchor.setAttribute('aria-expanded', 'true');
     S4.transition.emerge(menu, { from: anchor && anchor.getBoundingClientRect ? anchor : from });   /* out of its button (0091) */
     var first = menu.querySelector('.s4-menu-item[aria-checked="true"]') || items(menu)[0];

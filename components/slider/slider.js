@@ -28,7 +28,7 @@ S4.register('slider', '.s4-slider', function (s) {
       exact.addEventListener('focus', function () { if (grouped) exact.value = input.value; });
       exact.addEventListener('blur', function () { if (grouped) exact.value = nice(); });
       exact.addEventListener('change', function () {
-        var v = parseFloat(exact.value.replace(S4.util.intl(s, 'NumberFormat').format(.5)[1], '.').replace(/[^\d.\-]/g, '')); if (isNaN(v)) { exact.value = grouped ? nice() : input.value; return; }
+        var v = parseFloat(S4.util.digits(exact.value).replace(S4.util.intl(s, 'NumberFormat').format(.5)[1], '.').replace(/[^\d.\-]/g, '')); if (isNaN(v)) { exact.value = grouped ? nice() : input.value; return; }
         S4.util.put(input, v); sync(); exact.value = document.activeElement === exact || !grouped ? input.value : nice();
         input.dispatchEvent(new Event('input', { bubbles: true })); input.dispatchEvent(new Event('change', { bubbles: true }));
       });
@@ -61,7 +61,7 @@ S4.register('slider', '.s4-slider', function (s) {
   };
   input.addEventListener('input', function () { sync(); if (chase) chase.to(fv); S4.util.emit(s, 's4-change', { value: input.valueAsNumber }); });
   /* label up during a touch drag (no :active on some touch browsers); the row's own value hides while it shows (0095) */
-  var rows = function (v) { if ('label' in s.dataset) [out].concat(input.id ? [].slice.call(document.querySelectorAll('output[for~="' + input.id + '"]')) : []).forEach(function (o) { o && o.setAttribute('data-s4-slider-for', v); }); };
+  var rows = function (v) { if ('label' in s.dataset) [out].concat(input.id ? S4.util.all(document, 'output[for~="' + input.id + '"]') : []).forEach(function (o) { o && o.setAttribute('data-s4-slider-for', v); }); };
   rows('');
   input.addEventListener('pointerdown', function () { s.setAttribute('data-dragging', ''); rows('held'); fit(); sync(); });
   /* Magnetic (0098): a held finger on stops draws --_vis via S4.transition.chase */

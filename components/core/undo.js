@@ -68,7 +68,7 @@
     var keys = 'mod+' + (e.shiftKey ? 'shift+' : '') + k;
     if (S4.desktop && (document.querySelector('[data-shortcut="' + keys + '" i]') || (S4.commands && S4.commands.list().some(function (c) { return String(c.shortcut).toLowerCase() === keys; })))) return;
     e.preventDefault();   /* else the browser undoes the last typing of a field nobody is in */
-    var s = (back ? done : undone).slice(-1)[0], open = Array.prototype.filter.call(document.querySelectorAll('dialog:modal'), function (d) { return !d._s4closing; }), top = open[open.length - 1];
+    var s = (back ? done : undone).slice(-1)[0], open = S4.util.all(document, 'dialog:modal').filter(function (d) { return !d._s4closing; }), top = open[open.length - 1];
     if (s && top && !(s.el && top.contains(s.el))) return;
     act(back);
   });

@@ -165,7 +165,7 @@
         } else { groupName = null; }
         var o = S4.util.el('div', 's4-menu-item s4-combobox-option'); o.setAttribute('role', 'option'); o.id = id + '-o' + i; o.dataset.i = i;
         var sel = !!(selected && selected(it));
-        o.setAttribute('aria-selected', String(sel));
+        o.setAttribute('aria-selected', sel);
         if (it.disabled) o.setAttribute('aria-disabled', 'true');
         if (it.create) o.setAttribute('data-create', '');
         o.innerHTML = (it.icon ? '<span class="s4-icon" aria-hidden="true"></span>' : '') +
@@ -278,7 +278,7 @@
       var has = !!input.value;
       btn.disabled = input.disabled || input.readOnly;
       if (has) { btn.setAttribute('aria-label', W('Clear {name}', { name: labelText() })); btn.removeAttribute('aria-expanded'); btn.removeAttribute('aria-controls'); btn.dataset.mode = 'clear'; S4.icon.set(btn.firstChild, 'close'); }
-      else { btn.setAttribute('aria-label', W('Show Options')); btn.setAttribute('aria-expanded', String(lb.isOpen())); btn.setAttribute('aria-controls', lb.list.id); btn.dataset.mode = 'show'; S4.icon.set(btn.firstChild, 'chevron-down'); }
+      else { btn.setAttribute('aria-label', W('Show Options')); btn.setAttribute('aria-expanded', lb.isOpen()); btn.setAttribute('aria-controls', lb.list.id); btn.dataset.mode = 'show'; S4.icon.set(btn.firstChild, 'chevron-down'); }
       btn.tabIndex = has ? 0 : -1;   /* the chevron is for pointers; the keyboard opens the list with Down */
     }
     f.addEventListener('s4-open', function (e) { if (e.target === f && btn.dataset.mode === 'show') btn.setAttribute('aria-expanded', 'true'); });

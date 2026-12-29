@@ -10,7 +10,7 @@
    s4-change { value } on the list (value is an array for multi select). Plain lists of links need no script. */
 S4.register('list', '.s4-list[role="listbox"]', function (list) {
   var multi = list.getAttribute('aria-multiselectable') === 'true';
-  var options = function () { return [].slice.call(list.querySelectorAll('.s4-list-item[role="option"]')); };
+  var options = function () { return S4.util.all(list, '.s4-list-item[role="option"]'); };
   var enabled = function () { return options().filter(function (o) { return o.getAttribute('aria-disabled') !== 'true'; }); };
 
   var opts = options();
@@ -35,7 +35,7 @@ S4.register('list', '.s4-list[role="listbox"]', function (list) {
       if (o.getAttribute('aria-selected') === 'true') return;
       options().forEach(function (x) { x.setAttribute('aria-selected', 'false'); });
     }
-    o.setAttribute('aria-selected', String(on));
+    o.setAttribute('aria-selected', on);
     focus(o);
     S4.util.emit(o, 's4-select', { item: o, value: o.dataset.value || o.textContent.trim(), selected: on });
     S4.util.emit(list, 's4-change', { value: value() });

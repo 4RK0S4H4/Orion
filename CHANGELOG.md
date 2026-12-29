@@ -16,6 +16,13 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 - **Different in English:** counts have a thousands separator everywhere (1,204 selected); one file reads "Only 1 file can be added."; a date field, a calendar and sorted columns follow the page's `lang`, no longer the browser's language, and so does the first day of the week where the page does not set it.
 - **Fixed:** the Maximize button, a submenu's name and an icon button's name followed the first words they were given for good.
 - **The .min files** write methods, arrow functions and line breaks shorter, which made room for all of this. The renamer refuses a parameter called `of`, which it used to leave without its name.
+  Selectors in strings lose quotes and spaces they don't need, Orion's private marks on elements (`el._s4key`) get short names (one that a page, a checker or a test reads
+  stays), and one function, `S4.util.el(tag, class)`, makes the new elements of every component.
+- **Digits of every script:** a one-time code, a phone number, a number with a pattern, a slider's exact value, a color code and a filter's range take Arabic, Persian, Hindi, Bengali and
+  full-width digits as 0 to 9, as number and time fields did. The filter's range also reads a number the way the page's language writes it.
+- **The upload zone's line is one sentence** with a place for its button (`Drop a file here or {button}`), so a language may put the button first or in the middle.
+- **A language file without the words pack, or before it, is reported** by the page checker, `packs.mjs` and the build; a page that calls `S4.words` needs the pack.
+- **Fixed:** an answer of the assistant that was not on the screen when the language changed kept its old button words; the upgrade script knows language files.
 
 ### Words and region: typefaces, right to left, long words (round 156, decision 0150)
 

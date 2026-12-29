@@ -2,7 +2,7 @@
 S4.register('fast-index', '.s4-index', function (rail) {
   var bubble = rail.querySelector('.s4-index-bubble'), down, now;
   function at(e) {
-    var ls = [].slice.call(rail.querySelectorAll('.s4-index-letter')), i = 0, l, b;
+    var ls = S4.util.all(rail, '.s4-index-letter'), i = 0, l, b;
     ls.forEach(function (x, k) { if (e.clientY >= x.getBoundingClientRect().top) i = k; });
     if (!(l = ls[i]) || l === now) return;
     now = l; b = l.getBoundingClientRect();

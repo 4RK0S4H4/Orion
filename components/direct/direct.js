@@ -34,7 +34,7 @@
   }
   function groupLists(list) {
     var g = list.getAttribute('data-reorder-group');
-    return g ? Array.prototype.slice.call(document.querySelectorAll('[data-reorder][data-reorder-group="' + g + '"]')) : [list];
+    return g ? S4.util.all(document, '[data-reorder][data-reorder-group="' + g + '"]') : [list];
   }
   /* where an element sits in the layout, ignoring a glide it may be in the middle of (so rows that are still making
      room are judged by where they are going, and the slot never flickers between two places) */
@@ -283,7 +283,7 @@
      selecting, Shift+Space selects from the anchor (and starts selecting), Space adds or removes while selecting,
      Ctrl/⌘+A selects every item shown, Escape clears. Up and Down (and Left and Right in a grid of tiles) move between
      items. A plain click opens the item until something is selected, then adds or removes it, as a tap does. */
-  function sItems(el) { return Array.prototype.filter.call(el.querySelectorAll(':scope > li, :scope > [data-select-item], :scope > tr'), function (x) { return !x.matches('.s4-list-subheader'); }); }
+  function sItems(el) { return S4.util.all(el, ':scope > li, :scope > [data-select-item], :scope > tr').filter(function (x) { return !x.matches('.s4-list-subheader'); }); }
   function shown(el) { return sItems(el).filter(function (x) { return !x.hidden && x.getClientRects().length; }); }
   function picked(el) { return sItems(el).filter(function (x) { return x.hasAttribute('data-picked'); }); }
   function bar(el) { var s = el.getAttribute('data-selection-bar'); return s ? document.querySelector(s) : null; }
@@ -291,7 +291,7 @@
   function sync(el) {
     var items = picked(el), n = items.length, b = bar(el);
     el.toggleAttribute('data-selecting', n > 0);
-    sItems(el).forEach(function (x) { if (el.hasAttribute('data-selecting')) x.setAttribute('aria-checked', String(x.hasAttribute('data-picked'))); else x.removeAttribute('aria-checked'); });
+    sItems(el).forEach(function (x) { if (el.hasAttribute('data-selecting')) x.setAttribute('aria-checked', x.hasAttribute('data-picked')); else x.removeAttribute('aria-checked'); });
     if (b) {
       var c = b.querySelector('[data-selection-count]'); if (c) S4.transition.roll(c, W(el)('{n} Selected', { n: n }));
       var was = !b.hidden;

@@ -128,7 +128,7 @@ S4.buttonGroup = {
     if (key !== 'mode' && key !== 'contrast' && DIALS.indexOf(key) < 0) return;
     function reflect() {
       var t = S4.theme(), cur = key === 'mode' ? (t.mode || 'system') : key === 'contrast' ? +(t.contrast || 0) : String(t[key]);
-      g.querySelectorAll('[value]').forEach(function (b) { b.setAttribute('aria-pressed', String(key === 'contrast' ? +b.value === cur : b.value === cur)); });
+      g.querySelectorAll('[value]').forEach(function (b) { b.setAttribute('aria-pressed', key === 'contrast' ? +b.value === cur : b.value === cur); });
     }
     g.addEventListener('s4-change', function (e) {
       if (e.target !== g || !e.detail || e.detail.value == null) return;

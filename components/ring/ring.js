@@ -12,7 +12,7 @@
     el.setAttribute('role', 'progressbar');
     el.setAttribute('aria-valuemin', '0');
     el.setAttribute('aria-valuemax', '100');
-    el.setAttribute('aria-valuenow', String(Math.round(v * 100)));
+    el.setAttribute('aria-valuenow', Math.round(v * 100));
     var text = el.querySelector('.s4-ring-value');
     if (text && text.textContent.trim()) el.setAttribute('aria-valuetext', text.textContent.trim()); else el.removeAttribute('aria-valuetext');
   }

@@ -467,10 +467,11 @@
     turnTo: function (m, by) {
       var c = this, v = m._s4v, to = v.at + by; if (c.running || !v.all[to]) return;
       v.all[v.at] = c.cut(m); v.at = to; m.after.apply(m, v.all[to]); v.all[to] = null; c.versions(m); c.follow.on = false; c.follow.look();
+      S4.util.speak();   /* its words were asked for before it went away: the language may have changed since */
     },
     versions: function (m) {
       var v = m._s4v, b = m.querySelectorAll('button'); S4.transition.swap(m.children[1], this.words('of', { i: v.at + 1, n: v.all.length }));
-      b[0].setAttribute('aria-disabled', String(!v.at)); b[1].setAttribute('aria-disabled', String(v.at === v.all.length - 1));
+      b[0].setAttribute('aria-disabled', !v.at); b[1].setAttribute('aria-disabled', v.at === v.all.length - 1);
     },
     again: function (li) {
       var c = this, q = li; while (q && q.getAttribute('data-from') !== 'me') q = q.previousElementSibling;
@@ -501,7 +502,7 @@
       c.due.clear(); clearTimeout(c.saying); c.saying = 0; c.thread.append(all); c.begun(); c.follow.toEnd();
     },
     turns: function () {
-      var c = this; return [].slice.call(c.thread.querySelectorAll(':scope > .s4-message')).map(function (li) {
+      var c = this; return S4.util.all(c.thread, ':scope > .s4-message').map(function (li) {
         var t = c.of.get(li), a = t && t.answer, o; if (!a) return { from: li.getAttribute('data-from') || 'answer', text: c.textOf(li) };
         o = { from: 'answer', text: a.text(), state: a.state }; if (a.sources.length) o.sources = a.sources.slice(); if (a.error) o.error = a.error;
         var s = [].concat.apply([], a.parts.map(function (p) { return p.steps || []; })); if (s.length) o.steps = s.map(function (x) { return Object.assign({}, x); }); return o;

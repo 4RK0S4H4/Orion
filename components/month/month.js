@@ -76,7 +76,7 @@
   }
   function select(el, date) {
     if (date) el.setAttribute('data-selected', date); else el.removeAttribute('data-selected');
-    S4.util.all(el, '.s4-month-day').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-date') === date)); });
+    S4.util.all(el, '.s4-month-day').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-date') === date); });
   }
 
   S4.month = S4.month || {

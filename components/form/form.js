@@ -28,6 +28,8 @@
   }
   function check(c, show) {
     if (c.disabled || !c.willValidate) return true;
+    /* a phone number, or what does not fit its pattern, typed in the digits of another script: those are 0 to 9 */
+    if (show && (c.type === 'tel' || c.validity.patternMismatch)) { var v = S4.util.digits(c.value); if (v !== c.value) S4.util.put(c, v); }
     var w = wrap(c), msg = message(c);
     if (msg) { if (show) { w.removeAttribute('data-valid'); w.setAttribute('data-error', msg); if (!w.matches('.s4-text-field')) c.setAttribute('aria-invalid', 'true'); } return false; }
     var had = w.hasAttribute('data-error');
@@ -35,7 +37,7 @@
     if (had && show) w.setAttribute('data-valid', '');   /* it was wrong and now it is right: a quiet check */
     return true;
   }
-  function controls(form) { return [].slice.call(form.querySelectorAll(CONTROL)); }
+  function controls(form) { return S4.util.all(form, CONTROL); }
   function validate(form, show) {
     var bad = controls(form).filter(function (c) { return !check(c, show !== false); });
     return bad;

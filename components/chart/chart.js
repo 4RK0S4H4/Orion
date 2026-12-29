@@ -280,7 +280,7 @@
     lg.textContent = '';
     items.forEach(function (it) {
       var li = h('li', '', null, lg), on = li;
-      if (toggle) { on = h('button', 's4-chart-series', null, li); on.type = 'button'; on.setAttribute('aria-pressed', String(!it.off)); on.setAttribute('data-series', it.name); }
+      if (toggle) { on = h('button', 's4-chart-series', null, li); on.type = 'button'; on.setAttribute('aria-pressed', !it.off); on.setAttribute('data-series', it.name); }
       if (it.glyph != null) svgEl('path', { d: glyph(it.glyph, 6, 6, 4), 'data-s': it.key }, svgEl('svg', { class: 's4-chart-key', viewBox: '0 0 12 12' }, on));
       else if (it.key != null) h('span', 's4-chart-key', null, on).setAttribute('data-s', it.key);
       (it.values ? h('span', 's4-chart-name', it.name, on) : on.append(it.name));
@@ -319,7 +319,7 @@
     };
     if (!wrap.hidden) wrap._s4fill();
   }
-  function open(el, on) { own(el, 's4-chart-table').hidden = !on; own(el, 's4-chart-toggle').setAttribute('aria-expanded', String(on)); el.toggleAttribute('data-table', on); }
+  function open(el, on) { own(el, 's4-chart-table').hidden = !on; own(el, 's4-chart-toggle').setAttribute('aria-expanded', on); el.toggleAttribute('data-table', on); }
 
   /* ---------- a chart ---------- */
   var io = window.IntersectionObserver ? new IntersectionObserver(function (seen) {

@@ -605,7 +605,7 @@ if (sitePages.filter((p) => p.startsWith('templates/')).length < 5) problems.pus
    A page that links orion.core.min.* links exactly the packs its markup and script need (scripts/packs.mjs reads the
    page the same way the page checker does), loads the files in order, and no other Orion bundle; then each part and each
    page's total must stay inside the budget, and the full bundle must not grow past its own. */
-const { needsOf, linkedPacks, iconsOf } = await import('./packs.mjs');
+const { needsOf, linkedPacks, iconsOf, wordsProblems } = await import('./packs.mjs');
 const packIndex = JSON.parse(outputs['components/packs.json']);
 const closure = (set) => { const out = new Set(set); for (const p of [...out]) for (const n of PACK_NEEDS[p] || []) out.add(n); return out; };
 const leanPages = ['index.html', 'demo/index.html'].concat(htmlIn('templates')).filter((p) => existsSync(join(root, p)) && /orion\.core\.min\.css/.test(readFileSync(join(root, p), 'utf8')));
@@ -625,6 +625,7 @@ for (const page of leanPages) {
   /* icons (issue 109): a lean page loads the app pack (icons-app.js) or one set's file, and the whole registry (icons.js,
      every set) only when it switches sets at run time */
   { const ic = iconsOf(src); if (ic.problem) problems.push(`${page}: ${ic.problem} (node scripts/packs.mjs ${page})`); }
+  for (const w of wordsProblems(src)) problems.push(`${page}: ${w} (node scripts/packs.mjs ${page})`);
   leanSizes[page] = [...have].reduce((n, p) => n + gz(packFiles[p].css) + gz(packFiles[p].js), 0);
 }
 const appIcons = gz(outputs['components/assets/icons-app.js'] || '');

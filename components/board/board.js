@@ -22,7 +22,7 @@
     out.setAttribute('aria-label', W(!has ? ['{n} card', '{n} cards'] : n > limit ? ['{n} card, limit {limit}, over the limit', '{n} cards, limit {limit}, over the limit'] : ['{n} card, limit {limit}', '{n} cards, limit {limit}'], o));
   }
   S4.register('board', '.s4-board', function (board) {
-    var lanes = function () { return [].slice.call(board.querySelectorAll('.s4-lane')); };
+    var lanes = function () { return S4.util.all(board, '.s4-lane'); };
     var W = S4.util.words(board), counts = function () { lanes().forEach(count.bind(0, W)); };
     S4.util.words(board, counts);
     var queued = false;

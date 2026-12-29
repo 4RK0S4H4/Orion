@@ -6,7 +6,7 @@
        <div class="s4-text-field-supporting">We sent it to •••• 4021.</div>
      </div>
    - Typing or pasting fills the boxes from the start (only digits, or letters and digits with data-type="alphanumeric",
-     upper-cased); a pasted "123 456" or "123-456" fills all six and replaces any code already there, as does typing over
+     upper-cased; digits of another script become 0 to 9); a pasted "123 456" or "123-456" fills all six and replaces any code already there, as does typing over
      Select All. Backspace removes the last character.
    - When the last box fills, s4-complete { value } fires on the field (data-autosubmit also submits its form). The app
      checks the code, then sets data-error="That code didn’t work." (or data-success) on the field. Typing again clears it.
@@ -42,7 +42,7 @@
     }
     f.style.gridTemplateColumns = tracks.join(' ');
     var full = false;
-    function clean(v) { v = String(v || ''); v = alnum ? v.toUpperCase().replace(/[^A-Z0-9]/g, '') : v.replace(/\D/g, ''); return v.slice(0, n); }
+    function clean(v) { v = S4.util.digits(v || ''); v = alnum ? v.toUpperCase().replace(/[^A-Z0-9]/g, '') : v.replace(/\D/g, ''); return v.slice(0, n); }
     function render() {
       var v = input.value, focused = document.activeElement === input;
       slots.forEach(function (s, i) {

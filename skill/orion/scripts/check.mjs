@@ -73,7 +73,7 @@ import { nativeAudit } from './native.mjs';
 import { tokenProblems, privateProblems, fontProblems, declared, splitCss, handAudit, faceAudit } from './lessons.mjs';
 import { quiet, arm } from './quiet.mjs';
 import { pictureAudit, widthsAudit, loadAudit, mountAudit } from './sight.mjs';
-import { needsOf, linkedPacks, iconsOf, script } from './packs.mjs';
+import { needsOf, linkedPacks, iconsOf, wordsProblems, script } from './packs.mjs';
 import { markupAudit } from './markup.mjs';
 
 /* what only the browser pass checks: named in the line printed when it cannot run (round 138) */
@@ -507,14 +507,15 @@ function staticPass(page) {
     /* the lean app bundle (decision 0069): a page that links orion.core.min.* links exactly the packs it uses. What it uses is what
        its markup and its own scripts write, and (decision 0104) what its scripts render once it has loaded: the live page is read
        again below, so a pack a script draws counts as used, and a pack nothing draws still warns */
+    let written = html;   /* the page with its inline scripts, and its own script files read as scripts (packs.mjs skips comments in each) */
+    for (const m of html.matchAll(/<script[^>]*\bsrc=["']?([^"'\s>]+)/gi)) {
+      const href = m[1].split('?')[0]; if (/^(https?:)?\/\//.test(href) || /(^|\/)(orion|icons|m3color)[\w.-]*\.js$/.test(href)) continue;
+      const f = local(href); if (f) written += script(readFileSync(f, 'utf8'));
+    }
+    wordsProblems(written).forEach((w) => errors.add(`words: the page ${w} (decision 0150)`));   /* with any bundle */
     if (/<(?:link|script)\b[^>]*orion\.core\.min\.(css|js)/.test(html.replace(/<!--[\s\S]*?-->/g, ''))) {   /* a page that links the lean bundle (a build that inlines it links nothing) */
       try {
         const index = JSON.parse(readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), '../assets/packs.json'), 'utf8'));
-        let written = html;   /* the page with its inline scripts, and its own script files read as scripts (packs.mjs skips comments in each) */
-        for (const m of html.matchAll(/<script[^>]*\bsrc=["']?([^"'\s>]+)/gi)) {
-          const href = m[1].split('?')[0]; if (/^(https?:)?\/\//.test(href) || /(^|\/)(orion|icons|m3color)[\w.-]*\.js$/.test(href)) continue;
-          const f = local(href); if (f) written += script(readFileSync(f, 'utf8'));
-        }
         const ic = iconsOf(written); if (ic.problem) errors.add(`lean bundle: the page ${ic.problem} (issue 109)`);
         const need = needsOf(written, index), have = linkedPacks(html, index);
         lean = { index, needsOf, have, need: new Set(need.packs), why: need.why, written: new Set(need.packs) };

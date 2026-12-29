@@ -20,7 +20,7 @@
     }
     var v = Math.min(1, Math.max(0, +raw));
     el.style.setProperty('--_value', String(v));
-    el.setAttribute('aria-valuenow', String(Math.round(v * 100)));
+    el.setAttribute('aria-valuenow', Math.round(v * 100));
   }
   S4.register('progress', '.s4-progress', function (el) {
     sync(el);

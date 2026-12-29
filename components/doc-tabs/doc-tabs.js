@@ -64,7 +64,7 @@
     var mine = panelOf(tab);
     tabs(bar).forEach(function (t) {
       var on = t === tab, l = labelOf(t), p = panelOf(t);
-      l.setAttribute('aria-selected', String(on)); l.tabIndex = on ? 0 : -1;
+      l.setAttribute('aria-selected', on); l.tabIndex = on ? 0 : -1;
       if (p && p !== mine) hide(p, true);
     });
     if (mine) hide(mine, false);   /* tabs may share one panel (a list that shows the chosen file) */
@@ -235,7 +235,7 @@
   /* window-wide keys act on the tabs you last used (or the first ones on screen) */
   function active() {
     if (lastBar && lastBar.isConnected && shown(lastBar)) return lastBar;
-    return Array.prototype.filter.call(document.querySelectorAll('.s4-doc-tabs:not([data-keys="off"])'), shown)[0] || null;
+    return S4.util.all(document, '.s4-doc-tabs:not([data-keys="off"])').filter(shown)[0] || null;
   }
   document.addEventListener('keydown', function (e) {
     if (e.defaultPrevented || e.altKey) return;

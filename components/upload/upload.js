@@ -80,19 +80,20 @@
         S4.icon.set(zone.querySelector('.s4-icon'), 'attach');
       } else {
         zone.innerHTML = '<span class="s4-upload-zone-icon" aria-hidden="true"><span class="s4-icon"></span></span>' +
-          '<span class="s4-upload-zone-text"><span class="s4-upload-zone-title"><span data-pointer></span><span class="s4-upload-zone-choose"></span></span>' +
+          '<span class="s4-upload-zone-text"><span class="s4-upload-zone-title"><span data-pointer></span><span class="s4-upload-zone-choose"></span><span data-pointer></span></span>' +
           '<span class="s4-upload-zone-hint"></span></span>';
         S4.icon.set(zone.querySelector('.s4-icon'), 'upload');
-        W.to(zone.querySelector('[data-pointer]'), '', single ? 'Drop a file here or ' : 'Drop files here or ');
-        W.to(zone.querySelector('.s4-upload-zone-choose'), '', single ? 'Choose a File' : 'Choose Files');
-        var says = zone.querySelector('.s4-upload-zone-hint');
-        if (accept || maxSize || maxFiles) S4.util.words(f, function () {
-          var hint = [];
+        var title = zone.querySelector('.s4-upload-zone-title').children, says = zone.querySelector('.s4-upload-zone-hint');
+        if (!accept && !maxSize && !maxFiles) says.remove();
+        S4.util.words(f, function () {
+          /* one sentence, with the button where the language puts it: what stands before it, the button, what stands after */
+          var hint = [], drop = W(single ? 'Drop a file here or {button}' : 'Drop files here or {button}', { button: '|' }).split(/\u2068?\|\u2069?/);
+          title[0].textContent = drop[0]; title[1].textContent = W(single ? 'Choose a File' : 'Choose Files'); title[2].textContent = drop[1];
           if (accept) hint.push(kinds(accept, W, f));
           if (maxSize) hint.push(W(single ? 'up to {size}' : 'up to {size} each', { size: sized(maxSize) }));
           if (maxFiles) hint.push(W('{n} at most', { n: maxFiles }));
           says.textContent = hint.join(', ').replace(/^./, function (c) { return c.toUpperCase(); });
-        }); else says.remove();
+        });
       }
     }
     function choose() { var z = zone.querySelector('.s4-upload-name'); if (!z) return; if (f.dataset.chooseText) z.textContent = f.dataset.chooseText; else W.to(z, '', 'Choose a File'); }
@@ -189,7 +190,7 @@
       entries.splice(i, 1);
       if (e.url) setTimeout(function () { URL.revokeObjectURL(e.url); }, 1000);
       if (e.li) {
-        var items = Array.prototype.slice.call(list.querySelectorAll(':scope > .s4-upload-item:not([data-leaving])'));
+        var items = S4.util.all(list, ':scope > .s4-upload-item:not([data-leaving])');
         var k = items.indexOf(e.li), next = items[k + 1] || items[k - 1];
         var hadFocus = e.li.contains(document.activeElement);
         e.li.setAttribute('data-leaving', '');

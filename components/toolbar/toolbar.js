@@ -7,7 +7,7 @@
     var vertical = function () { return bar.dataset.orientation === 'vertical'; };
     if (vertical()) bar.setAttribute('aria-orientation', 'vertical');
     var items = function () {
-      return [].slice.call(bar.querySelectorAll(SEL)).filter(function (el) {
+      return S4.util.all(bar, SEL).filter(function (el) {
         return !el.disabled && el.getAttribute('aria-disabled') !== 'true' && !el.closest('[hidden]');
       });
     };

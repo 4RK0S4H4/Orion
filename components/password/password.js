@@ -52,7 +52,7 @@
     btn.addEventListener('click', function () {
       var show = input.type === 'password';
       input.type = show ? 'text' : 'password';
-      btn.setAttribute('aria-pressed', String(show));
+      btn.setAttribute('aria-pressed', show);
       S4.icon.set(btn.firstChild, show ? 'hidden' : 'visible');
     });
     /* hide again before the form is sent, so the browser offers to save it as a password */

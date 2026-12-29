@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Known Bad: A Language File Before Its Pack</title>
+<!-- Known-bad fixture (round 156, decision 0150). The German words call S4.words, which orion.words.min.js holds, and that comes after
+     them: the page stays English. tests/static.mjs expects the page checker and packs.mjs to say so. -->
+<link rel="stylesheet" href="../../components/orion.core.min.css">
+<link rel="stylesheet" href="../../components/orion.words.min.css">
+</head>
+<body>
+<main class="s4-content" style="padding: 16px"><h1 class="s4-headline-medium">Diese Woche</h1></main>
+<script src="../../components/assets/icons-app.js"></script>
+<script src="../../components/orion.core.min.js"></script>
+<script src="../../components/orion.words.de.min.js"></script>
+<script src="../../components/orion.words.min.js"></script>
+</body>
+</html>

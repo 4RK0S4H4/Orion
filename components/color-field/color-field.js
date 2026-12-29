@@ -15,7 +15,7 @@
   var S4 = window.S4, uid = 0;
   var ACCENTS = /* words */ [['Mono', '#000000'], ['Indigo', '#4f46e5'], ['Blue', '#0b57d0'], ['Teal', '#00796b'], ['Green', '#2e7d32'], ['Amber', '#b26a00'], ['Rose', '#c2185b'], ['Purple', '#7b1fa2']];
   function hex(v) {
-    var t = String(v || '').trim().replace(/^#/, '').toLowerCase();
+    var t = S4.util.digits(v || '').trim().replace(/^#/, '').toLowerCase();
     if (/^[0-9a-f]{3}$/.test(t)) t = t.split('').map(function (c) { return c + c; }).join('');
     return /^[0-9a-f]{6}$/.test(t) ? '#' + t : null;
   }
@@ -58,7 +58,7 @@
     panel.setAttribute('popover', 'manual'); panel.setAttribute('role', 'dialog');
     var tpl = f.querySelector(':scope > template');
     var group = S4.util.el('div', 's4-swatches'); W.to(group, 'aria-label', 'Accents');
-    if (tpl) Array.prototype.forEach.call(tpl.content.querySelectorAll('.s4-swatch'), function (b) { group.appendChild(b.cloneNode(true)); });
+    if (tpl) S4.util.all(tpl.content, '.s4-swatch').forEach(function (b) { group.appendChild(b.cloneNode(true)); });
     else ACCENTS.forEach(function (a) { var b = S4.util.el('button', 's4-swatch'); b.dataset.seed = a[1]; W.to(b, 'aria-label', a[0]); group.appendChild(b); });
     var gl = S4.util.el('div', 's4-color-field-heading'); W.to(gl, '', 'Accents');
     var hl = S4.util.el('label', 's4-color-field-heading'); W.to(hl, '', 'Hue'); hl.htmlFor = id + '-hue';
@@ -74,9 +74,9 @@
     function paint() {
       sw.style.setProperty('--_color', value);
       sw.setAttribute('aria-label', W('Choose {label}: {color}', { label: label(), color: nameOf(value) || value.toUpperCase() })); panel.setAttribute('aria-label', label());
-      Array.prototype.forEach.call(group.querySelectorAll('.s4-swatch'), function (b) { var on = hex(b.dataset.seed) === value; b.setAttribute('aria-pressed', String(on)); });
+      S4.util.all(group, '.s4-swatch').forEach(function (b) { var on = hex(b.dataset.seed) === value; b.setAttribute('aria-pressed', on); });
       var pressed = group.querySelector('.s4-swatch[aria-pressed="true"]') || group.querySelector('.s4-swatch');
-      Array.prototype.forEach.call(group.querySelectorAll('.s4-swatch'), function (b) { b.tabIndex = b === pressed ? 0 : -1; });
+      S4.util.all(group, '.s4-swatch').forEach(function (b) { b.tabIndex = b === pressed ? 0 : -1; });
       var hsl = toHsl(value); if (hsl[1] > 0.02) hue.value = Math.round(hsl[0]);
       hue.setAttribute('aria-valuetext', W(['{n} degree', '{n} degrees'], { n: Math.round(+hue.value) }));
     }

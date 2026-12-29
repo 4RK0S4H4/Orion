@@ -4356,7 +4356,7 @@ every box at once, and a screen reader hears one field with one label. The boxes
 |---|---|
 | `data-length` | Number of boxes, 4 to 8 (default 6). |
 | `data-group` | A wider gap after every so many boxes (3 for six, 4 for eight). |
-| `data-type="alphanumeric"` | Letters and digits (upper-cased); otherwise digits only. |
+| `data-type="alphanumeric"` | Letters and digits (upper-cased); otherwise digits only. Digits of another script (Arabic, Persian, Hindi, Bengali, full-width) become 0 to 9 as they are typed. |
 | `data-autosubmit` | Submit the form when the last box fills. |
 | `data-error="…"` / `data-success` on the field | The result of the app's check: the label and message turn the error color (boxes keep their fill), or the message turns the success color with a check. Typing again clears either. |
 | Events | `s4-complete { value }` on the field when the last box fills; `input` on the input. |

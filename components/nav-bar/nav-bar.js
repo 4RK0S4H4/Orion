@@ -17,7 +17,7 @@ S4.navPill = function (box) {
   if (!box || box.querySelector(':scope > .s4-nav-pill')) return;
   var pill = box.insertBefore(S4.util.own(document.createElement('span')), box.firstChild);
   pill.className = 's4-nav-pill'; pill.setAttribute('aria-hidden', 'true'); box.setAttribute('data-s4-pill', '');   /* nav-bar.css: the box has its highlight */
-  var items = function () { return [].slice.call(box.querySelectorAll('.s4-nav-item')); }, copies = S4.util.inkCopies([S4.util.win(pill)], items);
+  var items = function () { return S4.util.all(box, '.s4-nav-item'); }, copies = S4.util.inkCopies([S4.util.win(pill)], items);
   /* the highlight's box inside an item: the whole item in a row (the rail, a bar from 600 wide); in a column (a bar under 600) the
      icon and label with 10px of the bar above and below it (2px past the icon's pill, 6px past the label: GitHub #38, it sat 6px
      from the bar's edges) and 4px beside, narrower where the label is as wide as the cell. The hover,
@@ -58,7 +58,7 @@ S4.navPill = function (box) {
   S4.util.tracks(box, place, ['aria-current'], items());
 };
 S4.navPill.pick = function (nav, e) {
-  var item = e.target.closest('.s4-nav-item'), items = [].slice.call(nav.querySelectorAll('.s4-nav-item')), current = item && item.getAttribute('aria-current');
+  var item = e.target.closest('.s4-nav-item'), items = S4.util.all(nav, '.s4-nav-item'), current = item && item.getAttribute('aria-current');
   if (e.defaultPrevented || items.indexOf(item) < 0 || item.matches(':disabled, [aria-disabled="true"]') || (current && current !== 'false')) return;
   items.forEach(function (x) { if (x !== item) x.removeAttribute('aria-current'); });
   item.setAttribute('aria-current', 'page');

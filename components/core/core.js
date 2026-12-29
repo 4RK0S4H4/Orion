@@ -282,6 +282,9 @@
     rtl: function (el) { return getComputedStyle(el).direction === 'rtl'; },
     /* text put into markup a script writes */
     esc: function (t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); },
+    /* text a person typed, with its digits as computers read them: 0 to 9 for the Arabic, Persian, Hindi, Bengali and full-width ones, no marks of
+       direction. Every field that reads a number, a time or a code asks this first (round 156) */
+    digits: function (t) { return String(t).replace(/[\u200e\u200f\u061c]/g, '').replace(/[٠-٩۰-۹०-९০-৯０-９]/g, function (c) { c = c.charCodeAt(); return (c >> 8 === 9 ? c - 6 : c) & 15; }); },
     css: function (name, el) { return getComputedStyle(el || root).getPropertyValue(name).trim(); },
     /* true for anything that brings up a keyboard. Decision 0049: a script never moves focus into one of these;
        only the person does, by tapping it (opening something with a key press is the one exception, see S4.palette) */
@@ -289,7 +292,7 @@
     /* Decision 0069: where focus lands when what held it goes away with nothing to give it back to: the main landmark on
        screen, made focusable, never <body> (a ring for the keyboard only, app.css). Returns it, or null with no main. */
     land: function () {
-      var m = [].filter.call(document.querySelectorAll('main, [role="main"]'), function (x) { return x.getClientRects().length; })[0] || document.querySelector('.s4-view:not([hidden])');
+      var m = S4.util.all(document, 'main, [role="main"]').filter(function (x) { return x.getClientRects().length; })[0] || document.querySelector('.s4-view:not([hidden])');
       if (!m) return null;
       if (!m.hasAttribute('tabindex')) m.setAttribute('tabindex', '-1');
       m.focus({ preventScroll: true });
@@ -478,17 +481,16 @@
   /* ---------- icons ---------- */
   /* a page on the site icon set (icons-site.js, decision 0068) that asks for an icon outside it loads the full set file
      from the same folder once; the full set replaces the registry and every icon is drawn again */
-  var fullIcons = null;
+  var fullIcons;
+  function load(src, then, fail) { var s = document.createElement('script'); s.src = src; s.onload = then; s.onerror = fail; document.head.appendChild(s); }
   function loadFullIcons(url) {
-    if (fullIcons) return; fullIcons = document.createElement('script'); fullIcons.src = url;
+    if (fullIcons) return; fullIcons = 1;
     var pack = window.S4_ICONS;
-    fullIcons.onload = function () {   /* icons the app added with S4.icon.add stay (issue 109) */
+    load(url, function () {   /* icons the app added with S4.icon.add stay (issue 109) */
       var r = window.S4_ICONS; if (r && pack && r !== pack) for (var k in pack.icons) if (!(k in r.icons)) r.icons[k] = pack.icons[k];
       pictures = {};
       drawIcons(document);
-    };
-    fullIcons.onerror = function () { console.warn('S4: no full icon set at ' + url); };
-    document.head.appendChild(fullIcons);
+    }, function () { console.warn('S4: no full icon set at ' + url); });
   }
   /* each picture is parsed once and copied; el._s4icon is the name it shows */
   var pictures = {};
@@ -518,7 +520,7 @@
       pictures = {}; S4.util.all(document, '.s4-icon').forEach(function (el) { delete el._s4icon; });
       drawIcons(document);
       if (opts && opts.save) { try { localStorage.setItem(opts.save, id); } catch (e) {} }
-      document.dispatchEvent(new CustomEvent('s4-icon-set', { detail: { set: id } }));
+      S4.util.emit(document, 's4-icon-set', { set: id });
       return id;
     },
     restore: function (key) { try { S4.icon.use(localStorage.getItem(key)); } catch (e) {} },
@@ -547,10 +549,8 @@
     if (window.M3Color) return cb();
     if (colorWaiting) return colorWaiting.push(cb);
     colorWaiting = [cb];
-    var s = document.createElement('script'); s.src = m3src;
-    s.onload = function () { var w = colorWaiting; colorWaiting = null; w.forEach(function (f) { f(); }); };
-    s.onerror = function () { colorWaiting = null; console.error('S4: could not load ' + m3src + ' (see data-m3color)'); };
-    document.head.appendChild(s);
+    load(m3src, function () { var w = colorWaiting; colorWaiting = null; w.forEach(function (f) { f(); }); },
+      function () { colorWaiting = null; console.error('S4: could not load ' + m3src + ' (see data-m3color)'); });
   }
   /* the pure part of the color engine (colorKit) ships inside m3color.js, which loads only when a seed is set: its source
      is components/core/color-kit.js (round 0071, so the core runtime stays small) */
@@ -604,7 +604,7 @@
     return { seed: seed, variant: v || 'auto', variantSet: !!v && v !== 'auto', surfaces: node.getAttribute('data-surfaces') === 'tinted' ? 'tinted' : 'neutral' };
   }
   function writeScoped() {
-    var nodes = [].slice.call(document.querySelectorAll('[data-accent]:not(html)'));
+    var nodes = S4.util.all(document, '[data-accent]:not(html)');
     if (!nodes.length && !document.getElementById('s4-scoped-color')) return;
     loadColor(function () {
       var c = state.contrast >= 1 ? 1 : state.contrast, css = '', used = {};
@@ -653,6 +653,7 @@
   ];
   /* Dial values (decision 0067): each dial takes a short list of values; S4.theme warns on any other and writes nothing;
      the same list audits markup (S4.theme.audit, the page checker). A typeface may be any font-family ("custom"). */
+  var COLOR = ['mode', 'seed', 'variant', 'surfaces'];
   var DIALS = {
     'data-theme': ['light', 'dark', 'system'],
     'data-contrast': ['standard', 'medium', 'high'],
@@ -707,7 +708,7 @@
   }
   var HINT = { accent: 'seed', color: 'seed', theme: 'mode', icons: 'S4.icon.use(…)', iconSet: 'S4.icon.use(…)', font: 'display or text', typeface: 'display or text', shape: 'corners', motion: 'energy' };
   function keysOk(opts, el) {
-    var known = ['mode', 'seed', 'variant', 'surfaces'].concat(BRAND.map(function (d) { return d.key; }));
+    var known = COLOR.concat(BRAND.map(function (d) { return d.key; }));
     Object.keys(opts).forEach(function (k) {
       if (!el && (k === 'contrast' || k === 'save')) return;
       if (known.indexOf(k) >= 0) return;
@@ -733,7 +734,7 @@
     var attr = function (name, v) { put(name, v !== 'system' && v, el); };
     if (opts) {
       opts = keysOk(Object.assign({}, opts), el);
-      ['mode', 'seed', 'variant', 'surfaces'].forEach(function (k) { if (k in opts) attr(S4.theme.keys[k], k === 'surfaces' && opts[k] !== 'tinted' ? null : opts[k]); });
+      COLOR.forEach(function (k) { if (k in opts) attr(S4.theme.keys[k], k === 'surfaces' && opts[k] !== 'tinted' ? null : opts[k]); });
       BRAND.forEach(function (d) {
         if (!(d.key in opts)) return;
         var v = opts[d.key];
@@ -745,7 +746,7 @@
       S4.util.emit(el, 's4-theme', themeElement(el));
     }
     var o = {};
-    ['mode', 'seed', 'variant', 'surfaces'].forEach(function (k) { o[k] = el.getAttribute(S4.theme.keys[k]) || null; });
+    COLOR.forEach(function (k) { o[k] = el.getAttribute(S4.theme.keys[k]) || null; });
     BRAND.forEach(function (d) { var v = el.getAttribute(d.attr); o[d.key] = v === 'custom' ? el.style.getPropertyValue(d.prop).trim() : v; });
     return o;
   }

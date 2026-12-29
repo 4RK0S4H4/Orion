@@ -8,7 +8,7 @@
   function draw(m) {
     var min = num(m.dataset.min, 0), max = num(m.dataset.max, 100), span = max - min || 1;
     var pct = function (v) { return Math.min(100, Math.max(0, (v - min) / span * 100)); };
-    var fills = [].slice.call(m.querySelectorAll('.s4-meter-fill')), seg = m.hasAttribute('data-segmented');
+    var fills = S4.util.all(m, '.s4-meter-fill'), seg = m.hasAttribute('data-segmented');
     var at = min, total = 0, own = m.dataset.value != null;
     fills.forEach(function (f, i) {
       var v = f.dataset.value != null ? num(f.dataset.value, 0) : (own && fills.length === 1 ? num(m.dataset.value, 0) - min : null);
@@ -21,13 +21,13 @@
       f.toggleAttribute('data-last', seg && from + v >= max);
       at = from + v; total += v;
     });
-    [].forEach.call(m.querySelectorAll('.s4-meter-mark[data-at]'), function (k) { k.style.setProperty('--at', String(+pct(num(k.dataset.at, min)).toFixed(3))); });
+    S4.util.all(m, '.s4-meter-mark[data-at]').forEach(function (k) { k.style.setProperty('--at', String(+pct(num(k.dataset.at, min)).toFixed(3))); });
     if (m.dataset.steps) m.style.setProperty('--_steps', String(Math.max(1, Math.round(num(m.dataset.steps, 1))))); else m.style.removeProperty('--_steps');
     var now = own ? num(m.dataset.value, min) : min + total;
     m.setAttribute('role', 'meter');
-    m.setAttribute('aria-valuemin', String(min));
-    m.setAttribute('aria-valuemax', String(max));
-    m.setAttribute('aria-valuenow', String(Math.min(max, Math.max(min, now))));
+    m.setAttribute('aria-valuemin', min);
+    m.setAttribute('aria-valuemax', max);
+    m.setAttribute('aria-valuenow', Math.min(max, Math.max(min, now)));
     var text = m.querySelector('.s4-meter-value');
     if (text && text.textContent.trim()) m.setAttribute('aria-valuetext', text.textContent.trim().replace(/\s+/g, ' '));   /* without a written value, aria-valuetext from the page stays */
     if (!m.hasAttribute('aria-label') && !m.hasAttribute('aria-labelledby')) {

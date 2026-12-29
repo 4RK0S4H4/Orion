@@ -102,8 +102,8 @@
       else if ('disabled' in el && el.tagName === 'BUTTON') el.disabled = !on;
       else if (on) el.removeAttribute('aria-disabled'); else el.setAttribute('aria-disabled', 'true');
       if (chk !== null) {
-        if (el.matches('[role="menuitemcheckbox"], [role="menuitemradio"]')) el.setAttribute('aria-checked', String(chk));
-        else if (el.tagName === 'BUTTON' && !el.hasAttribute('data-cmd-plain')) el.setAttribute('aria-pressed', String(chk));
+        if (el.matches('[role="menuitemcheckbox"], [role="menuitemradio"]')) el.setAttribute('aria-checked', chk);
+        else if (el.tagName === 'BUTTON' && !el.hasAttribute('data-cmd-plain')) el.setAttribute('aria-pressed', chk);
       }
       var k = el.querySelector(':scope > .s4-kbd');
       if (k && c.shortcut && S4.desktop) k.textContent = S4.desktop.format(c.shortcut);

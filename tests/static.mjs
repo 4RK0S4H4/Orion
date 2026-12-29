@@ -14,6 +14,7 @@
       quotes and slashes in it does not hide the code after it); <input type="date"> in a text field needs the inputs pack;
       packs come in the documented order (data before charts, commands before desktop); a website on the site bundle that
       uses a part the bundle lacks is told sites.md's answer (the full bundle) and the command exits 1.
+      A language file needs the words pack and runs after it (round 156; known-bad tests/fixtures/bad-words-pack.html).
    4. upgrade.mjs --init records a named accent (seed: 'mono') given in the app's own script, or the brand file's seed; a
       website records "site", and pages on different bundles "mixed" with each page's bundle; the dry run lists an override
       whose issue is a note ("LOG.md item 14") or missing as not filed yet, never as issue 14, an "Orion issue:" comment with
@@ -113,6 +114,18 @@ console.log('packs.mjs reads what a page uses');
   expect(need('<div class="s4-text-field"><label for="d">Due</label><input id="d" type="date"></div>') === 'inputs', '<input type="date"> in a text field needs the inputs pack');
   expect(need('<input type="date">') === '' && need('<input type="datetime-local" class="s4-text-field">') === '', 'a bare date input (not upgraded) and datetime-local do not');
   expect(need('<nav class="s4-menubar"></nav><script>S4.commands.register([])</script>') === 'commands,desktop', 'commands comes before desktop (packs.json order, as setup.md lists them)');
+  /* another language (round 156, decision 0150) */
+  const tag = (...files) => files.map((f) => (f.startsWith('defer ') ? `<script src="${f.slice(6)}" defer></script>` : f.startsWith('async ') ? `<script async src="${f.slice(6)}"></script>` : `<script src="${f}?v=1"></script>`)).join('\n'), words = (...files) => lib.wordsProblems(tag(...files));
+  expect(need(tag('orion.words.de.min.js')) === 'words' && need('<script>S4.words({ Copied: "Done" })</script>') === 'words' && need('<script>load("orion.words." + lang + ".min.js")</script>') === 'words', 'a language file, S4.words and a script that loads a language file each need the words pack');
+  expect(need(tag('orion.core.min.js', 'orion.words.min.js')) === '' && need('<!-- orion.words.de.min.js -->') === '', 'the pack itself, and a language file in a comment, need nothing');
+  expect(!words('orion.core.min.js', 'orion.words.min.js', 'orion.words.de.min.js').length && !words('orion.min.js', 'orion.words.pt-BR.min.js').length && !words('orion.js', 'orion.words.de.min.js').length && !words('defer orion.site.min.js', 'defer orion.words.min.js', 'defer orion.words.fr.min.js').length, 'a language file after the words pack, or after the full bundle, is right');
+  expect(/loads orion\.words\.de\.min\.js without orion\.words\.min\.js/.test(words('orion.core.min.js', 'orion.words.de.min.js').join()) && /without orion\.words\.min\.js/.test(words('defer orion.site.min.js', 'defer orion.words.de.min.js').join()), 'a language file without the pack is reported, on the lean core and on a site');
+  expect(/runs orion\.words\.de\.min\.js before orion\.words\.min\.js/.test(words('orion.core.min.js', 'orion.words.de.min.js', 'orion.words.min.js').join()) && /before orion\.min\.js/.test(words('orion.words.de.min.js', 'orion.min.js').join()), 'and one before the pack or before the full bundle');
+  expect(words('defer orion.words.min.js', 'orion.words.de.min.js').length === 1 && words('orion.words.min.js', 'async orion.words.de.min.js').length === 1, 'written after it, but run before it (the pack has defer, or the file is async)');
+  expect(/calls S4\.words without/.test(lib.wordsProblems(tag('orion.site.min.js') + '<script>S4.words({ Menu: "Karte" })</script>').join()) && !lib.wordsProblems('<script>S4.words = f; S4.words({})</script>').length, 'S4.words on a page without the pack is reported; not on a page with Orion written into it');
+  { const b = check([join(fx, 'bad-words-pack.html'), '--static']), c = node([join(scripts, 'packs.mjs'), join(fx, 'bad-words-pack.html')]);
+    expect(b.status === 1 && /words: the page runs orion\.words\.de\.min\.js before orion\.words\.min\.js/.test(b.stdout), `bad-words-pack.html: the page checker says so (exit ${b.status})`);
+    expect(c.status === 1 && /^WORDS: the page runs orion\.words\.de\.min\.js before/m.test(c.stderr) && /needs: core \+ words/.test(c.stdout), `and so does packs.mjs (exit ${c.status})`); }
   const p = node([join(scripts, 'packs.mjs'), join(fx, 'ok-lean-packs.html')]);
   expect(p.status === 0 && /orion\.data\.min\.css[^\n]*\n[^\n]*orion\.inputs\.min\.css/.test(p.stdout) && !/unused packs/.test(p.stdout), `ok-lean-packs.html: data then inputs, nothing unused (exit ${p.status})`);
   const q = node([join(scripts, 'packs.mjs'), join(fx, 'ok-lean-reading.html')]);

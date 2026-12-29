@@ -13,7 +13,7 @@
    S4.menubar.render(bar, items), S4.menubar.focus(bar). */
 (function () {
   var S4 = window.S4, uid = 0;
-  function barItems(bar) { return Array.prototype.slice.call(bar.querySelectorAll('.s4-menubar-item')).filter(function (b) { return !b.disabled; }); }
+  function barItems(bar) { return S4.util.all(bar, '.s4-menubar-item').filter(function (b) { return !b.disabled; }); }
   function menuOf(item) { return document.getElementById(item.dataset.menu); }
   function isOpen(m) { return !!m && (m.matches(':popover-open') || m.hasAttribute('data-open')) && !m._s4closing; }
   function openOf(bar) { return barItems(bar).filter(function (i) { return isOpen(menuOf(i)); })[0] || null; }
@@ -23,7 +23,7 @@
     var m = menuOf(item); if (!m) return;
     rove(bar, item);
     if (!isOpen(m)) S4.menu.open(m, item);
-    var list = Array.prototype.filter.call(m.querySelectorAll('.s4-menu-item'), function (x) { return x.getAttribute('aria-disabled') !== 'true' && !x.disabled; });
+    var list = S4.util.all(m, '.s4-menu-item').filter(function (x) { return x.getAttribute('aria-disabled') !== 'true' && !x.disabled; });
     var to = last ? list[list.length - 1] : list[0];
     if (to) to.focus({ preventScroll: true });
   }
@@ -65,7 +65,7 @@
     if (!to.hasAttribute('tabindex')) to.setAttribute('tabindex', '-1');
     to.focus({ preventScroll: true });
   }
-  function activeBar() { return Array.prototype.filter.call(document.querySelectorAll('.s4-menubar'), shown)[0] || null; }
+  function activeBar() { return S4.util.all(document, '.s4-menubar').filter(shown)[0] || null; }
   /* which bar a menu (or a submenu of one) belongs to, and its item there */
   function rootItem(menu) {
     var m = menu, guard = 0;

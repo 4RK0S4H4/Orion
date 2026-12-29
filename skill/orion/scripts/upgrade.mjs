@@ -105,7 +105,7 @@ const read = (rel) => readFileSync(join(APP, rel), 'utf8');
 const edits = {};   /* rel -> new text, written only with --write */
 const textOf = (rel) => (rel in edits ? edits[rel] : read(rel));
 const writesBin = [], deletes = [];   /* [to, from] copies of the new version's files; files renamed away */
-const ORION_NAMES = /^(orion(\.[a-z]+)?(\.min)?\.(css|js)|icons(-[a-z-]+)?\.js|m3color\.js|inter-(variable|site|app)\.woff2|packs\.json)$/;
+const ORION_NAMES = /^(orion(\.[a-z]+)?(\.min)?\.(css|js)|orion\.words\.[\w-]+\.min\.js|icons(-[a-z-]+)?\.js|m3color\.js|inter-(variable|site|app)\.woff2|packs\.json)$/;
 const isOrionText = (t) => BANNER.test(t) || /^\/\* (?:S4 )?Orion icons/.test(t) || /^window\.S4_ICONS\s*=/.test(t) || /^\{\s*"needs"\s*:/.test(t);
 /* vendored Orion files: an Orion name and an Orion banner (fonts and m3color.js: an Orion name beside an Orion file) */
 const vendored = [];

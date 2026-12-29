@@ -4,8 +4,8 @@
    app still says paint() or edgesOf()), S4 (tools read what a file writes to S4.*), properties, globals, labels, strings. It knows the language Orion's scripts are written in
    (function and var; no let, const, class, arrow function, destructuring or template) and throws on anything else, so the
    build stops instead of guessing. The build compiles every output; tests/mangle.mjs runs the cases that go wrong easily, and
-   round 148 parsed every bundle before and after with a full JavaScript parser: the same syntax trees, each name bound to the
-   same declaration. */
+   rounds 148 and 156 parsed every bundle before and after with a full JavaScript parser: the same syntax trees, each name bound to the
+   same declaration; only selectors in strings (tightSelector) and Orion's private marks (shortMarks) are written another way. */
 const WORD = /[A-Za-z0-9_$\u0080-￿]/;
 const RESERVED = new Set('this null true false new typeof void delete in of instanceof function class return var let const if else for while do switch case default break continue try catch finally throw yield await import export super with debugger enum arguments eval'.split(' '));
 const NOT = new Set('let const class yield await import export super with debugger enum eval'.split(' '));

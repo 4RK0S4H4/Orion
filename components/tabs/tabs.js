@@ -10,7 +10,7 @@
   function panelOf(tab) { var id = tab.getAttribute('aria-controls'); return id ? document.getElementById(id) : null; }
   var uid = 0;
   S4.register('tabs', '.s4-tabs', function (list) {
-    var tabs = function () { return [].slice.call(list.querySelectorAll('.s4-tab')); };
+    var tabs = function () { return S4.util.all(list, '.s4-tab'); };
     var indicator = S4.util.own(S4.util.el('span', 's4-tabs-indicator'));
     S4.util.win(indicator);
     indicator.setAttribute('aria-hidden', 'true');

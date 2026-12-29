@@ -35,7 +35,7 @@ S4.register('chip', '.s4-chip-remove', function (b) {
     var chip = b.closest('.s4-chip'); if (!chip) return;
     if (!chip.dispatchEvent(new CustomEvent('s4-remove', { bubbles: true, cancelable: true, detail: { chip: chip } }))) return;
     /* move focus to the next chip's remove button (or the previous one) */
-    var set = chip.parentElement, chips = [].slice.call(set.querySelectorAll(':scope > .s4-chip')), i = chips.indexOf(chip), next = chips[i + 1] || chips[i - 1];
+    var set = chip.parentElement, chips = S4.util.all(set, ':scope > .s4-chip'), i = chips.indexOf(chip), next = chips[i + 1] || chips[i - 1];
     var target = next && (next.querySelector('.s4-chip-remove') || (next.matches('button, a') && next)), done = function () { chip.remove(); if (target) target.focus(); };
     S4.transition.reveal(chip, { open: false, axis: 'x', gap: parseFloat(getComputedStyle(set).columnGap) || 0 }).then(done, done);
   };

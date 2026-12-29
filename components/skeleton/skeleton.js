@@ -8,7 +8,7 @@
     if (!r || regions.has(r)) return;
     regions.add(r);
     S4.util.placed(r, function () {
-      var R = r.getBoundingClientRect(), all = [].slice.call(r.querySelectorAll('.s4-skeleton')), xs = all.map(function (s) { return s.getBoundingClientRect().left - R.left; });
+      var R = r.getBoundingClientRect(), all = S4.util.all(r, '.s4-skeleton'), xs = all.map(function (s) { return s.getBoundingClientRect().left - R.left; });
       return function () { all.forEach(function (s, i) { s.style.setProperty('--_sk-w', Math.max(1, R.width) + 'px'); s.style.setProperty('--_sk-x', xs[i] + 'px'); }); };
     });
   });

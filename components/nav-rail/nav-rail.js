@@ -120,13 +120,13 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
     t.setAttribute('aria-controls', items.id);
     var name = t.textContent.trim();
     if (folded.indexOf(name) >= 0) g.setAttribute('data-collapsed', '');
-    t.setAttribute('aria-expanded', String(!g.hasAttribute('data-collapsed')));
+    t.setAttribute('aria-expanded', !g.hasAttribute('data-collapsed'));
     t.addEventListener('click', function () {
       var open = g.hasAttribute('data-collapsed');
       if (open) { g.removeAttribute('data-collapsed'); S4.transition.reveal(items, { open: true }); }
       else { S4.transition.reveal(items, { open: false }).then(function (done) { if (done) { g.setAttribute('data-collapsed', ''); S4.transition.restore(items); } }); }
-      t.setAttribute('aria-expanded', String(open));
-      if (key) { var all = [].map.call(rail.querySelectorAll('.s4-nav-rail-group'), function (x) { var b = x.querySelector(':scope > button.s4-nav-rail-title'); return b && b.getAttribute('aria-expanded') === 'false' ? b.textContent.trim() : ''; }).filter(Boolean); write(key + '-folded', all.join('|')); }
+      t.setAttribute('aria-expanded', open);
+      if (key) { var all = S4.util.all(rail, '.s4-nav-rail-group').map(function (x) { var b = x.querySelector(':scope > button.s4-nav-rail-title'); return b && b.getAttribute('aria-expanded') === 'false' ? b.textContent.trim() : ''; }).filter(Boolean); write(key + '-folded', all.join('|')); }
       S4.util.emit(rail, 's4-toggle', { group: g, open: open });
     });
   });

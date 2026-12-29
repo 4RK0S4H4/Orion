@@ -105,7 +105,7 @@
   };
   /* the [label, value] pairs of a form, a list or any container, in order: copy boxes and text fields (never a password) */
   function fields(root) {
-    return [].filter.call(root.querySelectorAll('.s4-copy, .s4-text-field'), function (el) {
+    return S4.util.all(root, '.s4-copy, .s4-text-field').filter(function (el) {
       var c = el.matches('.s4-text-field') && el.querySelector('input, textarea, select');
       return el.matches('.s4-copy') ? !el.closest('.s4-text-field') : S4.util.typable(c) && !/^(password|hidden|file|reset|color)$/.test(c.type);
     }).map(function (el) { return [labelOf(el), text(el)]; });
@@ -204,7 +204,7 @@
     var data = function () { return table._s4data; }, W = S4.util.words(table);
     var CELLS = /* words */ ['{n} cell', '{n} cells'], ROWS = /* words */ ['{n} row', '{n} rows'];
     var lost = function (what, a, b) { return data() ? data().missed(what, a, b) : what; };   /* a copied row has the columns folded to fit; what the person hid is said */
-    var bodyRows = function () { return [].filter.call(table.querySelectorAll('tbody tr'), function (tr) { return !tr.matches('.s4-table-spacer, .s4-table-detail, .s4-table-group') && tr.closest('table') === table; }); };
+    var bodyRows = function () { return S4.util.all(table, 'tbody tr').filter(function (tr) { return !tr.matches('.s4-table-spacer, .s4-table-detail, .s4-table-group') && tr.closest('table') === table; }); };
     /* a row's place: its view index in a data table (data-n), its order in the body otherwise */
     var rowIndex = function (tr) { return data() ? +tr.dataset.n : bodyRows().indexOf(tr); };
     var rowAt = function (n) { return data() ? data().row(n) : bodyRows()[n] || null; };
@@ -254,7 +254,7 @@
       table.querySelectorAll('td[data-s4-in-range]').forEach(function (td) { td.removeAttribute('data-s4-in-range'); });
       if (range) {
         var b = box();
-        [].forEach.call(table.querySelectorAll('tbody td'), function (td) { if (!isData(td)) return; var p = at(td); if (p.r >= b[0] && p.r <= b[1] && p.c >= b[2] && p.c <= b[3]) td.setAttribute('data-s4-in-range', ''); });
+        S4.util.all(table, 'tbody td').forEach(function (td) { if (!isData(td)) return; var p = at(td); if (p.r >= b[0] && p.r <= b[1] && p.c >= b[2] && p.c <= b[3]) td.setAttribute('data-s4-in-range', ''); });
       }
       draw('range', 'td[data-s4-in-range]');
     }
@@ -297,7 +297,7 @@
       return done(el || table, rows, '[aria-selected="true"] > td, :has(> [data-check] :checked) > td', 'rows', lost(W(ROWS, { n: n })), lost(W.title(W('Copied {name}', { name: W(ROWS, { n: n }) }))), el && el !== table);
     }
     /* a Copy action outside a selection bar shows only while rows are picked (a bar shows and hides itself) */
-    var actions = [].filter.call(document.querySelectorAll('[data-copy-selection]'), function (b) { var v = b.getAttribute('data-copy-selection'); return v && !b.closest('.s4-selection-bar') && document.querySelector(v) === table; });
+    var actions = S4.util.all(document, '[data-copy-selection]').filter(function (b) { var v = b.getAttribute('data-copy-selection'); return v && !b.closest('.s4-selection-bar') && document.querySelector(v) === table; });
     var syncActions = function () { var n = selectedRows().length; actions.forEach(function (b) { b.hidden = !n; }); };
     if (actions.length) { syncActions(); table.addEventListener('s4-change', syncActions); table.addEventListener('change', function () { setTimeout(syncActions); }); }
 
@@ -313,7 +313,7 @@
     if (!cells) return;
 
     /* the cells take focus with the arrow keys (one Tab stop stays the row's; a cell is -1) */
-    function mark() { [].forEach.call(table.querySelectorAll('tbody td'), function (td) { if (isData(td) && !td.hasAttribute('tabindex')) td.tabIndex = -1; }); }
+    function mark() { S4.util.all(table, 'tbody td').forEach(function (td) { if (isData(td) && !td.hasAttribute('tabindex')) td.tabIndex = -1; }); }
     mark();
     var desc, tail; S4.util.words(table, function () {   /* after what the table says of itself, in whichever language that now is */
       desc = table.getAttribute('aria-description') || ''; if (tail) desc = desc.replace(tail, '').trim();

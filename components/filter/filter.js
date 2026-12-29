@@ -173,7 +173,7 @@
           if (box.checked && at < 0) list.push(box.value); if (!box.checked && at >= 0) list.splice(at, 1);
           self.state.f[f.field] = list; self.after(false);
         } else if (f.type === 'range') {
-          var r = self.state.f[f.field] || {}, num = function (inp) { var v = inp.value.replace(/[^\d.\-]/g, ''); return v === '' ? null : +v; };
+          var r = self.state.f[f.field] || {}, num = function (inp) { var v = S4.util.number(inp, inp.value); return isNaN(v) ? null : v; };
           r = { min: num(sec.querySelector('[data-bound="min"]')), max: num(sec.querySelector('[data-bound="max"]')) };
           self.state.f[f.field] = r; self.after(false);
         }
@@ -245,7 +245,7 @@
     drop: function (field, value, btn) {
       var v = this.state.f[field];
       if (Array.isArray(v)) this.state.f[field] = v.filter(function (x) { return x !== value; }); else delete this.state.f[field];
-      var chips = this.activeEl ? Array.prototype.slice.call(this.activeEl.querySelectorAll('.s4-chip-remove')) : [], at = btn ? chips.indexOf(btn) : -1;
+      var chips = this.activeEl ? S4.util.all(this.activeEl, '.s4-chip-remove') : [], at = btn ? chips.indexOf(btn) : -1;
       this.after();
       /* focus goes to the neighbouring chip's remove button (or Clear All, or Add Filter), never lost */
       if (btn) {
