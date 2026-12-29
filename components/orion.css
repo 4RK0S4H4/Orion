@@ -4466,6 +4466,7 @@
   .s4-nav-rail .s4-nav-indicator { display: contents; }
   .s4-nav-rail .s4-nav-item .s4-icon { color: var(--_icon-fg); transition: color var(--s4-motion-state); }
   .s4-nav-rail .s4-nav-label { flex: 1 1 auto; text-align: start; }
+  .s4-nav-rail[data-expanded] .s4-nav-label { overflow-wrap: anywhere; }   /* a word wider than the open rail breaks, it is not cut (German, large text; decision 0150) */
   .s4-nav-rail .s4-nav-item:focus-visible {
     outline: var(--s4-focus-ring-width) solid var(--s4-focus-ring-color);
     outline-offset: calc(-1 * var(--s4-focus-ring-width));
@@ -6614,10 +6615,10 @@
     background: var(--_bg);
     color: var(--md-sys-color-on-surface);
     overflow: clip;
+    overflow-wrap: anywhere;
   }
   .s4-accordion-item[open] { --_bg: color-mix(in srgb, var(--md-sys-color-on-surface) 3%, var(--md-sys-color-surface-container-low)); }
   .s4-accordion-item > summary {
-    overflow-wrap: anywhere;
     position: relative;
     isolation: isolate;
     display: flex;
@@ -10665,7 +10666,7 @@
   .s4-text-field > input:is([type="number"], [type="date"], [type="time"], [type="datetime-local"], [type="month"], [type="tel"], [inputmode="numeric"], [inputmode="decimal"]) { font-variant-numeric: tabular-nums; }
   .s4-text-field > input { height: var(--_h); padding-block: 0; }
   /* a phone number, an address and a figure are read left to right in every language, a leading + or - first; they stay at the field's start side */
-  .s4-text-field:dir(rtl) > input:is([type="tel"], [type="email"], [type="url"], [inputmode="numeric"], [inputmode="decimal"]) { direction: ltr; text-align: var(--_ta, end); }   /* --_ta: a number field\'s own */
+  .s4-text-field:dir(rtl) > input:is([type="tel"], [type="email"], [type="url"], [inputmode]) { direction: ltr; text-align: var(--_ta, end); }   /* --_ta: a number field\'s own */
   .s4-text-field > input::-webkit-search-cancel-button,
   .s4-text-field > input::-webkit-search-decoration,
   .s4-text-field > input::-webkit-inner-spin-button,
@@ -11943,13 +11944,13 @@
     background: var(--_mark);
     /* the check is the default mask (a checked box needs no other), so the mark keeps its shape while it fades out (with no
        mask it flashed as a square) */
-    mask: var(--_mask, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M3.2 7.4l2.5 2.5 5.1-5.6' fill='none' stroke='%23000' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")) center / 100% no-repeat;
+    mask: var(--_mask, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M3.2 7.4l2.5 2.5 5.1-5.6' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")) center / 100% no-repeat;
     opacity: 0;
     transform: scale(0.6);
     transition: opacity var(--s4-motion-state), transform var(--s4-motion-ink);
   }
   .s4-checkbox:has(> input:is(:checked, :indeterminate)) { --_fill: var(--md-sys-color-primary); }
-  .s4-checkbox:has(> input:indeterminate) { --_mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M4 7h6' fill='none' stroke='%23000' stroke-width='1.7' stroke-linecap='round'/%3E%3C/svg%3E"); }
+  .s4-checkbox:has(> input:indeterminate) { --_mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M4 7h6' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round'/%3E%3C/svg%3E"); }
   .s4-checkbox > input:is(:checked, :indeterminate) ~ .s4-checkbox-box::after { opacity: 1; transform: none; }
 
   /* ---------- hover, focus, pressed: the box itself answers (no halo around it, decision 0043) ---------- */

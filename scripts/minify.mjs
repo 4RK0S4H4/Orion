@@ -196,9 +196,9 @@ export function inOrder(css) {
     return '{' + LIKE.reduce(byValue, out).join(';') + '}';
   });
 }
-/* the color roles and the type scale of a rule, each a long run of private lines that cannot meet, stand by what they are set to, so equal
+/* the color roles, the type scale, the corners and the syntax colors of a rule, each a long run of lines that cannot meet, stand by what they are set to, so equal
    values are neighbours (round 156); a name set twice leaves its run as it was written */
-const LIKE = ['--md-sys-color-', '--md-sys-typescale-'];
+const LIKE = ['--md-sys-color-', '--md-sys-typescale-', '--md-sys-shape-', '--s4-syntax-'];
 function byValue(d, start) {
   const run = d.filter((x) => x.startsWith(start)); if (run.length < 3 || new Set(run.map(nameOf)).size !== run.length) return d;
   const key = (x) => x.slice(x.indexOf(':')) + x; run.sort((a, b) => (key(a) < key(b) ? -1 : 1));

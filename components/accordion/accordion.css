@@ -18,10 +18,10 @@
     background: var(--_bg);
     color: var(--md-sys-color-on-surface);
     overflow: clip;
+    overflow-wrap: anywhere;
   }
   .s4-accordion-item[open] { --_bg: color-mix(in srgb, var(--md-sys-color-on-surface) 3%, var(--md-sys-color-surface-container-low)); }
   .s4-accordion-item > summary {
-    overflow-wrap: anywhere;
     position: relative;
     isolation: isolate;
     display: flex;

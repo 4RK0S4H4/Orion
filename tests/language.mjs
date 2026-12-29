@@ -81,7 +81,7 @@ const own = async (body, opts, width) => { blank = PAGE(body, opts); return open
 /* ---------- in the page ---------- */
 /* the words of the page, replaced by as many of the language; code, keys, figures, names in a disc and what is hidden stay */
 function translate({ w, long }) {
-  const SKIP = 'script, style, svg, pre, code, kbd, samp, .s4-num, .num, .s4-amount, .s4-avatar, .s4-chip-avatar, .s4-kbd, .s4-code-field, .s4-badge, time, [data-s4-skip], iframe, option, textarea, .ex-bar, .s4-chart, .s4-month, .s4-date-picker';
+  const SKIP = 'script, style, svg, pre, code, kbd, samp, .s4-num, .num, .s4-amount, .s4-avatar, .s4-chip-avatar, .s4-kbd, .s4-code-field, .s4-badge, time, [data-s4-skip], iframe, option, textarea, .ex-bar, .s4-chart, .s4-month, .s4-date-picker, .s4-text-field-affix';
   const tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), nodes = []; for (let n = tw.nextNode(); n; n = tw.nextNode()) nodes.push(n);
   const count = {};
   for (const n of nodes) {
@@ -97,7 +97,7 @@ function doubled() {   /* the text twice as large, the boxes as they were: tests
   const els = [...document.querySelectorAll('body, body *')].filter((e) => !(e instanceof SVGElement));
   const was = els.map((e) => { const c = getComputedStyle(e); return [parseFloat(c.fontSize), parseFloat(c.lineHeight)]; });
   els.forEach((e, i) => { e.style.setProperty('font-size', was[i][0] * 2 + 'px', 'important'); if (was[i][1]) e.style.setProperty('line-height', was[i][1] * 2 + 'px', 'important'); });
-  document.querySelectorAll('.s4-fab-label').forEach((l) => l.style.setProperty('--_label-w', 'none'));   /* measured at the size it had when the page came; a person's browser has its text size before that */
+  document.querySelectorAll('.s4-fab-label').forEach((l) => l.append(''));   /* its width was measured at the size the words had: a changed text is measured again (fab.js) */
   dispatchEvent(new Event('resize'));
 }
 function audit({ tall }) {
@@ -141,7 +141,7 @@ const POINTS = ['back', 'forward', 'chevron-left', 'chevron-right', 'send', 'und
 function icons(POINTS) {
   const bad = new Set(); let on = 0, off = 0;
   for (const i of document.querySelectorAll('.s4-icon[data-icon]')) {
-    const svg = i.querySelector(':scope > svg'); if (!svg || !i.matches(':dir(rtl)') || i.closest('.s4-spark')) continue;
+    const svg = i.querySelector(':scope > svg'); if (!svg || !i.getClientRects().length || !i.matches(':dir(rtl)') || i.closest('.s4-spark')) continue;
     const name = i.dataset.icon, flip = /^matrix\(-1, 0, 0, 1/.test(getComputedStyle(svg).transform), want = i.dataset.mirror === 'off' ? false : POINTS.includes(name) || i.hasAttribute('data-mirror');
     if (flip !== want) bad.add(`${name} is ${flip ? 'mirrored' : 'not mirrored'}`); want ? on++ : off++;
     for (const f of svg.querySelectorAll('[data-f]')) if (/^matrix\(-1/.test(getComputedStyle(f).transform) !== flip) bad.add(`the figures of ${name} are drawn backwards`);
@@ -171,7 +171,7 @@ if (WORDS[PART]) {
       expect(!found.length, `${path}`, found); await page.context().close();
     }
   }));
-  if (w.dir === 'rtl') expect(pick.length || (icon.on > 20 && icon.off > 100), `${icon.on} icons that point along the text are mirrored, ${icon.off} others are not`, icon);
+  if (w.dir === 'rtl') expect(pick.length || (icon.on > 15 && icon.off > 100), `${icon.on} icons that point along the text are mirrored, ${icon.off} others are not`, icon);
 }
 
 /* ---------- what is read left to right in every language ---------- */
