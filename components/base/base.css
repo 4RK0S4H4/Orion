@@ -247,7 +247,7 @@
 
   /* code, keys and what a computer printed are read left to right in every language, dots, slashes and signs included; a phone number in a link
      and an amount go by what they hold: −$12.50 keeps its sign first, an Arabic amount reads its own way (decision 0150) */
-  :where(pre, code, kbd, samp, .s4-keys, .s4-code-file):dir(rtl) { direction: ltr; unicode-bidi: isolate; }
+  :where(pre, code, kbd, samp):dir(rtl) { direction: ltr; unicode-bidi: isolate; }
   a[href^="tel:"], .s4-amount { unicode-bidi: plaintext; }
 
   /* ---------- the shared state layer: a content-colored overlay at the state-layer opacity ----------
