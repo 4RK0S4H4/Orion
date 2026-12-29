@@ -277,6 +277,10 @@ Markup, the list of forms and how to add a language: `components/words/README.md
   `dir` of the part it belongs to. Counts have the language's thousands separator, in English too.
 - **A language is one file** (Arabic, Bengali, French, German, Japanese and Spanish; `components/words/<lang>.js`, built to `orion.words.<lang>.min.js`), in no bundle: linked after the words pack, or fetched when the person picks it. It holds every word,
   every plural form, every placeholder, and says in its first comment whether a native speaker has read it. None has been read yet.
+- **Figures of any script are typed as they are written:** Arabic, Persian, Hindi, Bengali and full-width digits count as 0 to 9 in every field that takes a number or a code
+  (`S4.util.digits`), so a field never drops what a person's own keyboard types.
+- A language file needs the words pack, linked before it. `packs.mjs`, the page checker (`bad-words-pack.html`) and the build report one without it.
+- **Left and right are said where they are:** in right to left, the tab before is on the right, so doc tabs call moving there Move Right; a table's columns move to the side named.
 - `check:language` fails a string in a component's script that reaches a person without being asked for, and an incomplete language file.
 - **A template in three languages:** `dashboard.html` opens in English and has German and Arabic in its More menu; the choice is kept. A language is named in its own words, in a menu or a setting,
   never as an accent.
@@ -1264,7 +1268,7 @@ purpose. Everything below lives in `base.css` (core, site and tokens bundles) un
   one when no line between them could meet theirs, which the build proves by reading both again; the color and type tokens of a rule stand by
   value; a pack's banner names no credits, since it holds no face, icon or color engine. The sources keep the logical names. In the scripts a function
   without a name is an arrow (not where it reads `this` or `arguments`, is made with `new` or called on the spot), short names go in the order things are declared, and named
-  functions keep their names. [0138, 0150]
+  functions keep their names. The private marks scripts leave on elements (`_s4…`) have short names there too; nothing outside Orion may read one. [0138, 0150]
 
   | Bundle | Budget |
   |---|---|
