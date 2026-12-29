@@ -12,7 +12,7 @@
                            page out before the script was done, and which line of the page's asked for it. One for each copy of a part is
                            a slow app; none is right. A count, not a time. */
 import { png } from './midmotion.mjs';
-import { quiet, frame } from './quiet.mjs';
+import { quiet, frame, until } from './quiet.mjs';
 
 /* in the page: the words with a picture under them that lie on the screen now, or (all) anywhere on the page. Elements found are
    kept in window.__s4over, so check.mjs leaves them to the pixels */
@@ -130,7 +130,9 @@ export const WIDTHS = [320, 768, 1024, 1440, 1920];
 export async function widthsAudit(page, look, views) {
   const out = [];
   for (const w of WIDTHS) {
-    await page.setViewportSize({ width: w, height: w < 500 ? 700 : 900 }); await quiet(page);
+    await page.setViewportSize({ width: w, height: w < 500 ? 700 : 900 });
+    /* on a loaded machine the page may draw a frame or two before it has the new width: the wait starts once it has, so what draws itself again a frame after its size (a chart) has done so */
+    await until(page, (w) => innerWidth === w, w); await quiet(page);
     for (const v of [null, ...views]) {
       if (v) { await page.evaluate((n) => window.S4.app.go(document.querySelector('.s4-app'), n), v); await quiet(page); }
       for (const x of await look(page)) out.push([w, v, x]);
