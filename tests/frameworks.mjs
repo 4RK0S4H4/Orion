@@ -51,11 +51,11 @@ const say = (ok, what) => { console.log(`  ${ok ? '✓' : '✗'} ${what}`); if (
 const part = async (id, fn) => { if (only.length && !only.includes(id)) return; const t = Date.now(); console.log(id); try { await fn(); } catch (e) { fails.push(`${id}: ${e.message.split('\n')[0]}`); console.log('  ✗ ' + e.stack.split('\n').slice(0, 4).join('\n    ')); } console.log(`  (${((Date.now() - t) / 1000).toFixed(0)} s)`); };
 const pause = (n) => new Promise((f) => setTimeout(f, n));
 const watch = () => { window.__refused = []; document.addEventListener('securitypolicyviolation', (e) => { window.__refused.push({ what: e.effectiveDirective, blocked: e.blockedURI, from: (e.sourceFile || '').replace(location.origin, ''), line: e.lineNumber, sample: e.sample, at: e.target && e.target.outerHTML ? e.target.outerHTML.slice(0, 160) : '' }); }); };
-const open = async (url, { width = 1280, before = [], dark } = {}) => {
+const open = async (url, { width = 1280, before = [], dark, until = 'load' } = {}) => {
   const page = await browser.newPage({ viewport: { width, height: 900 }, colorScheme: dark ? 'dark' : 'light' }); page.said = [];
   page.on('pageerror', (e) => page.said.push('error: ' + e.message)); page.on('console', (m) => { if (/^(error|warning)$/.test(m.type())) page.said.push(m.text()); });
   await page.addInitScript(watch); for (const b of before) await page.addInitScript(b);
-  await page.goto(url, { waitUntil: 'load' }); return page;
+  await page.goto(url, { waitUntil: until }); return page;
 };
 /* taking a picture in WebKit puts a <style> of the browser driver's own in the page, which a strict policy refuses: what the picture adds is not counted */
 const shot = async (page, id) => {
@@ -152,7 +152,7 @@ await part('events', async () => {
     <div class="s4-text-field s4-color-field" id="color"><label for="color-i">Color</label><input id="color-i" value="#0B57D0"></div><div class="s4-text-field s4-code-field" id="code"><label for="code-i">Code</label><input id="code-i"></div>
     <div class="s4-slider" id="exact" data-value="heading"><div class="s4-slider-head"><label for="exact-r">Limit</label><input id="exact-i" inputmode="numeric"></div><input type="range" id="exact-r" min="0" max="5000" value="1500"></div>
     <div class="s4-table-wrap"><table class="s4-table" id="cells"><thead><tr><th scope="col" data-field="name">Payee</th><th scope="col" data-field="n" data-edit="number">Amount</th></tr></thead><tbody></tbody></table></div>
-    <div class="s4-filter" id="filter" data-for="#cells"><div class="s4-filter-bar"><div class="s4-search"><input type="search" aria-label="Search"></div><button class="s4-button" type="button" data-filter-panel data-sheet="filter-panel">All Filters</button></div></div>
+    <div class="s4-filter" id="filter" data-for="#cells"><div class="s4-filter-bar"><div class="s4-search" id="find"><input type="search" aria-label="Search"></div><button class="s4-button" type="button" data-filter-panel data-sheet="filter-panel">All Filters</button></div></div>
     <dialog class="s4-side-sheet" data-modeless id="filter-panel" aria-label="Filters"><div class="s4-filter-facets"></div></dialog>
   </main>`) };
   const page = await open(O + '/events.html');
@@ -224,18 +224,18 @@ await part('react', async () => {
   const { handle } = await import('../examples/react/serve.mjs');
   const CYCLE = `import { createElement as h } from 'react'; import { createRoot } from 'react-dom/client'; import { App } from './app.js';
     window.cycle = async (n) => { for (let i = 0; i < n; i++) { const box = document.createElement('div'); document.body.append(box); const root = createRoot(box); root.render(h(App)); await new Promise((f) => setTimeout(f, 60)); root.unmount(); box.remove(); } await new Promise((f) => setTimeout(f, 1200)); };`;
-  const [s, X] = await listen((q, r) => (q.url === '/reminder.js' && !late ? (late = 1, setTimeout(() => handle(q, r), 1500)) : q.url === '/cycle.js' ? (r.writeHead(200, { 'content-type': MIME['.js'] }), r.end(CYCLE)) : handle(q, r).catch((e) => { console.error(e); r.writeHead(500); r.end(); })));
-  let late = 1;   /* 0: the next part that comes later comes later than Orion */
-  const quiet = (page) => page.said.filter((t) => !/React DevTools|favicon/.test(t));
+  const [s, X] = await listen((q, r) => (q.url === '/reminder.js' ? held.then(() => handle(q, r)) : q.url === '/cycle.js' ? (r.writeHead(200, { 'content-type': MIME['.js'] }), r.end(CYCLE)) : handle(q, r).catch((e) => { console.error(e); r.writeHead(500); r.end(); })));
+  let held, release;   /* the part that comes later comes when the test says so: after Orion */
+  const quiet = (page) => page.said.filter((t) => !/React DevTools|favicon|scroll-linked positioning/.test(t));   /* the last is Firefox's advice about any menu that follows its button while the page scrolls */
   try {
     /* the server's page twice: its first answer streams the part that comes later behind the rest, the second has it in place */
     for (const from of ['/', '/server', '/server']) {
-      late = 0; const page = await open(X + from), $ = (q) => page.locator(q); await page.waitForFunction(() => window.S4 && document.querySelector('#kind + *, .s4-text-field-select') && document.querySelector('#chart svg'));
+      held = new Promise((f) => { release = f; }); const page = await open(X + from, { until: 'domcontentloaded' }).catch((e) => { release(); throw e; }), $ = (q) => page.locator(q); await page.waitForFunction(() => window.S4 && document.querySelector('#kind + *, .s4-text-field-select') && document.querySelector('#chart svg'));
       if (from === '/server') { const html = await (await fetch(X + from)).text(); say(html.includes('Train to Leeds') && /id="reminder"[^>]* data-s4-skip=""|data-s4-skip=""[^>]* id="reminder"/.test(html) && !/data-s4-(?!skip)|<svg/.test(html.split('<body>')[1]), 'the server writes the page as React has it, nothing of Orion in it'); }
       await pause(300);
       say((await page.locator('.s4-text-field-select').textContent()).trim() === 'Travel' && await page.evaluate(() => !!document.querySelector('#rows svg')), `${from}: Orion has set it up`);
       const early = await page.evaluate(() => { const r = document.getElementById('reminder'); return r ? r.querySelectorAll('svg, [data-s4-own]').length + (r.hasAttribute('data-s4-skip') ? 0 : 10) : -1; });
-      await page.waitForFunction(() => document.querySelector('#remind svg')); await page.click('#remind'); await page.waitForSelector('#reminder .s4-text-field-select'); await page.click('#reminder .s4-text-field-select'); await pause(400); await page.locator('.s4-menu-item:visible', { hasText: 'Monday' }).first().click(); await pause(200);
+      release(); await page.waitForFunction(() => document.querySelector('#remind svg')); await page.click('#remind'); await page.waitForSelector('#reminder .s4-text-field-select'); await page.click('#reminder .s4-text-field-select'); await pause(400); await page.locator('.s4-menu-item:visible', { hasText: 'Monday' }).first().click(); await pause(200);
       const kept = await page.evaluate(() => ({ says: document.getElementById('reminds').textContent, icons: document.querySelectorAll('#remind svg').length, skip: document.querySelectorAll('[data-s4-skip]').length, waiting: !!document.getElementById('waiting') }));
       say((from === '/' ? early === -1 : early <= 0) && kept.says === 'Every Monday' && kept.icons === 1 && !kept.skip && !kept.waiting, `${from}: a part that comes later is left alone until React has it, then works (${early}, ${JSON.stringify(kept)})`);
       await $('#what').fill('Taxi'); await page.click('.s4-text-field-select'); await pause(400); await page.locator('.s4-menu-item:visible', { hasText: 'Office' }).first().click(); await $('#amount').fill('45'); await page.locator('.s4-switch').click(); await pause(100);
