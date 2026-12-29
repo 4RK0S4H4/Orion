@@ -69,7 +69,7 @@ export function analyze(src) {
       const st = start(i), f = scope(cur, true); let j = i + 1;
       if (T[j].k === 'w') { declare(st ? fnOf(cur) : f, T[j].t, true); refs.push({ i: j, scope: st ? cur : f }); j++; }
       if (T[j].t !== '(') throw new Error('mangle: a function at ' + x.at);
-      for (j++; T[j].t !== ')'; j++) if (T[j].k === 'w') { declare(f, T[j].t); refs.push({ i: j, scope: f }); } else if (T[j].t !== ',') throw new Error('mangle: a parameter that is not a name at ' + T[j].at);
+      for (j++; T[j].t !== ')'; j++) if (T[j].k === 'w') { declare(f, T[j].t); f.names.get(T[j].t).par = 1; refs.push({ i: j, scope: f }); } else if (T[j].t !== ',') throw new Error('mangle: a parameter that is not a name at ' + T[j].at);
       next = f; i = j; T[j].fn = true; continue;
     }
     if (x.t === 'catch') { if (q.t !== '(') continue; const s = scope(cur, false); declare(s, T[i + 2].t); refs.push({ i: i + 2, scope: s }); next = s; i += 3; continue; }
@@ -95,13 +95,48 @@ export function mangle(src) {
   const uses = new Map();
   for (const r of refs) { if (r.def && !r.def.keep) { (uses.get(r.def) || uses.set(r.def, new Set()).get(r.def)).add(r.scope); continue; } for (let s = r.scope; s && (!r.in || s !== r.in.parent); s = s.parent) taken.get(s).add(T[r.i].t); }
   for (const s of scopes) {
-    const no = taken.get(s); let at = 0;
-    for (const d of [...s.names.values()].filter((d) => !d.keep).sort((a, b) => b.n - a.n)) {
-      do d.to = nameAt(at++); while (no.has(d.to) || RESERVED.has(d.to));
+    const no = taken.get(s); let at = 0;   /* the names in the order they were declared, a var never one of the first four letters: so the first parameter is e nearly everywhere, the second t, and gzip finds the same function(e,t){ again and again (round 156: 2 KB of the full bundle) */
+    for (const d of [...s.names.values()].filter((d) => !d.keep)) {
+      if (!d.par && at < 4) at = 4; do d.to = nameAt(at++); while (no.has(d.to) || RESERVED.has(d.to));
       for (const u of uses.get(d) || []) for (let k = u; k !== s; k = k.parent) taken.get(k).add(d.to);
     }
   }
+  const put = new Map();   /* token index -> what it becomes */
+  for (const r of refs) { const x = T[r.i]; if (r.def && r.def.to && r.def.to !== x.t) put.set(r.i, (r.short ? x.t + ':' : '') + r.def.to); }
+  arrows(T, put);
   let out = '', from = 0;
-  for (const r of refs.sort((a, b) => a.i - b.i)) { const x = T[r.i]; if (!r.def || !r.def.to || r.def.to === x.t) continue; out += src.slice(from, x.at) + (r.short ? x.t + ':' : '') + r.def.to; from = x.at + x.t.length; }
+  T.forEach((x, i) => { if (put.has(i)) { out += src.slice(from, x.at) + put.get(i); from = x.at + x.t.length; } });
   return out + src.slice(from);
+}
+
+/* Round 156 (to make room, decision 0150): a function with no name that reads neither this nor arguments is written as an arrow, and one that
+   only returns something as that something: function (x) { return x.id; } is x=>x.id. The same function to everyone who calls it: an arrow
+   differs only in this, arguments, new and prototype, so one that has a name, is made with new, is called where it stands without brackets
+   round it, or reads this or arguments (itself or in an arrow inside it) stays a function. */
+function arrows(T, put) {
+  const close = new Map(), open = [];
+  T.forEach((x, i) => { if (x.k !== 'p') return; if (/^[([{]$/.test(x.t)) open.push(i); else if (/^[)\]}]$/.test(x.t)) close.set(open.pop(), i); });
+  const word = (i) => T[i] && T[i].k === 'w', is = (i, t) => T[i] && T[i].k === 'p' && T[i].t === t;
+  for (let i = T.length - 1; i >= 0; i--) {   /* from the end, so what is inside is settled first */
+    if (!word(i) || T[i].t !== 'function' || !is(i + 1, '(') || (i && T[i - 1].k === 'p' && /^\??\.$/.test(T[i - 1].t))) continue;
+    const pe = close.get(i + 1), b = pe + 1, e = close.get(b), p = T[i - 1], q = T[e + 1];
+    if (word(i - 1) && p.t !== 'return' || !p || q && !q.nl && q.k === 'p' && /^(\(|\[|\.|\?\.)$/.test(q.t)) continue;
+    let own = true;
+    for (let j = b; j < e && own; j++) { if (!word(j) || is(j - 1, '.') || is(j - 1, '?.')) continue; if (T[j].t === 'function' && !T[j].arrow) j = close.get(close.get(T[j + 1].t === '(' ? j + 1 : j + 2) + 1); else if (/^(this|arguments)$/.test(T[j].t)) own = false; }
+    if (!own) continue;
+    /* an arrow binds less than any operator: brackets round it beside one */
+    const free = p.k === 'w' || /^([(,=:?[{};]|=>)$/.test(p.t), after = !q || q.nl || (q.k === 'p' && /^[),;\]}:]$/.test(q.t)), wrap = !(free && after);
+    T[i].arrow = true;
+    const one = pe - i === 3;   /* one parameter needs no brackets */
+    put.set(i, wrap ? '(' : ''); if (one) put.set(i + 1, '');
+    put.set(pe, one ? '=>' : ')=>');
+    /* { return x } with nothing else in it */
+    let bare = word(b + 1) && T[b + 1].t === 'return' && b + 2 < e;
+    for (let j = b + 2; bare && j < e; j++) { if (T[j].nl || is(j, ';')) bare = false; if (T[j].k === 'p' && close.has(j)) j = close.get(j); }
+    if (bare) {
+      let comma = false; for (let j = b + 2; j < e; j++) { if (is(j, ',')) comma = true; if (T[j].k === 'p' && close.has(j)) j = close.get(j); }
+      const round = comma || is(b + 2, '{');
+      put.set(b, ''); put.set(b + 1, round ? '(' : ''); put.set(e, (round ? ')' : '') + (wrap ? ')' : ''));
+    } else if (wrap) put.set(e, '})');
+  }
 }

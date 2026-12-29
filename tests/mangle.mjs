@@ -20,9 +20,17 @@ const CASES = {
   'a regular expression with a slash and quotes': '(function(text){var re=/[/"\']+/g;return text.replace(re,"-")})("a/b\\"c")',
   'a parameter over an outer var of the same name': '(function(){var x=1,f=function(x){return x+1};return f(5)+x})()',
   'for in, and typeof something never declared': '(function(o){var s="";for(var key in o)s+=key;return s+typeof nowhere})({a:1,b:2})',
+  /* round 156: what becomes an arrow, and what must not */
+  'a function that reads this stays one': '(function(){var o={n:4,get:function(){return this.n},far:function(){return [1].map(function(){return typeof this})}};return o.get()})()',
+  'this inside a function inside is that function\'s': '(function(){var o={n:2,all:function(){var me=this;return [1,2].map(function(x){return x*me.n}).join()}};return o.all()+[3].map(function(y){return function(){return this.z}.call({z:y})})})()',
+  'arguments stay with their function': '(function(){var f=function(){return arguments.length},g=function(a){return (function(){return arguments.length})(1,2,3)+a};return f(1,2)+g(1)})()',
+  'an object, a list with commas and nothing at all, returned': '(function(){var a=function(x){return {k:x}},b=function(x,y){return x++,x+y},c=function(){},d=function(){return};return [a(1).k,b(1,2),c(),d()].join()})()',
+  'beside an operator, and called where it stands': '(function(on){var f=on||function(){return 5},g=on?function(){return 1}:function(){return 2};return f()+g()+(function(x){return x})(3)+function(x){return x*2}(4)})(0)',
+  'made with new': '(function(){var P=function(){this.w=1};P.prototype.v=7;return new P().v})()',
 };
 for (const [what, src] of Object.entries(CASES)) { let a, b, m = ''; try { m = mangle(src); a = String(runInNewContext(src)); b = String(runInNewContext(m)); } catch (e) { b = e.message; } say(a !== undefined && a === b, `${what}${a === b ? '' : `: ${a} became ${b} (${m})`}`); }
 for (const src of ['let a=1', 'const f=1', 'var f=(a)=>a', 'function f({a}){}', 'var s=`x`', 'var o={get a(){return 1}}', 'class A{}', 'var{a}=b']) { let threw = false; try { mangle(src); } catch { threw = true; } say(threw, `refuses ${src}`); }
+say(!/function/.test(minJs('(function(){window.a=[1].map(function(x){return x.id})})()')), 'a function with no name is an arrow in the .min files');
 const m = minJs('(function () { var several = 1, letters = 2; window.answer = several + letters; })();'); say(!/several|letters/.test(m) && /window\.answer/.test(m), 'the build\'s minifier uses it: ' + m.trim());
 say(/S4\.table/.test(minJs('(function(){var S4=window.S4;S4.table=1})()')), 'S4 keeps its name: scripts/packs.mjs reads what a file writes');
 process.exit(fail);
