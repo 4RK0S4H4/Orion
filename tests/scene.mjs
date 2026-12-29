@@ -129,13 +129,15 @@ lap('the bar');
 
 /* a phone in Safari with its bars showing (390 x 664), and one far too short for the cover: the words and the button stand on the first screen
    where the screen has room for them, the picture is as it was on a tall one, and the bar's copy comes once, after the button has gone up */
-for (const [path, height] of [['templates/restaurant.html', 844], ['templates/restaurant.html', 664], ['templates/product.html', 664], ['templates/restaurant.html', 320]]) {
+async function copyComes(p, end) { const seen = []; for (let y = 0; y <= end; y += 40) { await to(p, y); await p.waitForTimeout(60); seen.push(await p.evaluate(() => !document.querySelector('.s4-site-header').matches('[data-lead], :not([data-scrolled])'))); } return seen; }
+const switches = (seen) => seen.filter((x, i) => i && x !== seen[i - 1]).length;
+for (const [path, height] of [['templates/restaurant.html', 844], ['templates/restaurant.html', 664], ['templates/product.html', 664], ['templates/restaurant.html', 240]]) {
   const p = await open(path, { viewport: { width: 390, height } }), tag = `${path} at 390x${height}`;
   const r = await p.evaluate(() => { const q = (s) => document.querySelector(s).getBoundingClientRect(), bar = q('.s4-site-header').bottom; return { bar, title: q('.s4-cover h1').top, foot: q('.s4-cover-foot .s4-button').bottom, cover: q('.s4-cover').height, picture: q('.s4-cover-picture').height, low: q('.s4-cover-picture').bottom - q('.s4-cover').bottom }; });
   if (height >= 664) ok(r.foot <= height && r.title >= r.bar, `${tag}: the title or the button is off the first screen (${JSON.stringify(r)})`);
   if (path.includes('restaurant') && height >= 664) ok(Math.abs(r.cover - height) < 1 && Math.abs(r.picture - Math.max(height, 720)) < 1 && Math.abs(r.low) < 1, `${tag}: the cover is not one screen with its picture whole at the foot (${JSON.stringify(r)})`);
-  const seen = []; for (let y = 0; y <= Math.max(900, r.cover + 200); y += 40) { await to(p, y); await p.waitForTimeout(60); seen.push(await p.evaluate(() => !document.querySelector('.s4-site-header').matches('[data-lead], :not([data-scrolled])'))); }
-  ok(!seen[0] && seen[seen.length - 1] && seen.filter((x, i) => i && x !== seen[i - 1]).length === 1, `${tag}: the bar's copy of the button does not come once and stay (${seen.map(Number).join('')})`);
+  const seen = await copyComes(p, Math.max(900, r.cover + 200));
+  ok(!seen[0] && seen[seen.length - 1] && switches(seen) === 1, `${tag}: the bar's copy of the button does not come once and stay (${seen.map(Number).join('')})`);
   await to(p, 0); await p.waitForTimeout(80); await to(p, 1e6); await p.waitForTimeout(120); ok(await p.evaluate(() => !document.querySelector('.s4-site-header').hasAttribute('data-lead')), `${tag}: the bar's button does not come after a jump to the end of the page`);
   await p.context().close(); }
 
@@ -163,6 +165,19 @@ for (const path of ['templates/restaurant.html', 'templates/product.html', 'comp
 { const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, javaScriptEnabled: false }), p = await ctx.newPage(); await p.goto(BASE + 'templates/restaurant.html'); await p.waitForTimeout(300);
   const r = await p.evaluate(() => { const h = document.querySelector('.s4-site-header'), k = getComputedStyle(h.querySelector('[data-keep]')); return { none: matchMedia('(scripting: none)').matches, logo: getComputedStyle(h.querySelector('.s4-site-logo')).visibility, keep: k.opacity, tap: k.pointerEvents, back: getComputedStyle(h).backgroundColor }; });
   if (!r.none && name !== 'chromium') said.push('this engine does not say when scripts are off'); else ok(r.none && r.logo === 'visible' && r.keep === '1' && r.tap !== 'none' && !/, 0\)$|transparent/.test(r.back), `with no script the bar has no ground, name or button (${JSON.stringify(r)})`); await ctx.close(); }
+
+/* and these tests notice: the same page with each of the five faults put back (review of round 154) fails its measurement */
+for (const [what, o, file, from, back, wrong] of [
+  ['a cover taller than a short phone', { viewport: { width: 390, height: 664 } }, 'orion.scene.min.css', 'min-block-size:100svh;', 'min-block-size:max(100svh,208vi);', async (p) => p.evaluate(() => document.querySelector('.s4-cover-foot .s4-button').getBoundingClientRect().bottom > innerHeight)],
+  ['a button below the screen that counts as gone', { viewport: { width: 390, height: 240 } }, 'orion.scene.min.js', '999999px', '0px', async (p) => switches(await copyComes(p, 900)) > 1],
+  ['words that change sides with the page', {}, 'orion.scene.min.css', '.s4-cover-words:dir(rtl)', '.s4-cover-words:not(*)', async (p) => { await p.evaluate(() => { document.documentElement.dir = 'rtl'; }); return p.evaluate(() => document.querySelector('.s4-cover-head').getBoundingClientRect().right > innerWidth / 2); }],
+  ['no styles for paper', {}, 'orion.scene.min.css', '@media print', '@media not all', async (p) => { await p.emulateMedia({ media: 'print' }); return p.evaluate(() => document.querySelector('.s4-cover-head').getBoundingClientRect().top < document.querySelector('.s4-cover-picture').getBoundingClientRect().bottom); }],
+  ['a bar that waits for a script', { javaScriptEnabled: false }, 'orion.scene.min.css', '@media(scripting:none)', '@media not all', async (p) => p.evaluate(() => getComputedStyle(document.querySelector('.s4-site-header .s4-site-logo')).visibility === 'hidden')],
+]) {
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, ...o }), p = await ctx.newPage();
+  await p.route(`**/${file}*`, (r) => { const good = at('components/' + file), faulty = good.replace(from, back); ok(faulty !== good, `the proof "${what}" changes nothing in ${file}`); return r.fulfill({ contentType: MIME[extname(file)], body: faulty }); });
+  await p.goto(BASE + 'templates/restaurant.html'); await p.waitForTimeout(400); ok(await wrong(p), `the test does not notice ${what}`); await ctx.close();
+}
 
 /* signing in never puts the password in the address, with the script and without it */
 for (const js of [true, false]) { const ctx = await browser.newContext({ javaScriptEnabled: js }), p = await ctx.newPage(), sent = []; p.on('request', (q) => sent.push(q.method() + ' ' + q.url())); await p.goto(BASE + 'templates/product-sign-in.html'); await p.fill('#em', 'mara@example.com'); await p.fill('#pw', 'not-a-real-one'); await p.click('main [type="submit"]'); await p.waitForTimeout(500);

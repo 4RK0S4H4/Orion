@@ -317,8 +317,10 @@ for (const page of PAGES) {
     }
     if (stuck) {
       if (stuck.top !== 0) bad(page, v.name, `header not stuck to the top when scrolled (top ${stuck.top})`);
-      if (!stuck.scrolled || !stuck.glass) bad(page, v.name, `header with content under it is not glass (data-scrolled ${stuck.scrolled}, glass ${stuck.glass})`);
-      if (!/inset/.test(stuck.shadow) || !/-\d/.test(stuck.shadow.replace(/rgba?\([^)]*\)|color\([^)]*\)|oklch\([^)]*\)/g, ''))) bad(page, v.name, `stuck header's edge is not one line at its bottom: ${stuck.shadow}`);
+      /* a page that fits its screen has nothing to pass under the header (the sign-in page at 430 by 932): there it stays plain */
+      if (docH < 1) { if (stuck.scrolled || stuck.glass) bad(page, v.name, `the page does not scroll, and its header is glass`); }
+      else if (!stuck.scrolled || !stuck.glass) bad(page, v.name, `header with content under it is not glass (data-scrolled ${stuck.scrolled}, glass ${stuck.glass})`);
+      if (docH >= 1 && (!/inset/.test(stuck.shadow) || !/-\d/.test(stuck.shadow.replace(/rgba?\([^)]*\)|color\([^)]*\)|oklch\([^)]*\)/g, '')))) bad(page, v.name, `stuck header's edge is not one line at its bottom: ${stuck.shadow}`);
       if (stuck.notClear.length) bad(page, v.name, `stuck header under a safe area: ${stuck.notClear.join(', ')}`);
     }
     if (end.footerPad != null && end.footerPad < I.bottom + 16) bad(page, v.name, `footer ends ${end.footerPad}px from its last line: under the home indicator (needs ${I.bottom + 16})`);
