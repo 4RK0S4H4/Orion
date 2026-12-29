@@ -7293,7 +7293,7 @@ S4.register('table', 'table.s4-table', function (table) {
 
   /* ---------- sorting ---------- */
   /* a figure with its sign, its brackets for a loss, its percent and its currency ("$1,234", "US$ 5", "SAR 5" with the hard space Intl writes): the figure */
-  var NUM = /^(?:[\s(+\-−]|[A-Z]*\p{Sc}[A-Z]*|\P{Nd}+\u00a0)*(\d[\d,.٫٬\s\u2019']*)[%٪]?(?:\s*[A-Z]*\p{Sc}[A-Z]*|\u00a0\P{Nd}+)?\)?$/u;
+  var NUM = /^[\s(+\-−]*(?:[A-Z]*\p{Sc}[A-Z]*|\P{Nd}+\u00a0)?[\s(+\-−]*(\d(?:[\d,.٫٬\s\u2019']*[\d.,])?)[%٪\s]*(?:[A-Z]*\p{Sc}[A-Z]*|\u00a0\P{Nd}+)?\)?$/u;
   function key(cell) {
     if (!cell) return { n: null, s: '' };
     var own = cell.getAttribute('data-value'), raw = own ?? S4.util.digits(cell.textContent).trim(), m = own == null && NUM.exec(raw);

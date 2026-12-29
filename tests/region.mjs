@@ -167,6 +167,7 @@ const open = async (path) => {
       return out;
     }, l); same(got, Array(3).fill('5,99.25,1234.5,10000'), `a table sorts numbers, amounts and percent in ${l}`);
   }
+  same(await q.evaluate(() => { const t = document.getElementById('sorts'), from = performance.now(); t.tBodies[0].innerHTML = ['b' + '\u00a0'.repeat(400) + 'x', '($5)', '3', 'SAR\u00a04', '1.2.3', '-$7'].map((v) => `<tr><td>${v}</td></tr>`).join(''); t.querySelector('th').setAttribute('aria-sort', 'none'); t.querySelector('button').click(); return [[...t.querySelectorAll('td')].map((c) => c.textContent.replace(/\u00a0+/g, ' ')).join('|'), performance.now() - from < 1000]; }), ['-$7|($5)|3|SAR 4|1.2.3|b x', true], 'losses, a currency code, a version that is no number, and a cell of spaces that takes no time');
   await q.close();
 }
 {
