@@ -167,7 +167,7 @@ await part('events', async () => {
   await does('text', () => type('#text-i', 'Mara'), 'Mara');
   await does('select', async () => { await page.click('#select .s4-text-field-select'); await pause(400); await page.locator('.s4-menu-item:visible', { hasText: 'Pear' }).first().click(); }, 'b');
   await does('number', () => page.locator('#number button').last().click(), 3); await does('number', () => type('#number-i', '12'), 12);
-  await does('time', async () => { await type('#time-i', '9:00 AM'); }, '09:00');
+  await does('time', async () => { await type('#time-i', '8:00 AM'); }, '08:00');
   await does('date', async () => { await page.click('#date .s4-date-picker-field'); await pause(400); await page.locator('.s4-date-picker-day[data-date="2026-11-12"]:visible').first().click(); await pause(300); }, '2026-11-12');
   await does('combo', async () => { await page.click('#combo-i'); await page.locator('#combo-i').pressSequentially('Ire'); await pause(300); await page.keyboard.press('ArrowDown'); await page.keyboard.press('Enter'); await page.keyboard.press('Tab'); }, 'ie');
   await does('tags', async () => { await page.click('#tags-i'); await page.locator('#tags-i').pressSequentially('Tax'); await page.keyboard.press('Enter'); await page.keyboard.press('Tab'); }, ['Tax']);
@@ -186,7 +186,7 @@ await part('events', async () => {
   await once('a select of several', 'many', [['a', 'c']], () => page.evaluate(() => { const s = document.getElementById('many-i'); s.options[0].selected = s.options[2].selected = true; s.dispatchEvent(new Event('change', { bubbles: true })); }));
   await once('a color typed', 'color', ['#112233'], () => type('#color-i', '#112233')); await once('three figures of one', 'color', ['#4466ee'], () => type('#color-i', '#46e')); await once('a code', 'code', ['123456'], () => type('#code-i', '123456'));
   await once("a slider's exact field", 'exact', [1200], () => type('#exact-i', '1200')); await once('more than it goes to, and Enter', 'exact', [5000], () => enter('#exact-i', '9000')); await once('only passing through it', 'exact', [], async () => { await page.focus('#exact-i'); await page.keyboard.press('Tab'); });
-  await once('a table cell, and Enter', 'cells', ['edit'], () => enter('#cells tbody tr:first-child .s4-table-input', '1700')); await once('a table cell, left', 'cells', ['edit'], () => type('#cells tbody tr:first-child .s4-table-input', '1800'));
+  await once('a table cell, and Enter', 'cells', ['edit'], () => enter('#cells tbody [data-id="1"] .s4-table-input', '1700')); await once('a table cell, left', 'cells', ['edit'], () => type('#cells tbody [data-id="1"] .s4-table-input', '1800'));
   const facet = async (what, act, want) => { await page.evaluate(() => { window.RAN = 0; }); await take(); await act(); const mine = (await take()).filter((h) => h.n === 's4-change' && h.on === 'filter'), ran = await page.evaluate(() => window.RAN); say(mine.length === 1 && ran === 1 && JSON.stringify(mine[0].d.value) === JSON.stringify(want), `${what}: ${mine.length} said, onChange ran ${ran} time(s) (${JSON.stringify(mine.map((h) => h.d.value))})`); };
   await page.evaluate(() => S4.sheet.open(document.getElementById('filter-panel'))); await pause(500);
   await facet('a range facet', () => type('#filter-panel [data-bound=min]', '1900'), { q: '', f: { n: { min: 1900, max: null } }, sort: null }); await facet('a range facet and Enter', () => enter('#filter-panel [data-bound=min]', '2100'), { q: '', f: { n: { min: 2100, max: null } }, sort: null });
