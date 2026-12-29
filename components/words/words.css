@@ -1,3 +1,43 @@
-/* Words and languages (decision 0150, the words pack): letters that stand taller or hang lower than Latin ones get the room they need. */
-@layer s4.components {
+/* Words and languages (decision 0150, the words pack): letters that stand taller or hang lower than Latin ones get the room they need.
+   Everything here hangs on a lang attribute, on the page or on a part of it; a page in a language not named here is as before. */
+@layer s4.base {
+  /* Characters that Japanese, Korean and Chinese (simplified or not) share are drawn differently in each. sans-serif is the face the browser keeps
+     for the page's language; system-ui is the face of the computer's own, and draws Japanese with Chinese forms on a Chinese computer. So after
+     Inter there comes sans-serif alone. Every other script has one form, and the system's face for it comes after Inter as it does in English. A
+     page with a face of its own (data-type-text, data-type-display) keeps it; a part of a page in another language is drawn by its lang alone. */
+  :is([lang|="ja"], [lang|="ko"], [lang|="zh"]):not([data-type-text], [data-type-display]) { --md-ref-typeface-plain: "Inter", sans-serif; --md-ref-typeface-brand: "Inter", sans-serif; }
+  /* No letter spacing: it pulls joined letters apart and sets characters of one width askew. A heading's line, and the smallest labels', is one
+     and a half times its size, which holds the marks of an Arabic, Bengali or Devanagari face (the other roles are 1.43 or more as they are).
+     No slant and no weight that the face does not have. */
+  :is([lang|="ar"], [lang|="fa"], [lang|="ur"], [lang|="hi"], [lang|="mr"], [lang|="bn"], [lang|="th"], [lang|="ja"], [lang|="zh"]) {
+    font-synthesis: none;
+    letter-spacing: 0;
+    --md-sys-typescale-display-large-line-height: 1.5em;
+    --md-sys-typescale-display-large-tracking: 0px;
+    --md-sys-typescale-display-medium-line-height: 1.5em;
+    --md-sys-typescale-display-medium-tracking: 0px;
+    --md-sys-typescale-display-small-line-height: 1.5em;
+    --md-sys-typescale-display-small-tracking: 0px;
+    --md-sys-typescale-headline-large-line-height: 1.5em;
+    --md-sys-typescale-headline-large-tracking: 0px;
+    --md-sys-typescale-headline-medium-line-height: 1.5em;
+    --md-sys-typescale-headline-medium-tracking: 0px;
+    --md-sys-typescale-headline-small-line-height: 1.5em;
+    --md-sys-typescale-headline-small-tracking: 0px;
+    --md-sys-typescale-title-large-line-height: 1.5em;
+    --md-sys-typescale-title-large-tracking: 0px;
+    --md-sys-typescale-label-medium-line-height: 1.5em;
+    --md-sys-typescale-body-small-line-height: 1.5em;
+    --md-sys-typescale-title-medium-tracking: 0px;
+    --md-sys-typescale-title-small-tracking: 0px;
+    --md-sys-typescale-body-large-tracking: 0px;
+    --md-sys-typescale-body-medium-tracking: 0px;
+    --md-sys-typescale-label-large-tracking: 0px;
+    --md-sys-typescale-label-small-tracking: 0px;
+    --s4-site-hero-line-height: 1.5em;
+    --s4-site-title-line-height: 1.5em;
+  }
+  /* A long German, Dutch or Nordic word may end a line with a hyphen in running text, headings, rows, field labels, buttons and chips. Tabs, table
+     heads, menus and the navigation keep their words whole: they scroll, wrap between words or grow. */
+  :is([lang|="de"], [lang|="nl"], [lang|="sv"], [lang|="da"], [lang|="fi"]) :is(p, h1, h2, h3, label, .s4-list-content, .s4-button, .s4-chip) { hyphens: auto; hyphenate-limit-chars: 12 5 5; }
 }
