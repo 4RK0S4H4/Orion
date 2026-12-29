@@ -999,7 +999,7 @@
       }
       if (String(val == null ? '' : val) === String(before == null ? '' : before)) return;
       var self = this, patch = {}; patch[c.field] = val;
-      var put = function (to, was, undo) { return function () { patch[c.field] = to; self.update(id, patch); S4.util.emit(self.table, 's4-change', { type: 'edit', id: id, field: c.field, value: to, previous: was, row: row, undo: undo }); }; };
+      var put = function (to, was, undo) { return function () { patch[c.field] = to; self.update(id, patch, true); S4.util.emit(self.table, 's4-change', { type: 'edit', id: id, field: c.field, value: to, previous: was, row: row, undo: undo }); }; };
       put(val, before)();
       S4.snackbar({ el: this.table, text: W('{name} changed', { name: c.label }), undo: put(before, val, true), redo: put(val, before) });
     },

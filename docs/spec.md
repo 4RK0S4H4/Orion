@@ -1351,7 +1351,8 @@ purpose. Everything below lives in `base.css` (core, site and tokens bundles) un
   marks in its stylesheet. So a script never writes `style="…"` in markup (it sets `el.style` after), never makes a `<style>` element (colors are
   constructed stylesheets, `S4ColorKit.sheet`), and what it fetches carries the page's nonce. Trusted Types are not supported. [0151]
 - **Every control says `s4-change`** on its own element, once for each thing a person does, with what it holds in `event.detail.value`; a value
-  set by a script says nothing. `s4-select` is for what is chosen and gone, `s4-toggle` for what opens and closes. Older names come beside the
+  set by a script says nothing. A field that writes what was typed in its own form (1200 as 1,200, 9am as 9:00 AM) does it in the input's own
+  `change`, before the event, and never says a value twice. `s4-select` is for what is chosen and gone, `s4-toggle` for what opens and closes. Older names come beside the
   new until 4.0. A new event or public name gets its types in `components/signatures.json`, or `check:api` fails. [0151]
 - **A module touches nothing until it is asked:** importing one is safe on a server; the first use of `S4` runs the scripts, `S4.start()` sets
   the page up. A script must not read `document.currentScript` anywhere but at its top, or the module can't answer for it. [0151]

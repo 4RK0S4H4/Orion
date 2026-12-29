@@ -86,17 +86,17 @@
       input.setCustomValidity(ok ? '' : (input.dataset.msg || W('Enter a color like {code}.', { code: '#4F46E5' })));
       if (!inForm && f.hasAttribute('data-error') && input.validity.valid) f.removeAttribute('data-error');
     }
-    function set(v, events, fromTheme) {
+    function set(v, events) {
       var h = hex(v); if (!h) return;
-      var changed = h !== value || input.value !== h.toUpperCase();
+      var news = h !== value, changed = news || input.value !== h.toUpperCase();
       value = h; S4.util.put(input, h.toUpperCase()); paint(); sync();
       if (events && changed) {
         input.dispatchEvent(new Event('input', { bubbles: true }));
         input.dispatchEvent(new Event('change', { bubbles: true }));
-        S4.util.emit(f, 's4-change', { value: h });
-        if (theme && !fromTheme) S4.theme({ seed: h === '#000000' ? null : h });
+        if (news) tell();
       }
     }
+    function tell() { S4.util.emit(f, 's4-change', { value: value }); if (theme) S4.theme({ seed: value === '#000000' ? null : value }); }
     f._s4tell = 0;   /* s4-change is said here, not by core.js */
     f._s4color = { get: function () { return value; }, set: set };
     if (hex(input.value)) set(value, false);   /* a code that is not a color stays as written, with its error */
@@ -104,7 +104,7 @@
     S4.util.follow(input, function () { if (hex(input.value)) set(input.value, false); else sync(); });
     if (theme) {
       var cur = S4.theme && S4.theme().seed; if (cur) set(cur, false);
-      S4.util.live(f, function (signal) { document.addEventListener('s4-theme', function (e) { var s = (e.detail || S4.theme()).seed; set(s || '#000000', false, true); }, { signal: signal }); });
+      S4.util.live(f, function (signal) { document.addEventListener('s4-theme', function (e) { var s = (e.detail || S4.theme()).seed; set(s || '#000000', false); }, { signal: signal }); });
     }
 
     /* hangs from the swatch, at the field's start edge (as a select's list does); core keeps it there while anything scrolls */
@@ -137,7 +137,8 @@
       document.addEventListener('pointerdown', function (e) { if (panel.matches(':popover-open') && !panel.contains(e.target) && !sw.contains(e.target)) close(false); }, { capture: true, signal: signal });
       return function () { if (openPanel === close) openPanel = null; closing = false; sw.setAttribute('aria-expanded', 'false'); };
     });
-    input.addEventListener('input', function (e) { if (!e.isTrusted) return; var h = hex(input.value); if (h) { value = h; paint(); S4.util.emit(f, 's4-change', { value: h }); if (theme) S4.theme({ seed: h === '#000000' ? null : h }); } sync(); });
+    /* three figures are a whole code only once the field is left: on the way to six they are half of one */
+    ['input', 'change'].forEach(function (n) { input.addEventListener(n, function () { var h = hex(input.value); if (h && h !== value && (n === 'change' || input.value.length > 5)) { value = h; paint(); tell(); } sync(); }); });
     input.addEventListener('blur', function () { var h = hex(input.value); if (h) S4.util.put(input, h.toUpperCase()); sync(); if (!inForm && !input.validity.valid) f.setAttribute('data-error', input.validationMessage); });
     new MutationObserver(function () { sw.disabled = input.disabled; }).observe(input, { attributes: true, attributeFilter: ['disabled'] });
     sw.disabled = input.disabled;

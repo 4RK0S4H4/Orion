@@ -73,8 +73,6 @@
       if (this.countEl) { this.countEl.setAttribute('role', 'status'); this.countEl.setAttribute('aria-live', 'polite'); }
       this.search = this.$('.s4-filter-bar .s4-search input, .s4-filter-bar input[type="search"]');
       if (this.search) {
-        var t = 0;
-        this.search.addEventListener('input', function () { clearTimeout(t); t = setTimeout(function () { self.state.q = self.search.value; self.after(true); }, 120); });
         this.search.closest('.s4-search').addEventListener('s4-change', function () { if (self.search.value !== self.state.q) { self.state.q = self.search.value; self.after(true); } });
       }
       /* Add Filter: a menu of the facets; choosing one opens the panel at that facet */
@@ -172,17 +170,16 @@
           var list = (self.state.f[f.field] || []).slice(), at = list.indexOf(box.value);
           if (box.checked && at < 0) list.push(box.value); if (!box.checked && at >= 0) list.splice(at, 1);
           self.state.f[f.field] = list; self.after(false);
-        } else if (f.type === 'range') {
-          var r = self.state.f[f.field] || {}, num = function (inp) { var v = S4.util.number(inp, inp.value); return isNaN(v) ? null : v; };
-          r = { min: num(sec.querySelector('[data-bound="min"]')), max: num(sec.querySelector('[data-bound="max"]')) };
-          self.state.f[f.field] = r; self.after(false);
         }
       });
       host.addEventListener('s4-change', function (e) {
         var sec = e.target.closest('[data-facet]'); if (!sec) return;
         var f = self.facet(sec.dataset.facet);
         if (f.type === 'tags' && e.detail && e.detail.values) { if (self.syncing) return; self.state.f[f.field] = e.detail.values.slice(); self.after(false); }
-        if (f.type === 'range' && e.target.matches('.s4-number-field')) { var ev = new Event('change', { bubbles: true }); sec.dispatchEvent(ev); }
+        if (f.type === 'range') {
+          var num = function (b) { var inp = sec.querySelector('[data-bound="' + b + '"]'), v = S4.util.number(inp, inp.value); return isNaN(v) ? null : v; };
+          self.state.f[f.field] = { min: num('min'), max: num('max') }; self.after(false);
+        }
       });
     },
     values: function (f) {

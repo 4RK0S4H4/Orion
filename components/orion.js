@@ -316,7 +316,7 @@
   /* ---------- small utilities ---------- */
   var met = new WeakMap(), follows = new WeakMap();
   function native(el, k) { return Object.getOwnPropertyDescriptor(el.constructor.prototype, k); }
-  function followed(el) { (follows.get(el) || []).forEach(function (f) { f(); }); }
+  function followed(el) { delete el._s4said; (follows.get(el) || []).forEach(function (f) { f(); }); }
   document.addEventListener('reset', function (e) { setTimeout(function () { [].forEach.call(e.target.elements || [], followed); }); });
   S4.util = {
     emit: function (el, name, detail) { el.dispatchEvent(new CustomEvent(name, { bubbles: true, detail: detail })); },
@@ -844,10 +844,15 @@
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', metaThemeColor);
   /* One event for every control (decision 0151): s4-change, whose detail.value is what the control holds now. The browser's own
      controls say it here, on their .s4- element, when they say change; a field that reads its value another way (a number, a time, a
-     date) leaves how in _s4tell, or 0 when it says it by itself. A row's checkbox does not: its table says what is picked. */
+     date) leaves how in _s4tell, or 0 when it says it by itself. Such a field writes what was typed again in its own form as the change
+     comes (1200 becomes 1,200), and a browser may send another change for that, so a value it has said is not said twice until the app
+     writes one (followed). A row's checkbox does not: its table says what is picked. */
   document.addEventListener('change', function (e) {
-    var i = e.target, l = i.closest('.s4-checkbox, .s4-radio, .s4-switch, .s4-text-field');
-    if (l && l._s4tell !== 0 && !i.closest('[data-check]')) S4.util.emit(l, 's4-change', l._s4tell ? l._s4tell() : { value: i.type === 'checkbox' ? i.checked : i.value });
+    var i = e.target, l = i.closest('.s4-checkbox, .s4-radio, .s4-switch, .s4-text-field'), tell = l && l._s4tell, d;
+    if (l && tell !== 0 && !i.closest('[data-check]')) {
+      d = tell ? tell() : { value: i.type === 'checkbox' ? i.checked : i.value };
+      if (!tell || d.value !== i._s4said) { i._s4said = d.value; S4.util.emit(l, 's4-change', d); }
+    }
     /* 0100: data-s4-moving keeps a switch knob the on size and color until its travel ends */
     l = i.closest('.s4-switch');
     /* by the clock, not finished promises (WebKit settles them late, issue 210); the knob turns to its off look as the spring's tail starts */
@@ -6979,7 +6984,7 @@ S4.register('accordion', '.s4-accordion', function (acc) {
       }
       if (String(val == null ? '' : val) === String(before == null ? '' : before)) return;
       var self = this, patch = {}; patch[c.field] = val;
-      var put = function (to, was, undo) { return function () { patch[c.field] = to; self.update(id, patch); S4.util.emit(self.table, 's4-change', { type: 'edit', id: id, field: c.field, value: to, previous: was, row: row, undo: undo }); }; };
+      var put = function (to, was, undo) { return function () { patch[c.field] = to; self.update(id, patch, true); S4.util.emit(self.table, 's4-change', { type: 'edit', id: id, field: c.field, value: to, previous: was, row: row, undo: undo }); }; };
       put(val, before)();
       S4.snackbar({ el: this.table, text: W('{name} changed', { name: c.label }), undo: put(before, val, true), redo: put(val, before) });
     },
@@ -8134,8 +8139,6 @@ S4.register('table', 'table.s4-table', function (table) {
       if (this.countEl) { this.countEl.setAttribute('role', 'status'); this.countEl.setAttribute('aria-live', 'polite'); }
       this.search = this.$('.s4-filter-bar .s4-search input, .s4-filter-bar input[type="search"]');
       if (this.search) {
-        var t = 0;
-        this.search.addEventListener('input', function () { clearTimeout(t); t = setTimeout(function () { self.state.q = self.search.value; self.after(true); }, 120); });
         this.search.closest('.s4-search').addEventListener('s4-change', function () { if (self.search.value !== self.state.q) { self.state.q = self.search.value; self.after(true); } });
       }
       /* Add Filter: a menu of the facets; choosing one opens the panel at that facet */
@@ -8233,17 +8236,16 @@ S4.register('table', 'table.s4-table', function (table) {
           var list = (self.state.f[f.field] || []).slice(), at = list.indexOf(box.value);
           if (box.checked && at < 0) list.push(box.value); if (!box.checked && at >= 0) list.splice(at, 1);
           self.state.f[f.field] = list; self.after(false);
-        } else if (f.type === 'range') {
-          var r = self.state.f[f.field] || {}, num = function (inp) { var v = S4.util.number(inp, inp.value); return isNaN(v) ? null : v; };
-          r = { min: num(sec.querySelector('[data-bound="min"]')), max: num(sec.querySelector('[data-bound="max"]')) };
-          self.state.f[f.field] = r; self.after(false);
         }
       });
       host.addEventListener('s4-change', function (e) {
         var sec = e.target.closest('[data-facet]'); if (!sec) return;
         var f = self.facet(sec.dataset.facet);
         if (f.type === 'tags' && e.detail && e.detail.values) { if (self.syncing) return; self.state.f[f.field] = e.detail.values.slice(); self.after(false); }
-        if (f.type === 'range' && e.target.matches('.s4-number-field')) { var ev = new Event('change', { bubbles: true }); sec.dispatchEvent(ev); }
+        if (f.type === 'range') {
+          var num = function (b) { var inp = sec.querySelector('[data-bound="' + b + '"]'), v = S4.util.number(inp, inp.value); return isNaN(v) ? null : v; };
+          self.state.f[f.field] = { min: num('min'), max: num('max') }; self.after(false);
+        }
       });
     },
     values: function (f) {
@@ -9737,7 +9739,7 @@ S4.register('table', 'table.s4-table', function (table) {
       var xi = S4.util.el('span', 's4-icon'); x.appendChild(xi); S4.icon.set(xi, 'close'); c.after(x);
       var clears = function () { x.hidden = !c.value; };
       c.addEventListener('input', clears); S4.util.follow(c, clears);
-      x.addEventListener('click', function () { S4.util.put(c, ''); x.hidden = true; c.dispatchEvent(new Event('input', { bubbles: true })); c.focus(); });
+      x.addEventListener('click', function () { S4.util.put(c, ''); x.hidden = true; ['input', 'change'].forEach(function (t) { c.dispatchEvent(new Event(t, { bubbles: true })); }); c.focus(); });
     }
 
     /* a select opens the glass menu instead of the browser's list */
@@ -10214,9 +10216,10 @@ S4.register('table', 'table.s4-table', function (table) {
     });
     /* the person's own tap on the field opens the list of a fixed set of options */
     input.addEventListener('click', function () { if (!sources.get(f) && !lb.isOpen() && !input.readOnly && all.length) update(!input.value.trim() || !!current); });
+    /* a label typed in full is a choice: made as the browser's own change comes, before anyone hears of it */
+    input.addEventListener('change', function () { var m = !free && !current && matchText(); if (m) { current = m; S4.util.put(input, m.label); if (hidden) hidden.value = m.value; syncBtn(); } });
     input.addEventListener('blur', function () {
       setTimeout(function () { if (document.activeElement !== input && !f.contains(document.activeElement) && !lb.pop.contains(document.activeElement)) lb.close(); }, 0);
-      if (!free && !current) { var m = matchText(); if (m) { current = m; S4.util.put(input, m.label); if (hidden) hidden.value = m.value; syncBtn(); } }
       validity();
       if (!inForm && input.value && !input.validity.valid) f.setAttribute('data-error', input.validationMessage);
     });
@@ -10292,6 +10295,7 @@ S4.register('table', 'table.s4-table', function (table) {
     if (max) { counter = S4.util.own(S4.util.el('span', 's4-text-field-counter')); counter.setAttribute('aria-hidden', 'true'); f.appendChild(counter); }
     var lb = S4.listbox ? S4.listbox(f, input, { multi: true, onChoose: function (it) { if (it.create) add(it.value, true); else add(it.label, false, it.value); after(); } }) : null;
 
+    var held;
     f._s4tell = 0;   /* s4-change is said here, not by core.js */
     function chipEls() { return S4.util.all(chips, ':scope > .s4-chip:not([data-leaving])'); }
     function values() { return chipEls().map(function (c) { return c.dataset.value; }); }
@@ -10304,11 +10308,12 @@ S4.register('table', 'table.s4-table', function (table) {
       input.setCustomValidity(required && !n ? (input.dataset.msgRequired || f.dataset.msgRequired || W('Add at least one.')) : '');
       if (!inForm && f.hasAttribute('data-error') && input.validity.valid) f.removeAttribute('data-error');
       if (inForm && n && f.hasAttribute('data-error')) { f.removeAttribute('data-error'); f.setAttribute('data-valid', ''); }
-      if (fireEvents) {
+      var now = values(), was = held; held = now.join('\n');
+      if (fireEvents && held !== was) {   /* a tag that was there already, or one too many, changes nothing */
         f._s4quiet = true;
         input.dispatchEvent(new Event('change', { bubbles: true }));
         f._s4quiet = false;
-        S4.util.emit(f, 's4-change', { value: values(), values: values() });
+        S4.util.emit(f, 's4-change', { value: now, values: now });
       }
     }
     function chip(label, value) {
@@ -10451,7 +10456,7 @@ S4.register('table', 'table.s4-table', function (table) {
    - minus / plus step once on a tap and repeat while held (faster after a moment); they stop at min and max and are
      out of the Tab order (the field takes the keys)
    - keys: Up / Down step, Page Up / Page Down step by data-page-step (10 steps by default), Home / End go to min / max
-   - typing is free; on blur or Enter the text is read in the page's language ("1.234,5" or "1,234.5"), and shown back
+   - typing is free; on leaving the field or Enter the text is read in the page's language ("1.234,5" or "1,234.5"), and shown back
      with tabular figures and the step's decimals. Out of range or not a number is an error (data-msg-min, data-msg-max,
      data-msg-number), shown on blur by .s4-form or by the field itself.
    - data-inline on the field: the compact quantity stepper for a row in a list or cart (no label above: aria-label).
@@ -10541,7 +10546,7 @@ S4.register('table', 'table.s4-table', function (table) {
       sync();
       if (events && input.value !== before) {
         input.dispatchEvent(new Event('input', { bubbles: true }));
-        input.dispatchEvent(new Event('change', { bubbles: true }));
+        if (events === true) input.dispatchEvent(new Event('change', { bubbles: true }));
       }
     }
     function by(d) {
@@ -10576,12 +10581,11 @@ S4.register('table', 'table.s4-table', function (table) {
       else if (k === 'PageUp' || k === 'PageDown') { e.preventDefault(); by(k === 'PageUp' ? page : -page); }
       else if (k === 'Home' && min !== null) { e.preventDefault(); set(min, true); }
       else if (k === 'End' && max !== null) { e.preventDefault(); set(max, true); }
-      else if (k === 'Enter') { var n = parse(input.value); if (n !== null && !isNaN(n) && !message(n)) set(n, true); }
     });
     input.addEventListener('input', function (e) { if (e.isTrusted) sync(); });
+    /* the browser's own change (Enter, or leaving): what was typed is written as a number here, before anyone hears of it */
+    input.addEventListener('change', function () { var n = parse(input.value); if (n !== null && !isNaN(n) && !message(n)) set(n, 'typed'); });
     input.addEventListener('blur', function () {
-      var n = parse(input.value);
-      if (n !== null && !isNaN(n) && !message(n)) { var r = round(n); if (r !== n || input.value !== fmt.format(r)) set(r, true); }
       sync();
       if (!inForm && !input.validity.valid) f.setAttribute('data-error', input.validationMessage);
     });
@@ -11014,7 +11018,7 @@ S4.register('table', 'table.s4-table', function (table) {
       var v = read();
       if (typeof v !== 'number' || isNaN(v)) v = hm(input.value);
       if (v != null) S4.util.put(input, show(v));
-      if (hidden) hidden.value = v == null ? '' : iso(v);
+      input._s4said = v == null ? '' : iso(v); if (hidden) hidden.value = input._s4said;
       sync();
     }
     take();
@@ -11050,7 +11054,7 @@ S4.register('table', 'table.s4-table', function (table) {
       if (events && (input.value !== before || events === 'force')) {
         f._s4quiet = true;
         input.dispatchEvent(new Event('input', { bubbles: true }));
-        input.dispatchEvent(new Event('change', { bubbles: true }));
+        if (events !== 'typed') input.dispatchEvent(new Event('change', { bubbles: true }));
         f._s4quiet = false;
       }
     }
@@ -11093,10 +11097,10 @@ S4.register('table', 'table.s4-table', function (table) {
       else if (e.key === 'Tab') { if (isOpen) lb.close(); }
     });
     input.addEventListener('click', function () { if (!lb.isOpen() && !input.readOnly) open(true); });
+    /* the browser's own change (leaving the field): what was typed is written as a time here, before anyone hears of it */
+    input.addEventListener('change', function () { var v = read(); if (typeof v === 'number' && !isNaN(v) && !message(v)) set(v, 'typed'); });
     input.addEventListener('blur', function () {
       setTimeout(function () { var a = document.activeElement; if (a !== input && !f.contains(a) && !lb.pop.contains(a)) lb.close(); }, 0);   /* focus on Show Times keeps the list it opened */
-      var v = read();
-      if (typeof v === 'number' && !isNaN(v) && !message(v)) set(v, true);
       sync();
       if (!inForm && input.value && !input.validity.valid) f.setAttribute('data-error', input.validationMessage);
     });
@@ -11880,7 +11884,8 @@ S4.register('slider', '.s4-slider', function (s) {
       exact.addEventListener('blur', function () { if (grouped) exact.value = nice(); });
       exact.addEventListener('change', function () {
         var v = grouped ? S4.util.number(s, exact.value.replace(s.dataset.prefix || '%', '').replace(s.dataset.suffix || '%', '').replace(/[%\p{Sc}]/gu, '')) : exact.valueAsNumber; if (isNaN(v)) { exact.value = grouped ? nice() : input.value; return; }
-        S4.util.put(input, v); sync(); exact.value = grouped ? nice(document.activeElement === exact) : input.value;
+        var was = input.value; S4.util.put(input, v); sync(); exact.value = grouped ? nice(document.activeElement === exact) : input.value;
+        if (input.value === was) return;   /* the same value in other figures */
         input.dispatchEvent(new Event('input', { bubbles: true })); input.dispatchEvent(new Event('change', { bubbles: true }));
       });
     }
@@ -12219,17 +12224,17 @@ S4.register('slider', '.s4-slider', function (s) {
       input.setCustomValidity(ok ? '' : (input.dataset.msg || W('Enter a color like {code}.', { code: '#4F46E5' })));
       if (!inForm && f.hasAttribute('data-error') && input.validity.valid) f.removeAttribute('data-error');
     }
-    function set(v, events, fromTheme) {
+    function set(v, events) {
       var h = hex(v); if (!h) return;
-      var changed = h !== value || input.value !== h.toUpperCase();
+      var news = h !== value, changed = news || input.value !== h.toUpperCase();
       value = h; S4.util.put(input, h.toUpperCase()); paint(); sync();
       if (events && changed) {
         input.dispatchEvent(new Event('input', { bubbles: true }));
         input.dispatchEvent(new Event('change', { bubbles: true }));
-        S4.util.emit(f, 's4-change', { value: h });
-        if (theme && !fromTheme) S4.theme({ seed: h === '#000000' ? null : h });
+        if (news) tell();
       }
     }
+    function tell() { S4.util.emit(f, 's4-change', { value: value }); if (theme) S4.theme({ seed: value === '#000000' ? null : value }); }
     f._s4tell = 0;   /* s4-change is said here, not by core.js */
     f._s4color = { get: function () { return value; }, set: set };
     if (hex(input.value)) set(value, false);   /* a code that is not a color stays as written, with its error */
@@ -12237,7 +12242,7 @@ S4.register('slider', '.s4-slider', function (s) {
     S4.util.follow(input, function () { if (hex(input.value)) set(input.value, false); else sync(); });
     if (theme) {
       var cur = S4.theme && S4.theme().seed; if (cur) set(cur, false);
-      S4.util.live(f, function (signal) { document.addEventListener('s4-theme', function (e) { var s = (e.detail || S4.theme()).seed; set(s || '#000000', false, true); }, { signal: signal }); });
+      S4.util.live(f, function (signal) { document.addEventListener('s4-theme', function (e) { var s = (e.detail || S4.theme()).seed; set(s || '#000000', false); }, { signal: signal }); });
     }
 
     /* hangs from the swatch, at the field's start edge (as a select's list does); core keeps it there while anything scrolls */
@@ -12270,7 +12275,8 @@ S4.register('slider', '.s4-slider', function (s) {
       document.addEventListener('pointerdown', function (e) { if (panel.matches(':popover-open') && !panel.contains(e.target) && !sw.contains(e.target)) close(false); }, { capture: true, signal: signal });
       return function () { if (openPanel === close) openPanel = null; closing = false; sw.setAttribute('aria-expanded', 'false'); };
     });
-    input.addEventListener('input', function (e) { if (!e.isTrusted) return; var h = hex(input.value); if (h) { value = h; paint(); S4.util.emit(f, 's4-change', { value: h }); if (theme) S4.theme({ seed: h === '#000000' ? null : h }); } sync(); });
+    /* three figures are a whole code only once the field is left: on the way to six they are half of one */
+    ['input', 'change'].forEach(function (n) { input.addEventListener(n, function () { var h = hex(input.value); if (h && h !== value && (n === 'change' || input.value.length > 5)) { value = h; paint(); tell(); } sync(); }); });
     input.addEventListener('blur', function () { var h = hex(input.value); if (h) S4.util.put(input, h.toUpperCase()); sync(); if (!inForm && !input.validity.valid) f.setAttribute('data-error', input.validationMessage); });
     new MutationObserver(function () { sw.disabled = input.disabled; }).observe(input, { attributes: true, attributeFilter: ['disabled'] });
     sw.disabled = input.disabled;

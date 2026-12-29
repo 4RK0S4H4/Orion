@@ -18,6 +18,7 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 - **A React example**, `examples/react/`, tested in three browsers, with three small helpers to copy; htmx and Turbo are tested too. `docs/foundations/frameworks.md` (the skill's `references/frameworks.md`) has the rules and the list of every event.
 - **A button whose menu or dialog is not in the page** says which one in the console when it is pressed.
 - **Fixed:** a menu copied or kept by a library while it moved broke the next press on it.
+- **Fixed:** one action, one `s4-change`. A number typed as 1200 or 007 and a time typed as 9am or 930 were said twice (and a rounded number once with the wrong value); so were a choice in a combobox once it was left, and a tag that was there already. A filter's range and its search ran `onChange` twice. A color says `#112` on the way to `#112233` no more, a search field's clear button says that it is empty, and an edited table cell says `edit` alone: `update` is for `S4.table(…).update()`.
 - **Different for an app that looked inside:** the page's colors are in `document.adoptedStyleSheets`; the `<style>` elements `s4-dynamic-color` and `s4-scoped-color` are gone.
 
 ### Words and region (round 156, decision 0150)
