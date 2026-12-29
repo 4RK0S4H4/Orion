@@ -150,6 +150,7 @@
   function model(tree) {
     var m = models.get(tree); if (m) return m;
     m = S4.util.multiselect({
+      el: tree,
       multi: function () { return multi(tree); },
       count: function () { return visible(tree).length; },
       key: function (i) { return visible(tree)[i]; },

@@ -521,7 +521,7 @@
         };
       }, null, null, null, g.top - 4);
     }
-    function less(t, n, of) { return n ? m.W(of ? '{text}, no data for {n} of {total}' : '{text}, no data for {n}', { text: t, n: n, total: of }) : t; }
+    function less(t, n, all) { return n ? m.W(all ? '{text}, no data for {n} of {total}' : '{text}, no data for {n}', { text: t, n: n, total: all }) : t; }
     function summary(s) {
       var v = s.values, a = 0, b = v.length - 1, gone = v.filter(function (x) { return x == null; }).length; while (a < b && v[a] == null) a++; while (b > a && v[b] == null) b--;
       var hi = max(v.filter(known)), at = function (i) { return fmt(v[i]) + (first ? ' (' + m.text(i) + ')' : ''); };

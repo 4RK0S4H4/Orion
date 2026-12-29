@@ -37,7 +37,7 @@ export function analyze(src) {
   const T = tokens(src), scopes = [], refs = [];
   const scope = (parent, fn) => { const s = { parent, fn, names: new Map(), id: scopes.length }; scopes.push(s); return s; };
   const top = scope(null, true); let cur = top;
-  const declare = (s, name, keep) => { if (!s.names.has(name)) s.names.set(name, { name, keep: !!keep || s === top || name === 'S4', n: 0 }); else if (keep) s.names.get(name).keep = true; };
+  const declare = (s, name, keep) => { if (RESERVED.has(name)) throw new Error('mangle: a name the language uses: ' + name); if (!s.names.has(name)) s.names.set(name, { name, keep: !!keep || s === top || name === 'S4', n: 0 }); else if (keep) s.names.get(name).keep = true; };
   const fnOf = (s) => { while (!s.fn) s = s.parent; return s; };
   const stack = [];   /* { c: '{' block, 'o' object, '(' or '[', back: the scope to return to, vars: a var statement runs at this depth */
   let vars = null, want = false, casing = [], next = null, said = true;   /* next: the scope the coming { opens */
@@ -60,13 +60,13 @@ export function analyze(src) {
     if (x.k !== 'w') continue;
     if (p && (p.t === '.' || p.t === '?.') && p.k === 'p') continue;   /* a property */
     if (box && box.c === 'o' && p.k === 'p' && (p.t === '{' || p.t === ',')) {   /* a key */
-      if (q.t === ':') continue;
+      if (q.t === ':') { q.key = true; continue; }
       if (q.t !== ',' && q.t !== '}') throw new Error('mangle: a method or accessor in an object: ' + x.t);
       refs.push({ i, scope: cur, short: true }); continue;
     }
     if (NOT.has(x.t)) throw new Error('mangle: ' + x.t);
     if (x.t === 'function') {
-      const st = start(i), f = scope(cur, true); let j = i + 1;
+      const st = start(i), f = x.scope = scope(cur, true); let j = i + 1;
       if (T[j].k === 'w') { declare(st ? fnOf(cur) : f, T[j].t, true); refs.push({ i: j, scope: st ? cur : f }); j++; }
       if (T[j].t !== '(') throw new Error('mangle: a function at ' + x.at);
       for (j++; T[j].t !== ')'; j++) if (T[j].k === 'w') { declare(f, T[j].t); f.names.get(T[j].t).par = 1; refs.push({ i: j, scope: f }); } else if (T[j].t !== ',') throw new Error('mangle: a parameter that is not a name at ' + T[j].at);
@@ -75,7 +75,7 @@ export function analyze(src) {
     if (x.t === 'catch') { if (q.t !== '(') continue; const s = scope(cur, false); declare(s, T[i + 2].t); refs.push({ i: i + 2, scope: s }); next = s; i += 3; continue; }
     if (x.t === 'var') { vars = { depth: stack.length }; want = true; continue; }
     if (x.t === 'case' || x.t === 'default') { casing.push(stack.length); continue; }
-    if (RESERVED.has(x.t)) { if ((x.t === 'in' || x.t === 'of') && vars && vars.depth === stack.length) vars = null; continue; }
+    if (RESERVED.has(x.t)) { if (vars && want && vars.depth === stack.length) throw new Error('mangle: a name the language uses: ' + x.t); if ((x.t === 'in' || x.t === 'of') && vars && vars.depth === stack.length) vars = null; continue; }
     if (vars && want && vars.depth === stack.length) {
       if (q && !(q.nl || /^[=,;)}]$/.test(q.t) || q.t === 'in' || q.t === 'of')) throw new Error('mangle: not a var name: ' + x.t + ' at ' + x.at);
       declare(fnOf(cur), x.t); want = false;
@@ -103,6 +103,7 @@ export function mangle(src) {
   }
   const put = new Map();   /* token index -> what it becomes */
   for (const r of refs) { const x = T[r.i]; if (r.def && r.def.to && r.def.to !== x.t) put.set(r.i, (r.short ? x.t + ':' : '') + r.def.to); }
+  for (const x of T) if (x.scope) { const s = x.scope, own = [...s.names.values()].map((d) => d.to || d.name); x.free = ['t', 'e', 'n', 'r'].find((n) => !taken.get(s).has(n) && !own.includes(n)); }   /* a name nothing in it reads */
   arrows(T, put);
   let out = '', from = 0;
   T.forEach((x, i) => { out += (x.nl ? broken(T[i - 1], x) : null) ?? src.slice(from, x.at); out += put.has(i) ? put.get(i) : x.t; from = x.at + x.t.length; });
@@ -121,7 +122,8 @@ function broken(p, x) {
 /* Round 156 (to make room, decision 0150): a function with no name that reads neither this nor arguments is written as an arrow, and one that
    only returns something as that something: function (x) { return x.id; } is x=>x.id. The same function to everyone who calls it: an arrow
    differs only in this, arguments, new and prototype, so one that has a name, is made with new, is called where it stands without brackets
-   round it, or reads this or arguments (itself or in an arrow inside it) stays a function. */
+   round it, or reads this or arguments (itself or in an arrow inside it) stays a function. One with no parameter is given one that nothing
+   reads: t=> is shorter than ()=>, and gzip has seen it before (0.2 KB of the full bundle); only the function's length says 1. */
 function arrows(T, put) {
   const close = new Map(), open = [];
   T.forEach((x, i) => { if (x.k !== 'p') return; if (/^[([{]$/.test(x.t)) open.push(i); else if (/^[)\]}]$/.test(x.t)) close.set(open.pop(), i); });
@@ -132,12 +134,17 @@ function arrows(T, put) {
     if (word(i - 1) && p.t !== 'return' || !p || q && q.k === 'p' && /^(\(|\[|\.|\?\.)$/.test(q.t)) continue;
     let own = true;
     for (let j = b; j < e && own; j++) { if (!word(j) || is(j - 1, '.') || is(j - 1, '?.')) continue; if (T[j].t === 'function' && !T[j].arrow) j = close.get(close.get(T[j + 1].t === '(' ? j + 1 : j + 2) + 1); else if (/^(this|arguments)$/.test(T[j].t)) own = false; }
-    if (!own) continue;
+    if (!own) {
+      /* what stays a function and is a value by its name in an object, { draw: function () { … } }, is written as a method: { draw() { … } }.
+         The same to everyone who calls it; only new could tell, and what is made with new is never kept in an object */
+      if (p.key && q && /^[,}]$/.test(q.t)) { put.set(i - 1, ''); put.set(i, ''); }
+      continue;
+    }
     /* an arrow binds less than any operator: brackets round it beside one */
     const free = p.k === 'w' || /^([(,=:?[{};]|=>)$/.test(p.t), after = !q || q.nl || (q.k === 'p' && /^[),;\]}:]$/.test(q.t)), wrap = !(free && after);
     T[i].arrow = true;
-    const one = pe - i === 3;   /* one parameter needs no brackets */
-    put.set(i, wrap ? '(' : ''); if (one) put.set(i + 1, '');
+    const none = pe - i === 2 && T[i].free, one = pe - i === 3 || none;   /* one parameter needs no brackets */
+    put.set(i, wrap ? '(' : ''); if (one) put.set(i + 1, none || '');
     put.set(pe, one ? '=>' : ')=>');
     /* { return x } with nothing else in it */
     let bare = word(b + 1) && T[b + 1].t === 'return' && b + 2 < e;

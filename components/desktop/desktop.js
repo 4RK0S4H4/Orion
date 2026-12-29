@@ -138,9 +138,9 @@
     document.querySelectorAll('.s4-window-control[data-window-action]').forEach(function (b) {
       var action = b.getAttribute('data-window-action'), icon = b.querySelector(':scope > [data-window-icon]');
       if (action === 'maximize') {
-        if (!b.dataset.labelMaximize) b.dataset.labelMaximize = b.getAttribute('aria-label') || W('Maximize');
-        var want = max ? (b.dataset.labelRestore || W('Restore')) : b.dataset.labelMaximize;
-        if (b.getAttribute('aria-label') !== want) b.setAttribute('aria-label', want);
+        var said = b.getAttribute('aria-label'), d = b.dataset; if (!d.labelMaximize && said && said !== b._s4said) d.labelMaximize = said;
+        var want = b._s4said = max ? d.labelRestore || W('Restore') : d.labelMaximize || W('Maximize');
+        if (said !== want) b.setAttribute('aria-label', want);
         if (max) action = 'restore';
       }
       if (!/^(minimize|restore|maximize|close)$/.test(action)) return;
@@ -150,7 +150,7 @@
     });
   }
   new MutationObserver(windowControls).observe(root, { attributes: true, attributeFilter: ['data-window-state'] });
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', windowControls); else windowControls();
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', windowControls);
   S4.util.words(root, windowControls);
 
   /* ---------- the inspector ---------- */
@@ -265,6 +265,6 @@
   S4.register('desktop', '.s4-kbd', function (k) {
     if (k.textContent.trim()) return;
     var host = k.dataset.for ? document.getElementById(k.dataset.for) : k.closest('[data-shortcut]');
-    if (host && host.dataset.shortcut) k.textContent = format(host.dataset.shortcut);
+    var was = ''; if (host && host.dataset.shortcut) S4.util.words(k, function () { if (k.textContent.trim() === was) k.textContent = was = format(host.dataset.shortcut); });
   });
 })();
