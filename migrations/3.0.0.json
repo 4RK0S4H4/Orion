@@ -3,7 +3,7 @@
  "from": "2.3.0",
  "date": null,
  "major": true,
- "summary": "Orion 3.0.0: every chart is drawn by the charts pack and says only what the data says (decision 0140); large apps stay quick, and Orion adds nothing around an app's markup and lets go of what leaves the page (decision 0138); the last click, call or Back wins; in a question the safe answer is neutral and a destructive one is the filled error; a pressed toggle is a pick in Mono; a number is never split across lines (decision 0141); white cards on a soft page in every app, and where you are in the accent at full strength (decision 0143); dates, sorting and the first day of the week follow the page's lang, and every word Orion writes can be in another language (decision 0150).",
+ "summary": "Orion 3.0.0: every chart is drawn by the charts pack and says only what the data says (decision 0140); large apps stay quick, and Orion adds nothing around an app's markup and lets go of what leaves the page (decision 0138); the last click, call or Back wins; in a question the safe answer is neutral and a destructive one is the filled error; a pressed toggle is a pick in Mono; a number is never split across lines (decision 0141); white cards on a soft page in every app, and where you are in the accent at full strength (decision 0143); dates, sorting and the first day of the week follow the page's lang, and every word Orion writes can be in another language (decision 0150); every control says s4-change with its value, and Orion can be imported as modules with types and works under a strict Content-Security-Policy (decision 0151).",
  "wraps": true,
  "renames": [],
  "rewrites": [
@@ -30,6 +30,39 @@
    ],
    "decision": "0140",
    "note": "data-chart dropped from .s4-chart: the charts pack draws every chart"
+  }
+ ],
+ "events": [
+  {
+   "from": "s4-toggle",
+   "to": "s4-change",
+   "detail": {
+    "pressed": "value"
+   },
+   "decision": "0151",
+   "note": "a toggle button's s4-toggle { pressed } → s4-change { value }"
+  },
+  {
+   "from": "s4-select",
+   "to": "s4-change",
+   "detail": {
+    "date": "value"
+   },
+   "decision": "0151",
+   "note": "a month's s4-select { date } → s4-change { value }"
+  },
+  {
+   "from": "s4-change",
+   "to": "s4-change",
+   "detail": {
+    "pressed": "value",
+    "seed": "value",
+    "files": "value",
+    "wrap": "value",
+    "shown": "value"
+   },
+   "decision": "0151",
+   "note": "the detail of s4-change by its one name, value"
   }
  ],
  "removals": [
@@ -485,6 +518,32 @@
    "find": {
     "text": [
      "<html[^>]*\\slang=[\"']?(?!en\\b)[a-z]{2}"
+    ]
+   }
+  },
+  {
+   "id": "3.0.0-one-change-event",
+   "decision": "0151",
+   "title": "Every control says s4-change, with its value",
+   "what": "A checkbox, switch, radio, text field, select, toggle button and month fire s4-change too now, and every s4-change has the control's value as e.detail.value. So a listener on something that holds other controls (.s4-app, a form, a table, document) hears more of them: let it ask who spoke first, if (e.target !== e.currentTarget) return; or read detail.type for a table. The upgrade moved the listeners that plainly hear one control; at the places listed, change s4-toggle { pressed } (toggle buttons) and s4-select { date } (a month) to s4-change { value }, and the old names in the detail (pressed, seed, files, wrap, shown) to value. The old names work until 4.0.",
+   "find": {
+    "text": [
+     "addEventListener\\(\\s*[\"']s4-change[\"']",
+     "[\"']s4-toggle[\"'][^\\n]*pressed",
+     "[\"']s4-select[\"'][^\\n]*detail\\.date"
+    ]
+   }
+  },
+  {
+   "id": "3.0.0-modules",
+   "decision": "0151",
+   "title": "Modules, types and a strict security policy",
+   "what": "Nothing to change. An app built from modules can import Orion (orion.core.mjs and its packs; importing touches nothing, S4.start() sets the page up) and drop window.S4 declarations of its own for orion.d.ts. A page with a Content-Security-Policy no longer needs style-src 'unsafe-inline' for Orion; it needs img-src data: for the check marks. A script that read or removed the <style> elements s4-dynamic-color and s4-scoped-color finds none: the colors are in document.adoptedStyleSheets. How: references/frameworks.md.",
+   "find": {
+    "text": [
+     "s4-dynamic-color|s4-scoped-color",
+     "unsafe-inline",
+     "interface\\s+Window\\b[^\\n]*S4|declare\\s+(?:const|var)\\s+S4\\b"
     ]
    }
   }

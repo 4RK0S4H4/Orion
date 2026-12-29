@@ -374,5 +374,24 @@ if (cmp(version, '2.2.0') >= 0) {
   expect(Object.keys(again8.files || { x: 1 }).length === 0, 'a second run finds nothing to write');
 }
 
+/* ---------- 9. one event for every control (round 158, decision 0151) ---------- */
+{
+  console.log('a 2.3.0 app upgraded to 3.0.0: listeners that plainly hear one control say s4-change and value, the others are named');
+  const app9 = join(out, 'app-events'); mkdirSync(app9); const head = '<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="orion" content="VERSION"><title>Events</title></head><body>';
+  const rows = [   /* before, after ('' = left as it is) */
+    [`$('fav').addEventListener("s4-toggle", function (e) { fav = e.detail.pressed; draw(')'); });`, `$('fav').addEventListener("s4-change", function (e) { fav = e.detail.value; draw(')'); });`],
+    [`month.addEventListener('s4-select', (e) => day(e.detail.date, e.detail.marks));`, `month.addEventListener('s4-change', (e) => day(e.detail.value, e.detail.marks));`],
+    [`drop.addEventListener('s4-change', ({ detail }) => send(detail.files));`, `drop.addEventListener('s4-change', ({ detail }) => send(detail.value));`],
+    [`document.addEventListener('s4-toggle', (e) => go(e.detail.pressed));`, ''], [`bar.addEventListener('s4-toggle', (e) => go(e.target.id, e.detail.pressed));`, ''], [`rail.addEventListener('s4-toggle', (e) => wide(e.detail.expanded));`, ''],
+    [`menu.addEventListener('s4-select', (e) => run(e.detail.value));`, ''], [`form.addEventListener('s4-change', (e) => { if (e.detail.files) send(e.detail.files); });`, ''], [`app.addEventListener('s4-change', (e) => { if (e.detail.view) show(e.detail.view); });`, ''], [`const pressed = x.detail.pressed;`, '']];
+  const js = rows.map((r) => r[0]).join('\n') + '\n', want = rows.map((r) => r[1] || r[0]).join('\n') + '\n', inline = (e, n) => `${head}<script>mute.addEventListener('${e}', (e) => { save(e.detail.${n}); });</script></body></html>\n`;
+  writeFileSync(join(app9, 'index.html'), inline('s4-toggle', 'pressed').replace('VERSION', '2.3.0')); writeFileSync(join(app9, 'app.js'), js);
+  const args = [app9, '--source', join(fx, 'orion-3'), '--migrations', join(root, 'migrations'), '--no-check', '--json'], r9 = run([...args, '--write']), R9 = JSON.parse(r9.stdout || '{}'), got = text(join(app9, 'app.js'));
+  expect(r9.status === 0 && got === want, `three listeners are moved and seven left (exit ${r9.status}${got === want ? '' : `\n${got}`})`);
+  expect(text(join(app9, 'index.html')) === inline('s4-change', 'value').replace('VERSION', '3.0.0'), 'one in the page too');
+  const j9 = (R9.judgment || []).find((j) => j.id === '3.0.0-one-change-event') || { where: [] }; expect(/app\.js:.*4,5/.test(j9.where.join()), `the report names the ones it left (${j9.where.join('; ')})`);
+  expect(Object.keys(JSON.parse(run(args).stdout || '{}').files || { x: 1 }).length === 0, 'a second run finds nothing to write');
+}
+
 console.log(fails.length ? `\n${fails.length} upgrade proof(s) failed.` : '\nAll upgrade proofs hold.');
 process.exit(fails.length ? 1 : 0);

@@ -490,7 +490,7 @@ jobs:
       - env:
           FULL: ${{ needs.plan.outputs.full }}
           PLAN: ${{ needs.plan.result }}
-          HEAVY: ${{ needs.suite-chromium.result }} ${{ needs.site-pages.result }} ${{ needs.site-checker.result }} ${{ needs.site-misc.result }} ${{ needs.language.result }} ${{ needs.speed.result }}
+          HEAVY: ${{ needs.suite-chromium.result }} ${{ needs.site-pages.result }} ${{ needs.site-checker.result }} ${{ needs.site-misc.result }} ${{ needs.language.result }} ${{ needs.frameworks.result }} ${{ needs.speed.result }}
           LABS: ${{ needs.labs.result }}
         run: |
           echo "plan $PLAN, full path: $FULL, heavy: $HEAVY, labs: $LABS"
@@ -507,7 +507,7 @@ jobs:
       - env:
           FULL: ${{ needs.plan.outputs.full }}
           PLAN: ${{ needs.plan.result }}
-          HEAVY: ${{ needs.suite-webkit.result }} ${{ needs.language.result }} ${{ needs.speed.result }}
+          HEAVY: ${{ needs.suite-webkit.result }} ${{ needs.language.result }} ${{ needs.frameworks.result }} ${{ needs.speed.result }}
         run: |
           echo "plan $PLAN, full path: $FULL, jobs: $HEAVY"
           [ "$PLAN" = success ] || { echo "::error::plan ended $PLAN"; exit 1; }
@@ -522,7 +522,7 @@ jobs:
       - env:
           FULL: ${{ needs.plan.outputs.full }}
           PLAN: ${{ needs.plan.result }}
-          HEAVY: ${{ needs.suite-firefox.result }} ${{ needs.language.result }} ${{ needs.speed.result }}
+          HEAVY: ${{ needs.suite-firefox.result }} ${{ needs.language.result }} ${{ needs.frameworks.result }} ${{ needs.speed.result }}
         run: |
           echo "plan $PLAN, full path: $FULL, jobs: $HEAVY"
           [ "$PLAN" = success ] || { echo "::error::plan ended $PLAN"; exit 1; }

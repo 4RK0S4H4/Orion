@@ -154,7 +154,7 @@ export interface S4Events {
   /** .s4-menu; [role="option"]; .s4-tree; .s4-table tr */
   "s4-select": CustomEvent<Any<{ value: string; item: HTMLElement } & { item: HTMLElement; value: string; selected: boolean } & { item: HTMLElement } & { row: HTMLTableRowElement; data?: TableRow }>>;
   /** .s4-accordion details; .s4-nav-rail; .s4-split; .s4-inspector; .s4-tree; .s4-table */
-  "s4-toggle": CustomEvent<Any<{ open: boolean } & { open: boolean; expanded?: boolean; group?: HTMLElement } & { item: HTMLElement; open: boolean } & { id: string; open: boolean; row: TableRow }>>;
+  "s4-toggle": CustomEvent<Any<{ open: boolean } & { expanded?: boolean; group?: HTMLElement; open?: boolean } & { item: HTMLElement; open: boolean } & { id: string; open: boolean; row: TableRow }>>;
   /** .s4-dialog, .s4-bottom-sheet, .s4-side-sheet; .s4-expand; .s4-subpage; .s4-menu; .s4-combobox; the calendar */
   "s4-open": CustomEvent<Any<{ from: Element | null } & { id: string | null; from: Element | null }>>;
   /** .s4-dialog, .s4-bottom-sheet, .s4-side-sheet; .s4-expand; .s4-subpage; .s4-doc-tabs; .s4-menu; .s4-combobox; the calendar; .s4-banner */

@@ -2276,10 +2276,7 @@
    "event": "s4-change",
    "from": "app",
    "on": ".s4-app",
-   "detail": "{ value: string; view: string; previous: string | null }",
-   "old": {
-    "view": "value"
-   }
+   "detail": "{ value: string; view: string; previous: string | null }"
   },
   {
    "event": "s4-change",
@@ -2402,10 +2399,7 @@
    "event": "s4-change",
    "from": "tag-input",
    "on": ".s4-tag-input",
-   "detail": "{ value: string[]; values: string[] }",
-   "old": {
-    "values": "value"
-   }
+   "detail": "{ value: string[]; values: string[] }"
   },
   {
    "event": "s4-change",
@@ -2453,10 +2447,7 @@
    "event": "s4-change",
    "from": "image-color",
    "on": ".s4-image-color",
-   "detail": "{ value: PictureColor[]; suggestions: PictureColor[] }",
-   "old": {
-    "suggestions": "value"
-   }
+   "detail": "{ value: PictureColor[]; suggestions: PictureColor[] }"
   },
   {
    "event": "s4-change",
@@ -2486,10 +2477,7 @@
    "event": "s4-change",
    "from": "filter",
    "on": ".s4-filter",
-   "detail": "{ value: FilterState; state: FilterState; count: number | null; total: number | null; view: string | null }",
-   "old": {
-    "state": "value"
-   }
+   "detail": "{ value: FilterState; state: FilterState; count: number | null; total: number | null; view: string | null }"
   },
   {
    "event": "s4-change",
@@ -2549,10 +2537,7 @@
    "event": "s4-toggle",
    "from": "nav-rail",
    "on": ".s4-nav-rail",
-   "detail": "{ open: boolean; expanded?: boolean; group?: HTMLElement }",
-   "old": {
-    "expanded": "open"
-   }
+   "detail": "{ expanded?: boolean; group?: HTMLElement; open?: boolean }"
   },
   {
    "event": "s4-toggle",

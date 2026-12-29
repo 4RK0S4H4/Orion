@@ -46,6 +46,7 @@ for (const f of existsSync(migDir) ? readdirSync(migDir).filter((f) => f.endsWit
   for (const r of m.renames || []) if (!MIG_KINDS.has(r.kind) || !r.from || !r.to) problems.push(`${where}: a rename needs kind (${[...MIG_KINDS].join(', ')}), from and to: ${JSON.stringify(r)}`);
   for (const r of m.removals || []) if (!MIG_KINDS.has(r.kind) || !r.name || !r.what) problems.push(`${where}: a removal needs kind, name and what to do instead ("what"): ${JSON.stringify(r)}`);
   for (const r of m.rewrites || []) if (!r.class || !(r.drop || r.set) || !r.note) problems.push(`${where}: a rewrite needs class, drop or set, and note: ${JSON.stringify(r)}`);
+  for (const e of m.events || []) if (!e.from || !e.to || !e.detail || !e.note) problems.push(`${where}: an event needs from, to, detail and note: ${JSON.stringify(e)}`);
   for (const j of m.judgment || []) if (!j.id || !j.decision || !j.title || !j.what) problems.push(`${where}: a judgment item needs id, decision, title and what: ${JSON.stringify(j)}`);
   migs[m.version] = m;
 }

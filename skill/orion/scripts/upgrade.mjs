@@ -290,6 +290,25 @@ for (const v of steps) for (const r of migrations[v].rewrites || []) for (const 
   if (!['markup', 'js'].includes(ctxOf(rel))) continue;
   setText(rel, rewriteTags(textOf(rel), r), `${r.note} (${v}${r.decision ? ', decision ' + r.decision : ''})`);
 }
+/* events that got one shape (decision 0151): { from, to, detail: { old: new } }. A listener is moved only when its own words prove which
+   control it hears: it reads the old name of the detail, on an element of its own (not document, nor one that asks e.target who it was),
+   and does not test for it (a test says that other controls are heard there too). Every other place is listed by its judgment item */
+function moveEvents(text, ev) {
+  const re = new RegExp(`\\.addEventListener\\(\\s*(["'])${esc(ev.from)}\\1\\s*,`, 'g'); let out = '', at = 0;
+  for (let m; (m = re.exec(text));) {
+    let i = m.index + m[0].length, depth = 1, q = ''; const stop = Math.min(text.length, i + END);
+    for (; i < stop && depth; i++) { const c = text[i]; if (q) { if (c === '\\') i++; else if (c === q) q = ''; } else if (c === '"' || c === "'" || c === '`') q = c; else if ('([{'.includes(c)) depth++; else if (')]}'.includes(c)) depth--; }
+    const body = text.slice(m.index + m[0].length, i), names = Object.keys(ev.detail).filter((n) => new RegExp(`\\bdetail\\??\\.${n}(?![\\w$])`).test(body)), old = names[0];
+    if (depth || names.length !== 1 || /(?:^|[^\w.$])(?:document|window|body|document\.body|document\.documentElement)\s*$/.test(text.slice(Math.max(0, m.index - 60), m.index)) || /\.(?:currentTarget|target)\b|\bdetail\??\.value\b/.test(body)) continue;
+    const read = `\\bdetail\\??\\.${old}(?![\\w$])`; if (new RegExp(`(?:\\bif\\s*\\(\\s*|!|&&\\s*|\\|\\|\\s*)(?:[\\w$]+\\.)?${read}|${read}\\s*(?:&&|\\|\\||\\?(?!\\.))`).test(body)) continue;
+    out += text.slice(at, m.index) + m[0].replace(ev.from, ev.to) + body.replace(new RegExp(`(\\bdetail\\??\\.)${old}(?![\\w$])`, 'g'), `$1${ev.detail[old]}`); at = i;
+  }
+  return out + text.slice(at);
+}
+for (const v of steps) for (const ev of migrations[v].events || []) for (const rel of textFiles) {
+  if (!['markup', 'js'].includes(ctxOf(rel))) continue;
+  setText(rel, applyAll(rel, textOf(rel), (t, ctx) => (ctx === 'js' ? moveEvents(t, ev) : t)), `${ev.note} (${v}${ev.decision ? ', decision ' + ev.decision : ''})`);
+}
 const fileRenames = renames.filter((r) => r.kind === 'file');
 const newName = (b) => fileRenames.reduce((n, r) => (n === r.from ? r.to : n), b);
 
