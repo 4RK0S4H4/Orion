@@ -48,7 +48,7 @@ export function problems(skill) {
       }
       /* the first comment's "Copy next to it from the skill's assets/: a, b, c" list (scripts/build.mjs writes it) */
       const head = (t.match(/<!-- Orion template[^]*?-->/) || [''])[0];
-      for (const n of new Set([...head.matchAll(/\b((?:brand\/)?[\w-]+(?:\.[\w-]+)*\.(?:css|js|woff2))\b/g)].map((m) => m[1]))) if (!ok(n)) out.push(`${rel}: its first comment says to copy ${n}, which the skill does not ship`);
+      for (const n of new Set([...head.matchAll(/\b((?:(?:brand|characters)\/)?[\w-]+(?:\.[\w-]+)*\.(?:css|js|woff2))\b/g)].map((m) => m[1]))) if (!ok(n)) out.push(`${rel}: its first comment says to copy ${n}, which the skill does not ship`);
     } else if (rel.endsWith('.md')) {
       const t = readFileSync(f, 'utf8').split('\n');
       let fence = false;

@@ -250,6 +250,7 @@ jobs:
       - run: npm run test:face      # a custom heading face (decision 0104)
       - run: npm run test:fit       # pieces fit their box, and color from a picture (decisions 0108, 0109)
       - run: npm run test:charts    # charts: colors, look, keys, table, Reveal, roll, right-to-left, honest data, work counts (decisions 0118, 0140)
+      - run: npm run test:scene     # sites with a scene: covers, the held picture, less motion, page to page (decision 0148)
       - run: npm run test:sitephone # the website layouts as an iPhone at 390 and 430, safe areas simulated: header, menu, taps, text, tables, footer (issue #32)
       - uses: actions/upload-artifact@v4
         if: failure()
@@ -275,6 +276,7 @@ jobs:
           browser: ${{ matrix.browser }}
       - run: npm run test:lifecycle -- --browser=${{ matrix.browser }}
       - run: npm run test:region -- --browser=${{ matrix.browser }}
+      - run: npm run test:scene -- --browser=${{ matrix.browser }}   # sites with a scene: the held picture, less motion, page to page (decision 0148)
       - run: npm run test:held -- --browser=${{ matrix.browser }}   # the mid-motion check holds a motion at the press, on a machine that loses time (issue 227)
       - run: npm run test:table -- --browser=${{ matrix.browser }} --only=1,2,3,4,9,10,14   # cells, refusals, undo, the palette and the clipboard's keys (decision 0146)
       - run: npm run test:workspace -- --browser=${{ matrix.browser }} --only=1,2,3,4,7,8,9,12   # folding, commands, focus, what a pane holds, arrangements (decision 0147)
@@ -416,10 +418,6 @@ jobs:
       - name: Website layouts on a phone (webkit)
         if: always() && matrix.shard == 2
         run: node tests/site-phone.mjs --browser=webkit
-      # The open lab of round 154 as an iPhone opens it: goes when the lab is answered and built
-      - name: The sites lab on a phone (webkit)
-        if: always() && matrix.shard == 2
-        run: node tests/sites-lab.mjs --browser=webkit --shots=tests/out/sites-lab
       - name: Navigation, the last call wins (webkit)
         if: always() && matrix.shard == 1
         run: node tests/navigate.mjs --browser=webkit

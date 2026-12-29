@@ -9,7 +9,7 @@
 (function (k) { try { var t = JSON.parse(localStorage.getItem(k) || 'null'); if (t && t.mode && t.mode !== 'system') document.documentElement.dataset.theme = t.mode; } catch (e) {} })('orion-showcase-theme');
 </script>
 <link rel="preload" href="inter-variable.woff2?v=2edaa7b" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="orion.min.css?v=b2c0b85">
+<link rel="stylesheet" href="orion.min.css?v=a2d6893">
 <link rel="stylesheet" href="demo.css">
 </head>
 <body>
@@ -144,8 +144,8 @@
         <aside class="s4-stack demo-home-aside" aria-label="Your Week">
           <section class="s4-pane" aria-labelledby="glance-h">
             <h2 class="s4-pane-title" id="glance-h">Your Week</h2>
-            <!-- the connected week (decision 0107): one joined track, today the one filled day, an icon under the days with notes -->
-            <div class="s4-month" id="demo-week" style="min-block-size: calc(var(--s4-space-16) * 2 + var(--s4-space-8))" data-week data-week-start="1" aria-label="This Week" data-mark-labels='{"edit":"Wrote Notes"}'></div>
+            <!-- the connected week (decision 0107): one joined track, today the one filled day, an icon under the days with notes. Its room is that of a week whose name takes two lines ("December 28 – January 3") -->
+            <div class="s4-month" id="demo-week" style="min-block-size: calc(var(--s4-space-16) * 2 + var(--s4-space-10))" data-week data-week-start="1" aria-label="This Week" data-mark-labels='{"edit":"Wrote Notes"}'></div>
             <!-- a hero figure (decision 0102): tight numerals, a quiet unit, a change mark, and a delta that fades about two seconds after the roll -->
             <div class="s4-stat">
               <span class="s4-stat-label">Words This Week</span>

@@ -12,7 +12,7 @@ A design language for web apps and sites: one seed color drives the accent roles
 | [`components/`](components/) | Reference implementations: one folder per component with its CSS and an HTML example, a small runtime (`orion.js`) for theming and motion, and React wrappers where they help. | Source |
 | [`docs/`](docs/) | Philosophy, foundations, usage guidelines, do/don't examples and the decision log. | Source |
 | [`skill/`](skill/) | The Claude skill (`skill/orion/`): `SKILL.md`, reference files loaded on demand, and the built assets an app copies in. | `SKILL.md` and references are source; `assets/` is generated |
-| [`templates/`](templates/) | Twenty starters: fifteen apps (dashboard, data table, list and detail, settings, sign-in, article, chat, tool, board, calendar, editor, gallery, checkout, onboarding, desktop app) and five websites (landing, pricing, blog, docs, site), also shipped in the skill. | Source |
+| [`templates/`](templates/) | 24 starters: 17 app templates (dashboard, data table, list and detail, settings, sign-in, article, chat, tool, board, calendar, editor, gallery, checkout, onboarding, desktop app, workspace, assistant) and 7 site templates (landing, pricing, blog, docs, site, product, restaurant), also shipped in the skill. | Source |
 | [`demo/`](demo/) | One showcase page that uses every component, built only from the skill and tokens. | Source |
 | [`explore/`](explore/) | Review labs used to make design decisions (States and Shape, Motion, Transitions). Not part of the system. | Source |
 | [`scripts/`](scripts/) | Build and check scripts (tokens → CSS/TS, bundle, skill references, contrast and glass checks). | Source |

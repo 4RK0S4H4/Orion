@@ -21,9 +21,10 @@
       no number too, and reads "#12", 12 and Orion's issue URL as issue 12.
    Usage: node tests/static.mjs */
 import { spawnSync } from 'node:child_process';
-import { readFileSync, writeFileSync, mkdirSync, rmSync, copyFileSync } from 'node:fs';
+import { readFileSync, readdirSync, statSync, writeFileSync, mkdirSync, rmSync, copyFileSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { dirname, join } from 'node:path';
+import { passwordAudit } from '../skill/orion/scripts/markup.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const scripts = join(root, 'skill/orion/scripts'), assets = join(root, 'skill/orion/assets'), fx = join(root, 'tests/fixtures');
@@ -68,6 +69,15 @@ console.log('check.mjs --static: the checks that need no browser');
   }
   const d = check([join(fx, 'bad-lean-date.html'), '--static']);
   expect(d.status === 1 && /lean bundle: the page uses <input type="date">/.test(d.stdout), `bad-lean-date.html: the date field without the inputs pack fails (exit ${d.status})`);
+}
+
+{
+  const r = check([join(fx, 'bad-password-get.html'), '--static']);
+  expect(r.status === 1 && /the password field "Password" is in a form that is not method="post"/.test(r.stdout) && !/Posted Password/.test(r.stdout), `bad-password-get.html: a password that would land in the address fails, the posted one does not (decision 0148; exit ${r.status})`);
+  /* and no page people start from or look at does it */
+  const pages = ['templates', 'demo', ...readdirSync(join(root, 'examples')).map((d) => 'examples/' + d), ...readdirSync(join(root, 'components')).map((d) => 'components/' + d)].filter((d) => statSync(join(root, d)).isDirectory()).flatMap((d) => readdirSync(join(root, d)).filter((f) => f.endsWith('.html')).map((f) => d + '/' + f));
+  const leaks = pages.filter((f) => passwordAudit(readFileSync(join(root, f), 'utf8')).length);
+  expect(pages.length > 100 && !leaks.length, `${pages.length} templates, examples and reference pages: no password in an address${leaks.length ? ' (' + leaks.join(', ') + ')' : ''}`);
 }
 
 /* ---------- 2. without --static ---------- */

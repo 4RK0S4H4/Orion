@@ -27,6 +27,7 @@ of everything it held (decision 0138). So:
 | Import | What |
 |---|---|
 | `orion/core`, then `orion/packs/data`, `orion/packs/charts`… | the lean core and the packs the app uses; a pack brings what it stands on |
+| `orion/packs/scene` | what a site's cover, held picture and edges need, with the website kit; it is in no bundle, `orion` included |
 | `orion` | everything |
 | `orion/auto` | everything, set up as the page loads: what the plain script does |
 | `orion/icons/app` | an icon set; also `site`, and the icon packs |

@@ -41,6 +41,29 @@ export function markupParts(html) {
   return parts;
 }
 
+/* A password in the address (decision 0148): a form without method="post" puts every named field in the page's address when the
+   browser sends it, where it stays in the history, in logs and in what the next page is told. A script that stops the send is no
+   excuse: it may not have loaded. Read from the markup in every run; a field with no name is never sent. */
+export function passwordAudit(html) {
+  const out = [], body = html.replace(/<!--[\s\S]*?-->/g, '').replace(/<(script|style|textarea|template|pre|code)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, '');
+  const attr = (tag, n) => { const m = new RegExp(`\\s${n}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s"'>]+))`, 'i').exec(tag); return m ? (m[1] ?? m[2] ?? m[3]).trim() : null; };
+  const tags = [...body.matchAll(/<(\/?)(form|input|button)\b((?:[^>"']|"[^"]*"|'[^']*')*)>/gi)], forms = [], secrets = []; let open = null;
+  for (const m of tags) {
+    const tag = m[2].toLowerCase(), a = ' ' + m[3];
+    if (tag === 'form') { open = m[1] ? null : { id: attr(a, 'id'), post: /^(post|dialog)$/i.test(attr(a, 'method') || '') }; if (open) forms.push(open); continue; }
+    if (m[1]) continue;
+    const at = attr(a, 'form') || open;
+    if (tag === 'input' && /^password$/i.test(attr(a, 'type') || '') && attr(a, 'name')) secrets.push({ at, name: attr(a, 'aria-label') || (attr(a, 'id') && (new RegExp(`<label[^>]*\\sfor=["']?${attr(a, 'id').replace(/[^\w-]/g, '.')}["'\\s>][^<]*`, 'i').exec(body) || [''])[0].replace(/^.*>/s, '').trim()) || attr(a, 'name') });
+    else if (/^get$/i.test(attr(a, 'formmethod') || '') && at) secrets.push({ at, send: true });
+  }
+  const own = (x) => (typeof x.at === 'string' ? forms.find((f) => f.id === x.at) : x.at);
+  for (const s of secrets.filter((x) => !x.send)) {
+    const f = own(s); if (!f) continue;
+    if (!f.post || secrets.some((x) => x.send && own(x) === f)) out.push(`the password field "${s.name}" is in a form that is not method="post", so the browser would send the password in the page's address (history, logs, the next site): write <form method="post"> even when a script takes the send over (decision 0148)`);
+  }
+  return out;
+}
+
 export function markupAudit(file, html) {
   const out = [], dir = dirname(file);
   const local = (href) => { if (/^([a-z]+:)?\/\//i.test(href) || /^data:/i.test(href)) return null; const f = resolve(dir, href.split(/[?#]/)[0]); return existsSync(f) ? f : null; };

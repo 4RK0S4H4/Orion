@@ -8,6 +8,8 @@
      JS   - components never call element.animate(), pick a spring or write a transition by hand: they call
             S4.transition.<pattern>() (only core.js and motion.js may animate).
           - nothing turns over flat (rotateX, rotateY, perspective, an upside-down scale; scaleX(-1) for right-to-left stays): Bend turns in the plane (issue 191);
+     Scroll - what the scroll leads (the scene pack, decision 0148) has a view timeline, is off with less motion, and its keyframes
+            change transform and opacity alone; tests/fixtures/bad-scroll-led.css must fail on every run.
      Docs - every pattern token is described in docs/foundations/motion.md and used somewhere.
      Speed - a :has() selector names its subject and its last part (decision 0126: one that names nothing restyles whole subtrees).
      Speed - a :has() on a large container is the rule's last part (decision 0138: ".app:has(…) .row" restyles every row at any change).
@@ -44,6 +46,8 @@ export const PATTERNS = {
 const NOT_PATTERNS = { loop: null, 'hover-delay': 'components/tooltip/tooltip.js', 'emerge-delay': 'components/motion/motion.js', lead: 'components/motion/motion.js', linger: 'components/app/app.js' };
 const LOOP_EASING = ['linear', 'ease-in-out', 'var(--s4-motion-loop)'];
 const problems = [];
+const SCROLL_LED = 'tests/fixtures/bad-scroll-led.css';   /* the known-bad scene stylesheet every full run reads too */
+const SCENE = /(^|\/)(components\/scene\/scene\.css|components\/orion\.scene\.min\.css|tests\/fixtures\/bad-scroll-led\.css)$/;
 /* the containers that hold much: the page, the shell's parts, and the collections */
 /* parts a page holds few of: a :has() may stand before them */
 const FEW = /^(legend|\[aria-current\]|\[data-(today|s4-in-range|color="?error"?)\]|\.s4-(code-field-slot|site-nav|slider-(handle|label|value)))(?![\w-])/;
@@ -62,6 +66,21 @@ function checkCss(file, raw, offset = 0) {
   const at = (i) => lineOf(css, i) + offset;
   for (const m of css.matchAll(/(?<![\w-])(transition|animation)(-[a-z-]+)?\s*:\s*([^;{}]+)/g)) {
     const [, kind, long, valueRaw] = m, value = valueRaw.trim().replace(/\s+/g, ' ');
+    /* moved by the scroll (decision 0148): in the scene pack only, an animation may be "<name> linear both" when the same rule
+       gives it a view timeline (it then has no time of its own: the reader's scroll is its clock), and only where a person has
+       not asked for less motion */
+    if (SCENE.test(file)) {
+      if (css[m.index - 1] === '(') continue;   /* @supports (animation-timeline: …) */
+      const rule = css.slice(css.lastIndexOf('{', m.index) + 1, css.indexOf('}', m.index));
+      if (/^-(timeline|range)$/.test(long || '')) { if (!/animation:\s*[\w-]+ linear both/.test(rule)) bad(file, at(m.index), `${kind}${long} without "animation: <name> linear both" in the same rule`); continue; }
+      if (!long && /^[\w-]+ linear both$/.test(value)) {
+        if (!/animation-timeline:\s*(view\([^)]*\)|--s4-[\w-]+)/.test(rule)) bad(file, at(m.index), `animation "${value}" has no view timeline in the same rule: without one it plays by itself, off-pattern`);
+        const before = css.slice(0, m.index), open = Math.max(before.lastIndexOf('prefers-reduced-motion: no-preference'), before.lastIndexOf('prefers-reduced-motion:no-preference')), depth = open < 0 ? 0 : [...before.slice(open)].reduce((d, c) => d + (c === '{' ? 1 : c === '}' ? -1 : 0), 0);
+        if (open < 0 || depth < 1) bad(file, at(m.index), `animation "${value}" is outside prefers-reduced-motion: no-preference`);
+        continue;
+      }
+      if (/^none( ?!important)?$/.test(value)) continue;
+    }
     if (long) {
       if (long === '-timing-function' && kind === 'animation' && LOOP_EASING.includes(value)) continue;   /* inside a loop's keyframes */
       if (/^-(name|play-state|fill-mode|delay|behavior|property)$/.test(long) && !/\d(ms|s)\b/.test(value.replace(/var\([^)]*\)/g, ''))) continue;
@@ -99,6 +118,15 @@ function checkCss(file, raw, offset = 0) {
   if (file.startsWith('components/') || only.length) for (const m of css.matchAll(/(?<![\w-])(scrollbar-color\s*:(?!\s*auto\b)[^;{}]+|scrollbar-width\s*:(?!\s*none\b)[^;{}]+)/g)) {
     if (/^components\/(base\/base\.css|orion\.tokens\.min\.css)$/.test(file)) continue;   /* Firefox's own paint, behind @supports not selector(::-webkit-scrollbar) */
     bad(file, at(m.index), `${m[1].trim()}: turns Orion's scrollbar off in Chromium (and scrollbar-color inside it too); base.css draws every scrollbar, a row that scrolls sideways hides its own with scrollbar-width: none (decision 0134)`);
+  }
+  /* what the scroll leads moves by transform and opacity alone, in its first keyframe and in every other (decision 0148) */
+  if (SCENE.test(file)) for (const led of new Set([...css.matchAll(/(?<![\w-])animation:\s*([\w-]+) linear both/g)].map((m) => m[1]))) {
+    const frames = [...css.matchAll(new RegExp(`@keyframes ${led}\\s*\\{((?:[^{}]*\\{[^{}]*\\})*)`, 'g'))];
+    if (!frames.length) bad(file, 1, `the scroll leads "${led}", and no @keyframes of that name is in this file`);
+    for (const k of frames) for (const step of k[1].matchAll(/\{([^{}]*)\}/g)) for (const d of topSplit(step[1], ';')) {
+      const prop = d.split(':')[0].trim();
+      if (prop && !/^(transform|opacity)$/.test(prop)) bad(file, at(k.index), `@keyframes ${led} changes "${prop}": what the scroll leads moves by transform and opacity alone (decision 0148)`);
+    }
   }
   for (const m of css.matchAll(/var\(--(md-sys|s4)-motion-spring-[a-z-]+\)/g)) bad(file, at(m.index), `${m[0]}: components use pattern tokens (--s4-motion-<pattern>), not springs`);
   for (const m of css.matchAll(/\bcubic-bezier\(|\bsteps\(/g)) bad(file, at(m.index), `${m[0]}…): no hand-made easings`);
@@ -179,6 +207,10 @@ for (const f of files) {
   const t = () => readFileSync(join(root, f), 'utf8');
   if (f.endsWith('.css')) { checkCss(f, t()); n++; } else if (f.endsWith('.js')) { checkJs(f, t()); n++; } else if (f.endsWith('.html')) { checkHtml(f, t()); n++; }
 }
+/* the known-bad scene stylesheet must fail, once for each fault in it, and its good keyframes must not */
+{ const before = problems.length; checkCss(SCROLL_LED, readFileSync(join(root, SCROLL_LED), 'utf8')); const got = problems.splice(before);
+  for (const want of ['bad-led-size changes "block-size"', 'bad-led-blur changes "filter"', '"bad-led-gone", and no @keyframes']) if (!got.some((p) => p.includes(want))) bad(SCROLL_LED, 1, `the known-bad stylesheet did not fail the check: ${want}`);
+  if (got.length !== 3) bad(SCROLL_LED, 1, `the known-bad stylesheet fails ${got.length} times, not 3`); }
 /* the pattern tokens, the checker's list and the motion page must agree */
 const tokenCss = readFileSync(join(root, 'components/motion/motion.css'), 'utf8');
 const defined = [...tokenCss.matchAll(/^\s*--s4-motion-([a-z-]+):/gm)].map((m) => m[1]);

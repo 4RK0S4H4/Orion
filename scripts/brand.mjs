@@ -31,7 +31,7 @@ const SRC = {
 let engine = null, m3Text = null;
 /* the build hands over the m3color.js it is about to write, so a brand always follows the kit being built */
 export function useM3(text) { m3Text = text; engine = null; }
-function load() {
+export function colorEngine() {
   if (engine) return engine;
   for (const [k, v] of Object.entries(SRC)) if (!v && !(k === 'm3' && m3Text)) throw new Error(`brand.mjs: cannot find ${k} next to ${here}`);
   const core = readFileSync(SRC.core, 'utf8');
@@ -50,7 +50,7 @@ function load() {
 
 /* the CSS for one brand: { seed, variant = 'auto', surfaces = 'neutral' } */
 export function brandCss({ seed, variant = 'auto', surfaces = 'neutral' } = {}) {
-  const { kit, glass, accents } = load();
+  const { kit, glass, accents } = colorEngine();
   const hex = accents[String(seed).toLowerCase()] || seed;
   if (!/^#[0-9a-f]{6}$/i.test(hex || '')) throw new Error(`brand.mjs: --seed must be a #rrggbb color or a named accent, got ${seed}`);
   if (hex.toLowerCase() === '#000000') throw new Error('brand.mjs: black is the monochrome default; it needs no brand file');

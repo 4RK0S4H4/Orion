@@ -498,6 +498,8 @@ dial value in markup (`S4.theme.audit()`). Never invent a value. [0055, 0067, 00
 - **Eight named patterns, nothing else**: State, Ink, Morph, Bend, Reveal, Emerge, Switch, Loop. CSS uses only pattern
   tokens (`--s4-motion-<pattern>`); script only `S4.transition.<pattern>()`; components never call `element.animate()` or
   pick a spring. `npm run check:motion` rejects anything else. Never add a pattern without the owner. [0046, 0091]
+- **What the scroll leads** has no time of its own and is not a ninth pattern: only the scene pack uses it (`animation-timeline: view()`), only on transform and opacity (`check:motion` reads its keyframes), on a screen, inside `prefers-reduced-motion:
+  no-preference` and `@supports`, and the page is whole without it. It never takes the scroll: no snapping, no wheel handler. [0148]
 - **Only transform and opacity animate** a surface: never its size (width, height, inset, padding), clip-path, blur or
   backdrop-filter; nothing is cloned. [0022, 0091] **A fill, an ink or a highlight that slides changes size by transform
   alone** (Ink and calm Ink take transform, translate, scale and rotate, nothing else; `check:motion` fails a size or an
@@ -1209,17 +1211,26 @@ purpose. Everything below lives in `base.css` (core, site and tokens bundles) un
   check` fails a site template that uses one). [0066, 0068]
 - A page that needs a part the site bundle leaves out links the full bundle instead (what `packs.mjs` says, round 138), or
   the lean core, the `sitekit` pack and that part's pack (lighter; the checker accepts both); never a pack beside the site
-  bundle (round 139, the skill's `sites.md`).
+  bundle (round 139, the skill's `sites.md`), with one exception: the scene pack, which is written against it. [0148]
 - A site's post is a site page (text hero with the one `h1`, `.s4-prose` in a reading-width column of the page's own);
   `article.html` is an app's reading page. The newsletter signup is `novalidate` with Orion's field error, never the
   browser's bubble (round 139). [0057, 0127]
+- **Plain Orion is the default.** A character is an opt-in for a brand look the person asked for or the site plainly needs (a restaurant, an event), never for a tool. [0148]
+- **The scene pack** (`orion.scene.min.css`, `.js`) beside the site bundle: `.s4-cover` (a screen, a picture beside the words, or a photo under them), `.s4-bleed`, `.s4-edge-pair`,
+  `data-edge="full"`, `.s4-story`, `[data-arrive]`, `[data-drift]` and a soft change from page to page. Words and icons on a cover are measured at every width the checker uses; the shade
+  is one even tone (`data-shade`). A title fills its column and never breaks a word. In an edge pair on a phone the words come first, then their picture. A screen on the cover is in the other mode than the page. A picture with small words brings a phone-size one for each step, whole, which goes with its words. The bar's `data-keep` button waits until the cover's own has gone up past it, so it comes once. The words and the
+  button of a cover are on the first screen (390 by 664 included), and a photo on a shorter phone is cut at the side away from them. A photo is not mirrored right to left: its words keep to its calm side. On paper the
+  picture stands above the words and nothing is laid out for the scroll. With no script the bar has its ground, name and button. The pack writes no words and sends no event; its marks stand in the markup, so a copy a library keeps works again; from modules it brings the website kit (`orion/packs/scene`). In
+  scripts with marks above and below, or with characters of one width, a cover's title has a line of 1.5 and no letter spacing. [0148, 0150, 0151]
+- **Characters** (`<html data-character>`, `components/characters/*.json`): title typeface, colors in light and dark, corners. `scripts/characters.mjs` proves every pair before it writes the file. [0148]
 - `data-density="roomy"` is for sites only (§5). [0056]
 - On a phone [0121]: the header carries the top safe area (an announcement above it takes it instead); the side padding
   includes the side safe area; the menu and the docs panel open under the header and the button that opened them
   (`--_below`), never over them, and stop short of the home indicator and the sides; everything you tap is at least 44 by
   44 (a link in running text aside: footer links a full target under 840 or on a coarse pointer, the announcement's link and headings that are links a 48px layer); fields
   have 16px text or more (Safari zooms into a smaller one). `npm run test:sitephone`; the page checker's `phone.mjs`.
-- Five site templates: landing, pricing, blog, docs, site (studio). [0057]
+- **A form with a password is `method="post"`**, also when a script takes the send over: any other puts the password in the address. The page checker fails it. [0148]
+- Site templates: landing, pricing, blog, docs, site (studio) [0057]; product (a tool's site, four pages) and restaurant (three pages) with the scene pack [0148].
 
 ## 15. Bundles, packs and budgets
 
@@ -1230,7 +1241,7 @@ purpose. Everything below lives in `base.css` (core, site and tokens bundles) un
   needs `data`; 0146), `workspace` (several panes in one window; needs `desktop` and `commands`; 0147), `assistant` (answers written while they are read; 0149), `sitekit` (site), `copy`
   (copy boxes, a field's Copy, Copy All, batches, generated text, tables that copy; 0099), `fit` (`data-wide-only`, `data-adapt`;
   0109), `words` (`S4.words`, and the lines and faces other scripts need; one language a file beside it; 0150), `imagecolor` (`S4.theme.fromImage`, `.s4-image-color`; 0108), `charts` (every chart;
-  0118, 0140), `spark` (`.s4-spark`; 0140), `code` (`.s4-code`; 0140), `extras` (ring, milestones, slider, accordion, toolbar, reward: the parts few apps use, out of core; 0122). A pack never relies on another except through core, apart from `desktop` (needs `commands`), `workspace` (needs `desktop`) and `cells` (needs `data`); a stylesheet two packs need is shipped in both (`PACK_SHARED`: the selection bar, in `data` and `direct`; 0140). `node scripts/packs.mjs page.html` lists them; the page checker and `npm run check` fail too few or too many. [0069]
+  0118, 0140), `spark` (`.s4-spark`; 0140), `code` (`.s4-code`; 0140), `extras` (ring, milestones, slider, accordion, toolbar, reward: the parts few apps use, out of core; 0122). The `scene` pack is for sites, beside the site bundle (§14; 0148), and in no lean page or full bundle. A pack never relies on another except through core, apart from `desktop` (needs `commands`), `workspace` (needs `desktop`) and `cells` (needs `data`); a stylesheet two packs need is shipped in both (`PACK_SHARED`: the selection bar, in `data` and `direct`; 0140). `node scripts/packs.mjs page.html` lists them; the page checker and `npm run check` fail too few or too many. [0069]
 - `node scripts/packs.mjs page.html` reads the page's own local scripts with it (classes and calls the app's script writes)
   and, on a `body.s4-site` page, names the site bundle. An app made from the skill records its version with
   `upgrade.mjs --init` (which lists `inter-app.woff2` among the vendored files). [round 125]
@@ -1286,6 +1297,7 @@ purpose. Everything below lives in `base.css` (core, site and tokens bundles) un
   | Site | css 44, js 30, font 70, icons 12, total 150 |
   | App core | css 44, js 40 (in use 41.0 and 36.6 since the extras pack took six components out, 0122; was 44.0 and 39.9) |
   | Packs | data 36 (34.1; 41.6 while it drew charts and code, 0140), commands 12, desktop 13, direct 10, inputs 35, sitekit 10, copy 8 [0099], fit 1 [0109], imagecolor 3.5 [0108], charts 19.5 (18.5: the one drawer, and the forms 0140 lists), spark 1.5, code 5 [0140], extras 9.4 [0122], cells 13.2 [0146], workspace 13.6 [0147], assistant 15 [0149], words 1.2 [0150] |
+  | Scene pack | css 3, js 0.6, on a site that links it; a character 6, its typeface 40 [0148] |
   | One language | 12 (7.8 to 9.7 for the first six), in no bundle [0150] |
   | Lean template | 170; app icons 28; app font 118 |
   | Tokens-only / input script | css 17 / 0.5 |
@@ -1372,6 +1384,8 @@ purpose. Everything below lives in `base.css` (core, site and tokens bundles) un
   `tracks(box, place, attrs, more)` for a highlight that follows what is picked. `npm run test:mount` counts them.
   Going to a view or a page lays it out once, for the scroll position: every write comes before what asks for the layout. [0138, 0145]
 
+- The scene pack has its own budget (`SCENE_BUDGET`), and so have a character's file and its typeface. The site bundle's limits did not change. [0148]
+
 ## 16. Versions and upgrades [0075, 0136]
 
 - `package.json` is the one version: the build writes `S4.version`, banners and every template's `<meta name="orion">`;
@@ -1396,7 +1410,7 @@ purpose. Everything below lives in `base.css` (core, site and tokens bundles) un
 `check:accent` (216 accent schemes, syntax colors on 282 tinted schemes, the neutral Ink Track label, Mono's where-you-are gray [0130]), `check:charts` (chart
 series on 568 palettes: 3:1 on every surface, apart under normal, protan, deutan and tritan vision; a naive hue wheel and the
 category colors fail) and `check:series` (the quiet palette in `series.css` is the kit's) [0118], `check:scopes`
-(scoped dials), `check:motion` (pattern tokens and `S4.transition.*` only; Emerge for glass; no flat Bend; energy bounds; Ink moves by transform alone; a `:has()` names its subject and last part),
+(scoped dials), `check:characters` (every pair of the four characters, light and dark, standard and high contrast; its files are what the build writes) [0148], `check:motion` (pattern tokens and `S4.transition.*` only; Emerge for glass; no flat Bend; energy bounds; Ink moves by transform alone; a `:has()` names its subject and last part),
 `check:words` (banned old-look phrases, the old product name outside records, and "Are you sure?" or an OK, Yes or No
 answer in a question's markup [0120]), `check:font` (every character a
 template or runtime uses is in its Inter cut) [0094], `check:language` (every word a component writes is asked for, every language file complete) and
@@ -1465,7 +1479,7 @@ reference holds each rule [0117].
   a panel, 500 messages by a count of nodes and layouts, a plain chat unchanged. [0149]
 - `test:minify` (`tests/minify.mjs`): the .min files write a rule's declarations in one order, and none can win that did not before: known-bad swaps, every rule read again, each family of
   properties against what the browser says it sets. The build itself stops on a rule that breaks it. [0149]
-- `test:language` (`tests/language.mjs`, in all three engines): German, Arabic, Bengali, Japanese and words half as long again on 48 pages at 390
+- `test:language` (`tests/language.mjs`, in all three engines): German, Arabic, Bengali, Japanese and words half as long again on 57 pages at 390
   and with text at 200% (no cut glyph, no sideways scroll, no words outside their control, icons that point mirrored), what is read from left
   to right, faces and spacing, `lang` changed on a page in use, and the dashboard's own switch between its three languages. [0150]
 - `test:region` (`tests/region.mjs`): words, figures, dates, a chart, key names, a calendar, a tip and the panes of a workspace follow the nearest `lang` on a live page, and an app's word stays in its part; what a field holds, how numbers are read and sorted, how little is written again, and the digits of every script. [0150]

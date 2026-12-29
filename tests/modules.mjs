@@ -23,13 +23,13 @@ say(S4.then === undefined && await Promise.resolve(S4) === S4 && mods['orion.cor
 
 /* the names of the package */
 const at = async (n) => { try { return import.meta.resolve(n); } catch (e) { return ''; } };
-for (const [n, f] of Object.entries({ orion: 'orion.mjs', 'orion/auto': 'orion.auto.mjs', 'orion/core': 'orion.core.mjs', 'orion/packs/charts': 'orion.charts.mjs', 'orion/words/de': 'orion.words.de.mjs', 'orion/icons/solar': 'assets/icons-solar.mjs', 'orion/css': 'orion.min.css', 'orion/css/core': 'orion.core.min.css', 'orion/components/assets/m3color.js': 'assets/m3color.js' })) {
+for (const [n, f] of Object.entries({ orion: 'orion.mjs', 'orion/auto': 'orion.auto.mjs', 'orion/core': 'orion.core.mjs', 'orion/packs/charts': 'orion.charts.mjs', 'orion/packs/scene': 'orion.scene.mjs', 'orion/css/scene': 'orion.scene.min.css', 'orion/words/de': 'orion.words.de.mjs', 'orion/icons/solar': 'assets/icons-solar.mjs', 'orion/css': 'orion.min.css', 'orion/css/core': 'orion.core.min.css', 'orion/components/assets/m3color.js': 'assets/m3color.js' })) {
   const to = (await at(n)).replace(/^file:\/\//, ''); say(to === join(C, f) && existsSync(to), `${n} is components/${f}`);
 }
 say(pkg.private === true, 'the package stays private');
 
 /* the same scripts: what is inside is the script file, but for what it asks of its own tag */
-for (const [m, j] of [['orion.mjs', 'orion.min.js'], ['orion.core.mjs', 'orion.core.min.js'], ['orion.data.mjs', 'orion.data.min.js'], ['orion.words.de.mjs', 'orion.words.de.min.js']])
+for (const [m, j] of [['orion.mjs', 'orion.min.js'], ['orion.core.mjs', 'orion.core.min.js'], ['orion.data.mjs', 'orion.data.min.js'], ['orion.scene.mjs', 'orion.scene.min.js'], ['orion.words.de.mjs', 'orion.words.de.min.js']])
   say(readFileSync(join(C, m), 'utf8').includes(readFileSync(join(C, j), 'utf8').replaceAll('document.currentScript', 'orionTag').trimEnd()), `${m} holds ${j}`);
 
 /* an app that has the skill's files makes them itself */

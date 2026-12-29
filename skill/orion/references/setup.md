@@ -17,6 +17,7 @@ the project's static folder), all in one folder, and link them as in "Page shape
 | A page people load on the full bundle (the same code, minified) | `orion.min.css`, `orion.min.js`, `icons.js`, `inter-variable.woff2` | `m3color.js` |
 | A finished app (the lean bundle, decision 0069): core plus one pair per pack it uses | `orion.core.min.css`, `orion.core.min.js`, `orion.<pack>.min.css and .js`, `icons-app.js`, `inter-app.woff2` | `icons-solar.js`, `m3color.js` |
 | A website (the site bundle, decision 0066) | `orion.site.min.css`, `orion.site.min.js`, `icons-site.js`, `inter-site.woff2` | `icons-solar.js`, `m3color.js` |
+| A website with full pictures, a story or a character (the scene pack beside the site bundle, decision 0148) | `orion.site.min.css`, `orion.scene.min.css`, `characters/<name>.css`, `orion.site.min.js`, `orion.scene.min.js`, `icons-site.js`, `inter-site.woff2` | `icons-solar.js` |
 | An app that brings its own elements (tokens only; its brand file sets the accent) | `orion.tokens.min.css`, `orion.input.min.js` | none |
 
 - `icons-solar.js`: fetched the first time the page draws an icon its icon file lacks.

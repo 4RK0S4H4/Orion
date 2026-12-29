@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-/* The website layouts on a phone (issue #32, round 122). Every site page (body.s4-site: the landing, blog, docs, pricing and
-   site templates and the hub, index.html) as an iPhone: 390 and 430 wide, a touch screen with the meta viewport honoured
+/* The website layouts on a phone (issue #32, round 122). Every site page (every template that is
+   body.s4-site, and the hub, index.html) as an iPhone: 390 and 430 wide, a touch screen with the meta viewport honoured
    (isMobile) and Safari's user agent, in both color modes, and with three sets of safe areas:
      tab     Safari in a tab, upright: no inset (the browser's own bars hold the edges)
      home    added to the Home Screen, or any page drawn under the status bar (viewport-fit=cover, which every site
@@ -24,7 +24,7 @@
      footer     clear of the home indicator, its words clear of the sides
      sides      (side view) no words under the notch
    Usage: node tests/site-phone.mjs [--browser=chromium|webkit] [--only=text] */
-import { readFileSync, existsSync, statSync } from 'node:fs';
+import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
@@ -37,7 +37,8 @@ const BROWSER = arg('browser', 'chromium'), ONLY = arg('only', '');
 let pw;
 try { pw = await import('playwright'); } catch { try { pw = createRequire(resolve('x.js'))('playwright'); } catch { pw = createRequire(import.meta.url)('playwright'); } }
 
-const PAGES = ['templates/landing.html', 'templates/blog.html', 'templates/docs.html', 'templates/pricing.html', 'templates/site.html', 'index.html'].filter((p) => p.includes(ONLY));
+/* every template on the site bundle, read from the folder so a new one is never left out, and the hub */
+const PAGES = [...readdirSync(join(root, 'templates')).filter((f) => f.endsWith('.html') && /<body class="s4-site"/.test(readFileSync(join(root, 'templates', f), 'utf8'))).map((f) => 'templates/' + f), 'index.html'].filter((p) => p.includes(ONLY));
 const UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1';
 const VIEWS = [
   { name: '390 tab', w: 390, h: 844, scheme: 'dark', inset: { top: 0, right: 0, bottom: 0, left: 0 } },
@@ -316,8 +317,10 @@ for (const page of PAGES) {
     }
     if (stuck) {
       if (stuck.top !== 0) bad(page, v.name, `header not stuck to the top when scrolled (top ${stuck.top})`);
-      if (!stuck.scrolled || !stuck.glass) bad(page, v.name, `header with content under it is not glass (data-scrolled ${stuck.scrolled}, glass ${stuck.glass})`);
-      if (!/inset/.test(stuck.shadow) || !/-\d/.test(stuck.shadow.replace(/rgba?\([^)]*\)|color\([^)]*\)|oklch\([^)]*\)/g, ''))) bad(page, v.name, `stuck header's edge is not one line at its bottom: ${stuck.shadow}`);
+      /* a page that fits its screen has nothing to pass under the header (the sign-in page at 430 by 932): there it stays plain */
+      if (docH < 1) { if (stuck.scrolled || stuck.glass) bad(page, v.name, `the page does not scroll, and its header is glass`); }
+      else if (!stuck.scrolled || !stuck.glass) bad(page, v.name, `header with content under it is not glass (data-scrolled ${stuck.scrolled}, glass ${stuck.glass})`);
+      if (docH >= 1 && (!/inset/.test(stuck.shadow) || !/-\d/.test(stuck.shadow.replace(/rgba?\([^)]*\)|color\([^)]*\)|oklch\([^)]*\)/g, '')))) bad(page, v.name, `stuck header's edge is not one line at its bottom: ${stuck.shadow}`);
       if (stuck.notClear.length) bad(page, v.name, `stuck header under a safe area: ${stuck.notClear.join(', ')}`);
     }
     if (end.footerPad != null && end.footerPad < I.bottom + 16) bad(page, v.name, `footer ends ${end.footerPad}px from its last line: under the home indicator (needs ${I.bottom + 16})`);

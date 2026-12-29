@@ -54,6 +54,7 @@ export function iconModule(js, what, full) {
 
 /* every module that goes beside files (name -> text), as { name: text }. color: where m3color.js is from there; needs: packs.json's */
 export function modules(files, { color = './m3color.js', needs = {} } = {}) {
+  needs = { scene: ['sitekit'], ...needs };   /* the scene pack stands on the website kit: the site bundle holds it, the core does not */
   const out = { 'orion.page.mjs': PAGE };
   for (const [f, js] of Object.entries(files)) {
     let m;

@@ -45,6 +45,12 @@ function overPictures(all) {
     range.selectNodeContents(t); const lines = [...range.getClientRects()].filter((r) => r.width > 2 && r.height > 2).map((r) => ({ l: r.left, t: r.top, r: r.right, b: r.bottom }));
     if (lines.length) byEl.set(el, [...(byEl.get(el) || []), ...lines]);
   }
+  /* what a person taps by its icon alone: the icon is measured like a large word, 3:1 (decision 0148) */
+  const icons = new Map();
+  for (const el of D.body.querySelectorAll('.s4-icon, a svg, button svg')) {
+    const by = el.closest('a, button, [role="button"], summary'); if (!by || icons.has(el) || el.parentElement.closest('.s4-icon') || by.closest('[hidden], [inert], [disabled], [aria-disabled="true"], [data-s4-skip]') || by.innerText.trim()) continue;
+    const b = box(el); if (b.r - b.l > 4 && b.b - b.t > 4) { byEl.set(el, [b]); icons.set(el, by.getAttribute('aria-label') || by.title || 'icon'); }
+  }
   for (const [el, lines] of byEl) {
     const near = page || lines.some((a) => pictures.some(([e, b]) => !el.contains(e) && meets(a, b)) || isPicture.has(el));
     if (!near || !seen(el)) continue;
@@ -68,7 +74,7 @@ function overPictures(all) {
     const size = parseFloat(cs.fontSize), large = size >= 24 || (+cs.fontWeight >= 700 && size >= 18.66);
     const c = D.createElement('canvas').getContext('2d', { willReadFrequently: true }); c.fillStyle = cs.webkitTextFillColor || cs.color; c.fillRect(0, 0, 1, 1); const d = c.getImageData(0, 0, 1, 1).data;
     el.setAttribute('data-s4-over', '');
-    out.push({ lines: on, need: large ? 3 : 4.5, fg: [d[0], d[1], d[2], d[3] / 255], words: el.textContent.trim().replace(/\s+/g, ' ').slice(0, 40), where: path(el) });
+    out.push({ lines: on, need: large || icons.has(el) ? 3 : 4.5, fg: [d[0], d[1], d[2], d[3] / 255], words: icons.has(el) ? 'the ' + icons.get(el) + ' icon' : el.textContent.trim().replace(/\s+/g, ' ').slice(0, 40), where: path(el), cover: ((v) => (v && !v.dataset.layout ? { shade: v.dataset.shade || '', page: getComputedStyle(v).backgroundColor } : null))(el.closest('.s4-cover') || (el.closest('.s4-site-header[data-over]') && D.querySelector('.s4-cover'))) });
   }
   open.remove();
   return out;
@@ -99,7 +105,18 @@ export async function pictureAudit(page, screens = 12) {
         }
         if (all.length < 8) continue;
         const worst = all.sort((a, b) => a - b)[Math.floor(all.length / 20)];
-        if (worst < f.need) out.push(`"${f.words}" in ${f.where} is ${worst.toFixed(2)}:1 (needs ${f.need}) on the picture behind it, measured where the picture is worst for it: words over a picture need a scrim between, their own surface, or a part of the picture that stays plain at every width (picture contrast)`);
+        /* on a cover the shade that would do is named: the picture under the page's even tone, worked out from the same pixels */
+        let shade = '';
+        if (worst < f.need && f.cover) {
+          const V = { '': 0, low: 0.25, medium: 0.45, high: 0.65 }, pg = (f.cover.page.match(/[\d.]+/g) || []).slice(0, 3).map(Number), had = V[f.cover.shade] || 0;
+          for (const k of ['low', 'medium', 'high']) if (!shade && V[k] > had && pg.length === 3) {
+            const by = (V[k] - had) / (1 - had), r = [];
+            for (const l of f.lines) for (let py = Math.floor(l.t); py < l.b && py < P.h; py += 2) for (let px = Math.floor(l.l); px < l.r && px < P.w; px += 2) { const o = (py * P.w + px) * P.bpp, bg = [0, 1, 2].map((i) => P.px[o + i] * (1 - by) + pg[i] * by), x = lum(...bg), t = lum(...f.fg.slice(0, 3)); r.push((Math.max(x, t) + 0.05) / (Math.min(x, t) + 0.05)); }
+            if (r.sort((a, b) => a - b)[Math.floor(r.length / 20)] >= f.need) shade = `; data-shade="${k}" on .s4-cover is the least that passes here`;
+          }
+          if (!shade) shade = '; no shade is enough here: move the words (data-place), the picture (--s4-cover-at), or put them beside it (data-layout="beside")';
+        }
+        if (worst < f.need) out.push(`"${f.words}" in ${f.where} is ${worst.toFixed(2)}:1 (needs ${f.need}) on the picture behind it, measured where the picture is worst for it: words over a picture need a scrim between, their own surface, or a part of the picture that stays plain at every width (picture contrast)${shade}`);
       }
     }
   }

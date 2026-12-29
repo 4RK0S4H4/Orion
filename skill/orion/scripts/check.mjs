@@ -72,9 +72,10 @@ import { pieceAudit } from './pieces.mjs';
 import { nativeAudit } from './native.mjs';
 import { tokenProblems, privateProblems, fontProblems, declared, splitCss, handAudit, faceAudit } from './lessons.mjs';
 import { quiet, arm } from './quiet.mjs';
+import { sceneAudit } from './scene.mjs';
 import { pictureAudit, widthsAudit, loadAudit, mountAudit } from './sight.mjs';
 import { needsOf, linkedPacks, iconsOf, wordsProblems, script } from './packs.mjs';
-import { markupAudit } from './markup.mjs';
+import { markupAudit, passwordAudit } from './markup.mjs';
 
 /* what only the browser pass checks: named in the line printed when it cannot run (round 138) */
 const BROWSER_CHECKS = 'contrast as rendered (glass too), sideways scroll, console and script errors, failed requests, unknown classes and icons as rendered (the markup was read: classes and icons a script adds were not), dial values, words split or boxes too narrow, mid-motion frames, where questions and the cursor go, nothing-just-changes, sliders and switches, focus rings, selected rows, nav highlights, charts, sections, Title Case and filled-button warnings, the browser\'s own parts, packs a script renders, and the two screenshots';
@@ -88,7 +89,7 @@ if (!pages.length) { console.error('Usage: node check.mjs page.html [more.html |
 /* Exit codes: 0 no errors (every check ran, or --static asked for the static half only); 1 errors found; 2 usage; 3 no errors
    in the static checks, but the browser checks could not run (no Playwright or no Chromium here: see the line it prints) */
 
-const SYSTEM_CSS = /(^|\/)orion(\.(site|core|tokens|data|commands|desktop|direct|inputs|sitekit|copy|fit|imagecolor))?(\.min)?\.css$/;
+const SYSTEM_CSS = /(^|\/)orion(\.(site|scene|core|tokens|data|commands|desktop|direct|inputs|sitekit|copy|fit|imagecolor))?(\.min)?\.css$/;
 
 /* Orion's own rules in a stylesheet the app built (GitHub #4): a single-file build inlines orion.core.min.css and the brand
    file into the app's own <style>, and its minifier may drop the banner. Everything Orion writes is in an @layer s4.*
@@ -475,6 +476,7 @@ function staticPass(page) {
   let lean = null;   /* the lean bundle (decision 0069): what the page needs from what it writes, then from what it renders */
   if (!/^https?:/.test(page) && existsSync(resolve(page))) {
     html = readFileSync(resolve(page), 'utf8');
+    passwordAudit(html).forEach((x) => errors.add(x));
     const sheets = [], names = new Set(), local = (href) => { const f = resolve(dirname(resolve(page)), href.split('?')[0]); return existsSync(f) ? f : null; };
     let n = 0;
     for (const m of html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/gi)) {
@@ -628,6 +630,7 @@ async function lookClosely(v, url, label, lean, browser, barsBrowser) {
   const audited = async () => Object.assign(await p.evaluate(audit), await silent(), { sections: await sectionAudit(p) }, { dials: await p.evaluate(() => (window.S4 && S4.theme && S4.theme.audit ? S4.theme.audit() : [])), windows: await p.evaluate(windowAudit), edge: await p.evaluate(edgeAudit), hand: await handAudit(p), face: await faceAudit(p) });
   const pictures = async (where) => { (await pictureAudit(p)).forEach((x) => errors.add(`[${v.name}${where ? ', ' + where : ''}] low contrast ${x}`)); };
   await pictures();
+  (await sceneAudit(p)).forEach((x) => (x.kind === 'error' ? errors : warnings).add(`[${v.name}] ${x.text} (decision 0148)`));
   report(await audited());
   /* a focused table row's ring shows on all four sides, over pinned cells and the scroll-edge cue (issue 113) */
   if (!v.isMobile) { await p.keyboard.press('Shift'); (await p.evaluate(ringAudit)).forEach((x) => errors.add(`[${v.name}] ${x}`)); }

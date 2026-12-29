@@ -43,8 +43,8 @@ if (only.length !== 1) {
 }
 const PART = only[0];
 
-const COMPONENTS = ['accordion', 'amount', 'badge', 'banner', 'breadcrumbs', 'button', 'button-group', 'card', 'checkbox', 'chip', 'combobox', 'date-picker', 'description-list', 'dialog', 'empty-state', 'fab', 'filter', 'form', 'list', 'menu', 'message', 'nav-bar', 'nav-rail', 'number-field', 'pagination', 'pane', 'search', 'snackbar', 'stat', 'status', 'stepper', 'switch', 'table', 'tabs', 'tag-input', 'text-field', 'timeline', 'toolbar', 'top-app-bar', 'tree'];
-const TEMPLATES = ['settings', 'data-table', 'dashboard', 'list-detail', 'checkout', 'landing', 'article', 'sign-in'];
+const COMPONENTS = ['accordion', 'amount', 'badge', 'banner', 'breadcrumbs', 'button', 'button-group', 'card', 'checkbox', 'characters', 'chip', 'combobox', 'date-picker', 'description-list', 'dialog', 'empty-state', 'fab', 'filter', 'form', 'list', 'menu', 'message', 'nav-bar', 'nav-rail', 'number-field', 'pagination', 'pane', 'scene', 'search', 'snackbar', 'stat', 'status', 'stepper', 'switch', 'table', 'tabs', 'tag-input', 'text-field', 'timeline', 'toolbar', 'top-app-bar', 'tree'];
+const TEMPLATES = ['settings', 'data-table', 'dashboard', 'list-detail', 'checkout', 'landing', 'article', 'sign-in', 'product', 'product-features', 'product-pricing', 'product-sign-in', 'restaurant', 'restaurant-menu', 'restaurant-visit'];
 const pick = arg('pages', '').split(',').filter(Boolean);
 const PAGES = [...COMPONENTS.map((c) => `components/${c}/${c}.html`), ...TEMPLATES.map((t) => `templates/${t}.html`)].filter((p) => !pick.length || pick.some((x) => p.includes(x)));
 
@@ -60,7 +60,7 @@ const WORDS = {
 
 let pw;
 try { pw = await import('playwright'); } catch { try { pw = createRequire(resolve('x.js'))('playwright'); } catch { pw = createRequire(import.meta.url)('playwright'); } }
-const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png', '.jpg': 'image/jpeg' };
+const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp' };
 const PAGE = (body, { lang = 'en', dir = 'ltr' } = {}) => `<!doctype html><html lang="${lang}" dir="${dir}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Language</title><link rel="icon" href="data:,"><link rel="stylesheet" href="/components/orion.min.css"></head><body><main style="padding:16px">${body}</main><script src="/components/assets/icons.js"></script><script src="/components/orion.min.js"></script></body></html>`;
 let blank = '';
 const server = createServer((req, res) => {
@@ -84,9 +84,10 @@ const open = async (url, width = 390) => {
 const own = async (body, opts, width) => { blank = PAGE(body, opts); return open(ORIGIN + '/blank', width); };
 
 /* ---------- in the page ---------- */
-/* the words of the page, replaced by as many of the language; code, keys, figures, names in a disc and what is hidden stay */
+/* the words of the page, replaced by as many of the language; code, keys, figures, names in a disc and what is hidden stay. So does a title measured to its own
+   words (--s4-fit, decision 0148): other words need another measure, and tests/scene.mjs looks at one in Arabic */
 function translate({ w, long }) {
-  const SKIP = 'script, style, svg, pre, code, kbd, samp, .s4-num, .num, .s4-amount, .s4-avatar, .s4-chip-avatar, .s4-kbd, .s4-code-field, .s4-badge, time, [data-s4-skip], iframe, option, textarea, .ex-bar, .s4-chart, .s4-month, .s4-date-picker, .s4-text-field-affix';
+  const SKIP = 'script, style, svg, pre, code, kbd, samp, .s4-num, .num, .s4-amount, .s4-avatar, .s4-chip-avatar, .s4-kbd, .s4-code-field, .s4-badge, time, [data-s4-skip], iframe, option, textarea, .ex-bar, .s4-chart, .s4-month, .s4-date-picker, .s4-text-field-affix, [style*="--s4-fit"]';
   const tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), nodes = []; for (let n = tw.nextNode(); n; n = tw.nextNode()) nodes.push(n);
   const count = {};
   for (const n of nodes) {
@@ -99,7 +100,7 @@ function translate({ w, long }) {
   }
 }
 function doubled() {   /* the text twice as large, the boxes as they were: tests/reach.mjs's textZoom */
-  const els = [...document.querySelectorAll('body, body *')].filter((e) => !(e instanceof SVGElement));
+  const els = [...document.querySelectorAll('body, body *')].filter((e) => !(e instanceof SVGElement) && !e.closest('[style*="--s4-fit"]'));   /* a fitted title fills its column already: its size is the column's */
   const was = els.map((e) => { const c = getComputedStyle(e); return [parseFloat(c.fontSize), parseFloat(c.lineHeight)]; });
   els.forEach((e, i) => { e.style.setProperty('font-size', was[i][0] * 2 + 'px', 'important'); if (was[i][1]) e.style.setProperty('line-height', was[i][1] * 2 + 'px', 'important'); });
   document.querySelectorAll('.s4-fab-label').forEach((l) => l.append(''));   /* its width was measured at the size the words had: a changed text is measured again (fab.js) */
