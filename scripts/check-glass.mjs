@@ -23,7 +23,7 @@ const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p);
 const mix = (a, b, t) => a.map((v, i) => v * t + b[i] * (1 - t));
 const hue = (h) => { const s = 0.7, l = 0.45, k = (n) => (n + h / 30) % 12, a = s * Math.min(l, 1 - l), f = (n) => l - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1)); return '#' + [f(0), f(8), f(4)].map((v) => Math.round(v * 255).toString(16).padStart(2, '0')).join(''); };
 /* the default monochrome scheme is the token values (the base grays are tuned by hand, decision 0045), not the raw generated ones */
-const tokenScheme = (mode) => Object.fromEntries(Object.keys(T).filter((n) => n.startsWith('--md-sys-color-')).map((n) => [n.slice(15), mode === 'light' ? T[n].value : (T[n].modes?.[mode] ?? T[n].value)]));
+const tokenScheme = (mode) => Object.fromEntries(Object.keys(T).filter((n) => n.startsWith('--md-sys-color-')).map((n) => [n.slice('--md-sys-color-'.length), mode === 'light' ? T[n].value : (T[n].modes?.[mode] ?? T[n].value)]));
 const schemeOf = (seed, v, mode) => (seed === '#000000' ? tokenScheme(mode) : M3.scheme(seed, v, mode === 'dark', 0));
 const seeds = [['#000000', ['monochrome']], ...Array.from({ length: 24 }, (_, i) => [hue(i * 15), ['vibrant', 'tonal', 'fidelity', 'expressive']])];
 
