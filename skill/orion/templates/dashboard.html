@@ -5,17 +5,23 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="orion" content="2.3.0">
 <title>Tally · Studio Cash</title>
-<!-- Orion template, lean bundle (decision 0069). Copy next to it from the skill's assets/: orion.core.min.css, orion.data.min.css, orion.charts.min.css, icons-app.js, orion.core.min.js, orion.data.min.js, orion.charts.min.js, inter-app.woff2; and icons-solar.js and m3color.js beside them (fetched on demand); and brand/dashboard.css from templates/brand/. The same list for every way of loading Orion: references/setup.md, "Which files to copy". Add a pack only when the page uses it: node scripts/packs.mjs page.html. Dashboard, as a product (issue 66). Tally is cash and invoices for a small design studio: the owner opens it
+<!-- Orion template, lean bundle (decision 0069). Copy next to it from the skill's assets/: orion.core.min.css, orion.data.min.css, orion.charts.min.css, orion.words.min.css, icons-app.js, orion.core.min.js, orion.data.min.js, orion.charts.min.js, orion.words.min.js, inter-app.woff2; and icons-solar.js, m3color.js, orion.words.de.min.js and orion.words.ar.min.js beside them (fetched on demand); and brand/dashboard.css from templates/brand/. The same list for every way of loading Orion: references/setup.md, "Which files to copy". Add a pack only when the page uses it: node scripts/packs.mjs page.html. Dashboard, as a product (issue 66). Tally is cash and invoices for a small design studio: the owner opens it
      on Monday morning to answer three questions in order: how much cash is there and how long does it last, is money
      coming in faster than it goes out, and who owes us. Brand through the dials only: a deep green accent, pure grays,
      the soft page tone, firm corners, a serif display face (a ledger, not a cockpit), calm motion, filled cards.
      Its own elements, drawn from Orion's rules: the runway (an Orion meter since 0063) and the aging bar; money in and out
-     is a chart of the charts pack (decision 0118): two series side by side, in the brand's own series colors. -->
-<script>(function (k) { try { var t = JSON.parse(localStorage.getItem(k) || 'null'); if (t && t.mode && t.mode !== 'system') document.documentElement.dataset.theme = t.mode; } catch (e) {} })('orion-template-theme');</script>
+     is a chart of the charts pack (decision 0118): two series side by side, in the brand's own series colors.
+     In three languages (decision 0150): English is what the markup says, and More > Language writes it in German or Arabic. The words
+     are at the end of the page, Orion's own come from its language files. Neither the German nor the Arabic has been read by a native speaker.
+     An app in one language needs none of this: write its words in the markup, set lang and dir, and link that language's file. -->
+<script>(function (k) { try { var t = JSON.parse(localStorage.getItem(k) || 'null'); if (t && t.mode && t.mode !== 'system') document.documentElement.dataset.theme = t.mode; } catch (e) {} })('orion-template-theme');
+/* the language picked here last time, before the first paint; the page shows itself once its words are in (speak, below) */
+(function (r) { try { var l = localStorage.getItem('tally-language'); if (/^(de|ar)$/.test(l)) { r.lang = l; r.dir = l === 'ar' ? 'rtl' : 'ltr'; r.setAttribute('data-tl-wait', ''); } } catch (e) {} })(document.documentElement);</script>
 <link rel="preload" href="inter-app.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="orion.core.min.css">
 <link rel="stylesheet" href="orion.data.min.css">
 <link rel="stylesheet" href="orion.charts.min.css">
+<link rel="stylesheet" href="orion.words.min.css">
 <link rel="stylesheet" href="brand/dashboard.css?v=b862add">
 <style>
   /* Tally's own layout and elements: tokens only, nothing restyles an Orion component */
@@ -24,6 +30,8 @@
   .tl-kicker { margin: 0; color: var(--md-sys-color-on-surface-variant); font-size: var(--md-sys-typescale-label-large-size); line-height: var(--md-sys-typescale-label-large-line-height); font-weight: var(--md-sys-typescale-label-large-weight); }
   .tl-title { margin: 0; }
   .tl-period { flex: none; max-inline-size: 100%; }   /* the period switch keeps its own width; the header wraps instead */
+
+  [data-tl-wait] .s4-app { visibility: hidden; }
 
   /* the grid: one column on a phone; hero + numbers, then the chart beside who owes us; from 1600 "Coming Up" joins as a third column */
   .tl-grid { display: grid; gap: var(--s4-layout-gap); grid-template-columns: minmax(0, 1fr); grid-template-areas: "hero" "numbers" "flow" "owed" "aging" "sits" "soon"; }
@@ -43,6 +51,7 @@
   /* hero: the one number, then how long it lasts */
   .tl-cash { display: flex; flex-direction: column; gap: var(--s4-space-1); }
   .tl-cash-value { color: var(--md-sys-color-on-surface); font-variant-numeric: tabular-nums; }
+  .tl-cash-value > .s4-amount-whole + .s4-amount-cur { margin-inline: var(--s4-space-2) 0; }   /* where a language writes the currency after the number */
   .tl-cash-meta { margin: 0; color: var(--md-sys-color-on-surface-variant); }
   .tl-cash-meta strong { color: var(--md-sys-color-on-surface); font-weight: var(--md-sys-typescale-title-medium-weight); }
   /* runway meter: one pill a month, the months the cash covers are filled, the part month is filled in part */
@@ -113,7 +122,7 @@
     <main class="s4-content" data-width="wide">
       <section class="s4-view" data-view="overview" data-title="Tally">
         <div class="tl-head">
-          <div><p class="tl-kicker">Atelier North · Week 47</p><h2 class="tl-title s4-headline-medium">Cash, November</h2></div>
+          <div><p class="tl-kicker" data-say="Atelier North · Week {n:47}">Atelier North · Week 47</p><h2 class="tl-title s4-headline-medium" data-say="Cash, {month:2026-11}">Cash, November</h2></div>
           <div class="tl-period"><div class="s4-button-group" data-connected data-select="single" aria-label="Period">
             <button class="s4-button" data-variant="tonal" type="button" value="month" aria-pressed="true">Month</button>
             <button class="s4-button" data-variant="tonal" type="button" value="quarter">Quarter</button>
@@ -127,22 +136,22 @@
             <div class="tl-cash">
               <h3 class="s4-pane-title" id="cash-h">Cash on Hand</h3>
               <span class="tl-cash-value s4-amount s4-display-medium s4-emphasized" data-hero><span class="s4-amount-cur">$</span><span class="s4-amount-whole">84,320</span> <span class="s4-amount-mark s4-status" data-tone="success" role="img" aria-label="Up"><span class="s4-icon" data-icon="chevron-up"></span></span></span>
-              <p class="tl-cash-meta s4-body-medium">Lasts <strong>7.2 months</strong> at October’s spend of $11,700. Your safe line is 6.</p>
+              <p class="tl-cash-meta s4-body-medium" data-say="Lasts *{n:7.2} months* at {month:2026-10}’s spend of {usd:11700}. Your safe line is {n2:6}.">Lasts <strong>7.2 months</strong> at October’s spend of $11,700. Your safe line is 6.</p>
             </div>
             <div>
-              <div class="s4-meter tl-runway" data-value="7.2" data-max="12" data-steps="12" data-size="l" aria-label="Runway" aria-valuetext="7.2 of 12 months covered; the safe line is 6 months">
+              <div class="s4-meter tl-runway" data-value="7.2" data-max="12" data-steps="12" data-size="l" aria-label="Runway" data-say-name="{n:7.2} of {n2:12} months covered; the safe line is {n3:6} months" aria-valuetext="7.2 of 12 months covered; the safe line is 6 months">
                 <div class="s4-meter-track"><i class="s4-meter-fill"></i><i class="s4-meter-mark" data-at="6" aria-hidden="true"></i></div>
-                <div class="s4-meter-scale" aria-hidden="true"><span>Dec</span><span>Safe Line · May</span><span>Nov ’27</span></div>
+                <div class="s4-meter-scale" aria-hidden="true"><span data-say="{mon:2026-12}">Dec</span><span data-say="Safe Line · {mon:2027-05}">Safe Line · May</span><span data-say="{year:2027-11}">Nov ’27</span></div>
               </div>
             </div>
           </section>
 
           <section class="s4-pane tl-numbers" aria-label="This Month">
             <div class="s4-stat-row">
-              <div class="s4-stat" data-size="small"><span class="s4-stat-label">Money In</span><span class="s4-stat-value">$38,400</span><span class="s4-stat-meta"><span class="s4-status" data-tone="success">+9%</span>vs. October</span></div>
-              <div class="s4-stat" data-size="small"><span class="s4-stat-label">Money Out</span><span class="s4-stat-value">$29,100</span><span class="s4-stat-meta"><span class="s4-status" data-tone="warning">+7%</span>vs. October</span></div>
-              <div class="s4-stat" data-size="small"><span class="s4-stat-label">Owed to You</span><span class="s4-stat-value">$21,860</span><span class="s4-stat-meta">9 invoices</span></div>
-              <div class="s4-stat" data-size="small"><span class="s4-stat-label">Tax Set Aside</span><span class="s4-stat-value">$9,200</span><span class="s4-stat-meta">Due Jan 15</span></div>
+              <div class="s4-stat" data-size="small"><span class="s4-stat-label">Money In</span><span class="s4-stat-value" data-say="{usd:38400}">$38,400</span><span class="s4-stat-meta"><span class="s4-status" data-tone="success" data-say="{change:9}">+9%</span>vs. October</span></div>
+              <div class="s4-stat" data-size="small"><span class="s4-stat-label">Money Out</span><span class="s4-stat-value" data-say="{usd:29100}">$29,100</span><span class="s4-stat-meta"><span class="s4-status" data-tone="warning" data-say="{change:7}">+7%</span>vs. October</span></div>
+              <div class="s4-stat" data-size="small"><span class="s4-stat-label">Owed to You</span><span class="s4-stat-value" data-say="{usd:21860}">$21,860</span><span class="s4-stat-meta" data-say="{n:9} invoices">9 invoices</span></div>
+              <div class="s4-stat" data-size="small"><span class="s4-stat-label">Tax Set Aside</span><span class="s4-stat-value" data-say="{usd:9200}">$9,200</span><span class="s4-stat-meta" data-say="Due {day:2027-01-15}">Due Jan 15</span></div>
             </div>
           </section>
 
@@ -151,7 +160,7 @@
               <figcaption class="s4-chart-title" id="flow-h">Money In and Out <span class="s4-chart-subtitle">The last twelve months. In has beaten out for nine months running.</span></figcaption>
             </figure>
             <div class="tl-flow-foot">
-              <span class="s4-body-small s4-on-surface-variant">Net this year: <span class="s4-num">+$45,000</span></span>
+              <span class="s4-body-small s4-on-surface-variant" data-say="Net this year: *{signed:45000}*">Net this year: <span class="s4-num">+$45,000</span></span>
             </div>
           </section>
 
@@ -159,52 +168,52 @@
             <h3 class="s4-pane-title" id="owed-h">Needs a Nudge</h3>
             <p class="s4-pane-supporting">Overdue, oldest first. A reminder goes out in your name.</p>
             <ul class="s4-list" data-style="segmented" id="tl-owed-list">
-              <li><div class="s4-list-item"><span class="s4-list-leading"><span class="s4-avatar">NW</span></span><span class="s4-list-content"><span class="s4-list-headline">Northwind Coffee</span><span class="s4-list-supporting">Brand refresh · 34 days late</span></span><span class="s4-list-trailing"><span class="s4-list-amount">$6,400</span></span></div></li>
-              <li><div class="s4-list-item"><span class="s4-list-leading"><span class="s4-avatar">HB</span></span><span class="s4-list-content"><span class="s4-list-headline">Harbor Books</span><span class="s4-list-supporting">Catalogue layout · 12 days late</span></span><span class="s4-list-trailing"><span class="s4-list-amount">$2,150</span></span></div></li>
-              <li><div class="s4-list-item"><span class="s4-list-leading"><span class="s4-avatar">FL</span></span><span class="s4-list-content"><span class="s4-list-headline">Fieldline Studio</span><span class="s4-list-supporting">Signage · 5 days late</span></span><span class="s4-list-trailing"><span class="s4-list-amount">$1,310</span></span></div></li>
+              <li><div class="s4-list-item"><span class="s4-list-leading"><span class="s4-avatar">NW</span></span><span class="s4-list-content"><span class="s4-list-headline">Northwind Coffee</span><span class="s4-list-supporting"><span>Brand refresh</span> · <span data-say="{n:34} days late">34 days late</span></span></span><span class="s4-list-trailing"><span class="s4-list-amount" data-say="{usd:6400}">$6,400</span></span></div></li>
+              <li><div class="s4-list-item"><span class="s4-list-leading"><span class="s4-avatar">HB</span></span><span class="s4-list-content"><span class="s4-list-headline">Harbor Books</span><span class="s4-list-supporting"><span>Catalogue layout</span> · <span data-say="{n:12} days late">12 days late</span></span></span><span class="s4-list-trailing"><span class="s4-list-amount" data-say="{usd:2150}">$2,150</span></span></div></li>
+              <li><div class="s4-list-item"><span class="s4-list-leading"><span class="s4-avatar">FL</span></span><span class="s4-list-content"><span class="s4-list-headline">Fieldline Studio</span><span class="s4-list-supporting"><span>Signage</span> · <span data-say="{n:5} days late">5 days late</span></span></span><span class="s4-list-trailing"><span class="s4-list-amount" data-say="{usd:1310}">$1,310</span></span></div></li>
             </ul>
             <div class="s4-row"><button class="s4-button" data-variant="tonal" type="button" id="tl-remind">Remind All Three</button></div>
           </section>
 
           <section class="s4-pane tl-aging" aria-labelledby="aging-h">
             <h3 class="s4-pane-title" id="aging-h">Owed, by Age</h3>
-            <div class="tl-agebar" role="img" aria-label="Owed to you by age: current $12,000, 1 to 30 days $3,460, 31 to 60 days $6,400">
+            <div class="tl-agebar" role="img" data-say-name="Owed to you by age: current {usd:12000}, 1 to 30 days {usd2:3460}, 31 to 60 days {usd3:6400}" aria-label="Owed to you by age: current $12,000, 1 to 30 days $3,460, 31 to 60 days $6,400">
               <i style="--w: 12000"></i><i data-tone="warning" style="--w: 3460"></i><i data-tone="error" style="--w: 6400"></i>
             </div>
             <dl class="tl-ages">
-              <div><dt><span class="tl-key"></span>Not Yet Due</dt><dd>$12,000</dd></div>
-              <div><dt><span class="tl-key" data-tone="warning"></span>1–30 Days Late</dt><dd>$3,460</dd></div>
-              <div><dt><span class="tl-key" data-tone="error"></span>31–60 Days Late</dt><dd>$6,400</dd></div>
+              <div><dt><span class="tl-key"></span>Not Yet Due</dt><dd data-say="{usd:12000}">$12,000</dd></div>
+              <div><dt><span class="tl-key" data-tone="warning"></span>1–30 Days Late</dt><dd data-say="{usd:3460}">$3,460</dd></div>
+              <div><dt><span class="tl-key" data-tone="error"></span>31–60 Days Late</dt><dd data-say="{usd:6400}">$6,400</dd></div>
             </dl>
-            <p class="s4-pane-supporting">Clients paid in 23 days on average this year. Northwind is the one late enough to call.</p>
+            <p class="s4-pane-supporting" data-say="Clients paid in {n:23} days on average this year. Northwind is the one late enough to call.">Clients paid in 23 days on average this year. Northwind is the one late enough to call.</p>
           </section>
 
           <section class="s4-pane tl-sits" aria-labelledby="sits-h">
             <h3 class="s4-pane-title" id="sits-h">Where It Sits</h3>
-            <div class="tl-sits-bar" role="img" aria-label="Cash by account: Operating $62,140, Savings $22,180"><i style="--w: 62140"></i><i style="--w: 22180"></i></div>
+            <div class="tl-sits-bar" role="img" data-say-name="Cash by account: Operating {usd:62140}, Savings {usd2:22180}" aria-label="Cash by account: Operating $62,140, Savings $22,180"><i style="--w: 62140"></i><i style="--w: 22180"></i></div>
             <dl class="tl-ages">
-              <div><dt><span class="tl-key"></span>Operating ·· 4412</dt><dd>$62,140</dd></div>
-              <div><dt><span class="tl-key" data-out></span>Savings ·· 0907</dt><dd>$22,180</dd></div>
+              <div><dt><span class="tl-key"></span>Operating ·· 4412</dt><dd data-say="{usd:62140}">$62,140</dd></div>
+              <div><dt><span class="tl-key" data-out></span>Savings ·· 0907</dt><dd data-say="{usd:22180}">$22,180</dd></div>
             </dl>
-            <p class="s4-pane-supporting">The $9,200 tax set aside is in Savings.</p>
+            <p class="s4-pane-supporting" data-say="The {usd:9200} tax set aside is in Savings.">The $9,200 tax set aside is in Savings.</p>
           </section>
 
           <section class="s4-pane tl-soon" aria-labelledby="soon-h">
             <h3 class="s4-pane-title" id="soon-h">Coming Up</h3>
             <p class="s4-pane-supporting">The next thirty days, as booked.</p>
             <ol class="tl-upcoming">
-              <li><span class="tl-up-date">Fri, Nov 20</span><span class="tl-up-name">Payroll</span><span class="tl-up-amt">−$8,600</span></li>
-              <li><span class="tl-up-date">Tue, Dec 1</span><span class="tl-up-name">Studio rent</span><span class="tl-up-amt">−$2,400</span></li>
-              <li><span class="tl-up-date">Expected Dec 3</span><span class="tl-up-name">Contoso deposit</span><span class="tl-up-amt" data-in>+$5,120</span></li>
-              <li><span class="tl-up-date">Fri, Dec 4</span><span class="tl-up-name">Adobe and Figma</span><span class="tl-up-amt">−$310</span></li>
-              <li><span class="tl-up-date">Mon, Dec 7</span><span class="tl-up-name">Studio insurance</span><span class="tl-up-amt">−$640</span></li>
-              <li><span class="tl-up-date">Promised Dec 10</span><span class="tl-up-name">Northwind Coffee</span><span class="tl-up-amt" data-in>+$6,400</span></li>
-              <li><span class="tl-up-date">Fri, Dec 18</span><span class="tl-up-name">Payroll</span><span class="tl-up-amt">−$8,600</span></li>
+              <li><span class="tl-up-date" data-say="{weekday:2026-11-20}">Fri, Nov 20</span><span class="tl-up-name">Payroll</span><span class="tl-up-amt" data-say="{signed:-8600}">−$8,600</span></li>
+              <li><span class="tl-up-date" data-say="{weekday:2026-12-01}">Tue, Dec 1</span><span class="tl-up-name">Studio rent</span><span class="tl-up-amt" data-say="{signed:-2400}">−$2,400</span></li>
+              <li><span class="tl-up-date" data-say="Expected {day:2026-12-03}">Expected Dec 3</span><span class="tl-up-name">Contoso deposit</span><span class="tl-up-amt" data-in data-say="{signed:5120}">+$5,120</span></li>
+              <li><span class="tl-up-date" data-say="{weekday:2026-12-04}">Fri, Dec 4</span><span class="tl-up-name">Adobe and Figma</span><span class="tl-up-amt" data-say="{signed:-310}">−$310</span></li>
+              <li><span class="tl-up-date" data-say="{weekday:2026-12-07}">Mon, Dec 7</span><span class="tl-up-name">Studio insurance</span><span class="tl-up-amt" data-say="{signed:-640}">−$640</span></li>
+              <li><span class="tl-up-date" data-say="Promised {day:2026-12-10}">Promised Dec 10</span><span class="tl-up-name">Northwind Coffee</span><span class="tl-up-amt" data-in data-say="{signed:6400}">+$6,400</span></li>
+              <li><span class="tl-up-date" data-say="{weekday:2026-12-18}">Fri, Dec 18</span><span class="tl-up-name">Payroll</span><span class="tl-up-amt" data-say="{signed:-8600}">−$8,600</span></li>
             </ol>
             <dl class="tl-up-total">
-              <div><dt>In</dt><dd class="s4-num">+$11,520</dd></div>
-              <div><dt>Out</dt><dd class="s4-num">−$20,550</dd></div>
-              <div><dt>Net</dt><dd class="s4-num">−$9,030</dd></div>
+              <div><dt>In</dt><dd class="s4-num" data-say="{signed:11520}">+$11,520</dd></div>
+              <div><dt>Out</dt><dd class="s4-num" data-say="{signed:-20550}">−$20,550</dd></div>
+              <div><dt>Net</dt><dd class="s4-num" data-say="{signed:-9030}">−$9,030</dd></div>
             </dl>
           </section>
         </div>
@@ -212,7 +221,7 @@
 
       <section class="s4-view" data-view="invoices" data-title="Invoices" hidden>
         <div class="tl-head">
-          <div><p class="tl-kicker">9 open · $21,860</p><h2 class="tl-title s4-headline-medium">Invoices</h2></div>
+          <div><p class="tl-kicker" data-say="{n:9} open · {usd:21860}">9 open · $21,860</p><h2 class="tl-title s4-headline-medium">Invoices</h2></div>
           <button class="s4-button" data-variant="filled" type="button" data-sheet="tl-new"><span class="s4-icon" data-icon="add"></span>New Invoice</button>
         </div>
         <div class="s4-table-wrap" data-sticky>
@@ -226,28 +235,28 @@
               <th scope="col" class="num" aria-sort="none"><button type="button" class="s4-table-sort">Amount<span class="s4-icon" data-icon="chevron-down"></span></button></th>
             </tr></thead>
             <tbody>
-              <tr><td>Northwind Coffee</td><td>Brand refresh</td><td><span class="s4-status" data-tone="error">34 Days Late</span></td><td data-value="2026-10-14">Oct 14</td><td class="num" data-value="6400">$6,400.00</td></tr>
-              <tr><td>Harbor Books</td><td>Catalogue layout</td><td><span class="s4-status" data-tone="warning">12 Days Late</span></td><td data-value="2026-11-05">Nov 5</td><td class="num" data-value="2150">$2,150.00</td></tr>
-              <tr><td>Fieldline Studio</td><td>Signage</td><td><span class="s4-status" data-tone="warning">5 Days Late</span></td><td data-value="2026-11-12">Nov 12</td><td class="num" data-value="1310">$1,310.00</td></tr>
-              <tr><td>Contoso</td><td>Annual report</td><td><span class="s4-status">Sent</span></td><td data-value="2026-12-03">Dec 3</td><td class="num" data-value="5120">$5,120.00</td></tr>
-              <tr><td>Tailspin Toys</td><td>Packaging, phase 2</td><td><span class="s4-status">Sent</span></td><td data-value="2026-12-10">Dec 10</td><td class="num" data-value="4880">$4,880.00</td></tr>
-              <tr><td>Fabrikam</td><td>Website copy</td><td><span class="s4-status" data-tone="success">Paid</span></td><td data-value="2026-11-02">Nov 2</td><td class="num" data-value="2000">$2,000.00</td></tr>
+              <tr><td>Northwind Coffee</td><td>Brand refresh</td><td><span class="s4-status" data-tone="error" data-say="{n:34} Days Late">34 Days Late</span></td><td data-value="2026-10-14" data-say="{day:2026-10-14}">Oct 14</td><td class="num" data-value="6400" data-say="{cents:6400}">$6,400.00</td></tr>
+              <tr><td>Harbor Books</td><td>Catalogue layout</td><td><span class="s4-status" data-tone="warning" data-say="{n:12} Days Late">12 Days Late</span></td><td data-value="2026-11-05" data-say="{day:2026-11-05}">Nov 5</td><td class="num" data-value="2150" data-say="{cents:2150}">$2,150.00</td></tr>
+              <tr><td>Fieldline Studio</td><td>Signage</td><td><span class="s4-status" data-tone="warning" data-say="{n:5} Days Late">5 Days Late</span></td><td data-value="2026-11-12" data-say="{day:2026-11-12}">Nov 12</td><td class="num" data-value="1310" data-say="{cents:1310}">$1,310.00</td></tr>
+              <tr><td>Contoso</td><td>Annual report</td><td><span class="s4-status">Sent</span></td><td data-value="2026-12-03" data-say="{day:2026-12-03}">Dec 3</td><td class="num" data-value="5120" data-say="{cents:5120}">$5,120.00</td></tr>
+              <tr><td>Tailspin Toys</td><td>Packaging, phase 2</td><td><span class="s4-status">Sent</span></td><td data-value="2026-12-10" data-say="{day:2026-12-10}">Dec 10</td><td class="num" data-value="4880" data-say="{cents:4880}">$4,880.00</td></tr>
+              <tr><td>Fabrikam</td><td>Website copy</td><td><span class="s4-status" data-tone="success">Paid</span></td><td data-value="2026-11-02" data-say="{day:2026-11-02}">Nov 2</td><td class="num" data-value="2000" data-say="{cents:2000}">$2,000.00</td></tr>
             </tbody>
           </table>
         </div>
       </section>
 
       <section class="s4-view" data-view="accounts" data-title="Accounts" hidden>
-        <div class="tl-head"><div><p class="tl-kicker">2 accounts</p><h2 class="tl-title s4-headline-medium">Accounts</h2></div></div>
+        <div class="tl-head"><div><p class="tl-kicker" data-say="{n:2} accounts">2 accounts</p><h2 class="tl-title s4-headline-medium">Accounts</h2></div></div>
         <div class="s4-stack">
           <div class="s4-banner" role="status" data-tone="error">
             <span class="s4-icon" data-icon="warning"></span>
-            <p class="s4-banner-text">Savings stopped syncing on Nov 14. Balances there may be out of date.</p>
+            <p class="s4-banner-text" data-say="Savings stopped syncing on {day:2026-11-14}. Balances there may be out of date.">Savings stopped syncing on Nov 14. Balances there may be out of date.</p>
             <div class="s4-banner-actions"><button class="s4-button" data-variant="text" type="button" id="tl-reconnect">Reconnect</button></div>
           </div>
           <div class="tl-accounts">
-            <article class="s4-card"><div class="s4-card-body"><h3 class="s4-card-title">Operating</h3><p class="s4-card-subhead">Checking ·· 4412</p><p class="tl-balance s4-headline-small">$62,140</p><p class="s4-card-supporting">Updated 8 minutes ago</p></div></article>
-            <article class="s4-card"><div class="s4-card-body"><h3 class="s4-card-title">Savings</h3><p class="s4-card-subhead">Reserve ·· 0907</p><p class="tl-balance s4-headline-small">$22,180</p><p class="s4-card-supporting">Last synced Nov 14</p></div></article>
+            <article class="s4-card"><div class="s4-card-body"><h3 class="s4-card-title">Operating</h3><p class="s4-card-subhead">Checking ·· 4412</p><p class="tl-balance s4-headline-small" data-say="{usd:62140}">$62,140</p><p class="s4-card-supporting" data-say="Updated {minutes:8}">Updated 8 minutes ago</p></div></article>
+            <article class="s4-card"><div class="s4-card-body"><h3 class="s4-card-title">Savings</h3><p class="s4-card-subhead">Reserve ·· 0907</p><p class="tl-balance s4-headline-small" data-say="{usd:22180}">$22,180</p><p class="s4-card-supporting" data-say="Last synced {day:2026-11-14}">Last synced Nov 14</p></div></article>
           </div>
         </div>
       </section>
@@ -262,6 +271,13 @@
 <div class="s4-menu" id="tl-more" aria-label="More">
   <button class="s4-menu-item" type="button"><span class="s4-icon" data-icon="refresh"></span>Sync Now</button>
   <button class="s4-menu-item" type="button"><span class="s4-icon" data-icon="settings"></span>Studio Settings</button>
+  <button class="s4-menu-item" type="button" data-submenu="tl-language"><span class="s4-icon" data-icon="globe"></span>Language<span class="s4-icon s4-menu-item-sub" data-icon="chevron-right"></span></button>
+</div>
+<!-- each language by its own name, so it is found from any other -->
+<div class="s4-menu" id="tl-language" aria-label="Language">
+  <button class="s4-menu-item" type="button" role="menuitemradio" aria-checked="true" value="en"><span lang="en">English</span></button>
+  <button class="s4-menu-item" type="button" role="menuitemradio" aria-checked="false" value="de"><span lang="de">Deutsch</span></button>
+  <button class="s4-menu-item" type="button" role="menuitemradio" aria-checked="false" value="ar"><span lang="ar" dir="rtl">العربية</span></button>
 </div>
 <!-- a new invoice is a task you save or cancel: a modal floating panel (decision 0054) -->
 <dialog class="s4-side-sheet" id="tl-new" aria-labelledby="tl-new-h">
@@ -277,17 +293,120 @@
 <script src="orion.core.min.js"></script>
 <script src="orion.data.min.js"></script>
 <script src="orion.charts.min.js"></script>
+<script src="orion.words.min.js"></script>
 <script>
 /* the hub's light or dark choice carries over; Tally's accent is its own and is not saved over the hub's */
 S4.theme.restore('orion-template-theme', { mode: 'system', seed: '#1d6b52', variant: 'tonal' }, { only: ['mode'] });   /* the brand is fixed; only the visitor's light or dark choice is kept (a key the templates share) */
 /* the data (a real app loads this) */
 var MONTHS = ['2025-12', '2026-01', '2026-02', '2026-03', '2026-04', '2026-05', '2026-06', '2026-07', '2026-08', '2026-09', '2026-10', '2026-11'];   /* dates as dates: the chart writes them in the page's language */
 var IN = [18, 22, 19, 26, 24, 31, 28, 27, 33, 29, 35, 38], OUT = [20, 19, 21, 22, 23, 24, 25, 24, 26, 27, 27, 29];
-/* money in and out, a month a pair (the charts pack; the chart's Table button has the same numbers as rows) */
-S4.chart(document.getElementById('tl-flow-chart'), { labels: MONTHS, series: [{ name: 'Money In', values: IN.map(function (v) { return v * 1000; }) }, { name: 'Money Out', values: OUT.map(function (v) { return v * 1000; }) }] });
-document.getElementById('tl-remind').addEventListener('click', function () { S4.snackbar({ text: 'Reminders sent to 3 clients', action: 'Undo' }); });
-document.getElementById('tl-reconnect').addEventListener('click', function () { S4.snackbar('Reconnecting Savings…'); });
-document.getElementById('tl-new').addEventListener('s4-close', function (e) { if (e.detail && e.detail.value === 'save') S4.snackbar({ text: 'Draft saved', action: 'Open' }); });
+var W = S4.util.words(document.body), root = document.documentElement;
+/* the page's own words, by their English: the key is what the markup says, {usd} and {day} stand for what is written the language's own way, and
+   between two stars stands what the markup sets apart. A counted word has every form its language chooses between. Not yet read by a native speaker. */
+var late = { zero: 'متأخرة {n} يوم', one: 'متأخرة يومًا واحدًا', two: 'متأخرة يومين', few: 'متأخرة {n} أيام', many: 'متأخرة {n} يومًا', other: 'متأخرة {n} يوم' };
+S4.words('de', {
+  'Tally · Studio Cash': 'Tally · Studiokasse', 'Main': 'Hauptnavigation', 'Expand Navigation': 'Navigation ausklappen', 'Collapse Navigation': 'Navigation einklappen',
+  'Overview': 'Übersicht', 'Invoices': 'Rechnungen', 'Accounts': 'Konten', 'Export': 'Exportieren', 'More': 'Mehr', 'Sync Now': 'Jetzt synchronisieren', 'Studio Settings': 'Studioeinstellungen', 'Language': 'Sprache',
+  'Atelier North · Week {n}': 'Atelier North · Woche {n}', 'Cash, {month}': 'Kasse im {month}', 'Period': 'Zeitraum', 'Month': 'Monat', 'Quarter': 'Quartal', 'Year': 'Jahr', 'New Invoice': 'Neue Rechnung',
+  'Cash on Hand': 'Kassenbestand', 'Lasts *{n} months* at {month}’s spend of {usd}. Your safe line is {n2}.': 'Reicht *{n} Monate* bei Ausgaben wie im {month} ({usd}). Die Sicherheitsgrenze liegt bei {n2}.',
+  'Runway': 'Reichweite', '{n} of {n2} months covered; the safe line is {n3} months': '{n} von {n2} Monaten gedeckt; die Sicherheitsgrenze liegt bei {n3} Monaten', 'Safe Line · {mon}': 'Grenze · {mon}',
+  'This Month': 'Dieser Monat', 'Money In': 'Einnahmen', 'Money Out': 'Ausgaben', 'vs. October': 'ggü. Oktober', 'Owed to You': 'Offene Forderungen', '{n} invoices': { one: '{n} Rechnung', other: '{n} Rechnungen' }, 'Tax Set Aside': 'Steuerrücklage', 'Due {day}': 'Fällig am {day}',
+  'Money In and Out': 'Einnahmen und Ausgaben', 'The last twelve months. In has beaten out for nine months running.': 'Die letzten zwölf Monate. Seit neun Monaten kommt mehr herein, als hinausgeht.', 'Net this year: *{signed}*': 'Saldo dieses Jahr: *{signed}*',
+  'Needs a Nudge': 'Erinnerung fällig', 'Overdue, oldest first. A reminder goes out in your name.': 'Überfällig, die älteste zuerst. Die Erinnerung geht im Namen des Studios hinaus.', 'Remind All Three': 'Alle drei erinnern',
+  'Brand refresh': 'Markenauffrischung', 'Catalogue layout': 'Kataloggestaltung', 'Signage': 'Beschilderung', 'Annual report': 'Geschäftsbericht', 'Packaging, phase 2': 'Verpackung, Phase 2', 'Website copy': 'Website-Texte',
+  '{n} days late': { one: '{n} Tag überfällig', other: '{n} Tage überfällig' }, '{n} Days Late': { one: '{n} Tag überfällig', other: '{n} Tage überfällig' },
+  'Owed, by Age': 'Forderungen nach Alter', 'Owed to you by age: current {usd}, 1 to 30 days {usd2}, 31 to 60 days {usd3}': 'Forderungen nach Alter: noch nicht fällig {usd}, 1 bis 30 Tage {usd2}, 31 bis 60 Tage {usd3}',
+  'Not Yet Due': 'Noch nicht fällig', '1–30 Days Late': '1–30 Tage überfällig', '31–60 Days Late': '31–60 Tage überfällig', 'Clients paid in {n} days on average this year. Northwind is the one late enough to call.': 'Kunden zahlten dieses Jahr im Schnitt nach {n} Tagen. Nur bei Northwind lohnt sich ein Anruf.',
+  'Where It Sits': 'Wo es liegt', 'Cash by account: Operating {usd}, Savings {usd2}': 'Bestand nach Konto: Geschäftskonto {usd}, Rücklagen {usd2}', 'Operating ·· 4412': 'Geschäftskonto ·· 4412', 'Savings ·· 0907': 'Rücklagen ·· 0907', 'The {usd} tax set aside is in Savings.': 'Die Steuerrücklage von {usd} liegt auf dem Rücklagenkonto.',
+  'Coming Up': 'Demnächst', 'The next thirty days, as booked.': 'Die nächsten dreißig Tage, wie gebucht.', 'Payroll': 'Gehälter', 'Studio rent': 'Studiomiete', 'Contoso deposit': 'Anzahlung Contoso', 'Adobe and Figma': 'Adobe und Figma', 'Studio insurance': 'Studioversicherung', 'Expected {day}': 'Erwartet am {day}', 'Promised {day}': 'Zugesagt für {day}', 'In': 'Ein', 'Out': 'Aus', 'Net': 'Saldo',
+  '{n} open · {usd}': '{n} offen · {usd}', 'Client': 'Kunde', 'Project': 'Projekt', 'Status': 'Status', 'Due': 'Fällig', 'Amount': 'Betrag', 'Sent': 'Gesendet', 'Paid': 'Bezahlt',
+  '{n} accounts': { one: '{n} Konto', other: '{n} Konten' }, 'Savings stopped syncing on {day}. Balances there may be out of date.': 'Das Rücklagenkonto wird seit dem {day} nicht mehr synchronisiert. Die Beträge dort sind womöglich veraltet.', 'Reconnect': 'Neu verbinden',
+  'Operating': 'Geschäftskonto', 'Checking ·· 4412': 'Girokonto ·· 4412', 'Updated {minutes}': 'Aktualisiert {minutes}', 'Savings': 'Rücklagen', 'Reserve ·· 0907': 'Tagesgeld ·· 0907', 'Last synced {day}': 'Zuletzt synchronisiert am {day}', 'Save Draft': 'Entwurf speichern',
+  'Reminders sent to {n} clients': { one: 'Erinnerung an {n} Kunden gesendet', other: 'Erinnerungen an {n} Kunden gesendet' }, 'Reconnecting Savings…': 'Das Rücklagenkonto wird neu verbunden …', 'Draft saved': 'Entwurf gespeichert', 'Open': 'Öffnen'
+});
+S4.words('ar', {
+  'Tally · Studio Cash': 'Tally · أموال الاستوديو', 'Main': 'التنقل الرئيسي', 'Expand Navigation': 'توسيع التنقل', 'Collapse Navigation': 'طي التنقل',
+  'Overview': 'نظرة عامة', 'Invoices': 'الفواتير', 'Accounts': 'الحسابات', 'Export': 'تصدير', 'More': 'المزيد', 'Sync Now': 'المزامنة الآن', 'Studio Settings': 'إعدادات الاستوديو', 'Language': 'اللغة',
+  'Atelier North · Week {n}': 'Atelier North · الأسبوع {n}', 'Cash, {month}': 'النقد، {month}', 'Period': 'الفترة', 'Month': 'شهر', 'Quarter': 'ربع سنة', 'Year': 'سنة', 'New Invoice': 'فاتورة جديدة',
+  'Cash on Hand': 'النقد المتاح', 'Lasts *{n} months* at {month}’s spend of {usd}. Your safe line is {n2}.': 'يكفي *{n} شهر* بمعدل إنفاق {month} البالغ {usd}. حد الأمان هو {n2}.',
+  'Runway': 'مدة الكفاية', '{n} of {n2} months covered; the safe line is {n3} months': 'الأشهر المغطاة: {n} من {n2}؛ حد الأمان: {n3}', 'Safe Line · {mon}': 'حد الأمان · {mon}',
+  'This Month': 'هذا الشهر', 'Money In': 'الوارد', 'Money Out': 'الصادر', 'vs. October': 'مقارنة بأكتوبر', 'Owed to You': 'المستحق لك', '{n} invoices': { zero: 'لا فواتير', one: 'فاتورة واحدة', two: 'فاتورتان', few: '{n} فواتير', many: '{n} فاتورة', other: '{n} فاتورة' }, 'Tax Set Aside': 'مخصص الضريبة', 'Due {day}': 'مستحق في {day}',
+  'Money In and Out': 'الوارد والصادر', 'The last twelve months. In has beaten out for nine months running.': 'آخر اثني عشر شهرًا. الوارد أعلى من الصادر منذ تسعة أشهر متتالية.', 'Net this year: *{signed}*': 'الصافي هذا العام: *{signed}*',
+  'Needs a Nudge': 'بحاجة إلى تذكير', 'Overdue, oldest first. A reminder goes out in your name.': 'متأخرة، الأقدم أولًا. يُرسَل التذكير باسمك.', 'Remind All Three': 'تذكير الثلاثة',
+  'Brand refresh': 'تجديد الهوية', 'Catalogue layout': 'تصميم الكتالوج', 'Signage': 'اللافتات', 'Annual report': 'التقرير السنوي', 'Packaging, phase 2': 'التغليف، المرحلة 2', 'Website copy': 'نصوص الموقع',
+  '{n} days late': late, '{n} Days Late': late,
+  'Owed, by Age': 'المستحقات حسب العمر', 'Owed to you by age: current {usd}, 1 to 30 days {usd2}, 31 to 60 days {usd3}': 'المستحق لك حسب العمر: لم يحن موعده {usd}، من 1 إلى 30 يومًا {usd2}، من 31 إلى 60 يومًا {usd3}',
+  'Not Yet Due': 'لم يحن موعدها', '1–30 Days Late': 'متأخرة 1–30 يومًا', '31–60 Days Late': 'متأخرة 31–60 يومًا', 'Clients paid in {n} days on average this year. Northwind is the one late enough to call.': 'متوسط مدة السداد هذا العام بالأيام: {n}. تأخُّر Northwind وحده يستدعي الاتصال.',
+  'Where It Sits': 'أماكن النقد', 'Cash by account: Operating {usd}, Savings {usd2}': 'النقد حسب الحساب: الجاري {usd}، التوفير {usd2}', 'Operating ·· 4412': 'الجاري ·· 4412', 'Savings ·· 0907': 'التوفير ·· 0907', 'The {usd} tax set aside is in Savings.': 'مخصص الضريبة البالغ {usd} موجود في حساب التوفير.',
+  'Coming Up': 'قريبًا', 'The next thirty days, as booked.': 'الثلاثون يومًا القادمة، كما هي مسجلة.', 'Payroll': 'الرواتب', 'Studio rent': 'إيجار الاستوديو', 'Contoso deposit': 'دفعة Contoso المقدمة', 'Adobe and Figma': 'Adobe وFigma', 'Studio insurance': 'تأمين الاستوديو', 'Expected {day}': 'متوقع في {day}', 'Promised {day}': 'موعود في {day}', 'In': 'وارد', 'Out': 'صادر', 'Net': 'الصافي',
+  '{n} open · {usd}': 'المفتوحة: {n} · {usd}', 'Client': 'العميل', 'Project': 'المشروع', 'Status': 'الحالة', 'Due': 'الاستحقاق', 'Amount': 'المبلغ', 'Sent': 'مُرسَلة', 'Paid': 'مدفوعة',
+  '{n} accounts': { zero: 'لا حسابات', one: 'حساب واحد', two: 'حسابان', few: '{n} حسابات', many: '{n} حسابًا', other: '{n} حساب' }, 'Savings stopped syncing on {day}. Balances there may be out of date.': 'توقفت مزامنة حساب التوفير في {day}. قد تكون أرصدته قديمة.', 'Reconnect': 'إعادة الاتصال',
+  'Operating': 'الجاري', 'Checking ·· 4412': 'حساب جارٍ ·· 4412', 'Updated {minutes}': 'آخر تحديث {minutes}', 'Savings': 'التوفير', 'Reserve ·· 0907': 'احتياطي ·· 0907', 'Last synced {day}': 'آخر مزامنة في {day}', 'Save Draft': 'حفظ المسودة',
+  'Reminders sent to {n} clients': { zero: 'لم يُرسَل أي تذكير', one: 'أُرسِل تذكير إلى عميل واحد', two: 'أُرسِل تذكير إلى عميلين', few: 'أُرسِل تذكير إلى {n} عملاء', many: 'أُرسِل تذكير إلى {n} عميلًا', other: 'أُرسِل تذكير إلى {n} عميل' }, 'Reconnecting Savings…': 'جارٍ إعادة توصيل حساب التوفير…', 'Draft saved': 'حُفظت المسودة', 'Open': 'فتح'
+});
+/* Orion's own words in each, fetched when the language is first picked */
+var FILES = { de: 'orion.words.de.min.js', ar: 'orion.words.ar.min.js' }, fetched = {};
+
+/* {usd:38400} in data-say: how a value is written, in whatever language the page is in now */
+var MONEY = { usd: { maximumFractionDigits: 0 }, signed: { maximumFractionDigits: 0, signDisplay: 'always' }, cents: { minimumFractionDigits: 2 } };
+var DATE = { day: { month: 'short', day: 'numeric' }, weekday: { weekday: 'short', month: 'short', day: 'numeric' }, month: { month: 'long' }, mon: { month: 'short' }, year: { month: 'short', year: 'numeric' } };
+function money(kind) { return S4.util.intl(root, 'NumberFormat', Object.assign({ style: 'currency', currency: 'USD' }, MONEY[kind])); }
+function written(kind, v) {
+  if (MONEY[kind]) return money(kind).format(v).replace('-', '−');
+  if (DATE[kind]) return S4.util.intl(root, 'DateTimeFormat', DATE[kind]).format(new Date((v + '-01').slice(0, 10) + 'T12:00'));
+  if (kind === 'change') return S4.util.intl(root, 'NumberFormat', { style: 'percent', signDisplay: 'always' }).format(v / 100);
+  if (kind === 'minutes') return S4.util.intl(root, 'RelativeTimeFormat').format(-v, 'minute');
+  return +v;   /* a count: W writes it, and chooses the form by it */
+}
+function said(text) {
+  var v = {}, key = text.replace(/\{([a-z]+)(\d?):([^}]+)\}/g, function (m, kind, i, x) { v[kind + i] = written(kind, x); return '{' + kind + i + '}'; });
+  return W(key, v);
+}
+/* every word of the markup, found once, with what writes it; English is put back as it was */
+var parts = [], NAMES = ['aria-label', 'data-tooltip', 'data-title', 'data-label-expand', 'data-label-collapse'];
+document.querySelectorAll('.s4-app, .s4-menu, .s4-side-sheet').forEach(function (box) {
+  box.querySelectorAll('[data-say]').forEach(function (el) {
+    var was = el.innerHTML, apart = el.firstElementChild;
+    parts.push(function (en) {
+      if (en) { el.innerHTML = was; return; }
+      el.textContent = '';
+      said(el.dataset.say).split('*').forEach(function (t, i) { var x = t; if (i % 2) { x = apart.cloneNode(); x.textContent = t; } el.append(x); });
+    });
+  });
+  [box].concat([].slice.call(box.querySelectorAll('*'))).forEach(function (el) {
+    var name = el.dataset.sayName, at = el.hasAttribute('aria-valuetext') ? 'aria-valuetext' : 'aria-label', now = el.getAttribute(at);
+    if (name) parts.push(function (en) { el.setAttribute(at, en ? now : said(name)); });
+    NAMES.forEach(function (a) { var was = el.getAttribute(a); if (was && !(name && a === at)) parts.push(function (en) { el.setAttribute(a, en ? was : W(was)); }); });
+    if (el.lang || el.closest('[data-say], .s4-app-bar-title')) return;   /* a language's own name stays */
+    el.childNodes.forEach(function (n) { var was = n.data, t = n.nodeType === 3 && was.trim(); if (t) parts.push(function (en) { n.data = en ? was : was.replace(t, W(t)); }); });
+  });
+});
+/* what is written by script: the money chart, the hero number, the title and what depends on where the person is */
+var bar = document.querySelector('.s4-app-bar-title'), cash = document.querySelector('.tl-cash-value'), toggle = document.querySelector('[data-rail-toggle]'), title = document.title;
+function chart() {   /* a month a pair (the charts pack; the chart's Table button has the same numbers as rows) */
+  S4.chart(document.getElementById('tl-flow-chart'), { labels: MONTHS, series: [{ name: W('Money In'), values: IN.map(function (v) { return v * 1000; }) }, { name: W('Money Out'), values: OUT.map(function (v) { return v * 1000; }) }] });
+}
+function speak(lang) {
+  var en = lang === 'en', cur = cash.querySelector('.s4-amount-cur'), whole = cash.querySelector('.s4-amount-whole'), amount, at;
+  root.lang = lang; root.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  if (FILES[lang] && !fetched[lang]) { var s = document.createElement('script'); s.src = FILES[lang]; fetched[lang] = document.head.appendChild(s); }   /* Orion's words follow by themselves when they are in; without them it says its few in English */
+  parts.forEach(function (write) { write(en); });
+  /* the hero number is in parts, and the language says on which side of it the currency stands */
+  amount = money('usd').formatToParts(84320); at = function (type) { return amount.findIndex(function (x) { return x.type === type; }); };
+  whole.textContent = amount.filter(function (x) { return /^(integer|group)$/.test(x.type); }).map(function (x) { return x.value; }).join('');
+  cur.textContent = amount[at('currency')].value; whole[at('currency') < at('integer') ? 'before' : 'after'](cur);
+  cash.querySelector('.s4-amount-mark').setAttribute('aria-label', W('Up^change'));
+  toggle.setAttribute('aria-label', toggle.getAttribute(toggle.getAttribute('aria-expanded') === 'true' ? 'data-label-collapse' : 'data-label-expand'));
+  bar.textContent = document.querySelector('.s4-view:not([hidden])').dataset.title; document.title = en ? title : W(title);
+  chart(); root.removeAttribute('data-tl-wait');
+}
+var menu = document.getElementById('tl-language');
+if (/^(de|ar)$/.test(root.lang)) { menu.querySelectorAll('[role="menuitemradio"]').forEach(function (x) { x.setAttribute('aria-checked', String(x.value === root.lang)); }); speak(root.lang); } else chart();
+menu.addEventListener('s4-select', function (e) { speak(e.detail.value); try { localStorage.setItem('tally-language', e.detail.value); } catch (x) {} });
+
+document.getElementById('tl-remind').addEventListener('click', function () { S4.snackbar({ text: W('Reminders sent to {n} clients', { n: 3 }), action: W('Undo') }); });
+document.getElementById('tl-reconnect').addEventListener('click', function () { S4.snackbar(W('Reconnecting Savings…')); });
+document.getElementById('tl-new').addEventListener('s4-close', function (e) { if (e.detail && e.detail.value === 'save') S4.snackbar({ text: W('Draft saved'), action: W('Open') }); });
 </script>
 </body>
 </html>
