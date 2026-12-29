@@ -703,7 +703,7 @@ async function use(page, add, phone) {
       const val = () => f.evaluate((x) => S4.numberField.value(x));
       const plus = f.locator('.s4-number-field-step[data-dir="1"]'), minus = f.locator('.s4-number-field-step[data-dir="-1"]');
       await page.evaluate(() => document.activeElement && document.activeElement.blur());
-      const v0 = await val(), up = !(await plus.isDisabled()), stp = await f.evaluate((x) => parseFloat(x.querySelector(':scope > input').step) || 1);
+      const v0 = await val(), up = !(await plus.isDisabled()), stp = await f.evaluate((x) => { const i = x.querySelector(':scope > input'); return parseFloat(i.dataset.step || i.step) || 1; });   /* data-step is the field's own */
       /* how long the press was, as the page got it: held 450ms the stepper repeats (by design), which a loaded runner's late
          pointerup can make of a click (Firefox, CI 2026-12-17: 15 -> 17), so a tap steps exactly once and a hold at least once */
       await (up ? plus : minus).evaluate((b) => { b._suiteHeld = null; b.addEventListener('pointerdown', (e) => { b._suiteDown = e.timeStamp; }, { once: true }); b.addEventListener('pointerup', (e) => { b._suiteHeld = e.timeStamp - b._suiteDown; }, { once: true }); });
