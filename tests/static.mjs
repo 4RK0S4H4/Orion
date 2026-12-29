@@ -105,6 +105,8 @@ console.log('packs.mjs reads what a page uses');
   expect(need('<span class="s4-spark" data-values="1,2"></span>') === 'spark', 'a spark needs its own small pack, not the charts pack (decision 0140)');
   expect(need('<table class="s4-table"></table><div class="s4-selection-bar"></div>') === 'data', 'a table with a selection bar needs data alone: the bar is in both packs that show one (decision 0140)');
   expect(need('<div class="s4-code" data-lang="js"></div>') === 'code', 'code needs the code pack, not data (decision 0140)');
+  expect(need('<html lang="de"><script src="orion.words.min.js"></script><script src="orion.words.de.min.js"></script>') === 'words', 'a language file needs the words pack, with no word of the app\'s own (decision 0150)');
+  expect(need('<html lang="de"><script src="orion.words.min.js"></script>') === '', 'the words pack alone, with nothing said through it, is not used');
   expect(need('<style>/* .s4-rating */ .x{}</style>') === '', 'a class in a CSS comment counts for nothing');
   expect(need('<!-- <div class="s4-rating"></div> -->') === '', 'a class in an HTML comment counts for nothing');
   expect(need('<script>// s4-rating data-copy S4.table\n/* s4-board */ var a = 1;</script>') === '', 'names in JavaScript line and block comments count for nothing');

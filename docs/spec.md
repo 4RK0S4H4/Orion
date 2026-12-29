@@ -265,6 +265,22 @@ The guide is `docs/foundations/writing.md` (copied to the skill's `references/wr
   page checker's rule follows the `lang` (`loud-title-case-lang.html`, `ok-language.html`); a name in a label keeps its capitals, and
   `translate="no"` says that it is one. [0150]
 
+### Other languages [0150]
+Markup, the list of forms and how to add a language: `components/words/README.md`. For an app: the skill's `references/languages.md`.
+- **English is the key.** Every word a component shows, titles or announces is asked for by its English, as a whole sentence with places for names and numbers
+  (`S4.util.words(el)`, always called `W`). English is built in; a page that asks for nothing shows it. Two meanings of one word are told apart after a `^`.
+- **`S4.words` (the words pack) says another word:** for every language, for one language, or inside one element. The nearest part of the page answers first, then the page,
+  then the language file, then English; `de-AT` before `de`. A label or message a component takes in its markup or options wins over all of them.
+- **A counted word has every form its language chooses between** (`Intl.PluralRules`), in the app's own tables too. Never a word glued to a number.
+- **One source of language: the nearest `lang`** (`S4.util.locale`), never the browser's while the page has one. Dates, times, numbers, percent, lists, sorting, plural forms, typed numbers and
+  the first day of the week (`data-week-start` wins) follow it, and follow it again when it changes on a live page; what is half typed stays. What stands elsewhere in the page has the `lang` and
+  `dir` of the part it belongs to. Counts have the language's thousands separator, in English too.
+- **A language is one file** (Arabic, Bengali, French, German, Japanese and Spanish; `components/words/<lang>.js`, built to `orion.words.<lang>.min.js`), in no bundle: linked after the words pack, or fetched when the person picks it. It holds every word,
+  every plural form, every placeholder, and says in its first comment whether a native speaker has read it. None has been read yet.
+- `check:language` fails a string in a component's script that reaches a person without being asked for, and an incomplete language file.
+- **A template in three languages:** `dashboard.html` opens in English and has German and Arabic in its More menu; the choice is kept. A language is named in its own words, in a menu or a setting,
+  never as an accent.
+
 ## 4. Shape and corners
 
 - **Things you click are round; things you type into are medium-rounded (12, `--s4-shape-text-field`), never pills or
@@ -1199,7 +1215,7 @@ purpose. Everything below lives in `base.css` (core, site and tokens bundles) un
   code-field, time-field, rating, password, inline-edit, jump-pill, media-overlay, fast-index, picture), `cells` (cell by cell work, dense rows and columns that fit;
   needs `data`; 0146), `workspace` (several panes in one window; needs `desktop` and `commands`; 0147), `assistant` (answers written while they are read; 0149), `sitekit` (site), `copy`
   (copy boxes, a field's Copy, Copy All, batches, generated text, tables that copy; 0099), `fit` (`data-wide-only`, `data-adapt`;
-  0109), `imagecolor` (`S4.theme.fromImage`, `.s4-image-color`; 0108), `charts` (every chart;
+  0109), `words` (`S4.words`, and the lines and faces other scripts need; one language a file beside it; 0150), `imagecolor` (`S4.theme.fromImage`, `.s4-image-color`; 0108), `charts` (every chart;
   0118, 0140), `spark` (`.s4-spark`; 0140), `code` (`.s4-code`; 0140), `extras` (ring, milestones, slider, accordion, toolbar, reward: the parts few apps use, out of core; 0122). A pack never relies on another except through core, apart from `desktop` (needs `commands`), `workspace` (needs `desktop`) and `cells` (needs `data`); a stylesheet two packs need is shipped in both (`PACK_SHARED`: the selection bar, in `data` and `direct`; 0140). `node scripts/packs.mjs page.html` lists them; the page checker and `npm run check` fail too few or too many. [0069]
 - `node scripts/packs.mjs page.html` reads the page's own local scripts with it (classes and calls the app's script writes)
   and, on a `body.s4-site` page, names the site bundle. An app made from the skill records its version with
@@ -1246,16 +1262,19 @@ purpose. Everything below lives in `base.css` (core, site and tokens bundles) un
   build compiles every script it writes). Round 156: `inline-size` and `block-size` are written `width` and `height`, and `-block-start` and
   `-block-end` as top and bottom (one property each in horizontal writing, all that Orion draws); blocks and rules with one head that stand apart are
   one when no line between them could meet theirs, which the build proves by reading both again; the color and type tokens of a rule stand by
-  value; a pack's banner names no credits, since it holds no face, icon or color engine. The sources keep the logical names. [0150]
+  value; a pack's banner names no credits, since it holds no face, icon or color engine. The sources keep the logical names. In the scripts a function
+  without a name is an arrow (not where it reads `this` or `arguments`, is made with `new` or called on the spot), short names go in the order things are declared, and named
+  functions keep their names. [0138, 0150]
 
   | Bundle | Budget |
   |---|---|
   | Site | css 44, js 30, font 70, icons 12, total 150 |
   | App core | css 44, js 40 (in use 41.0 and 36.6 since the extras pack took six components out, 0122; was 44.0 and 39.9) |
-  | Packs | data 36 (34.1; 41.6 while it drew charts and code, 0140), commands 12, desktop 13, direct 10, inputs 35, sitekit 10, copy 8 [0099], fit 1 [0109], imagecolor 3.5 [0108], charts 19.5 (18.5: the one drawer, and the forms 0140 lists), spark 1.5, code 5 [0140], extras 9.4 [0122] |
+  | Packs | data 36 (34.1; 41.6 while it drew charts and code, 0140), commands 12, desktop 13, direct 10, inputs 35, sitekit 10, copy 8 [0099], fit 1 [0109], imagecolor 3.5 [0108], charts 19.5 (18.5: the one drawer, and the forms 0140 lists), spark 1.5, code 5 [0140], extras 9.4 [0122], cells 13.2 [0146], workspace 13.6 [0147], assistant 15 [0149], words 1.2 [0150] |
+  | One language | 12 (7.8 to 9.7 for the first six), in no bundle [0150] |
   | Lean template | 170; app icons 28; app font 118 |
   | Tokens-only / input script | css 17 / 0.5 |
-  | Full bundle | css 69.3, js 136.9 (68/130 until the charts pack, 0118; 67/127 until the fit and imagecolor packs, 0108, 0109; 66/124 until the copy pack, 0099); a full page transfers at most 355 KB (345 until the charts pack, 340 until fit and imagecolor) |
+  | Full bundle | css 71.4, js 168.9 (168.5 until the words pack, 0150; 157.6 until the assistant, 0149; 70.6/147.5 until the workspace, 0147; 69.3/136.9 until cells, 0146; 68/130 until the charts pack, 0118; 67/127 until the fit and imagecolor packs, 0108, 0109; 66/124 until the copy pack, 0099); a full page transfers at most 355 KB (345 until the charts pack, 340 until fit and imagecolor) |
 
 - **One fetch per file**: the build stamps the `@font-face` URL with the font's `?v=`; `npm run test:network` fails a file
   fetched twice, a failed request, or a transfer over budget. [0081]
@@ -1355,7 +1374,8 @@ category colors fail) and `check:series` (the quiet palette in `series.css` is t
 (scoped dials), `check:motion` (pattern tokens and `S4.transition.*` only; Emerge for glass; no flat Bend; energy bounds; Ink moves by transform alone; a `:has()` names its subject and last part),
 `check:words` (banned old-look phrases, the old product name outside records, and "Are you sure?" or an OK, Yes or No
 answer in a question's markup [0120]), `check:font` (every character a
-template or runtime uses is in its Inter cut) [0094], `check:clipboard`, `check:bundle` (stale
+template or runtime uses is in its Inter cut) [0094], `check:language` (every word a component writes is asked for, every language file complete) and
+`check:logical` (no side named left or right) [0150], `check:clipboard`, `check:bundle` (stale
 generated output, budgets, packs per page, site templates on the site bundle), `check:api` (public names against the last
 release; the snapshot records every `S4.*` name the docs list, including members of object literals such as
 `S4.util = { copy: … }` and everything under a documented `S4.x.*`).
@@ -1422,7 +1442,8 @@ reference holds each rule [0117].
   properties against what the browser says it sets. The build itself stops on a rule that breaks it. [0149]
 - `test:language` (`tests/language.mjs`, in all three engines): German, Arabic, Bengali, Japanese and words half as long again on 48 pages at 390
   and with text at 200% (no cut glyph, no sideways scroll, no words outside their control, icons that point mirrored), what is read from left
-  to right, faces and spacing, and `lang` changed on a page in use. [0150]
+  to right, faces and spacing, `lang` changed on a page in use, and the dashboard's own switch between its three languages. [0150]
+- `test:region` (`tests/region.mjs`): words, figures, dates, a chart, key names, a calendar, a tip and the panes of a workspace follow the nearest `lang` on a live page, and an app's word stays in its part. [0150]
 - `test:reach`: `rtl`, `print`, `zoom`, `reflow`, `reflowz`, `longtext`, `long320`, `dirflip`, `forced`, `motion`, `keys`,
   `contrast` (`prefers-contrast: more`).
 - `test:pages` (the page checker over templates, the Showcase, the hub, the gallery and the two examples, brand trial and installed web app, and every component's reference page), `test:layout`, `test:checker`
@@ -1450,8 +1471,8 @@ reference holds each rule [0117].
   `components/assets/icons*.js`, `components/assets/m3color.js` (from `components/core/m3color.vendor.js` and
   `color-kit.js`; the color engine loads only when a page sets a seed, round 0071), `components/assets/inter-app.woff2`
   and `inter-site.woff2` (`scripts/font-subset.mjs`), `components/api.json`, `skill/orion/assets/*`,
-  `skill/orion/references/*` except the hand-written `patterns.md`, `setup.md`, `dials.md`, `app-rules.md`, `sites.md`
-  and `checker.md`; `npm run build`
+  `skill/orion/references/*` except the hand-written `patterns.md`, `setup.md`, `dials.md`, `app-rules.md`, `sites.md`,
+  `languages.md` and `checker.md`; `npm run build`
   stamps every local asset's `?v=`.
 - A new clickable component reads `--s4-shape-control` and joins `dialAudit`. [0058]
 - Before naming a class or attribute, grep for it.

@@ -1246,7 +1246,7 @@
         (sortable ? item('asc', W('Sort Ascending'), 'chevron-up') + item('desc', W('Sort Descending'), 'chevron-down') + '<hr class="s4-menu-divider">' : '') +
         (canGroup ? item('group', this.groupBy === c.field ? W('Stop Grouping') : W('Group by {name}', { name: c.label }), 'list') : '') +
         item('pin', W(c.pin ? 'Unpin Column' : 'Pin Column'), 'pin') + item('fit', W('Fit to Content'), 'columns') +
-        item('left', W('Move Left'), 'chevron-left', ltr ? i <= 0 : i >= fs.length - 1) + item('right', W('Move Right'), 'chevron-right', ltr ? i >= fs.length - 1 : i <= 0) +
+        item('left', W('Move Left'), ltr ? 'chevron-left' : 'chevron-right', ltr ? i <= 0 : i >= fs.length - 1) + item('right', W('Move Right'), ltr ? 'chevron-right' : 'chevron-left', ltr ? i >= fs.length - 1 : i <= 0) +
         '<hr class="s4-menu-divider">' + item('hide', W('Hide Column'), 'hidden', fs.length <= 1);
       m.querySelectorAll('.s4-menu-item').forEach(function (b) { b.tabIndex = -1; });
     },

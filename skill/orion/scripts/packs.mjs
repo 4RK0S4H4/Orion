@@ -26,6 +26,7 @@ export const SOFT = { 'doc-tabs': 'direct' };
 /* elements a pack upgrades by what they are, not by a class or attribute (round 138: the date picker) */
 export const MARKUP = [
   { pack: 'inputs', test: /<input\b[^>]*\btype\s*=\s*["']?date(?=["'\s/>])/i, scope: 's4-text-field', why: '<input type="date"> in a text field (the date picker)' },
+  { pack: 'words', test: /orion\.words\.[\w-]+\.min\.js/, why: 'a language file, orion.words.<lang>.min.js (decision 0150)' },
 ];
 
 /* JavaScript or CSS with its comments blanked (strings, template literals and regular expressions kept as they are) */

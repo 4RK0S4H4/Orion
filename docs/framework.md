@@ -42,6 +42,9 @@ side pane and a desktop layout in a wide main area. A phone has all the informat
 (`data-wide-only`, `data-adapt`: the `fit` pack). An app's own pieces use unnamed `@container` queries; only the shell's
 rules name `s4-app`.
 
+**One page, any language (decision 0150).** The nearest `lang` decides Orion's own words, dates, figures, sorting and plural forms, and `dir` the side things stand on, for the page or for a part of it, and again
+when they change on a live page. English is built in; another language is one file beside the words pack, loaded by the page that is in it. The app's own words are the app's: it may keep them in the same tables.
+
 Size follows the **pointer** (density), layout follows the **width** (window classes for the shell, boxes for the pieces). They are separate on purpose: a
 touch laptop keeps touch sizes in a wide layout, a narrow desktop window keeps pointer sizes in a phone layout.
 
@@ -106,9 +109,11 @@ sets by its long name does nothing there; the upgrade points at each place (`3.0
   `S4.init(scope)`, `S4.destroy(el)`, `S4.start()` (with `<html data-s4-start="manual">`), `S4.register(name, selector, init)` (and the older `S4.register(name, init(scope))`), `S4.ready` (a promise: every component is set up, decision 0133), `S4.util.css/emit/copy/release/land/onLayoutChange/measure/live/once/follow/own/inkCopies/say/multiselect`, `S4.desktop.platform/format/matches/inspector/regions`,
   `S4.commands.add/remove/run/get/list/enabled/checked/menu/refresh/native/accelerator`, `S4.menubar.render/focus`,
   `S4.docTabs.add/select/close/reopen/move/modified/tabs/current`, `S4.tree.render/load/select/open/rename/selected/cut/paste/reveal/focus`,
-  `S4.menu.open/close` (with submenus: `data-submenu`), `S4.palette.*`, `S4.undo`, `S4.undo.add/redo/clear/holds/on/can/canRedo`, `S4.cells.parse` (decision 0146), `S4.workspace(el, options)`, `S4.workspace.menu` (decision 0147), `S4.assistant(el, options)`, `S4.assistant.words/format` (decision 0149), `S4.desktop.enter`.
+  `S4.menu.open/close` (with submenus: `data-submenu`), `S4.palette.*`, `S4.undo`, `S4.undo.add/redo/clear/holds/on/can/canRedo`, `S4.cells.parse` (decision 0146), `S4.workspace(el, options)`, `S4.workspace.menu` (decision 0147), `S4.assistant(el, options)`, `S4.assistant.words/format` (decision 0149), `S4.words([element,] [language,] map)` (the words pack; decision 0150), `S4.util.words/locale/intl/rtl/digits/number/weekStart` (words, dates and figures in the language of an element; decision 0150), `S4.desktop.enter`.
   A table's own methods, options and events are in one list, [`components/table/README.md`](../components/table/README.md#every-method-option-and-event), held against the code.
 - **Events** (bubbling `CustomEvent`s): `s4-change`, `s4-select`, `s4-toggle`, `s4-open`, `s4-close`, `s4-theme`, `s4-context`, `s4-window`, `s4-command`, `s4-commands`, `s4-reorder`, `s4-resize`, `s4-rename`, `s4-move`, `s4-copy` (the code block's Copy and the copy pack, decision 0099), `s4-undo` (`type`: `add`, `undo`, `redo`, `clear`; decision 0146), `s4-arrange` (a workspace changed; decision 0147), `s4-ask`, `s4-answer`, `s4-decide`, `s4-source` (an assistant; decision 0149).
+- **The English of Orion's own words** as the keys of `S4.words` (decision 0150): `components/words/en.json`. A key that changes leaves the app's word for it unused and the English showing, so a changed
+  key is listed in the CHANGELOG. The shipped languages are files of their own, `orion.words.<lang>.min.js`.
 - **Icon names** in `components/icons/names.json`.
 - **The version** (decision 0075): `S4.version`, the bundle banners and the app's `<meta name="orion" content="…">` stamp,
   all from `package.json`; the shipped file names and pack names. `components/api.json` is this list as built

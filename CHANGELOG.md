@@ -11,9 +11,14 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 ### Words and region (round 156, decision 0150)
 
 - **Every word Orion writes can be another one**, for the page, for a language or for a part of the page, with `S4.words` (the new words pack, `components/words/`). English stays built in, and a page that asks for nothing shows what it showed.
+- **A language is one file,** `orion.words.<lang>.min.js`, loaded only by a page that wants it (8 to 10 KB): Arabic, Bengali, French, German, Japanese and Spanish. `npm run check:language` holds each one complete: every word, every plural form, every name put in.
+  No language file has been read by a native speaker yet, and each says so.
+- **The dashboard template is in English, German and Arabic,** with Language in its More menu. It opens in English and looks as it did.
+- **The skill builds in the language of the request,** and asks when it can't tell (`references/languages.md`).
 - **One source of language:** dates, times, numbers, percent, sorting, lists and the first day of the week follow the nearest `lang`. Change it on a live page and they change with it; what is typed stays, and a number in a field is written again in the new figures.
 - **A menu, panel, tip or message that stands elsewhere in the page** has the `lang` and `dir` of the part it belongs to.
 - **Different in English:** counts have a thousands separator everywhere (1,204 selected); one file reads "Only 1 file can be added."; a date field, a calendar and sorted columns follow the page's `lang`, no longer the browser's language, and so does the first day of the week where the page does not set it.
+- **Fixed:** `packs.mjs` and the page checker called the words pack unused on a page that links only a language file.
 - **Fixed:** the Maximize button, a submenu's name and an icon button's name followed the first words they were given for good.
 - **The .min files** write methods, arrow functions and line breaks shorter, which made room for all of this. The renamer refuses a parameter called `of`, which it used to leave without its name.
   Selectors in strings lose quotes and spaces they don't need, Orion's private marks on elements (`el._s4key`) get short names (one that a page, a checker or a test reads

@@ -2286,7 +2286,7 @@
   }) : null;
   S4.register('chart', '.s4-chart', function (el) { if (S4.util.once(el, 'chart')) { draw(el); watch(el, 1); } });
   /* drawn before the page's own type was in: its labels were measured in another face */
-  if (document.fonts && document.fonts.status === 'loading') document.fonts.ready.then(function () { document.querySelectorAll('.s4-chart[data-drawn]').forEach(function (el) { if (!el._s4w) return; var pen = ruler(el); pen.done(); if (pen.id !== el._s4pen) draw(el); }); });
+  if (document.fonts && document.fonts.status === 'loading') document.fonts.ready.then(function () { document.querySelectorAll('.s4-chart[data-drawn]').forEach(function (el) { if (!el._s4w) return; var pen = ruler(el); if (!pen) { el._s4w = 0; return; } pen.done(); if (pen.id !== el._s4pen) draw(el); }); });
 })();
 
 /* ---- button/button.js ---- */
@@ -4393,13 +4393,14 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
     var menu = S4.util.el('div', 's4-menu'); menu.id = bar.id + '-tab-menu';
     var k = function (s) { return S4.desktop ? '<kbd class="s4-kbd">' + S4.desktop.format(s) + '</kbd>' : ''; };
     var draw = function (W) {
+      var right = S4.util.rtl(bar);   /* the tab before stands on the right there */
       W.to(menu, 'aria-label', 'Tab Actions');
       menu.innerHTML = '<button class="s4-menu-item" type="button" data-value="close"><span class="s4-menu-item-text">' + esc(W('Close')) + '</span>' + k('mod+w') + '</button>' +
       '<button class="s4-menu-item" type="button" data-value="others"><span class="s4-menu-item-text">' + esc(W('Close Others')) + '</span></button>' +
       '<button class="s4-menu-item" type="button" data-value="right"><span class="s4-menu-item-text">' + esc(W('Close to the Right')) + '</span></button>' +
       '<hr class="s4-menu-divider">' +
-      '<button class="s4-menu-item" type="button" data-value="left"><span class="s4-menu-item-text">' + esc(W('Move Left')) + '</span>' + k('mod+shift+pageup') + '</button>' +
-      '<button class="s4-menu-item" type="button" data-value="later"><span class="s4-menu-item-text">' + esc(W('Move Right')) + '</span>' + k('mod+shift+pagedown') + '</button>';
+      '<button class="s4-menu-item" type="button" data-value="left"><span class="s4-menu-item-text">' + esc(W(right ? 'Move Right' : 'Move Left')) + '</span>' + k('mod+shift+pageup') + '</button>' +
+      '<button class="s4-menu-item" type="button" data-value="later"><span class="s4-menu-item-text">' + esc(W(right ? 'Move Left' : 'Move Right')) + '</span>' + k('mod+shift+pagedown') + '</button>';
     };
     S4.util.words(bar, function (W) { draw(W); tabs(bar).forEach(function (t) { closes(bar, t); }); });
     S4.util.stand(bar, menu);
@@ -7219,7 +7220,7 @@ S4.register('accordion', '.s4-accordion', function (acc) {
         (sortable ? item('asc', W('Sort Ascending'), 'chevron-up') + item('desc', W('Sort Descending'), 'chevron-down') + '<hr class="s4-menu-divider">' : '') +
         (canGroup ? item('group', this.groupBy === c.field ? W('Stop Grouping') : W('Group by {name}', { name: c.label }), 'list') : '') +
         item('pin', W(c.pin ? 'Unpin Column' : 'Pin Column'), 'pin') + item('fit', W('Fit to Content'), 'columns') +
-        item('left', W('Move Left'), 'chevron-left', ltr ? i <= 0 : i >= fs.length - 1) + item('right', W('Move Right'), 'chevron-right', ltr ? i >= fs.length - 1 : i <= 0) +
+        item('left', W('Move Left'), ltr ? 'chevron-left' : 'chevron-right', ltr ? i <= 0 : i >= fs.length - 1) + item('right', W('Move Right'), ltr ? 'chevron-right' : 'chevron-left', ltr ? i >= fs.length - 1 : i <= 0) +
         '<hr class="s4-menu-divider">' + item('hide', W('Hide Column'), 'hidden', fs.length <= 1);
       m.querySelectorAll('.s4-menu-item').forEach(function (b) { b.tabIndex = -1; });
     },

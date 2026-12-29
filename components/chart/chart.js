@@ -772,5 +772,5 @@
   }) : null;
   S4.register('chart', '.s4-chart', function (el) { if (S4.util.once(el, 'chart')) { draw(el); watch(el, 1); } });
   /* drawn before the page's own type was in: its labels were measured in another face */
-  if (document.fonts && document.fonts.status === 'loading') document.fonts.ready.then(function () { document.querySelectorAll('.s4-chart[data-drawn]').forEach(function (el) { if (!el._s4w) return; var pen = ruler(el); pen.done(); if (pen.id !== el._s4pen) draw(el); }); });
+  if (document.fonts && document.fonts.status === 'loading') document.fonts.ready.then(function () { document.querySelectorAll('.s4-chart[data-drawn]').forEach(function (el) { if (!el._s4w) return; var pen = ruler(el); if (!pen) { el._s4w = 0; return; } pen.done(); if (pen.id !== el._s4pen) draw(el); }); });
 })();

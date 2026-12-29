@@ -168,13 +168,14 @@
     var menu = S4.util.el('div', 's4-menu'); menu.id = bar.id + '-tab-menu';
     var k = function (s) { return S4.desktop ? '<kbd class="s4-kbd">' + S4.desktop.format(s) + '</kbd>' : ''; };
     var draw = function (W) {
+      var right = S4.util.rtl(bar);   /* the tab before stands on the right there */
       W.to(menu, 'aria-label', 'Tab Actions');
       menu.innerHTML = '<button class="s4-menu-item" type="button" data-value="close"><span class="s4-menu-item-text">' + esc(W('Close')) + '</span>' + k('mod+w') + '</button>' +
       '<button class="s4-menu-item" type="button" data-value="others"><span class="s4-menu-item-text">' + esc(W('Close Others')) + '</span></button>' +
       '<button class="s4-menu-item" type="button" data-value="right"><span class="s4-menu-item-text">' + esc(W('Close to the Right')) + '</span></button>' +
       '<hr class="s4-menu-divider">' +
-      '<button class="s4-menu-item" type="button" data-value="left"><span class="s4-menu-item-text">' + esc(W('Move Left')) + '</span>' + k('mod+shift+pageup') + '</button>' +
-      '<button class="s4-menu-item" type="button" data-value="later"><span class="s4-menu-item-text">' + esc(W('Move Right')) + '</span>' + k('mod+shift+pagedown') + '</button>';
+      '<button class="s4-menu-item" type="button" data-value="left"><span class="s4-menu-item-text">' + esc(W(right ? 'Move Right' : 'Move Left')) + '</span>' + k('mod+shift+pageup') + '</button>' +
+      '<button class="s4-menu-item" type="button" data-value="later"><span class="s4-menu-item-text">' + esc(W(right ? 'Move Left' : 'Move Right')) + '</span>' + k('mod+shift+pagedown') + '</button>';
     };
     S4.util.words(bar, function (W) { draw(W); tabs(bar).forEach(function (t) { closes(bar, t); }); });
     S4.util.stand(bar, menu);
