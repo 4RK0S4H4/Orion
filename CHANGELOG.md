@@ -41,6 +41,14 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 - **A language file without the words pack, or before it, is reported** by the page checker, `packs.mjs` and the build; a page that calls `S4.words` needs the pack.
 - **Fixed:** an answer of the assistant that was not on the screen when the language changed kept its old button words; an answer that ended in a number and a full stop ("There are 12.") lost them; the upgrade script knows language files.
 
+### Words and region: amounts (round 156, decision 0150)
+
+- **An amount in Arabic, Hebrew, Persian and Urdu is one piece,** its currency whole and to the left of the digits: "US$ −8,600", where the browser drew "$−8,600 US". `S4.util.intl` does it for every table, chart, stat and app; `S4.util.piece` does
+  it for a unit put to a number by hand, a slider's prefix and suffix included. A unit beside a field (US$, °C) is whole too.
+- **`.s4-amount` puts the currency where the language has it:** "84.320 $" in German. In Arabic it starts at the right, with the change mark after it. `data-currency` and `data-value` let Orion write the sign and the figures, again when the
+  language changes. English is as it was.
+- **Fixed:** digits that roll changed places on the way in a page that runs from right to left; document tabs measured the page once more than they needed when they were put in it.
+
 ### Words and region: typefaces, right to left, long words (round 156, decision 0150)
 
 - **Right to left, faults found by reading every stylesheet.** Uneven sides now change sides in Arabic: chips with an icon, list rows, the search

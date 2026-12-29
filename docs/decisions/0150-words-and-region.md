@@ -78,6 +78,38 @@ Every component asks, so the asking had to fit in core and site limits that were
 Core, the site bundle and every other pack are inside the limits they had. **The full script's limit grew by what the words pack itself adds, 0.35 KB, from 168.5 to 168.9** (0099). The full stylesheet stays at 71.4.
 A language file has a limit of its own, 12 KB; the first six are 7.8 to 9.7.
 
+## An amount in text that runs from right to left
+
+In Arabic the dashboard drew "$US 29,100" and "$−8,600 US". `Intl` writes the currency as `US$` and puts a mark of direction before the number, and that is not enough: the browser reads U and S as letters that run from left to
+right and `$` as a sign that goes with whatever surrounds it, so the sign leaves its letters. With a minus in front, the marks pull the letters to the other side of the number as well.
+
+**One piece, the currency to the left of the digits.** What `Intl` means to say is the same in the four languages, once the tearing is taken away:
+
+| | drawn, from left to right | why |
+|---|---|---|
+| Arabic | `US$ -8,600`, `ر.س. 5` | the number comes first in reading order, then the currency, so the currency stands at its left. Saudi Arabia's rules for the riyal sign say the same: always to the left of the number, a space between |
+| Hebrew | `$ -8,600`, `₪ 5` | the same order; `Intl` itself puts a mark before the sign to hold it there |
+| Persian | `−$۸٬۶۰۰` | the currency is written before the digits, the whole from left to right |
+| Urdu | `-$8,600` | the same, with 0 to 9 |
+
+Turning the whole amount round instead (one left-to-right run, "29,100 US$") was considered: it holds together too, but it stands the currency on the right in Arabic and Hebrew, where neither has it, and it would put a different side
+on "ر.س." than on "US$" in one column. Read from left to right "US$ 29,100" is what an English reader expects as well. `narrowSymbol` ("$") is not used: none of these languages asks for it, and in Arabic a bare `$` leaves open whose dollar it is.
+
+- **Fixed at the source.** `S4.util.intl(el, 'NumberFormat', { style: 'currency' | 'unit' })` in Arabic, Hebrew, Persian, Urdu and the other languages written from right to left returns a formatter whose `format` puts the amount in an isolate, and the
+  currency or the digits in one inside it. Table cells and totals, chart axes, readouts and tables, stats, numbers that count up and every app that asks `S4.util.intl` have it with nothing to change. `formatToParts` is the language's own.
+  Safari knows no isolates in a drawing (SVG), so a chart writes the same picture with embeddings.
+  `Intl`'s marks stay where they say on which side the sign stands (at the left of 0 to 9, at the right of ٠ to ٩).
+- `S4.util.piece(el, text)` is the same for a number that a unit was put to by hand: a slider's `data-prefix` and `data-suffix`. A unit beside a field goes by what it holds, so `US$` and `°C` are whole.
+- A number that is typed or pasted with these marks is read as before (`S4.util.digits` drops them).
+- **`.s4-amount` puts its parts in the language's order** (`formatToParts`), with the language's own space: "84.320 $" in German. It starts at the side the text starts at; it used to stand at the left end of its card in Arabic. A page
+  in English keeps the order it was written in. `data-currency` and `data-value` let Orion write the sign and the number too, so the template's own code for it is gone.
+- **Rolling digits** are boxes, and boxes run the way the text does: from right to left "1,284" showed "791,2" on its way to "1,297". Each number now rolls in a run of its own.
+
+`test:language`'s `money` part measures where every character is drawn, in three engines, with `Intl`'s own text as the case that must fail.
+
+The room: the scrim of a dialog is left out of the site bundle, which has no dialog (`app only` in `motion.js`); the table of brand dials in `core.js` says each value once; three variables nobody read are gone; letter spacing of none is no
+longer written again for each scale and face.
+
 ## A template in three languages
 
 `templates/dashboard.html` opens in English and is as it was, but for Language in its More menu. It holds its own words in the same tables, with `S4.words` and `S4.util.words`, because an app needs exactly
@@ -88,4 +120,4 @@ what Orion needs: whole sentences, plural forms, amounts and dates written by th
 - No native speaker has read any language file, or the template's German and Arabic.
 - Calendars other than the Gregorian one: a date field steps through Gregorian months in every language.
 - Vertical writing.
-- An amount's currency sign stands where the markup puts it: `.s4-amount` does not move it behind the number in a language that writes it there. The template does so itself.
+- An app's own text around a number ("29,100 US$" typed into Arabic markup) is the app's: it is one piece when `S4.util.intl` or `S4.util.piece` writes it.

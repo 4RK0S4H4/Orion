@@ -254,8 +254,8 @@
      a language written from left to right it is the text as it was */
   function piece(el, t) {
     if (!RTL.test(locale(el))) return t;
-    var first = /^\P{Nd}*[A-Z\p{Sc}]/iu.test(t);   /* a currency that is written before the digits: that piece runs from left to right */
-    return (first ? '\u2066' : '\u2067') + t.replace(/(\u200e.)\u200f/, '$1').replace(first ? /\p{Nd}.*/u : /(?<=\s\u200f?)[A-Z].*/i, '\u2068$&\u2069') + '\u2069';
+    var first = /^\P{Nd}*[A-Z\p{Sc}]|^\S*[A-Z]\S*$/iu.test(t);   /* a currency that is written before the digits, or a unit that touches them (20°C): that piece runs from left to right */
+    return '\u2067\u2066'[+first] + t.replace(/\u200f/g, '').replace(first ? /\p{Nd}.*/u : /(?<=\s)[A-Z\p{Sc}].*/iu, '\u2068$&\u2069') + '\u2069';
   }
   var RTL = /^(ar|ckb|dv|fa|he|ps|sd|ug|ur|yi)\b/;
   function form(x, n, l) { return x[intl(l, 'PluralRules').select(n)] || x.other; }
@@ -391,6 +391,10 @@
     tracks: tracks,
     modal: modal,   /* called by the dialog script with showModal(), so the lock is part of the same style pass */
     live: link,
+    /* app only: nothing a website's bundle holds asks for it (scripts/build.mjs) */
+    /* observer for as long as signal lasts (one that watches only its own element needs none: it goes with the element) */
+    hold: function (observer, signal) { signal.addEventListener('abort', function () { observer.disconnect(); }); return observer; },
+    /* end of app only */
     /* a new element with its class; a button never submits a form it happens to stand in */
     el: function (tag, cls) { var e = document.createElement(tag); if (tag === 'button') e.type = 'button'; e.className = cls; return e; },
     /* a node the component made: a copy of the page's markup, or a server's, holds it too, without what made it work, and the
@@ -845,8 +849,6 @@
   'use strict';
   var S4 = window.S4;
   if (!S4 || !S4.util || S4.util.multiselect) return;
-  /* observer for as long as signal lasts (one that watches only its own element needs none: it goes with the element) */
-  S4.util.hold = function (observer, signal) { signal.addEventListener('abort', function () { observer.disconnect(); }); return observer; };
   /* ---------- saying what changed (one polite live region for the page) ---------- */
   var live = null, liveT = 0;
   S4.util.say = function (text) {
@@ -1889,7 +1891,10 @@
     plot.replaceChildren(svg);
     var frame = svgEl('g', {}), grid = svgEl('g', {}, frame), marks = svgEl('g', { class: 's4-chart-marks' }, frame), lone = svgEl('g', {}, frame), over = svgEl('g', { class: 's4-chart-over' }, frame), hot = svgEl('g', {}, frame), hits = [];
     var mirror = function (x) { return rtl ? W - x : x; };
-    var text = function (x, y, s, anchor, cls, to) { var e = svgEl('text', { x: r1(x), y: r1(y), 'text-anchor': anchor || 'middle', class: cls || 's4-chart-axis' }, to || grid); e.textContent = s; return e; };
+    /* an amount in right-to-left text comes as an isolate (S4.util.piece), and Safari's drawings know none: here, where every line runs from left to
+       right, what stands at the left is written first, and embeddings take the place of isolates */
+    var plain = function (s) { return String(s).replace(/^\u2067(.*)(\s)\u2068(.*)\u2069{2}$/, '$3$2\u2067$1\u2069').replace(/[\u2066-\u2069]/g, function (c) { return '\u202b\u202c\u202a\u202b'[c.charCodeAt() & 3]; }); };
+    var text = function (x, y, s, anchor, cls, to) { var e = svgEl('text', { x: r1(x), y: r1(y), 'text-anchor': anchor || 'middle', class: cls || 's4-chart-axis' }, to || grid); e.textContent = plain(s); return e; };
     var stroke = function (d, cls, to) { return svgEl('path', { d: d, class: 's4-chart-' + cls, fill: 'none' }, to || grid); };
     var path = function (d, cls, ci, to) { if (d) svgEl('path', { d: d, class: cls, fill: 'none', 'data-s': ci + 1 }, to || marks); };
     var axisText = function (items, y) { items.forEach(function (it) { text(it.at, y, it.s); if (it.sub) text(it.subAt, y + 14, it.sub); }); };

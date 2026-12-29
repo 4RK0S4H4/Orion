@@ -487,6 +487,7 @@ export interface S4Api {
     land: () => Element | null;
     live: (element: Element, run: (signal: AbortSignal) => void | (() => void)) => void;
     locale: (element?: Element | Lang | null) => string | undefined;
+    piece: (element: Element | Lang | null, text: string) => string;
     measure: (look: () => void | (() => void)) => void;
     multiselect: (options: MultiselectOptions) => { readonly selected: Set<any> };
     number: (element: Element | Lang | null | undefined, text: string) => number;

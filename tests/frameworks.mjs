@@ -50,7 +50,8 @@ const [server, O] = await listen(serve), browser = await pw[name].launch(), fail
 const say = (ok, what) => { console.log(`  ${ok ? '✓' : '✗'} ${what}`); if (!ok) fails.push(what); };
 const part = async (id, fn) => { if (only.length && !only.includes(id)) return; const t = Date.now(); console.log(id); try { await fn(); } catch (e) { fails.push(`${id}: ${e.message.split('\n')[0]}`); console.log('  ✗ ' + e.stack.split('\n').slice(0, 4).join('\n    ')); } console.log(`  (${((Date.now() - t) / 1000).toFixed(0)} s)`); };
 const pause = (n) => new Promise((f) => setTimeout(f, n));
-const watch = () => { window.__refused = []; document.addEventListener('securitypolicyviolation', (e) => { window.__refused.push({ what: e.effectiveDirective, blocked: e.blockedURI, from: (e.sourceFile || '').replace(location.origin, ''), line: e.lineNumber, sample: e.sample }); }); };
+const watch = () => { window.__refused = []; document.addEventListener('securitypolicyviolation', (e) => { window.__refused.push({ what: e.effectiveDirective, blocked: e.blockedURI, from: (e.sourceFile || '').replace(location.origin, ''), line: e.lineNumber, sample: e.sample, at: e.target && e.target.outerHTML ? e.target.outerHTML.slice(0, 160) : '' }); });
+  new MutationObserver((all) => all.forEach((m) => m.addedNodes.forEach((n) => { if (n.localName === 'style') (window.__styles = window.__styles || []).push(n.outerHTML.slice(0, 200)); }))).observe(document, { childList: true, subtree: true }); };
 const open = async (url, { width = 1280, before = [], dark } = {}) => {
   const page = await browser.newPage({ viewport: { width, height: 900 }, colorScheme: dark ? 'dark' : 'light' }); page.said = [];
   page.on('pageerror', (e) => page.said.push('error: ' + e.message)); page.on('console', (m) => { if (/^(error|warning)$/.test(m.type())) page.said.push(m.text()); });
@@ -208,7 +209,7 @@ await part('react', async () => {
       say(gone.rows === 3 && !gone.locked && !gone.focus && gone.icons === 3, `${from}: a dialog drawn while it is asked for opens, answers and leaves (${JSON.stringify(gone)})`);
       await page.click('#mode > [value=dark]'); await pause(200); say(await page.evaluate(() => document.documentElement.dataset.theme === 'dark' && document.querySelector('#mode > [value=dark]').getAttribute('aria-pressed') === 'true'), `${from}: the theme switch`); await shot(page, 'react' + from.replace('/', '-'));
       await page.click('#charted'); await pause(200); const off = await $('#chart').count(); await page.click('#charted'); await pause(400); say(off === 0 && await page.locator('#chart svg').count() > 0, `${from}: the chart goes and comes back`);
-      const refused = await page.evaluate(() => window.__refused); say(!refused.length && !quiet(page).length, `${from}: under a strict policy nothing is refused and nothing is said${refused.length ? ': ' + JSON.stringify(refused[0]) : ''}${quiet(page).length ? ': ' + quiet(page)[0].slice(0, 300) : ''}`);
+      const refused = await page.evaluate(() => window.__refused); say(!refused.length && !quiet(page).length, `${from}: under a strict policy nothing is refused and nothing is said${refused.length ? ': ' + JSON.stringify([refused, await page.evaluate(() => window.__styles || [])]) : ''}${quiet(page).length ? ': ' + quiet(page)[0].slice(0, 300) : ''}`);
       if (from === '/') {
         await page.addScriptTag({ type: 'module', url: X + '/cycle.js' }); await page.waitForFunction(() => window.cycle); await page.evaluate(() => cycle(4));
         const cdp = name === 'chromium' && await page.context().newCDPSession(page); if (cdp) await cdp.send('Performance.enable');

@@ -385,7 +385,10 @@
     plot.replaceChildren(svg);
     var frame = svgEl('g', {}), grid = svgEl('g', {}, frame), marks = svgEl('g', { class: 's4-chart-marks' }, frame), lone = svgEl('g', {}, frame), over = svgEl('g', { class: 's4-chart-over' }, frame), hot = svgEl('g', {}, frame), hits = [];
     var mirror = function (x) { return rtl ? W - x : x; };
-    var text = function (x, y, s, anchor, cls, to) { var e = svgEl('text', { x: r1(x), y: r1(y), 'text-anchor': anchor || 'middle', class: cls || 's4-chart-axis' }, to || grid); e.textContent = s; return e; };
+    /* an amount in right-to-left text comes as an isolate (S4.util.piece), and Safari's drawings know none: here, where every line runs from left to
+       right, what stands at the left is written first, and embeddings take the place of isolates */
+    var plain = function (s) { return String(s).replace(/^\u2067(.*)(\s)\u2068(.*)\u2069{2}$/, '$3$2\u2067$1\u2069').replace(/[\u2066-\u2069]/g, function (c) { return '\u202b\u202c\u202a\u202b'[c.charCodeAt() & 3]; }); };
+    var text = function (x, y, s, anchor, cls, to) { var e = svgEl('text', { x: r1(x), y: r1(y), 'text-anchor': anchor || 'middle', class: cls || 's4-chart-axis' }, to || grid); e.textContent = plain(s); return e; };
     var stroke = function (d, cls, to) { return svgEl('path', { d: d, class: 's4-chart-' + cls, fill: 'none' }, to || grid); };
     var path = function (d, cls, ci, to) { if (d) svgEl('path', { d: d, class: cls, fill: 'none', 'data-s': ci + 1 }, to || marks); };
     var axisText = function (items, y) { items.forEach(function (it) { text(it.at, y, it.s); if (it.sub) text(it.subAt, y + 14, it.sub); }); };

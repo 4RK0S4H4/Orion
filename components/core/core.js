@@ -251,8 +251,8 @@
      a language written from left to right it is the text as it was */
   function piece(el, t) {
     if (!RTL.test(locale(el))) return t;
-    var first = /^\P{Nd}*[A-Z\p{Sc}]/iu.test(t);   /* a currency that is written before the digits: that piece runs from left to right */
-    return (first ? '\u2066' : '\u2067') + t.replace(/(\u200e.)\u200f/, '$1').replace(first ? /\p{Nd}.*/u : /(?<=\s\u200f?)[A-Z].*/i, '\u2068$&\u2069') + '\u2069';
+    var first = /^\P{Nd}*[A-Z\p{Sc}]|^\S*[A-Z]\S*$/iu.test(t);   /* a currency that is written before the digits, or a unit that touches them (20°C): that piece runs from left to right */
+    return '\u2067\u2066'[+first] + t.replace(/\u200f/g, '').replace(first ? /\p{Nd}.*/u : /(?<=\s)[A-Z\p{Sc}].*/iu, '\u2068$&\u2069') + '\u2069';
   }
   var RTL = /^(ar|ckb|dv|fa|he|ps|sd|ug|ur|yi)\b/;
   function form(x, n, l) { return x[intl(l, 'PluralRules').select(n)] || x.other; }
@@ -388,6 +388,10 @@
     tracks: tracks,
     modal: modal,   /* called by the dialog script with showModal(), so the lock is part of the same style pass */
     live: link,
+    /* app only: nothing a website's bundle holds asks for it (scripts/build.mjs) */
+    /* observer for as long as signal lasts (one that watches only its own element needs none: it goes with the element) */
+    hold: function (observer, signal) { signal.addEventListener('abort', function () { observer.disconnect(); }); return observer; },
+    /* end of app only */
     /* a new element with its class; a button never submits a form it happens to stand in */
     el: function (tag, cls) { var e = document.createElement(tag); if (tag === 'button') e.type = 'button'; e.className = cls; return e; },
     /* a node the component made: a copy of the page's markup, or a server's, holds it too, without what made it work, and the

@@ -43,6 +43,7 @@ Hand-written (not generated). Open it when an app is not in English, is in more 
 - **Whole sentences, never glued ones.** `count + ' Rechnungen'` is wrong at 1 in German and at most counts in Arabic.
 - **Amounts and dates by `Intl`, in the page's language:** `S4.util.intl(document.body, 'NumberFormat', { style: 'currency', currency: 'EUR' }).format(1840)` is "1.840,00 €". Never `toLocaleString()` with no language: that is the browser's. The language
   does not choose the currency. Data stays plain: `data-value="1840"`, `2026-11-20`, `data-format="currency:EUR"`.
+- **A big amount orders itself:** `.s4-amount` with `data-value="84320" data-currency="USD"` is "$84,320" in English, "84.320 $" in German and "US$ 84,320" at the right in Arabic.
 
 ## Another word for one of Orion's, and the app's own tables
 
@@ -74,6 +75,8 @@ Copy how `dashboard.html` does it; the part of its script marked "three language
 
 - `dir="rtl"` turns everything Orion draws. In the app's own CSS name sides by the text: `margin-inline-start`, `inset-inline-end`, `text-align: start`, never left or right.
 - Icons that point along the text turn by themselves (back, forward, send, undo). One of the app's own that does takes `data-mirror`; one that must not, `data-mirror="off"`. Clocks, checks, play and logos never turn.
+- **An amount is one piece:** sign, digits and currency together, the currency to the left ("US$ 29,100"). `S4.util.intl` writes it so. `Intl.NumberFormat` by itself does not: in Arabic it is drawn "$US 29,100". For a unit you add by hand:
+  `S4.util.piece(el, '40 GB')`.
 - Code, keys, phone numbers (`<a href="tel:…">`) and addresses keep their order. Put a part number of your own in `<bdi dir="ltr">`, and a person's name in the middle of a sentence in `<bdi>`; `W` does that for what it puts in.
 
 ## Long words
