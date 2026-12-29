@@ -126,7 +126,13 @@ script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:
   upload zone's previews, a color from a picture).
 - **With a nonce** (`script-src 'nonce-…'`), put it on Orion's script tags. What Orion fetches later (the color engine, the full icon set)
   carries the same one. `style-src` needs none: colors go into the page as a constructed stylesheet, sizes and places through the script.
-- The small script in `<head>` that sets the theme before the first paint is inline, so it needs the nonce or a file of its own.
+- The small script in `<head>` that puts a picked color back before the first paint is inline, so it needs the nonce or a file of its own, and
+  under such a policy it writes a stylesheet object, not a `<style>` element:
+
+```js
+(function (k) { try { var c = localStorage.getItem(k + ':color'), s = new CSSStyleSheet(); if (c) { s.replaceSync(c); document.adoptedStyleSheets = [window.S4_PAINTED = s]; } } catch (e) {} })('app-key');
+```
+
 - `style="…"` in the app's own markup is refused by such a policy. Use classes, or `el.style` in a script.
 - **Trusted Types** (`require-trusted-types-for 'script'`) are not supported: Orion writes its own icons and lists as markup.
 

@@ -1,3 +1,18 @@
+# Examples
+
+## React
+
+[`react/`](react/): a form, a table with rows that come and go, a dialog, a chart and a theme switch, in React with no build step
+(decision 0151). `npm run test:frameworks` runs it in three browsers, drawn in the browser and written by the server.
+
+```sh
+npm install --prefix examples/react   # React, from npm, at fixed versions
+node examples/react/serve.mjs         # http://127.0.0.1:4173, and /server for the page a server writes
+```
+
+Copy `orion.js` (three helpers) into your app; how they work and the same for other frameworks:
+[`docs/foundations/frameworks.md`](../docs/foundations/frameworks.md). `serve.mjs` stands in for a bundler and is not for production.
+
 # Desktop shells for Orion
 
 Two small, real starting points for putting an Orion desktop app ([`templates/desktop-app.html`](../templates/desktop-app.html),

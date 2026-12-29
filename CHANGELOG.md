@@ -8,6 +8,18 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 
 ## [Unreleased]
 
+### For frameworks (round 158, decision 0151)
+
+- **Orion works under a strict Content-Security-Policy**, with no `unsafe-inline` and no `unsafe-eval`; before, a theme did nothing there and said nothing. It needs `img-src data:` for its check marks (and `blob:` where people pick pictures). What it fetches carries the nonce of the page's scripts.
+- **Every control says `s4-change`, and `event.detail.value` is what it holds.** A checkbox, switch, radio, text field, select, toggle button and month say it too now. `s4-toggle { pressed }`, `s4-select { date }` and the names `pressed`, `seed`, `files`, `wrap` and `shown` keep coming until 4.0; the upgrade script moves the listeners it can be sure of and lists the others.
+  A listener on something that holds other controls hears more of them than before: ask who spoke first (`e.target`).
+- **Orion as JavaScript modules**: `orion`, `orion/core`, a module for each pack, language and icon set. Importing one touches nothing, also on a server; `S4.start()` sets the page up, `orion/auto` does it by itself. The script files work as they did. `node <skill>/scripts/modules.mjs <folder>` makes the modules beside an app's files.
+- **Types**: `orion.d.ts` has every public name, every event and its detail. A folder or git install finds it all through `package.json`. The package is private and published nowhere.
+- **A React example**, `examples/react/`, tested in three browsers, with three small helpers to copy; htmx and Turbo are tested too. `docs/foundations/frameworks.md` (the skill's `references/frameworks.md`) has the rules and the list of every event.
+- **A button whose menu or dialog is not in the page** says which one in the console when it is pressed.
+- **Fixed:** a menu copied or kept by a library while it moved broke the next press on it.
+- **Different for an app that looked inside:** the page's colors are in `document.adoptedStyleSheets`; the `<style>` elements `s4-dynamic-color` and `s4-scoped-color` are gone.
+
 ### Words and region (round 156, decision 0150)
 
 - **Every word Orion writes can be another one**, for the page, for a language or for a part of the page, with `S4.words` (the new words pack, `components/words/`). English stays built in, and a page that asks for nothing shows what it showed.

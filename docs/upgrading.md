@@ -89,6 +89,7 @@ is swapped for the nearest stock component.
     { "kind": "value", "from": "data-variant=outlined", "to": "data-variant=tonal" },
     { "kind": "api", "from": "S4.transition.drop", "to": "S4.transition.follow", "alias": true }
   ],
+  "events": [ { "from": "s4-old", "to": "s4-new", "detail": { "old": "new" }, "decision": "0080", "note": "what changes" } ],
   "removals": [ { "kind": "token", "name": "--s4-old", "value": "0", "what": "what to use instead", "decision": "0080" } ],
   "judgment": [ { "id": "2.0.0-x", "decision": "0080", "title": "Short title", "what": "What to review and how", "find": { "classes": [], "attrs": [], "text": ["regex"] } } ],
   "fixed": [84, 85]
@@ -96,7 +97,9 @@ is swapped for the nearest stock component.
 ```
 
 Kinds: `class`, `token`, `attr`, `value` (`data-x=v`), `api`, `event`, `icon`, `file` (a shipped file's name), `pack`,
-`skill`, `url` (a prefix). `fixed` lists the issue numbers fixed in that version, so the script can point at
+`skill`, `url` (a prefix). `events` is for an event whose name or whose detail's names change: `upgrade.mjs` moves a listener only when it
+plainly hears one control and reads one old name (never one on `document`, `window` or `body`, nor one that asks who spoke), so give it a
+judgment item that finds the rest. `fixed` lists the issue numbers fixed in that version, so the script can point at
 workarounds that may go.
 
 **The policy** (`docs/framework.md`, Versioning; decision 0136): every removal or rename of a public name needs a migration

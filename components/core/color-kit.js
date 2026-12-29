@@ -211,7 +211,7 @@ function colorKit(M, glass) {
   colorKit.sheet = function (id, css) {
     var s = sheets[id], all = Array.from(document.adoptedStyleSheets);
     if (!s && !css) return;
-    if (!s) s = sheets[id] = new CSSStyleSheet();
+    if (!s) s = sheets[id] = (id === 's4-dynamic-color' && window.S4_PAINTED) || new CSSStyleSheet();   /* the one a page's head made before the first paint (docs/foundations/frameworks.md) */
     s.replaceSync(css); if (all.indexOf(s) < 0) document.adoptedStyleSheets = all.concat(s);
   };
   /* the accents of regions: each distinct scheme written once, keyed by data-s4-accent-id; contrast follows the page */

@@ -1336,6 +1336,16 @@ purpose. Everything below lives in `base.css` (core, site and tokens bundles) un
   `data-tooltip`), with no event needed. [0138]
 - **A framework that takes over a server's page starts Orion itself**: `<html data-s4-start="manual">`, then `S4.start()`. All of
   this is held by `npm run test:lifecycle`, with a real React app, in three engines. [0138]
+- **A strict Content-Security-Policy is enough:** Orion works with no `unsafe-inline` and no `unsafe-eval`; it needs `img-src data:` for the
+  marks in its stylesheet. So a script never writes `style="…"` in markup (it sets `el.style` after), never makes a `<style>` element (colors are
+  constructed stylesheets, `S4ColorKit.sheet`), and what it fetches carries the page's nonce. Trusted Types are not supported. [0151]
+- **Every control says `s4-change`** on its own element, once for each thing a person does, with what it holds in `event.detail.value`; a value
+  set by a script says nothing. `s4-select` is for what is chosen and gone, `s4-toggle` for what opens and closes. Older names come beside the
+  new until 4.0. A new event or public name gets its types in `components/signatures.json`, or `check:api` fails. [0151]
+- **A module touches nothing until it is asked:** importing one is safe on a server; the first use of `S4` runs the scripts, `S4.start()` sets
+  the page up. A script must not read `document.currentScript` anywhere but at its top, or the module can't answer for it. [0151]
+- **A button whose menu or dialog is not in the page says so** in the console, when it is pressed. [0151]
+- All of this is held by `npm run test:frameworks` (CI job `frameworks`, three engines) and `npm run test:modules`. [0151]
 - **Held by `npm run test:speed`** (CI jobs `speed (phone)` and `speed (desktop)`, which `pages` and `browsers` wait on): per interaction, input to next paint
   and long tasks at 390 with a 6x slower CPU, in yardsticks of the machine's own speed, and style recalculations, elements
   restyled, forced layouts and layouts at rest at 390 with 4x, each at 1.75 times what it measured in round 130 (`MEASURED` in
