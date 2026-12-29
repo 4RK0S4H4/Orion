@@ -46,6 +46,11 @@ What Title Case means in Orion (decision 0120):
 and Solve, Add Bill. Never OK, Yes, No, Submit, Confirm or Click Here. The page checker warns on a label that is not
 Title Case (`label may not be Title Case`).
 
+**Title Case is an English habit.** In another language a label takes that language's own case: French, Spanish, Italian, Portuguese and most
+others write it as a sentence (Marquer comme payé, Marcar como pagado), German keeps the capitals of its nouns (Rechnung hinzufügen, Als
+bezahlt markieren), and Arabic, Bengali and Japanese have no capitals. The page checker goes by the nearest `lang`; put `translate="no"` on a
+name in a label (`Ouvrir <span translate="no">Google Drive</span>`), so its capitals are read as a name's.
+
 ## Empty states
 
 What a list, table, pane or search shows when it has nothing (`.s4-empty`, inside `.s4-states`; decision 0051). Three

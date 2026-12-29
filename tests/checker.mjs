@@ -134,6 +134,9 @@
      bad-badge-spill.html a badge host put back to its icon's box, so "12" lands on the icon beside it (GitHub #38)
      bad-site-menu-fills.html  a site menu that repeats the header's kept filled action (decision 0070, GitHub #38)
      loud-title-case.html "Mark As Paid": a small word capitalised in the middle of a label (a warning, writing.md)
+     loud-title-case-lang.html  French, Spanish and German labels in English Title Case (warnings); ok-language.html is known-good: five
+                        languages with their own case and direction (decision 0150)
+     bad-lang-dir.html  an Arabic page with no dir="rtl", and an English part with one (decision 0150)
      bad-picture-words.html / ok-picture-words.html  words on a photo they vanish into; words over a picture that read (0144)
      bad-wide-figure.html  money split at 1440 and sideways scroll at 768, with 390 and 1280 clean (0144)
      bad-load-shift.html / bad-board-rail.html  content that moves when the scripts arrive; a board's rail that folds then (0144)
@@ -198,6 +201,8 @@ const CASES = [
   ['bad-edge-solid.html', /div\.s4-glass\.bs-panel is solid here [^\n]*still draws its glass line[^\n]*issue 142/, 'a glass line on solid glass (issue 142)'],
   ['bad-edge-color.html', /the floating glass [^\n]*div\.s4-glass\.bl-panel draws its line in [^\n]*:1 from its own glass[^\n]*issue 141/, 'a white glass line on light glass (issue 141)'],
   ['bad-icons.html', /lean bundle: the page loads icons\.js \(every icon set\) but never switches sets; load icons-app\.js/, 'a lean page that loads every icon set (issue 109)'],
+  ['bad-lang-dir.html', /the page is lang="ar" but stands left to right: write dir="rtl"/, 'an Arabic page that stands left to right (decision 0150)'],
+  ['bad-lang-dir.html', /section#ld-note is lang="en" but stands right to left: write dir="ltr"/, 'an English part that stands right to left (decision 0150)'],
   ['bad-dial.html', /data-scale="roomy" is not a value of that dial; use default, compact or large/, 'an unknown data-scale value'],
   ['bad-stamp.html', /this page is stamped Orion 0\.9\.0 \(meta name="orion"\) but loads Orion \d+\.\d+\.\d+/, 'a stamp that disagrees with the loaded files'],
   ['bad-dial.html', /data-corners="square" is not a value of that dial; use round, soft or firm/, 'an unknown data-corners value'],
@@ -409,6 +414,9 @@ const WARN_CASES = [
   ['loud-app-craft.html', /a hand-rolled control: button has no Orion class/, 'a hand-rolled button found on the page (decision 0104)'],
   ['loud-app-craft.html', /data-type-display="custom" but --md-ref-typeface-brand still names Inter/, 'a custom display face that never names the face (decision 0104)'],
   ['loud-title-case.html', /label may not be Title Case: "Mark As Paid"/, 'a small word capitalised in the middle of a label (writing.md, GitHub #38)'],
+  ['loud-title-case-lang.html', /label is in English Title Case in a page or part in "fr": "Marquer Comme Payé"/, 'a French label in English Title Case (decision 0150)'],
+  ['loud-title-case-lang.html', /label is in English Title Case in a page or part in "es": "Marcar Como Pagado"/, 'a Spanish one, in a part with its own lang'],
+  ['loud-title-case-lang.html', /label is in English Title Case in a page or part in "de": "Konto Und Zahlung"[^\n]*"Und" stays lowercase/, 'a German small word with a capital'],
   ['loud-app-has.html', /\.lh-banner → styling by the view that shows: write \.s4-app:is\(:not\(\[data-current="today"\]\), \[data-sub\]\)/, 'an app\'s :has() by the view, with the attribute to write (decision 0138)'],
   ['loud-app-has.html', /\.lh-row → a :has\(\) on \.s4-content that styles what is inside it/, 'an app\'s :has() on the content that styles inside it (decision 0138)'],
   ['loud-app-has.html', /\.s4-app-body:has\(\.s4-content[^\n]*say how deep it is/, 'an app\'s :has() that looks through the whole shell (decision 0138)'],
@@ -441,6 +449,12 @@ for (const ok of ['ok-lean-reading.html', 'ok-lean-packs.html']) {
   expect(!lean.length && g.status !== 3, `${ok}: no lean bundle message with the browser pass (exit ${g.status}${lean.length ? ': ' + lean.join(' | ').slice(0, 200) : ''})`);
 }
 expect(warned['loud-title-case.html'] && !/"Sign In Again"/.test(warned['loud-title-case.html'].stdout), 'loud-title-case.html: a word that belongs to its verb (Sign In) is not warned about');
+{
+  const said = (r) => r.stdout.split('\n').filter((l) => /Title Case|decision 0150/.test(l)), fr = warned['loud-title-case-lang.html'];
+  expect(said(fr).length === 3, `loud-title-case-lang.html: only the three wrong labels are named, not the right ones beside them (${said(fr).length})`);
+  const g = spawnSync(process.execPath, [join(root, 'skill/orion/scripts/check.mjs'), join(root, 'tests/fixtures/ok-language.html'), '--out', join(root, 'tests/out/checker')], { encoding: 'utf8', timeout: 120000 });
+  expect(g.status === 0 && !said(g).length, `ok-language.html: Arabic, French, German, Japanese and English side by side, each with its own case and direction, pass (exit ${g.status}${said(g).length || g.status ? ': ' + g.stdout.slice(0, 400) : ''})`);
+}
 
 /* 1c. the repo-wide clipboard lint, and the reach passes that need a known-bad page (decision 0073) */
 console.log('clipboard lint and reach passes fail known-bad pages');

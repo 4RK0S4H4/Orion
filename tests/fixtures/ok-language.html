@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الفواتير</title>
+<!-- Known-good fixture (round 156, decision 0150): lang and dir agree on the page and on every part, a few words of another language inside
+     a line need no dir, and every label follows the case of its own language: Arabic and Japanese have none, French writes a sentence, a name
+     marked translate="no" keeps its capitals, German capitalises nouns, English is Title Case.  -->
+<link rel="stylesheet" href="../../components/orion.css">
+</head>
+<body>
+<main style="padding: 16px">
+  <h1>الفواتير</h1>
+  <p>افتح <span lang="en">Orion</span> من القائمة.</p>
+  <div class="s4-row">
+    <button class="s4-button" data-variant="tonal" data-color="neutral" type="button">وضع علامة مدفوع</button>
+    <button class="s4-button" data-variant="text" data-color="neutral" type="button">فتح Orion Studio الآن</button>
+  </div>
+  <div class="s4-row" lang="fr" dir="ltr">
+    <button class="s4-button" data-variant="tonal" data-color="neutral" type="button">Marquer comme payé</button>
+    <button class="s4-button" data-variant="text" data-color="neutral" type="button">Ouvrir <span translate="no">Google Drive</span></button>
+  </div>
+  <div class="s4-row" lang="de" dir="ltr">
+    <button class="s4-button" data-variant="tonal" data-color="neutral" type="button">Als bezahlt markieren</button>
+    <button class="s4-button" data-variant="text" data-color="neutral" type="button">Alle Rechnungen löschen</button>
+  </div>
+  <div class="s4-row" lang="ja" dir="ltr">
+    <button class="s4-button" data-variant="tonal" data-color="neutral" type="button">支払い済み にする</button>
+    <button class="s4-button" data-variant="text" data-color="neutral" type="button">すべて 消去</button>
+  </div>
+  <div class="s4-row" lang="en" dir="ltr">
+    <button class="s4-button" data-variant="tonal" data-color="neutral" type="button">Mark as Paid</button>
+    <button class="s4-button" data-variant="text" data-color="neutral" type="button">Sign In Again</button>
+  </div>
+</main>
+<script src="../../components/assets/icons.js"></script>
+<script src="../../components/orion.js"></script>
+</body>
+</html>

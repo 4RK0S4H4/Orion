@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="ar">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الفواتير</title>
+<!-- Known-bad fixture (round 156, decision 0150): the page says it is Arabic and stands left to right, and the English part of it says dir="rtl".
+     tests/checker.mjs expects the page checker to FAIL on both; tests/static.mjs on the first, with no browser.  -->
+<link rel="stylesheet" href="../../components/orion.css">
+</head>
+<body>
+<main style="padding: 16px">
+  <h1>الفواتير</h1>
+  <p>لا توجد فواتير بعد.</p>
+  <section id="ld-note" lang="en" dir="rtl"><h2>For Your Accountant</h2><p>Everything is paid.</p></section>
+</main>
+<script src="../../components/assets/icons.js"></script>
+<script src="../../components/orion.js"></script>
+</body>
+</html>

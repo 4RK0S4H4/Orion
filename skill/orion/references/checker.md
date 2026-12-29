@@ -78,7 +78,12 @@ the header's menu and fails more than one filled action showing with it open: th
 It fails an icon of 24px or under that draws a piece of its one shape in the half tone (decision 0128: such icons are drawn whole;
 forcing the half tone back on a heart makes it half filled), and a badge whose number lands on what sits beside its icon. It
 warns on a label with a small word capitalised in its middle ("Mark As Paid"; Title Case keeps a, an, the, and, or and the
-short prepositions lowercase there, `writing.md`).
+short prepositions lowercase there, `writing.md`). A label in another language is held to that language's own case, by the nearest
+`lang`: "Marquer Comme Payé" in French and "Konto Und Zahlung" in German are English habits and are warned about; a script without
+capitals is left alone, and so is a name marked `translate="no"`.
+
+It fails a page, or a part of one, whose `lang` is written from right to left (Arabic, Hebrew, Persian, Urdu) but stands left to right, and the
+reverse: write `dir` beside `lang`. A few words inside a line need only `lang`.
 
 Also check by eye: one filled button per area, Title Case labels, status words, the nav bar on a phone and the rail on a
 desktop, and both themes.

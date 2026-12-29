@@ -63,6 +63,7 @@ import { figureAudit } from './figures.mjs';
 import { chartAudit } from './charts.mjs';
 import { fitAudit } from './fit.mjs';
 import { caseProblems } from './titlecase.mjs';   /* Title Case: one list of small words, the one in writing.md (round 143) */
+import { RTL, directionAudit, directionMarkup, directionText } from './region.mjs';   /* lang and dir agree (decision 0150) */
 import { phoneAudit } from './phone.mjs';
 import { sectionAudit } from './sections.mjs';
 import { focusRingAudit } from './focusring.mjs';
@@ -436,9 +437,10 @@ function audit() {
   issues.caseLabels = [];
   for (const e of document.querySelectorAll('.s4-button, .s4-chip, .s4-tab, .s4-nav-label, .s4-menu-item, th, .s4-app-bar-title, .s4-pane-title, .s4-card-title, .s4-dialog-title, .s4-sheet-title, .s4-text-field label')) {
     if (hidden(e)) continue;
-    const c = e.cloneNode(true); c.querySelectorAll('[class*="supporting"], [class*="trailing"], .s4-badge, .s4-icon, .s4-kbd').forEach((x) => x.remove());
+    const lang = (e.closest('[lang]') || {}).lang || 'en';   /* the case is its own language's (decision 0150) */
+    const c = e.cloneNode(true); c.querySelectorAll('[class*="supporting"], [class*="trailing"], .s4-badge, .s4-icon, .s4-kbd' + (/^en\b/i.test(lang) ? '' : ', [translate="no"]')).forEach((x) => x.remove());
     const text = c.textContent.trim().replace(/\s+/g, ' ');
-    if (text.includes(' ')) issues.caseLabels.push([text, path(e)]);
+    if (text.includes(' ')) issues.caseLabels.push([text, path(e), lang]);
   }
   return issues;
 }
@@ -608,8 +610,12 @@ async function lookClosely(v, url, label, lean, browser, barsBrowser) {
     (r.beside || []).forEach((x) => warnings.add(`${at} ${x} (decision 0085: the other actions in the main action's row or bar take data-color="neutral")`));
     ((r.sections || {}).errors || []).forEach((x) => errors.add(`${at} ${x} (decision 0106)`));   /* sections you can see: rows the tone of their surface, text touching what follows */
     ((r.sections || {}).warnings || []).forEach((x) => warnings.add(`${at} ${x} (decision 0106)`));
-    for (const [text, at2] of r.caseLabels || []) if (caseProblems(text, { lower: true, max: 8 }).length) warnings.add(`label may not be Title Case: "${text}" (${at2})`);
+    for (const [text, at2, lang] of r.caseLabels || []) {
+      const why = caseProblems(text, { lower: true, max: 8, lang }); if (!why.length) continue;
+      warnings.add(/^en\b/i.test(lang) ? `label may not be Title Case: "${text}" (${at2})` : `label is in English Title Case in a page or part in "${lang}": "${text}" (${at2}); ${why[0]}`);
+    }
   };
+  (await p.evaluate(directionAudit, RTL.source)).forEach((x) => errors.add(directionText(x)));
   await p.evaluate(knownClasses);
   /* a table worked in cell by cell (decision 0146) is looked at with a block of its cells picked: two rows, every column that is a field */
   const blocks = (on) => p.evaluate((on) => document.querySelectorAll('.s4-table[data-cells]').forEach((t) => {
@@ -765,6 +771,7 @@ for (const r of runs) {
   const { page, label, errors, warnings } = r;
   if (browser) await browserPass(r, browser, barsBrowser);
   else if (r.html != null) {
+    directionMarkup(r.html).forEach((x) => errors.add(x));
     markupAudit(resolve(page), r.html).forEach((x) => (x.warn ? warnings : errors).add(x.text));   /* unknown classes and icons, read from the markup (the browser pass reads them as rendered) */
     if (r.lean) for (const pk of r.lean.have) if (pk !== 'core' && !r.lean.need.has(pk)) warnings.add(`lean bundle: orion.${pk}.min.* is linked but nothing the page or its own scripts write uses it (the browser pass also counts what a script renders; decision 0104)`);
   }
