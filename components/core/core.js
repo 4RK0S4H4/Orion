@@ -181,7 +181,7 @@
 
   var layoutFns = [], layoutQueued = false;
   function layoutChanged(list) {
-    if (list && list.some && list.some(function (r) { return r.attributeName === 'lang'; })) spoken = 1;
+    if (list && list.some && list.some(function (r) { return !r.target._s4of && /^(lang|dir)$/.test(r.attributeName); })) spoken = 1;
     if (layoutQueued) return; layoutQueued = true;
     requestAnimationFrame(function () { layoutQueued = false; if (spoken) { spoken = 0; if (S4.words) S4.words.again(); voices.forEach(safe); } layoutFns.slice().forEach(function (f) { try { f(); } catch (e) { /* one script's failure never stops the rest */ } }); lookNow(); });
   }
@@ -263,6 +263,14 @@
     return t;
   }
   function speak() { spoken = 1; layoutChanged(); }
+  /* a part of el that stands elsewhere in the page (a menu, a tip) has the lang and dir it would have had beside el, where those round it are others */
+  function wear(node, el) {
+    node._s4of = el;
+    ['lang', 'dir'].forEach(function (a) {
+      var near = function (p) { for (var v; p && !(v = p.getAttribute(a)); p = outer(p)); return v; }, v = near(el);
+      if (v && v !== near(node.parentElement)) node.setAttribute(a, v); else node.removeAttribute(a);
+    });
+  }
 
   /* ---------- small utilities ---------- */
   var met = new WeakMap(), follows = new WeakMap();
@@ -355,6 +363,7 @@
     locale: locale,
     outer: outer,
     speak: speak,
+    wear: wear,
     intl: intl,
     measure: measure,
     placed: placed,
@@ -368,7 +377,7 @@
     own: function (node) { node.setAttribute('data-s4-own', ''); owned.add(node); return node; },
     /* a node the component puts elsewhere on the page (its menu, its panel) is there for as long as el is: at the end of the
        body, or where put(node) puts it */
-    stand: function (el, node, put) { S4.util.own(node); node._s4of = el; link(el, function () { if (put) put(node); else document.body.appendChild(node); return function () { node.remove(); }; }); },
+    stand: function (el, node, put) { S4.util.own(node); node._s4of = el; link(el, function () { if (put) put(node); else document.body.appendChild(node); return function () { node.remove(); }; }); words(el, function () { wear(node, el); }); },
     /* a control that draws more than the browser does (a slider's bubble, a date in words) follows its input however it changes:
        fn runs after el.value = x in the app's code (or el[prop] = x: a checkbox's checked) and after the form is reset. What Orion itself writes goes through
        put(el, x): fn does not run for it, and a framework that watches el.value sees a change, as when a person types */
