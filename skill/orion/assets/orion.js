@@ -1161,7 +1161,7 @@
   /* the surface hands its glass (tint, blur, line, read from itself) to the layer behind its content, or takes it back */
   function hand(el, on) {
     var st = el.style, cs;
-    if (el.hasAttribute(ON)) { if (on) return true; el.removeAttribute(ON); KEEP.forEach(function (p) { st.setProperty(p, el._s4keep[p]); }); return; }
+    if (el.hasAttribute(ON)) { if (on) return true; el.removeAttribute(ON); KEEP.forEach(function (p) { st.setProperty(p, (el._s4keep || {})[p] || ''); }); return; }   /* none kept: markup copied while its original was on its way */
     if (!on) return;
     cs = getComputedStyle(el);
     var bf = cs.backdropFilter || cs.webkitBackdropFilter || 'none';

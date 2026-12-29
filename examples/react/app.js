@@ -1,6 +1,6 @@
 /* Orion in React with no build step: h is React.createElement. JSX says the same: <button className="s4-button">Add</button>.
    React owns the markup and the state; Orion gives the look, the behaviour and the drawing. Nothing here is written by both. */
-import { createElement as h, useState, useCallback } from 'react';
+import { createElement as h, useState, useCallback, useEffect } from 'react';
 import { S4, useOrion, useS4, useDraw } from './orion.js';
 
 const KINDS = ['Travel', 'Meals', 'Office'];
@@ -70,6 +70,8 @@ export function App() {
   useOrion();
   const [rows, setRows] = useState(FIRST), [asked, setAsked] = useState(null), [charted, setCharted] = useState(true);
   const chart = useS4('s4-change', (d) => setCharted(d.value));
+  /* the button that asked went with its row: the keyboard goes to the page's main part, never to nowhere */
+  useEffect(() => { if (document.activeElement === document.body && asked === null && rows !== FIRST) S4.util.land(); }, [asked, rows]);
   return h('main', { className: 'page' },
     h('header', { className: 'top' }, h('h1', { className: 's4-headline-medium' }, 'Expenses'), h(Mode)),
     h('section', { className: 's4-card' }, h('div', { className: 's4-card-body' }, h(Add, { onAdd: (r) => setRows((all) => [...all, { ...r, id: Date.now() }]) }))),
