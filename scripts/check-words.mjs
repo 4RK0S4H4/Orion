@@ -157,7 +157,7 @@ const casePages = walk(join(root, 'components'), (p) => /components\/([^/]+)\/\1
 const appPages = ['templates', 'demo', 'examples'].flatMap((d) => walk(join(root, d), (p) => p.endsWith('.html')));   /* pages with names of their own: small words only */
 const caseScripts = [...walk(join(root, 'components'), (p) => /components\/[^/]+\/[a-z0-9-]+\.js$/.test(p) && !/components\/assets\//.test(p)), ...walk(join(root, 'demo'), (p) => /demo\/(?!orion|icons|m3color)[a-z0-9-]+\.js$/.test(p))];
 const labels = [...casePages.map((f) => [f, labelsIn]), ...appPages.map((f) => [f, (x) => [...labelsIn(x), ...[...x.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)].flatMap((m) => labelsInScript(m[1]))].map(([t]) => [t, false])]), ...caseScripts.map((f) => [f, labelsInScript])];
-const NAMES = ['Paper Moon Over Leith', 'Day Out to Gull Rock'];   /* a photo and an outing in the templates; "The" is in names there too (Quests / The Lighthouse) */
+const NAMES = ['Paper Moon Over Leith', 'Day Out to Gull Rock', 'Money In and Out'];   /* a photo and an outing in the templates; what comes in and goes out, two nouns in the dashboard; "The" is in names there too (Quests / The Lighthouse) */
 for (const [f, read] of labels) for (const [text, heading] of read(readFileSync(f, 'utf8'))) for (const why of caseProblems(text, heading)) {
   if (appPages.includes(f) && (/^"The"/.test(why) || NAMES.includes(text))) continue;
   hits++; console.log(`${relative(root, f)}: "${text}": ${why} (writing.md, decision 0120)`);

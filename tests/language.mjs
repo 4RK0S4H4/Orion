@@ -11,7 +11,9 @@
      faces                  Japanese, Korean and Chinese are drawn by the face the browser keeps for the language, not by the computer's own; no letter
                             spacing and no slant that is not in the face; a page with its own face keeps it; English is as it was;
      live                   lang (and dir) changed on a page in use: dates, a month and numbers are written anew, words a person typed stay
-                            as they are with the focus where it was, and English comes back as it was.
+                            as they are with the focus where it was, and English comes back as it was;
+     switch                 the dashboard template, which is in three languages: it opens in English with no language file fetched; German and Arabic
+                            are picked in its menu at 390 and 1280, in every view; the choice is there after a reload; English comes back word for word.
    Usage: node tests/language.mjs [--browser=chromium|webkit|firefox] [--only=de,ar,direction,...] [--pages=button,...] [--shots=dir]
    The parts run side by side, each in its own process (tests/pool.mjs). */
 import { readFileSync, existsSync, statSync, mkdirSync } from 'node:fs';
@@ -25,7 +27,7 @@ import * as Q from '../skill/orion/scripts/quiet.mjs';
 const self = fileURLToPath(import.meta.url), root = join(dirname(self), '..');
 const arg = (n, d) => { const a = process.argv.find((x) => x.startsWith(`--${n}=`)); return a ? a.slice(n.length + 3) : d; };
 const BROWSER = arg('browser', 'chromium'), SHOTS = arg('shots', '');
-const PARTS = ['de', 'ar', 'bn', 'ja', 'long', 'direction', 'faces', 'live'];
+const PARTS = ['de', 'ar', 'bn', 'ja', 'long', 'direction', 'faces', 'live', 'switch'];
 const only = arg('only', '').split(',').filter(Boolean);
 if (only.some((x) => !PARTS.includes(x)) || !['chromium', 'webkit', 'firefox'].includes(BROWSER)) { console.error(`--only: ${PARTS.join(', ')}; --browser: chromium, webkit or firefox`); process.exit(2); }
 if (only.length !== 1) {
@@ -256,6 +258,41 @@ if (PART === 'live') {
   expect(/98,765\.40/.test(en.amount) && /98\.765,40/.test(de.amount) && ar.amount !== en.amount, 'and so is an amount', [en.amount, de.amount, ar.amount]);
   expect(JSON.stringify(back) === JSON.stringify(en), 'English comes back as it was', [en, back]);
   expect(!page.errs.length, 'no script errors', page.errs);
+}
+
+/* ---------- a template in three languages, with its own switch (decision 0150) ---------- */
+if (PART === 'switch') {
+  console.log(`switch (${BROWSER})`);
+  for (const width of [390, 1280]) {
+    const page = await open('about:blank', width), files = []; page.on('request', (r) => { const m = /orion\.words\.(\w+)\.min\.js/.exec(r.url()); if (m && m[1] !== 'min') files.push(m[1]); });
+    await page.goto(`${ORIGIN}/templates/dashboard.html`); await Q.ready(page);
+    /* the words of every view and panel, as the page has them: the language's own name in the menu is the only one that stays */
+    const read = () => page.evaluate(() => ({ lang: document.documentElement.lang, dir: getComputedStyle(document.body).direction, title: document.title, words: [...document.querySelectorAll('.s4-app [data-say], .s4-app .s4-nav-label, .s4-app .s4-pane-title, .s4-app th, .s4-side-sheet label, .s4-app [data-say-name]')].map((e) => e.dataset.sayName ? e.getAttribute('aria-valuetext') || e.getAttribute('aria-label') : e.textContent.trim()), cash: document.querySelector('.tl-cash-value').textContent.trim(), row: document.querySelector('.tl-owed .s4-list-supporting').textContent, cell: document.querySelector('.s4-table tbody td[data-value]').textContent, label: document.querySelector('.s4-table tbody td').getAttribute('data-label'), bar: document.querySelector('.s4-app-bar-title').textContent, table: (document.querySelector('.s4-chart button') || {}).textContent, over: document.documentElement.scrollWidth - innerWidth }));
+    const choose = async (l) => { await page.click('[data-menu="tl-more"]'); await Q.quiet(page); await page.click('[data-submenu="tl-language"]'); await Q.quiet(page); if (SHOTS && l === 'de') await page.screenshot({ path: join(SHOTS, `${BROWSER}-switch-menu-${width}.png`) }); await page.click(`#tl-language [value="${l}"]`); await page.waitForLoadState('networkidle'); await Q.quiet(page); };
+    if (SHOTS) { mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: join(SHOTS, `${BROWSER}-switch-en-${width}.png`), fullPage: true }); }
+    const en = await read(); expect(en.lang === 'en' && !files.length && en.cash === '$84,320', `${width}: it opens in English, and fetches no language file`, [en.lang, files, en.cash]);
+    for (const [l, want] of [['de', { dir: 'ltr', cash: /^84\.320\s*\$$/, row: /34 Tage/, cell: '14. Okt.', label: 'Kunde', nav: 'Übersicht' }], ['ar', { dir: 'rtl', cash: /84,320|٨٤٬٣٢٠/, row: /يومًا/, cell: /أكتوبر/, label: 'العميل', nav: 'نظرة عامة' }]]) {
+      await choose(l); const r = await read(), is = (a, b) => (b.test ? b.test(a) : a === b);
+      expect(r.lang === l && r.dir === want.dir && is(r.cash, want.cash) && is(r.row, want.row) && is(r.cell, want.cell) && r.words.includes(want.nav), `${width} ${l}: words, amounts and dates are written in the language`, r);
+      expect(r.label === want.label, `${width} ${l}: a cell is named by its column's new words where rows stack`, r.label);
+      const same = r.words.filter((x, i) => x === en.words[i] && /[a-z]{3}/i.test(x) && x !== 'Status'); expect(!same.length, `${width} ${l}: no word is left in English`, same);
+      if (files.filter((x) => x === l).length === 1 && existsSync(join(root, `components/orion.words.${l}.min.js`))) expect(r.table && r.table !== en.table, `${width} ${l}: and so are Orion's own (${r.table})`, r.table);
+      expect(files.filter((x) => x === l).length === 1, `${width} ${l}: its language file is fetched once`, files);
+      for (const v of ['overview', 'invoices', 'accounts']) {
+        await page.evaluate((v) => S4.app.go(document.querySelector('.s4-app'), v), v); await Q.quiet(page);
+        const found = await page.evaluate(audit, { tall: l === 'ar' }); if (l === 'ar') found.push(...(await page.evaluate(icons, POINTS)).bad);
+        expect(!found.length, `${width} ${l}: ${v} is whole`, found);
+        if (SHOTS) await page.screenshot({ path: join(SHOTS, `${BROWSER}-switch-${l}-${v}-${width}.png`), fullPage: true });
+      }
+      await page.reload(); await Q.ready(page); await Q.quiet(page); const again = await read();
+      expect(again.lang === l && again.dir === want.dir && JSON.stringify(again.words) === JSON.stringify(r.words), `${width} ${l}: the choice is there after a reload`, again);
+      files.length = 0;
+      await page.evaluate(() => S4.app.go(document.querySelector('.s4-app'), 'overview')); await Q.quiet(page);
+    }
+    await choose('en'); const back = await read(); delete back.over; delete en.over;
+    expect(JSON.stringify(back) === JSON.stringify(en), `${width}: English comes back word for word`, [en, back]);
+    expect(!page.errs.filter((e) => !/words\.ar/.test(e)).length, `${width}: no script errors`, page.errs); await page.context().close();
+  }
 }
 
 await browser.close(); server.close();

@@ -153,7 +153,7 @@ pack loaded, streams and data. `--browser=`, `--only=` and `--shots=` as above.
 
 **`npm run test:language`** (`tests/language.mjs`, decision 0150): a page in another language. 48 pages with real German, Arabic, Bengali and Japanese words, and English ones half as long again,
 at 390 and with text at 200%: no glyph is cut, nothing scrolls sideways, no words stand outside their control, icons that point are mirrored and no other; then what is read from left to right in every language,
-faces and spacing, and `lang` changed on a page in use. The parts run side by side. `--browser=`, `--only=de,ar,bn,ja,long,direction,faces,live`, `--pages=` and `--shots=dir`.
+faces and spacing, `lang` changed on a page in use, and the dashboard template's own switch between English, German and Arabic. The parts run side by side. `--browser=`, `--only=de,ar,bn,ja,long,direction,faces,live,switch`, `--pages=` and `--shots=dir`.
 
 **`npm run test:minify`** (`tests/minify.mjs`, decision 0149): the .min files write each rule's declarations in one order. Known-bad swaps are refused, every rule of the stylesheet has the same winners
 before and after, rules gathered from two places meet nothing on the way (round 156), the families of properties are checked against what the browser says each property sets, and values written shorter compute to the same. `--browser=` asks another browser.
