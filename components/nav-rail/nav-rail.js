@@ -136,8 +136,7 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
   var MIN = 200, MAX = 400, SNAP = 150;
   var saved = key && parseFloat(read(key + '-width'));
   if (saved) rail.style.setProperty('--s4-nav-rail-expanded-width', saved + 'px');
-  var grip = S4.util.own(document.createElement('button'));
-  grip.type = 'button'; grip.className = 's4-nav-rail-grip';
+  var grip = S4.util.own(S4.util.el('button', 's4-nav-rail-grip'));
   grip.setAttribute('role', 'separator'); grip.setAttribute('aria-orientation', 'vertical');
   S4.util.words(rail, function (W) { grip.setAttribute('aria-label', W('Resize {name}', { name: rail.getAttribute('aria-label') || W('Sidebar') })); });
   grip.setAttribute('aria-valuemin', MIN); grip.setAttribute('aria-valuemax', MAX);

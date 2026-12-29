@@ -62,7 +62,7 @@
     if (el.hasAttribute('data-legend')) {
       var keys = ['today'].concat(Object.keys(labels).filter(function (k) { return k !== 'today' && /^(dot|band|flag)$/.test(k); }));
       var items = keys.map(function (k) { var t = document.createElement('span'); t.textContent = labels[k] || W('Today'); return '<li><span class="s4-month-key" data-mark="' + k.replace(/[^a-z]/g, '') + '"></span>' + t.innerHTML + '</li>'; }).join('');
-      if (!legend) { legend = document.createElement('ul'); legend.className = 's4-month-legend'; el.appendChild(legend); }
+      if (!legend) { legend = S4.util.el('ul', 's4-month-legend'); el.appendChild(legend); }
       if (legend.innerHTML !== items) legend.innerHTML = items;
     } else if (legend) legend.remove();
     S4.init(el.querySelector('.s4-month-head')); if (week) S4.init(grid);

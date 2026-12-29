@@ -175,8 +175,7 @@
   /* ---------- rename (F2, Enter on a Mac, or a command) ---------- */
   function rename(item) {
     var tree = treeOf(item), l = item.querySelector(':scope > .s4-tree-row .s4-tree-label'); if (!l || item.querySelector(':scope > .s4-tree-row .s4-tree-rename')) return;
-    var old = l.textContent.trim(), input = document.createElement('input');
-    input.className = 's4-tree-rename'; input.type = 'text'; input.value = old; input.spellcheck = false;
+    var old = l.textContent.trim(), input = S4.util.el('input', 's4-tree-rename'); input.type = 'text'; input.value = old; input.spellcheck = false;
     input.setAttribute('aria-label', S4.util.words(tree)('Rename {name}', { name: old }));
     l.hidden = true; l.insertAdjacentElement('afterend', input);
     input.focus();   /* you asked to type a name: the one time the tree puts the cursor in a field (see the header) */

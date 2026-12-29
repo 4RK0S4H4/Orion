@@ -46,7 +46,7 @@
     var row = S4.util.own(span('s4-rating-stars'));
     var radios = [];
     for (var i = 1; i <= max; i++) {
-      var lab = document.createElement('label'); lab.className = 's4-rating-star';
+      var lab = S4.util.el('label', 's4-rating-star');
       var inp = document.createElement('input'); inp.type = 'radio'; inp.name = name; inp.value = String(i);
       if (required && i === 1) inp.required = true;
       lab.appendChild(inp); lab.appendChild(star(null));
@@ -92,7 +92,7 @@
     /* .s4-form puts its message on the first radio (a rating has no field around it): show it under the stars */
     if (required) {
       if (!radios[0].dataset.msgRequired) { if (r.dataset.msgRequired) radios[0].dataset.msgRequired = r.dataset.msgRequired; else W.to(radios[0], 'data-msg-required', 'Choose a rating.'); }
-      var err = S4.util.own(document.createElement('div')); err.className = 's4-rating-error'; err.hidden = true; err.id = name + '-error'; r.appendChild(err);
+      var err = S4.util.own(S4.util.el('div', 's4-rating-error')); err.hidden = true; err.id = name + '-error'; r.appendChild(err);
       radios.forEach(function (x) { x.setAttribute('aria-describedby', err.id); });
       var showErr = function () { var m = radios[0].getAttribute('data-error'); err.hidden = !m; err.textContent = m || ''; r.toggleAttribute('data-error', !!m); };
       new MutationObserver(showErr).observe(radios[0], { attributes: true, attributeFilter: ['data-error'] });

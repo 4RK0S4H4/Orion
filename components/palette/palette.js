@@ -30,7 +30,7 @@
   function iconOf(el) { var i = el.querySelector('.s4-icon[data-icon]'); return i ? i.dataset.icon : ''; }
   function build() {
     if (dlg) return;
-    dlg = document.createElement('dialog'); dlg.className = 's4-dialog s4-palette'; W.to(dlg, 'aria-label', 'Command palette');
+    dlg = S4.util.el('dialog', 's4-dialog s4-palette'); W.to(dlg, 'aria-label', 'Command palette');
     dlg.innerHTML = '<div class="s4-search s4-palette-search" role="search"><span class="s4-icon" data-icon="search"></span>' +
       '<input class="s4-search-input" type="search" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="s4-palette-list"></div>' +
       '<ul class="s4-list s4-palette-list" id="s4-palette-list" role="listbox"></ul>' +

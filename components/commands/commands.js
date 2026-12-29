@@ -69,7 +69,7 @@
   function slotted(items) { return items.some(function (it) { var c = typeof it === 'string' ? byId[it] : it && it.id ? byId[it.id] : null; return (it && it.icon) || (c && (c.icon || c.type)); }); }
   function makeMenu(id, items, label) {
     var m = document.getElementById(id);
-    if (!m) { m = document.createElement('div'); m.className = 's4-menu'; m.id = id; document.body.appendChild(m); }
+    if (!m) { m = S4.util.el('div', 's4-menu'); m.id = id; document.body.appendChild(m); }
     if (label) named(m, label);
     m.classList.add('s4-command-menu');
     var slot = slotted(items);

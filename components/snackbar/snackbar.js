@@ -11,7 +11,7 @@
   var S4 = window.S4, host = null, current = null, waiting = [];
   function ensureHost() {
     if (host && host.isConnected) return host;
-    host = document.createElement('div'); host.className = 's4-snackbar-host'; host.setAttribute('role', 'status'); host.setAttribute('aria-live', 'polite');
+    host = S4.util.el('div', 's4-snackbar-host'); host.setAttribute('role', 'status'); host.setAttribute('aria-live', 'polite');
     host.setAttribute('data-s4-skip', '');
     document.body.appendChild(host);
     return host;
@@ -35,12 +35,12 @@
     if ((o.undo || o.action === 'Undo' || o.action === W('Undo')) && o.onAction && !o.step && S4.undo) o.step = S4.undo.note({ label: o.text, undo: o.onAction, redo: o.redo, el: opener });
     if (current) { if (current.o.action) waiting.push(current.o); current.dismiss(true); }
     offset();
-    var el = document.createElement('div'); el.className = 's4-snackbar';
+    var el = S4.util.el('div', 's4-snackbar');
     if (o.multiline) el.setAttribute('data-multiline', '');
-    var t = document.createElement('span'); t.className = 's4-snackbar-text'; t.textContent = o.text || ''; el.appendChild(t);
+    var t = S4.util.el('span', 's4-snackbar-text'); t.textContent = o.text || ''; el.appendChild(t);
     var gone, api;
     if (o.action) {
-      var a = document.createElement('button'); a.type = 'button'; a.className = 's4-button s4-snackbar-action'; a.dataset.variant = 'text'; a.textContent = o.action;
+      var a = S4.util.el('button', 's4-button s4-snackbar-action'); a.dataset.variant = 'text'; a.textContent = o.action;
       a.addEventListener('click', function () {
         if (o.step) S4.undo(o.step); else if (o.onAction) o.onAction();
         api.dismiss(true);
@@ -50,7 +50,7 @@
       el.appendChild(a);
     }
     if (o.closable) {
-      var c = document.createElement('button'); c.type = 'button'; c.className = 's4-icon-button'; W.to(c, 'aria-label', 'Dismiss');
+      var c = S4.util.el('button', 's4-icon-button'); W.to(c, 'aria-label', 'Dismiss');
       c.innerHTML = '<span class="s4-icon" data-icon="close"></span>'; c.addEventListener('click', function () { api.dismiss(false, true); });
       el.appendChild(c); S4.init(c);
     }

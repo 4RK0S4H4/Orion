@@ -14,8 +14,7 @@
    S4.upload.files(field) -> [{ id, file, state }], S4.upload.add(field, files), S4.upload.clear(field).
    The chosen files are also put back into the input (DataTransfer), so a plain form post and `required` still work. */
 (function () {
-  var S4 = window.S4, uid = 0;
-  function mk(t, c) { var e = document.createElement(t); e.className = c; return e; }
+  var S4 = window.S4, uid = 0, mk = S4.util.el;
   function bytes(t) { if (!t) return 0; var m = /^\s*([\d.]+)\s*(b|kb|mb|gb)?\s*$/i.exec(t); if (!m) return +t || 0; var u = (m[2] || 'b').toLowerCase(); return +m[1] * { b: 1, kb: 1024, mb: 1048576, gb: 1073741824 }[u]; }
   function size(n, W, el) {
     var i = n < 1024 ? 0 : n < 1048576 ? 1 : n < 1073741824 ? 2 : 3;
@@ -68,7 +67,7 @@
 
     /* ---------- the zone (a real button) ---------- */
     var zone = f.querySelector('.s4-upload-zone');
-    if (!zone) { zone = S4.util.own(document.createElement('button')); zone.type = 'button'; zone.className = 's4-upload-zone'; input.before(zone); }
+    if (!zone) { zone = S4.util.own(S4.util.el('button', 's4-upload-zone')); input.before(zone); }
     if (!zone.children.length) {
       if (variant === 'avatar') {
         zone.innerHTML = '<span class="s4-upload-photo" aria-hidden="true"><span class="s4-upload-initials"></span></span><span class="s4-upload-badge" aria-hidden="true"><span class="s4-icon"></span></span>';
@@ -104,11 +103,11 @@
 
     /* ---------- the list ---------- */
     var list = f.querySelector('.s4-upload-list');
-    if (!list && variant !== 'avatar') { list = S4.util.own(document.createElement('ul')); list.className = 's4-upload-list'; list.setAttribute('aria-label', labelText); (sup || input).after(list); }
+    if (!list && variant !== 'avatar') { list = S4.util.own(S4.util.el('ul', 's4-upload-list')); list.setAttribute('aria-label', labelText); (sup || input).after(list); }
     if (variant === 'compact' && list) list.hidden = true;
     /* compact: a Remove button over the end of the row once a file is chosen */
     if (variant === 'compact') {
-      var clr = S4.util.own(document.createElement('button')); clr.type = 'button'; clr.className = 's4-icon-button s4-upload-clear'; W.to(clr, 'aria-label', 'Remove File'); clr.hidden = true;
+      var clr = S4.util.own(S4.util.el('button', 's4-icon-button s4-upload-clear')); W.to(clr, 'aria-label', 'Remove File'); clr.hidden = true;
       clr.innerHTML = '<span class="s4-icon"></span>'; S4.icon.set(clr.firstChild, 'close');
       zone.after(clr);
       clr.addEventListener('click', function () {
@@ -139,9 +138,9 @@
       var bar = mk('div', 's4-progress s4-upload-progress'); W.to(bar, 'aria-label', 'Uploading {name}', { name: e.file.name }); bar.hidden = true;
       text.appendChild(name); text.appendChild(meta); text.appendChild(bar);
       var actions = mk('span', 's4-upload-actions');
-      var retry = document.createElement('button'); retry.type = 'button'; retry.className = 's4-icon-button s4-upload-retry'; W.to(retry, 'aria-label', 'Try Again: {name}', { name: e.file.name }); retry.hidden = true;
+      var retry = S4.util.el('button', 's4-icon-button s4-upload-retry'); W.to(retry, 'aria-label', 'Try Again: {name}', { name: e.file.name }); retry.hidden = true;
       retry.innerHTML = '<span class="s4-icon"></span>'; S4.icon.set(retry.firstChild, 'refresh');
-      var rm = document.createElement('button'); rm.type = 'button'; rm.className = 's4-icon-button s4-upload-remove'; W.to(rm, 'aria-label', 'Remove {name}', { name: e.file.name });
+      var rm = S4.util.el('button', 's4-icon-button s4-upload-remove'); W.to(rm, 'aria-label', 'Remove {name}', { name: e.file.name });
       rm.innerHTML = '<span class="s4-icon"></span>'; S4.icon.set(rm.firstChild, 'close');
       actions.appendChild(retry); actions.appendChild(rm);
       li.appendChild(thumb); li.appendChild(text); li.appendChild(actions);
@@ -168,7 +167,7 @@
       if (variant === 'compact') {
         var z = zone.querySelector('.s4-upload-name'); if (z) z.textContent = e.file.name;
         var meta2 = zone.querySelector('.s4-upload-zone-meta');
-        if (!meta2) { meta2 = document.createElement('span'); meta2.className = 's4-upload-zone-meta'; zone.querySelector('.s4-upload-zone-text').appendChild(meta2); }
+        if (!meta2) { meta2 = S4.util.el('span', 's4-upload-zone-meta'); zone.querySelector('.s4-upload-zone-text').appendChild(meta2); }
         meta2.textContent = e.meta.textContent;
       }
     }

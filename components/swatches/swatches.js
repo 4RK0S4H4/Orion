@@ -14,7 +14,7 @@
       var seed = b.getAttribute('data-seed') || '#000000';
       if (!b.style.getPropertyValue('--s4-swatch-color')) b.style.setProperty('--s4-swatch-color', seed);
       if (!b.hasAttribute('aria-pressed')) b.setAttribute('aria-pressed', 'false');
-      if (!b.querySelector('.s4-swatch-check')) { var k = document.createElement('span'); k.className = 's4-swatch-check'; k.setAttribute('aria-hidden', 'true'); b.appendChild(k); }
+      if (!b.querySelector('.s4-swatch-check')) { var k = S4.util.el('span', 's4-swatch-check'); k.setAttribute('aria-hidden', 'true'); b.appendChild(k); }
     });
     var stop = function (current) {
       var list = enabled();
@@ -36,7 +36,7 @@
       var id = g.getAttribute('data-show-name');
       if (!nameEl) {
         nameEl = id && document.getElementById(id);
-        if (!nameEl) { nameEl = S4.util.own(document.createElement('span')); nameEl.className = 's4-swatches-name'; nameEl.setAttribute('aria-hidden', 'true'); g.appendChild(nameEl); }
+        if (!nameEl) { nameEl = S4.util.own(S4.util.el('span', 's4-swatches-name')); nameEl.setAttribute('aria-hidden', 'true'); g.appendChild(nameEl); }
       }
       S4.transition.swap(nameEl, hit ? (hit.getAttribute('aria-label') || hit.title || '').trim() : '');
     }

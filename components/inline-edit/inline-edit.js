@@ -20,9 +20,9 @@
     var W = S4.util.words(el), name = function () { return (label ? label.textContent : input.getAttribute('aria-label') || W('Value')).trim(); };
     var saved = input.value;
     input.setAttribute('autocomplete', input.getAttribute('autocomplete') || 'off');
-    var hint = S4.util.own(document.createElement('span')); hint.className = 's4-icon s4-inline-edit-hint'; hint.setAttribute('aria-hidden', 'true');
+    var hint = S4.util.own(S4.util.el('span', 's4-icon s4-inline-edit-hint')); hint.setAttribute('aria-hidden', 'true');
     input.after(hint); S4.icon.set(hint, 'edit');
-    var msg = S4.util.own(document.createElement('div')); msg.className = 's4-inline-edit-message'; msg.setAttribute('role', 'status'); el.appendChild(msg);
+    var msg = S4.util.own(S4.util.el('div', 's4-inline-edit-message')); msg.setAttribute('role', 'status'); el.appendChild(msg);
     if (!input.id) input.id = 's4-inline-' + Math.random().toString(36).slice(2, 7);
     msg.id = input.id + '-msg';
     input.setAttribute('aria-describedby', ((input.getAttribute('aria-describedby') || '') + ' ' + msg.id).trim());

@@ -144,7 +144,7 @@
         if (max) action = 'restore';
       }
       if (!/^(minimize|restore|maximize|close)$/.test(action)) return;
-      if (!icon) { icon = document.createElement('span'); icon.className = 's4-icon'; icon.setAttribute('data-window-icon', ''); icon.setAttribute('aria-hidden', 'true'); b.appendChild(icon); }
+      if (!icon) { icon = S4.util.el('span', 's4-icon'); icon.setAttribute('data-window-icon', ''); icon.setAttribute('aria-hidden', 'true'); b.appendChild(icon); }
       var name = { minimize: 'window-minimize', maximize: 'window-maximize', restore: 'window-restore', close: 'window-close' }[action];   /* whole names, so the app icon pack finds them (issue 109) */
       if (icon.getAttribute('data-icon') !== name) { if (S4.icon) S4.icon.set(icon, name); else icon.setAttribute('data-icon', name); }
     });
@@ -167,8 +167,7 @@
     var key = el.dataset.resizeKey, min = 220, max = 520;
     var w = key && parseFloat(stored(key + '-width'));
     if (w) el.style.setProperty('--s4-inspector-width', w + 'px');
-    var grip = S4.util.own(document.createElement('button'));
-    grip.type = 'button'; grip.className = 's4-inspector-grip';
+    var grip = S4.util.own(S4.util.el('button', 's4-inspector-grip'));
     grip.setAttribute('role', 'separator'); grip.setAttribute('aria-orientation', 'vertical');
     S4.util.words(el, function (W) { grip.setAttribute('aria-label', W('Resize {name}', { name: el.getAttribute('aria-label') || W('Inspector') })); });
     grip.setAttribute('aria-valuemin', min); grip.setAttribute('aria-valuemax', max);

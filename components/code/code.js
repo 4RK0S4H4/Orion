@@ -101,13 +101,13 @@
     var lang = (fig.getAttribute('data-lang') || (fig.getAttribute('data-variant') === 'diff' ? 'diff' : '')).toLowerCase();
     if (!pre.hasAttribute('tabindex')) pre.tabIndex = 0;
     if (!pre.getAttribute('aria-label')) { if (file || NAMES[lang]) W.to(pre, 'aria-label', '{name} code', { name: file ? file.textContent.trim() : NAMES[lang] }); else W.to(pre, 'aria-label', 'Code code'); }
-    if (head && lang && NAMES[lang] && !head.querySelector('.s4-code-lang')) { var l = document.createElement('span'); l.className = 's4-code-lang'; l.textContent = NAMES[lang]; head.appendChild(l); }
+    if (head && lang && NAMES[lang] && !head.querySelector('.s4-code-lang')) { var l = S4.util.el('span', 's4-code-lang'); l.textContent = NAMES[lang]; head.appendChild(l); }
     var bar = fig.querySelector('.s4-code-actions');
     if (!bar && !fig.hasAttribute('data-no-actions')) {
-      bar = S4.util.own(document.createElement('div')); bar.className = 's4-code-actions';
+      bar = S4.util.own(S4.util.el('div', 's4-code-actions'));
       var wrap = button(W, /* words */ 'Wrap', null, 's4-button'); wrap.setAttribute('aria-pressed', String(fig.hasAttribute('data-wrap')));
       var copy = button(W, /* words */ 'Copy Code', 'copy', 's4-icon-button');
-      var said = document.createElement('span'); said.className = 's4-visually-hidden'; said.setAttribute('role', 'status');
+      var said = S4.util.el('span', 's4-visually-hidden'); said.setAttribute('role', 'status');
       bar.append(wrap, copy, said);
       (head || fig).appendChild(bar);
       wrap.addEventListener('click', function () { var on = !fig.hasAttribute('data-wrap'); fig.toggleAttribute('data-wrap', on); wrap.setAttribute('aria-pressed', String(on)); S4.util.emit(fig, 's4-change', { wrap: on }); });

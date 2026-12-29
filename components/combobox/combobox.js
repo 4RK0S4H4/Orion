@@ -41,20 +41,18 @@
   S4.listbox = function (field, input, opts) {
     opts = opts || {};
     var id = 's4-listbox-' + (++uid), items = [], active = -1, state = null, closing = false;
-    var pop = document.createElement('div');
-    pop.className = 's4-combobox-menu s4-glass';
+    var pop = S4.util.el('div', 's4-combobox-menu s4-glass');
     pop.setAttribute('popover', 'manual');
-    var list = document.createElement('div');
-    list.className = 's4-combobox-list'; list.id = id; list.setAttribute('role', 'listbox');
+    var list = S4.util.el('div', 's4-combobox-list'); list.id = id; list.setAttribute('role', 'listbox');
     if (opts.multi) list.setAttribute('aria-multiselectable', 'true');
     var label = field.querySelector(':scope > label');
     if (label) { if (!label.id) label.id = id + '-label'; list.setAttribute('aria-labelledby', label.id); }
     else if (input.getAttribute('aria-label')) list.setAttribute('aria-label', input.getAttribute('aria-label'));
-    var note = document.createElement('div'); note.className = 's4-combobox-note'; note.hidden = true;
+    var note = S4.util.el('div', 's4-combobox-note'); note.hidden = true;
     pop.appendChild(list); pop.appendChild(note);
     S4.util.stand(field, pop, function () { (field.closest('dialog, [popover]') || document.body).appendChild(pop); });
     S4.util.live(field, function () { return function () { api.close(); closing = false; }; });
-    var live = S4.util.own(document.createElement('div')); live.className = 's4-visually-hidden'; live.setAttribute('role', 'status');
+    var live = S4.util.own(S4.util.el('div', 's4-visually-hidden')); live.setAttribute('role', 'status');
     field.appendChild(live);
     input.setAttribute('role', 'combobox');
     input.setAttribute('aria-autocomplete', opts.autocomplete || 'list');
@@ -158,15 +156,14 @@
         if (it.group) {
           if (it.group !== groupName) {
             groupName = it.group;
-            group = document.createElement('div'); group.className = 's4-combobox-group'; group.setAttribute('role', 'group');
-            var gl = document.createElement('div'); gl.className = 's4-menu-label'; gl.id = id + '-g' + i; gl.setAttribute('role', 'presentation'); gl.textContent = it.group;
+            group = S4.util.el('div', 's4-combobox-group'); group.setAttribute('role', 'group');
+            var gl = S4.util.el('div', 's4-menu-label'); gl.id = id + '-g' + i; gl.setAttribute('role', 'presentation'); gl.textContent = it.group;
             group.setAttribute('aria-labelledby', gl.id);
             group.appendChild(gl); list.appendChild(group);
           }
           host = group;
         } else { groupName = null; }
-        var o = document.createElement('div');
-        o.className = 's4-menu-item s4-combobox-option'; o.setAttribute('role', 'option'); o.id = id + '-o' + i; o.dataset.i = i;
+        var o = S4.util.el('div', 's4-menu-item s4-combobox-option'); o.setAttribute('role', 'option'); o.id = id + '-o' + i; o.dataset.i = i;
         var sel = !!(selected && selected(it));
         o.setAttribute('aria-selected', String(sel));
         if (it.disabled) o.setAttribute('aria-disabled', 'true');
@@ -188,12 +185,12 @@
       if (!kind) return;
       note.setAttribute('data-kind', kind);
       if (kind === 'loading') {
-        var p = document.createElement('div'); p.className = 's4-progress'; p.dataset.type = 'circular'; p.setAttribute('aria-hidden', 'true'); note.appendChild(p);
+        var p = S4.util.el('div', 's4-progress'); p.dataset.type = 'circular'; p.setAttribute('aria-hidden', 'true'); note.appendChild(p);
         if (S4.init) S4.init(note);
       }
-      var t = document.createElement('span'); t.className = 's4-combobox-note-text'; t.textContent = text; note.appendChild(t);
+      var t = S4.util.el('span', 's4-combobox-note-text'); t.textContent = text; note.appendChild(t);
       if (kind === 'error' && retry) {
-        var b = document.createElement('button'); b.type = 'button'; b.className = 's4-button'; b.dataset.variant = 'text'; b.dataset.size = 'xs'; S4.util.words(field).to(b, '', 'Try Again');
+        var b = S4.util.el('button', 's4-button'); b.dataset.variant = 'text'; b.dataset.size = 'xs'; S4.util.words(field).to(b, '', 'Try Again');
         b.addEventListener('click', function () { retry(); });
         note.appendChild(b);
       }
@@ -273,7 +270,7 @@
 
     var lb = S4.listbox(f, input, { onChoose: function (it) { choose(it); } });
     /* one trailing button: Show Options while empty, Clear once there is text */
-    var btn = S4.util.own(document.createElement('button')); btn.type = 'button'; btn.className = 's4-icon-button s4-combobox-toggle';
+    var btn = S4.util.own(S4.util.el('button', 's4-icon-button s4-combobox-toggle'));
     btn.innerHTML = '<span class="s4-icon" aria-hidden="true"></span>';
     input.after(btn);
     var W = S4.util.words(f), labelText = function () { return ((f.querySelector(':scope > label') || {}).textContent || input.getAttribute('aria-label') || '').trim(); };

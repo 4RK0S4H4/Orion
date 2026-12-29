@@ -2,7 +2,7 @@
 /* scripts/mangle.mjs (round 148, decision 0138) renames local variables in the .min.js files. Each case runs as written and
    mangled and must answer the same; what the renamer cannot read it must refuse, never guess. No browser. */
 import { runInNewContext } from 'node:vm';
-import { mangle } from '../scripts/mangle.mjs';
+import { mangle, shortMarks } from '../scripts/mangle.mjs';
 import { minJs } from '../scripts/minify.mjs';
 let fail = 0; const say = (ok, what) => { if (!ok) fail = 1; console.log((ok ? 'ok   ' : 'FAIL ') + what); };
 const CASES = {
@@ -33,6 +33,24 @@ const CASES = {
   'numbers below one': '(function(on){return [on?0.5:0.25,1-0.5,-0.1,10.5].join()})(1)',
   'made with new': '(function(){var P=function(){this.w=1};P.prototype.v=7;return new P().v})()',
 };
+/* round 156: selectors, and Orion's private marks on an element */
+const answers = (src) => { const m = mangle(src); return [String(runInNewContext(src)), String(runInNewContext(m)), m]; };
+for (const [src, to, what] of [
+  ['var s=\'[role="tab"], .a > .b, :scope > button\'', "var s='[role=tab],.a > .b,:scope > button'", 'a selector loses the quotes round a plain name and the space before a sign'],
+  ['var s=\'input[type="date"][data-x], .s4-a[data-n="3"], [title="a b"], [c=""]\'', 'var s=\'input[type=date][data-x],.s4-a[data-n="3"],[title="a b"],[c=""]\'', 'a value that is no plain name keeps its quotes'],
+  ["var s='button, a[href], select'", "var s='button, a[href], select'", 'a space before a letter stays (a script may split a list there)'],
+  ['var s=\'<a class="x" data-b="[k="v"], .c">\'', 'var s=\'<a class="x" data-b="[k="v"], .c">\'', 'markup stays'],
+  ["var s='Press Tab, .5 or [Esc], [Home]. Choose {n}, .a'", "var s='Press Tab, .5 or [Esc], [Home]. Choose {n}, .a'", 'words a person reads stay'],
+]) say(mangle(src) === to, `${what}${mangle(src) === to ? '' : ': ' + mangle(src)}`);
+{
+  const src = '(function(el){el._s4key=1;el._s4keep=2;el._s4seen={_s4key:3,b:el._s4key};el._s4in=4;var has="_s4in" in el,o={_s4own:5};return [el._s4key,el._s4keep,el._s4seen._s4key,el._s4seen.b,has,o._s4own,Object.keys(el).length].join()})({})';
+  const map = shortMarks(src + ';window.x=y._s4t', 'a page reads el._s4keep; and el._s4e of its own'), [a, b, m] = answers(src);
+  say(a === b && !/_s4(key|seen|own)\b/.test(m), `Orion's private marks are short, and mean the same: ${m}`);
+  say(/_s4keep\b/.test(m) && !map.has('_s4keep'), 'one that a page, a checker or a test reads stays');
+  say(!map.has('_s4in') && /\._s4in=4/.test(m), 'one that a script writes in a string stays');
+  say(new Set(map.values()).size === map.size && ![...map.values()].some((x) => /^_s4(e|t|in|keep)$/.test(x)), `no short name is another's, nor one that is there already: ${[...map.values()]}`);
+  shortMarks(''); say(/_s4key/.test(mangle('(function(el){el._s4key=1})({})')), 'with no list every one stays');
+}
 for (const [what, src] of Object.entries(CASES)) { let a, b, m = ''; try { m = mangle(src); a = String(runInNewContext(src)); b = String(runInNewContext(m)); } catch (e) { b = e.message; } say(a !== undefined && a === b, `${what}${a === b ? '' : `: ${a} became ${b} (${m})`}`); }
 for (const src of ['let a=1', 'const f=1', 'var f=(a)=>a', 'function f({a}){}', 'var s=`x`', 'var o={get a(){return 1}}', 'class A{}', 'var{a}=b', 'function f(of){return of}', 'var of=1']) { let threw = false; try { mangle(src); } catch { threw = true; } say(threw, `refuses ${src}`); }
 say(!/function/.test(minJs('(function(){window.a=[1].map(function(x){return x.id})})()')), 'a function with no name is an arrow in the .min files');

@@ -29,7 +29,7 @@ S4.register('chip', '.s4-chip[data-type="filter"]', function (c) {
 
 S4.register('chip', '.s4-chip-remove', function (b) {
   if (!b.querySelector('.s4-icon')) {
-    var i = document.createElement('span'); i.className = 's4-icon'; b.appendChild(i); S4.icon.set(i, 'close');
+    var i = S4.util.el('span', 's4-icon'); b.appendChild(i); S4.icon.set(i, 'close');
   }
   var remove = function () {
     var chip = b.closest('.s4-chip'); if (!chip) return;

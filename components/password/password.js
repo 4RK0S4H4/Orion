@@ -39,7 +39,7 @@
     var W = S4.util.words(f);
     input.setAttribute('autocapitalize', 'off'); input.setAttribute('spellcheck', 'false'); input.setAttribute('autocorrect', 'off');
     /* show / hide */
-    var btn = S4.util.own(document.createElement('button')); btn.type = 'button'; btn.className = 's4-icon-button s4-password-toggle';
+    var btn = S4.util.own(S4.util.el('button', 's4-icon-button s4-password-toggle'));
     S4.util.words(f, function () {
       var l = ((f.querySelector(':scope > label') || {}).textContent || '').trim();
       btn.setAttribute('aria-label', !l || /password/i.test(l) ? W('Show Password') : W('Show {name}', { name: l }));
@@ -62,11 +62,11 @@
 
     /* strength */
     if (f.hasAttribute('data-strength')) {
-      var meter = S4.util.own(document.createElement('div')); meter.className = 's4-password-strength';
-      var bars = document.createElement('span'); bars.className = 's4-password-bars'; bars.setAttribute('aria-hidden', 'true');
+      var meter = S4.util.own(S4.util.el('div', 's4-password-strength'));
+      var bars = S4.util.el('span', 's4-password-bars'); bars.setAttribute('aria-hidden', 'true');
       for (var i = 0; i < 4; i++) bars.appendChild(document.createElement('span'));
-      var word = document.createElement('span'); word.className = 's4-password-word';
-      var live = document.createElement('span'); live.className = 's4-visually-hidden'; live.setAttribute('aria-live', 'polite');
+      var word = S4.util.el('span', 's4-password-word');
+      var live = S4.util.el('span', 's4-visually-hidden'); live.setAttribute('aria-live', 'polite');
       meter.appendChild(bars); meter.appendChild(word); meter.appendChild(live);
       f.appendChild(meter);
       var t = null;
@@ -81,8 +81,8 @@
       input.addEventListener('input', update); S4.util.follow(input, update); S4.util.words(f, update);
     }
     /* Caps Lock */
-    var caps = S4.util.own(document.createElement('div')); caps.className = 's4-password-caps'; caps.hidden = true; caps.setAttribute('role', 'status');
-    var ci = document.createElement('span'); ci.className = 's4-icon'; ci.setAttribute('aria-hidden', 'true'); caps.appendChild(ci); S4.icon.set(ci, 'warning');
+    var caps = S4.util.own(S4.util.el('div', 's4-password-caps')); caps.hidden = true; caps.setAttribute('role', 'status');
+    var ci = S4.util.el('span', 's4-icon'); ci.setAttribute('aria-hidden', 'true'); caps.appendChild(ci); S4.icon.set(ci, 'warning');
     W.to(caps.appendChild(document.createElement('span')), '', 'Caps Lock is on');
     f.appendChild(caps);
     var check = function (e) { if (e.getModifierState) caps.hidden = !e.getModifierState('CapsLock'); };

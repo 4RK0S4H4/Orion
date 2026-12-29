@@ -386,7 +386,7 @@
       var self = this, v = this.viewOf(id); if (!v || !this.viewsEl) return;
       var box = this.el.querySelector('.s4-filter-rename');
       if (!box) {
-        box = document.createElement('div'); box.className = 's4-filter-rename';
+        box = S4.util.el('div', 's4-filter-rename');
         box.innerHTML = '<div class="s4-text-field"><label for="' + this.id + '-name"></label><input id="' + this.id + '-name" maxlength="40" autocomplete="off"></div><button class="s4-button" type="button" data-variant="tonal" data-rename-done></button>';
         this.W.to(box.querySelector('label'), '', 'View Name'); this.W.to(box.querySelector('button'), '', 'Done');
         this.viewsEl.after(box); S4.init(box);

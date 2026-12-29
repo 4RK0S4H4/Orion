@@ -72,7 +72,7 @@
     var l = b.querySelector('.s4-button-label'), t = l ? null : [].filter.call(b.childNodes, function (n) { return n.nodeType === 3 && trim(n.nodeValue); })[0];
     if (!l && !t) return;
     /* loose text stays the page's own node, empty while a label of ours says the word beside it; it comes back after */
-    if (t) { l = S4.util.own(document.createElement('span')); l.className = 's4-button-label'; l.textContent = l._s4rest = trim(t.nodeValue); t.after(l); t.nodeValue = ''; }
+    if (t) { l = S4.util.own(S4.util.el('span', 's4-button-label')); l.textContent = l._s4rest = trim(t.nodeValue); t.after(l); t.nodeValue = ''; }
     if (!l._s4text) l._s4text = t;
     if (!l._s4rest) l._s4rest = l.textContent;
     S4.transition.swap(l, S4.util.words(b)('Copied')); clearTimeout(b._s4said);
@@ -167,8 +167,7 @@
   function wireField(f) {
     var c = f.querySelector('input, textarea'); if (!c) return;
     var lab = f.querySelector('label'), name = labelOf(f), W = S4.util.words(f);
-    var b = S4.util.own(document.createElement('button'));
-    b.type = 'button'; b.className = 's4-icon-button s4-copy-field'; S4.util.words(f, function () { name = labelOf(f) || W('Value'); b.setAttribute('aria-label', W('Copy {name}', { name: name })); }); b.innerHTML = icon('copy');
+    var b = S4.util.own(S4.util.el('button', 's4-icon-button s4-copy-field')); S4.util.words(f, function () { name = labelOf(f) || W('Value'); b.setAttribute('aria-label', W('Copy {name}', { name: name })); }); b.innerHTML = icon('copy');
     (lab && c.compareDocumentPosition(lab) & 4 ? lab : c).after(b);
     /* the button keeps its place while the field is empty (nothing shifts or re-wraps when it shows), out of reach and unseen */
     var sync = function () {
@@ -187,8 +186,7 @@
     if (list == null) { b.addEventListener('click', function () { copyAll(b, b.getAttribute('data-copy-format')); }); return; }
     /* the rare opt-in: a menu of formats (data-copy-formats="lines labels row", or empty for all three) */
     var keys = (trim(list) ? list.split(/[\s,]+/) : Object.keys(FORMATS)).filter(function (k) { return FORMATS[k]; });
-    var m = S4.util.own(document.createElement('div'));
-    m.className = 's4-menu'; m.id = 's4-copy-menu-' + (++uid); S4.util.words(b).to(m, 'aria-label', 'Copy All As');
+    var m = S4.util.own(S4.util.el('div', 's4-menu')); m.id = 's4-copy-menu-' + (++uid); S4.util.words(b).to(m, 'aria-label', 'Copy All As');
     S4.util.words(b, function (W) { m.innerHTML = keys.map(function (k) { return '<button class="s4-menu-item" type="button" data-value="' + k + '">' + esc(W(FORMATS[k].label)) + '</button>'; }).join(''); });
     b.after(m); b.setAttribute('data-menu', m.id);
     if (!b.querySelector('[data-icon="chevron-down"]')) b.insertAdjacentHTML('beforeend', icon('chevron-down'));   /* one button that opens a menu */

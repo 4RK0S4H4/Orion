@@ -11,8 +11,7 @@
   var uid = 0;
   S4.register('tabs', '.s4-tabs', function (list) {
     var tabs = function () { return [].slice.call(list.querySelectorAll('.s4-tab')); };
-    var indicator = S4.util.own(document.createElement('span'));
-    indicator.className = 's4-tabs-indicator';
+    var indicator = S4.util.own(S4.util.el('span', 's4-tabs-indicator'));
     S4.util.win(indicator);
     indicator.setAttribute('aria-hidden', 'true');
     list.appendChild(indicator);

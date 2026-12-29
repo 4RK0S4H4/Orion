@@ -43,7 +43,7 @@
     input.setAttribute('autocomplete', 'off');
 
     /* the row that holds the chips and the input, in the field's box */
-    var chips = S4.util.own(document.createElement('div')); chips.className = 's4-tag-input-chips'; chips.setAttribute('role', 'list');
+    var chips = S4.util.own(S4.util.el('div', 's4-tag-input-chips')); chips.setAttribute('role', 'list');
     S4.util.words(f, function () {
       var label = (labelEl ? labelEl.textContent : input.getAttribute('aria-label') || '').trim();
       noun = W.low(f.dataset.noun || label || W('items'));
@@ -55,7 +55,7 @@
     else { chips.style.cssText = 'display:flex;flex-wrap:wrap;gap:var(--s4-space-2);grid-column:1/-1'; f.appendChild(chips); }   /* no row: they stand under the field */
     /* counter */
     var counter = null;
-    if (max) { counter = S4.util.own(document.createElement('span')); counter.className = 's4-text-field-counter'; counter.setAttribute('aria-hidden', 'true'); f.appendChild(counter); }
+    if (max) { counter = S4.util.own(S4.util.el('span', 's4-text-field-counter')); counter.setAttribute('aria-hidden', 'true'); f.appendChild(counter); }
     var lb = S4.listbox ? S4.listbox(f, input, { multi: true, onChoose: function (it) { if (it.create) add(it.value, true); else add(it.label, false, it.value); after(); } }) : null;
 
     function chipEls() { return Array.prototype.slice.call(chips.querySelectorAll(':scope > .s4-chip:not([data-leaving])')); }
@@ -77,11 +77,11 @@
       }
     }
     function chip(label, value) {
-      var c = document.createElement('span'); c.className = 's4-chip'; c.dataset.type = 'input'; c.setAttribute('role', 'listitem');
+      var c = S4.util.el('span', 's4-chip'); c.dataset.type = 'input'; c.setAttribute('role', 'listitem');
       c.dataset.value = value; c.dataset.label = label;
-      var t = document.createElement('span'); t.className = 's4-tag-input-label'; t.textContent = label; c.appendChild(t);
-      var b = document.createElement('button'); b.type = 'button'; b.className = 's4-chip-remove'; b.setAttribute('aria-label', W('Remove {name}', { name: label }));
-      var i = document.createElement('span'); i.className = 's4-icon'; b.appendChild(i); S4.icon.set(i, 'close'); c.appendChild(b);
+      var t = S4.util.el('span', 's4-tag-input-label'); t.textContent = label; c.appendChild(t);
+      var b = S4.util.el('button', 's4-chip-remove'); b.setAttribute('aria-label', W('Remove {name}', { name: label }));
+      var i = S4.util.el('span', 's4-icon'); b.appendChild(i); S4.icon.set(i, 'close'); c.appendChild(b);
       if (name) { var h = document.createElement('input'); h.type = 'hidden'; h.name = name; h.value = value; c.appendChild(h); }
       b.disabled = input.disabled;
       b.addEventListener('click', function (e) { e.stopPropagation(); remove(c, true); });

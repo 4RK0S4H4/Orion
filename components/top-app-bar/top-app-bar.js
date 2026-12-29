@@ -12,8 +12,7 @@
     return window;
   }
   S4.register('top-app-bar', '.s4-top-app-bar', function (bar) {
-    var sentinel = S4.util.own(document.createElement('div'));
-    sentinel.className = 's4-app-bar-sentinel';
+    var sentinel = S4.util.own(S4.util.el('div', 's4-app-bar-sentinel'));
     sentinel.setAttribute('aria-hidden', 'true');
     sentinel.style.cssText = 'display:block;height:0;margin:0;padding:0;border:0;flex:none';
 
@@ -21,8 +20,7 @@
     function ensureSmall() {
       if (!title) return;
       if (!small) {
-        small = S4.util.own(document.createElement('div'));
-        small.className = 's4-app-bar-collapsed-title';
+        small = S4.util.own(S4.util.el('div', 's4-app-bar-collapsed-title'));
         small.setAttribute('aria-hidden', 'true');
         var group = bar.querySelector('.s4-app-bar-title-group');
         bar.insertBefore(small, group ? group.nextSibling : null);

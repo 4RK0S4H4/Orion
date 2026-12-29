@@ -9,7 +9,7 @@
   function delay() { return parseFloat(S4.util.css('--s4-motion-hover-delay')) || DELAY; }
   function ensureTip() {
     if (tip && tip.isConnected) return tip;
-    tip = document.createElement('div'); tip.className = 's4-tooltip'; tip.id = 's4-tooltip'; tip.setAttribute('role', 'tooltip'); tip.hidden = true; tip.setAttribute('data-s4-skip', '');
+    tip = S4.util.el('div', 's4-tooltip'); tip.id = 's4-tooltip'; tip.setAttribute('role', 'tooltip'); tip.hidden = true; tip.setAttribute('data-s4-skip', '');
     document.body.appendChild(tip);
     tip.addEventListener('pointerenter', function () { clearTimeout(hideTimer); });
     tip.addEventListener('pointerleave', function () { hide(); });
@@ -28,7 +28,7 @@
     if (!met.has(el)) { met.add(el); S4.util.live(el, function () { return function () { if (owner === el) hide(true); }; }); }   /* taken out of the page while its tip shows */
     owner = el; t.textContent = ''; t.appendChild(document.createElement('span')).textContent = words || el.getAttribute('data-tooltip');   /* in an element: the glass emerges and its words fade (0091) */
     S4.util.wear(t, el); t.hidden = false; flag = o;
-    if (o) { if (o.icon) { var i = document.createElement('span'); i.className = 's4-icon'; t.prepend(i); S4.icon.set(i, o.icon); } flagTimer = setTimeout(hide, o.ms || LONG_PRESS, 1); }
+    if (o) { if (o.icon) { var i = S4.util.el('span', 's4-icon'); t.prepend(i); S4.icon.set(i, o.icon); } flagTimer = setTimeout(hide, o.ms || LONG_PRESS, 1); }
     else describe(el, true);
     var a = el.getBoundingClientRect(), r = t.getBoundingClientRect(), m = 8, gap = 4, rail = el.closest('.s4-nav-rail'), b, top, left;
     if (rail) {   /* in a rail: beside it, past its edge (the right in ltr, the left in rtl), centred on the item, never over the row above */

@@ -148,8 +148,7 @@
     var m = mainOf(app);
     if (!m || document.querySelector('.s4-skip-link')) return;
     if (!m.id) m.id = 's4-main';
-    var a = S4.util.own(document.createElement('a'));
-    a.className = 's4-skip-link'; a.href = '#' + m.id; S4.util.words(app).to(a, '', 'Skip to Content');
+    var a = S4.util.own(S4.util.el('a', 's4-skip-link')); a.href = '#' + m.id; S4.util.words(app).to(a, '', 'Skip to Content');
     a.setAttribute('data-s4-skip-link', '');
     /* the link never changes the address (an app's views and pages live in the hash): it moves the focus */
     a.addEventListener('click', function (e) { if (toMain(app)) e.preventDefault(); });

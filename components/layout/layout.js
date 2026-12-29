@@ -67,7 +67,7 @@
   }
   function resizable(split) {
     var panes = split.querySelectorAll(':scope > .s4-split-pane'); if (panes.length < 2) return;
-    var g = S4.util.own(document.createElement('div')); g.className = 's4-split-grip'; g.tabIndex = 0;
+    var g = S4.util.own(S4.util.el('div', 's4-split-grip')); g.tabIndex = 0;
     g.setAttribute('role', 'separator'); g.setAttribute('aria-orientation', 'vertical'); if (split.getAttribute('data-resize-label')) g.setAttribute('aria-label', split.getAttribute('data-resize-label')); else S4.util.words(split).to(g, 'aria-label', 'Resize panes');
     split.insertBefore(g, panes[1]);
     var saved = store(split);

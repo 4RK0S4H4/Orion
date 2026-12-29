@@ -71,7 +71,7 @@
     take();
 
     var lb = S4.listbox(f, input, { autocomplete: 'list', minWidth: 200, onChoose: function (it) { set(it.minutes, true); lb.close(); } });
-    var btn = S4.util.own(document.createElement('button')); btn.type = 'button'; btn.className = 's4-icon-button s4-time-field-toggle'; btn.tabIndex = -1;
+    var btn = S4.util.own(S4.util.el('button', 's4-icon-button s4-time-field-toggle')); btn.tabIndex = -1;
     W.to(btn, 'aria-label', 'Show Times'); btn.setAttribute('aria-controls', lb.list.id); btn.setAttribute('aria-expanded', 'false');
     btn.innerHTML = '<span class="s4-icon" aria-hidden="true"></span>'; S4.icon.set(btn.firstChild, 'schedule');
     input.after(btn);

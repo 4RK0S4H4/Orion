@@ -88,6 +88,27 @@ export function analyze(src) {
   return { T, scopes, refs };
 }
 
+/* Orion's private marks on an element (el._s4key) are properties only its own scripts read: in the .min files they are _s4e, _s4t, ... one list for
+   every bundle, so the packs of a lean app agree (round 156, to make room, as --_name in the stylesheets). src: every script of Orion with its
+   comments out; keep: the text of everything else that may read one (pages, checkers, tests, READMEs). A name found there stays, and so does one
+   that a script writes any other way than after a dot or as a key: in a string, or as a variable */
+let marks = new Map();
+export function shortMarks(src, keep = '') {
+  const T = tokens(src), kept = new Set(keep.match(/\b_s4\w+/g) || []), n = new Map();
+  T.forEach((x, i) => {
+    for (const m of x.t.match(/\b_s4\w+/g) || []) if (x.k === 'w' && T[i - 1] && marked(T, i)) n.set(m, (n.get(m) || 0) + 1); else kept.add(m);
+  });
+  let at = 0; const next = () => { let to; do to = '_s4' + nameAt(at++); while (kept.has(to) || n.has(to)); return to; };
+  marks = new Map([...n].filter(([k]) => !kept.has(k)).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).map(([k]) => [k, next()]));
+  return marks;
+}
+const marked = (T, i) => (T[i - 1].k === 'p' && /^\??\.$/.test(T[i - 1].t)) || (T[i - 1].k === 'p' && /^[{,]$/.test(T[i - 1].t) && T[i + 1].t === ':');
+
+/* a selector in a string says the same without the quotes round a plain name and the space after a comma (round 156): '.a, [role="tab"]' is
+   '.a,[role=tab]'. Only a string that begins like one, and only before what begins the next one with a sign, so never in words a person reads */
+const SELECTOR = /^['"] *(?:, *)?(?:[.#[]|:[a-z]|\w+[.#[:,])[^<{}]*['"]$/;
+const tightSelector = (t) => t.replace(/\[([\w-]+)([~|^$*]?=)"([A-Za-z_][\w-]*)"\]/g, '[$1$2$3]').replace(/([\w\])]), (?=[.[:])/g, '$1,');
+
 const LETTERS = 'etnriaoscludpfhmvgybwxkEATNRIOSCLUDPFHMVGYBWX_$jqzKJQZ', nameAt = (i) => (i < LETTERS.length ? LETTERS[i] : LETTERS[(i / LETTERS.length | 0) - 1] + LETTERS[i % LETTERS.length]);
 export function mangle(src) {
   const { T, scopes, refs } = analyze(src), taken = new Map(scopes.map((s) => [s, new Set()]));
@@ -104,10 +125,12 @@ export function mangle(src) {
   const put = new Map();   /* token index -> what it becomes */
   for (const r of refs) { const x = T[r.i]; if (r.def && r.def.to && r.def.to !== x.t) put.set(r.i, (r.short ? x.t + ':' : '') + r.def.to); }
   for (const x of T) if (x.scope) { const s = x.scope, own = [...s.names.values()].map((d) => d.to || d.name); x.free = ['t', 'e', 'n', 'r'].find((n) => !taken.get(s).has(n) && !own.includes(n)); }   /* a name nothing in it reads */
+  if (marks.size) T.forEach((x, i) => { if (x.k === 'w' && marks.has(x.t) && marked(T, i)) put.set(i, marks.get(x.t)); });
   arrows(T, put);
+  T.forEach((x, i) => { if (x.k === 's' && SELECTOR.test(x.t)) { const to = tightSelector(x.t); if (to !== x.t) put.set(i, to); } });
   T.forEach((x, i) => { if (x.k === 'n' && /^0\.\d/.test(x.t)) put.set(i, x.t.slice(1)); });   /* 0.5 is .5 */
   let out = '', from = 0;
-  T.forEach((x, i) => { out += (x.nl ? broken(T[i - 1], x) : null) ?? src.slice(from, x.at); out += put.has(i) ? put.get(i) : x.t; from = x.at + x.t.length; });
+  T.forEach((x, i) => { out += (x.nl ? broken(T[i - 1], x) : x.tight ? '' : null) ?? src.slice(from, x.at); out += put.has(i) ? put.get(i) : x.t; from = x.at + x.t.length; });
   return out + src.slice(from);
 }
 /* Round 156 (to make room, decision 0150): what a line break that is still there says by itself, or null where it has to stay. After the }
@@ -153,7 +176,7 @@ function arrows(T, put) {
     if (bare) {
       let comma = false; for (let j = b + 2; j < e; j++) { if (is(j, ',')) comma = true; if (T[j].k === 'p' && close.has(j)) j = close.get(j); }
       const round = comma || is(b + 2, '{');
-      put.set(b, ''); put.set(b + 1, round ? '(' : ''); put.set(e, (round ? ')' : '') + (wrap ? ')' : ''));
+      put.set(b, ''); put.set(b + 1, round ? '(' : ''); if (T[b + 2]) T[b + 2].tight = true; put.set(e, (round ? ')' : '') + (wrap ? ')' : ''));
     } else if (wrap) put.set(e, '})');
   }
 }

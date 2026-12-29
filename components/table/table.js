@@ -279,8 +279,7 @@
       var self = this;
       this.cols.forEach(function (c) {
         if (c.kind !== 'field' || c.th.querySelector(':scope > .s4-table-grip')) return;
-        var g = document.createElement('span');
-        g.className = 's4-table-grip'; g.tabIndex = 0;
+        var g = S4.util.el('span', 's4-table-grip'); g.tabIndex = 0;
         g.setAttribute('role', 'separator'); g.setAttribute('aria-orientation', 'vertical'); self.W.to(g, 'aria-label', 'Resize {name}', { name: c.label });
         g.setAttribute('aria-valuemin', String(Math.round(self.min(c))));
         g.setAttribute('aria-valuemax', '960');
@@ -464,7 +463,7 @@
   Data.prototype = {
     fmt: function (c, agg) { return formatter(agg === 'count' ? 'integer' : c.th.getAttribute('data-format'), this.table); },
     typing: function () { var a = document.activeElement; return a && a.matches('.s4-table-input') && this.table.contains(a) ? a : null; },
-    spacer: function () { var tr = document.createElement('tr'); tr.className = 's4-table-spacer'; tr.setAttribute('aria-hidden', 'true'); tr.innerHTML = '<td colspan="99"></td>'; return tr; },
+    spacer: function () { var tr = S4.util.el('tr', 's4-table-spacer'); tr.setAttribute('aria-hidden', 'true'); tr.innerHTML = '<td colspan="99"></td>'; return tr; },
     id: function (row, i) { return row[this.idKey] != null ? String(row[this.idKey]) : String(i); },
     input: function (c) { return c.th.hasAttribute('data-edit') && !this.cellAttrs; },   /* its cells are real inputs, not what cell() draws */
     fields: function () { return this.c.cols.filter(function (c) { return c.kind === 'field'; }); },
@@ -699,7 +698,7 @@
         /* the columns folded to fit (decision 0083) are read here, under the app's own details */
         var folded = this.c.folded();
         if (folded.length) {
-          var dl = document.createElement('dl'); dl.className = 's4-table-folded'; dl.setAttribute('aria-label', self.W('Folded columns'));
+          var dl = S4.util.el('dl', 's4-table-folded'); dl.setAttribute('aria-label', self.W('Folded columns'));
           dl.innerHTML = folded.map(function (c) { var v = row[c.field], custom = self.opts.cell && self.opts.cell[c.field]; return '<div><dt>' + esc(c.label) + '</dt><dd>' + (custom ? custom(v, row) : esc(self.fmt(c)(v))) + '</dd></div>'; }).join('');
           tr.querySelector('.s4-table-detail-body').appendChild(dl);
         }
@@ -1141,7 +1140,7 @@
       var many = this.multi();
       if (!t.hasAttribute('aria-description')) W.to(t, 'aria-description', many ? 'Arrow keys move between rows and cells. Space selects a row; Shift with Up, Down, Home, End or a click selects a range; Ctrl with a click adds or removes one, with the arrows moves without selecting; Ctrl+A selects every row shown; Escape clears. Up from the first row reaches the column headers: Left and Right move between each column\'s sort, options and resize controls, and Down returns to the rows.' : 'Arrow keys move between rows and cells. Up from the first row reaches the column headers: Left and Right move between each column\'s sort, options and resize controls, and Down returns to the rows.');
       if (t.getAttribute('data-hint') === 'off' || !this.wrap || this.under('.s4-table-hint')) return;
-      var h = document.createElement('p'); h.className = 's4-table-hint'; h.setAttribute('aria-hidden', 'true');
+      var h = S4.util.el('p', 's4-table-hint'); h.setAttribute('aria-hidden', 'true');
       W.to(h, '', many ? 'Shift with the arrows or a click selects a range, Ctrl adds one, Ctrl+A selects all. Up from the first row reaches the column headers: Left and Right choose sort, options or resize, Down comes back.' : 'Up from the first row reaches the column headers: Left and Right choose sort, options or resize, Down comes back.');
       var wrap = this.wrap, self = this;
       S4.util.stand(wrap, h, function () { (self.under('.s4-table-more') || wrap).after(h); }); ringOf(wrap);
@@ -1214,13 +1213,13 @@
       if (!t.hasAttribute('data-column-menu')) return;
       var m = document.getElementById(t.id + '-column-menu');
       if (!m) {
-        m = document.createElement('div'); m.className = 's4-menu'; m.id = t.id + '-column-menu'; W.to(m, 'aria-label', 'Column options');
+        m = S4.util.el('div', 's4-menu'); m.id = t.id + '-column-menu'; W.to(m, 'aria-label', 'Column options');
         S4.util.stand(this.table, m);
       }
       this.colMenu = m;
       this.fields().forEach(function (c) {
         if (c.th.querySelector('.s4-table-col-menu')) return;
-        var b = document.createElement('button'); b.type = 'button'; b.className = 's4-icon-button s4-table-col-menu'; b.dataset.size = 'xs';
+        var b = S4.util.el('button', 's4-icon-button s4-table-col-menu'); b.dataset.size = 'xs';
         b.setAttribute('data-menu', m.id); W.to(b, 'aria-label', '{name} Column Options', { name: c.label }); b.innerHTML = icon('more-vert');
         c.th.insertBefore(b, c.grip || null);   /* the same order in every column: name, options, grip */
         b.addEventListener('click', function () { self.menuCol = c.field; self.fillColMenu(); }, true);

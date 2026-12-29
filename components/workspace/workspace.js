@@ -36,7 +36,7 @@
     w.sets = Object.assign({}, w.kept.sets);
     w.read(el._s4plan || w.kept.last || first); delete el._s4plan;
     if (w.root) { var top = leaves(w.root).sort(function (a, b) { return w.rank(a.a) - w.rank(b.a); })[0]; w.used[top.a] = 1; clock = clock || 1; }   /* until someone works in one, the most important is the current one */
-    w.drop = S4.util.own(document.createElement('div')); w.drop.className = 's4-workspace-drop'; w.drop.hidden = true; el.append(w.drop);
+    w.drop = S4.util.own(S4.util.el('div', 's4-workspace-drop')); w.drop.hidden = true; el.append(w.drop);
   }
   Workspace.prototype = {
     know: function (p) {
@@ -168,7 +168,7 @@
     },
     bar: function (n) {
       var w = this, bar = w.bars.get(n.k); if (bar) return bar;
-      bar = S4.util.own(document.createElement('div')); bar.className = 's4-doc-tabs'; bar.dataset.keys = 'on';
+      bar = S4.util.own(S4.util.el('div', 's4-doc-tabs')); bar.dataset.keys = 'on';
       bar.innerHTML = '<div class="s4-doc-tabs-list" role="tablist"></div><button class="s4-icon-button s4-workspace-more" type="button" data-menu="s4-pane-menu"><span class="s4-icon" data-icon="more"></span></button>';
       w.W.to(bar.firstChild, 'aria-label', 'Panes'); w.W.to(bar.lastChild, 'aria-label', 'Pane Actions'); w.el.append(bar); S4.init(bar); bar.firstChild.removeAttribute('data-reorder');   /* a tab is dragged to other panes too: the workspace's own drag */
       bar.addEventListener('s4-change', function (e) { var id = e.detail.panel && e.detail.panel.dataset.pane; if (e.target === bar && id && !w.busy) { w.touch(id); w.draw(); w.tell('show'); } });
@@ -237,7 +237,7 @@
     },
     /* ---------- dividers ---------- */
     grip: function () {
-      var w = this, g = S4.util.own(document.createElement('div')); g.className = 's4-split-grip'; g.tabIndex = 0; g.setAttribute('role', 'separator'); w.el.append(g);
+      var w = this, g = S4.util.own(S4.util.el('div', 's4-split-grip')); g.tabIndex = 0; g.setAttribute('role', 'separator'); w.el.append(g);
       g.addEventListener('pointerdown', function (e) {
         if (e.button) return; e.preventDefault(); g.setPointerCapture(e.pointerId); g.setAttribute('data-dragging', '');
         var n = g._s4at[0], i = g._s4at[1], row = n.d === 'row', rtl = w.rtl(), from = row ? e.clientX : e.clientY, first = n.z[i], now = from, frame = 0;

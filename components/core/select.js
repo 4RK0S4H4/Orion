@@ -8,7 +8,7 @@
   /* ---------- saying what changed (one polite live region for the page) ---------- */
   var live = null, liveT = 0;
   S4.util.say = function (text) {
-    if (!live || !live.isConnected) { live = document.createElement('div'); live.className = 's4-visually-hidden'; live.setAttribute('role', 'status'); live.setAttribute('aria-live', 'polite'); document.body.appendChild(live); }
+    if (!live || !live.isConnected) { live = S4.util.el('div', 's4-visually-hidden'); live.setAttribute('role', 'status'); live.setAttribute('aria-live', 'polite'); document.body.appendChild(live); }
     clearTimeout(liveT); live.textContent = ''; liveT = setTimeout(function () { live.textContent = text; }, 60);
   };
 

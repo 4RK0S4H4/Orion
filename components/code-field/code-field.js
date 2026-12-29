@@ -36,7 +36,7 @@
     for (var i = 0; i < n; i++) {
       if (group && i && i % group === 0) { tracks.push('0px'); col++; }
       tracks.push('minmax(0, var(--_slot))'); col++;
-      var s = S4.util.own(document.createElement('span')); s.className = 's4-code-field-slot'; s.setAttribute('aria-hidden', 'true');
+      var s = S4.util.own(S4.util.el('span', 's4-code-field-slot')); s.setAttribute('aria-hidden', 'true');
       s.style.gridColumn = String(col);
       input.before(s); slots.push(s);
     }

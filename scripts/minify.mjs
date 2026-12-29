@@ -24,7 +24,7 @@
    declarations of a rule stand in one order, so gzip finds the same runs again and again. A line never passes another that could
    override it or be overridden by it (FAMILIES below), and the build stops if one did. */
 import { Script } from 'node:vm';
-import { mangle } from './mangle.mjs';
+import { mangle, shortMarks as marksOf } from './mangle.mjs';
 
 /* Orion's private properties (--_name) that only its own stylesheets mention are written --_0, --_1, ... --_0a in the .min files, one
    list for every bundle so the packs of a lean app agree (round 153). keep: text of everything else that may read or set one (the
@@ -37,6 +37,7 @@ export function shortNames(css, keep) {
   for (const [m] of css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(NAME)) if (!kept.has(m) && !parts.some((p) => m.startsWith(p))) n.set(m, (n.get(m) || 0) + 1);
   short = new Map([...n].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).map(([k], i) => [k, '--_' + (i < 10 ? i : Math.floor((i - 10) / 36) + ((i - 10) % 36).toString(36))]));
 }
+export const shortMarks = (js, keep) => marksOf(squeezeJs(js), keep);   /* its private properties, the same way (scripts/mangle.mjs) */
 export function minCss(css) {
   const keep = [];
   css = css.replace(/"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'/g, (s) => `\u0000${keep.push(s) - 1}\u0000`);

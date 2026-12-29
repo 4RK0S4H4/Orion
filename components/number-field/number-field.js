@@ -55,9 +55,9 @@
 
     /* the buttons: minus before the value, plus after it */
     var mk = function (icon) {
-      var b = document.createElement('button'); b.type = 'button'; b.className = 's4-icon-button s4-number-field-step'; b.tabIndex = -1;
+      var b = S4.util.el('button', 's4-icon-button s4-number-field-step'); b.tabIndex = -1;
       if (f.hasAttribute('data-inline')) b.dataset.size = 'xs';
-      var i = document.createElement('span'); i.className = 's4-icon'; b.appendChild(i); S4.icon.set(i, icon);
+      var i = S4.util.el('span', 's4-icon'); b.appendChild(i); S4.icon.set(i, icon);
       return b;
     };
     var minus = mk('minus'), plus = mk('plus');
@@ -65,7 +65,7 @@
     minus.dataset.dir = '-1'; plus.dataset.dir = '1';
     (prefix || input).before(minus);
     (suffix || input).after(plus);
-    var live = S4.util.own(document.createElement('div')); live.className = 's4-visually-hidden'; live.setAttribute('role', 'status'); f.appendChild(live);
+    var live = S4.util.own(S4.util.el('div', 's4-visually-hidden')); live.setAttribute('role', 'status'); f.appendChild(live);
     var sayT = null;
     var say = function () { clearTimeout(sayT); sayT = setTimeout(function () { live.textContent = input.getAttribute('aria-valuetext') || input.value; }, 500); };
 

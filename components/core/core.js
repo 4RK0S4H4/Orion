@@ -372,6 +372,8 @@
     live: link,
     /* observer for as long as signal lasts (one that watches only its own element needs none: it goes with the element) */
     hold: function (observer, signal) { signal.addEventListener('abort', function () { observer.disconnect(); }); return observer; },
+    /* a new element with its class; a button never submits a form it happens to stand in */
+    el: function (tag, cls) { var e = document.createElement(tag); if (tag === 'button') e.type = 'button'; e.className = cls; return e; },
     /* a node the component made: a copy of the page's markup, or a server's, holds it too, without what made it work, and the
        pass that finds it there takes it out before the component makes its own */
     own: function (node) { node.setAttribute('data-s4-own', ''); owned.add(node); return node; },

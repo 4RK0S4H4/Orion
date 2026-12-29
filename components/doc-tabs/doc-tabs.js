@@ -43,8 +43,7 @@
     tab.setAttribute('role', 'presentation');
     var close = tab.querySelector('.s4-doc-tab-close');
     if (!close) {
-      close = document.createElement('button');
-      close.className = 's4-doc-tab-close'; close.type = 'button'; close.tabIndex = -1;
+      close = S4.util.el('button', 's4-doc-tab-close'); close.tabIndex = -1;
       close.innerHTML = '<span class="s4-icon" data-icon="close"></span>';
       tab.appendChild(close);
     }
@@ -116,8 +115,7 @@
   }
   function add(bar, o) {
     o = o || {};
-    var tab = document.createElement('div');
-    tab.className = 's4-doc-tab';
+    var tab = S4.util.el('div', 's4-doc-tab');
     if (o.modified) tab.setAttribute('data-modified', '');
     tab.innerHTML = '<button class="s4-doc-tab-label" type="button" role="tab" aria-selected="false" tabindex="-1"' + (o.id ? ' id="' + esc(o.id) + '"' : '') + (o.panel ? ' aria-controls="' + esc(o.panel) + '"' : '') + '>' +
       (o.icon ? '<span class="s4-icon" data-icon="' + esc(o.icon) + '"></span>' : '') + '<span class="s4-doc-tab-text">' + esc(o.label) + '</span></button>';
@@ -167,8 +165,7 @@
     list.setAttribute('data-reorder', 'horizontal');
     /* the right-click menu, one per bar */
     var W = S4.util.words(bar);
-    var menu = document.createElement('div');
-    menu.className = 's4-menu'; menu.id = bar.id + '-tab-menu';
+    var menu = S4.util.el('div', 's4-menu'); menu.id = bar.id + '-tab-menu';
     var k = function (s) { return S4.desktop ? '<kbd class="s4-kbd">' + S4.desktop.format(s) + '</kbd>' : ''; };
     var draw = function (W) {
       W.to(menu, 'aria-label', 'Tab Actions');
@@ -196,11 +193,9 @@
       setTimeout(function () { var c = current(bar); if (c) labelOf(c).focus({ preventScroll: true }); });
     });
     /* the All Tabs menu button */
-    var all = document.createElement('div');
-    all.className = 's4-menu'; all.id = bar.id + '-all'; W.to(all, 'aria-label', 'All Tabs'); all.dataset.align = 'end';
+    var all = S4.util.el('div', 's4-menu'); all.id = bar.id + '-all'; W.to(all, 'aria-label', 'All Tabs'); all.dataset.align = 'end';
     S4.util.stand(bar, all);
-    var more = S4.util.own(document.createElement('button'));
-    more.className = 's4-icon-button s4-doc-tabs-all'; more.type = 'button'; more.hidden = true;
+    var more = S4.util.own(S4.util.el('button', 's4-icon-button s4-doc-tabs-all')); more.hidden = true;
     W.to(more, 'aria-label', 'All Tabs'); W.to(more, 'data-tooltip', 'All Tabs'); more.dataset.menu = all.id;
     more.innerHTML = '<span class="s4-icon" data-icon="chevron-down"></span>';
     list.insertAdjacentElement('afterend', more);

@@ -74,7 +74,7 @@
     var g = document.createElement('div');
     [].forEach.call(old.attributes, function (a) { if (!/^data-s4/.test(a.name)) g.setAttribute(a.name, a.value); });
     list.forEach(function (o) {
-      var b = document.createElement('button'); b.type = 'button'; b.className = 's4-swatch';
+      var b = S4.util.el('button', 's4-swatch');
       b.setAttribute('data-seed', o.seed); b.setAttribute('aria-label', o.name); g.appendChild(b);
     });
     old.replaceWith(g); S4.init(g.parentNode); return g;

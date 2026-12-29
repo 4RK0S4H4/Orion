@@ -49,19 +49,19 @@
     var id = 's4-color-' + (++uid);
 
     /* the swatch: a button before the code */
-    var sw = S4.util.own(document.createElement('button')); sw.type = 'button'; sw.className = 's4-color-field-swatch';
+    var sw = S4.util.own(S4.util.el('button', 's4-color-field-swatch'));
     sw.setAttribute('aria-haspopup', 'dialog'); sw.setAttribute('aria-expanded', 'false'); sw.setAttribute('aria-controls', id);
     input.before(sw);
 
     /* the panel */
-    var panel = document.createElement('div'); panel.className = 's4-color-field-panel s4-glass'; panel.id = id;
+    var panel = S4.util.el('div', 's4-color-field-panel s4-glass'); panel.id = id;
     panel.setAttribute('popover', 'manual'); panel.setAttribute('role', 'dialog');
     var tpl = f.querySelector(':scope > template');
-    var group = document.createElement('div'); group.className = 's4-swatches'; W.to(group, 'aria-label', 'Accents');
+    var group = S4.util.el('div', 's4-swatches'); W.to(group, 'aria-label', 'Accents');
     if (tpl) Array.prototype.forEach.call(tpl.content.querySelectorAll('.s4-swatch'), function (b) { group.appendChild(b.cloneNode(true)); });
-    else ACCENTS.forEach(function (a) { var b = document.createElement('button'); b.type = 'button'; b.className = 's4-swatch'; b.dataset.seed = a[1]; W.to(b, 'aria-label', a[0]); group.appendChild(b); });
-    var gl = document.createElement('div'); gl.className = 's4-color-field-heading'; W.to(gl, '', 'Accents');
-    var hl = document.createElement('label'); hl.className = 's4-color-field-heading'; W.to(hl, '', 'Hue'); hl.htmlFor = id + '-hue';
+    else ACCENTS.forEach(function (a) { var b = S4.util.el('button', 's4-swatch'); b.dataset.seed = a[1]; W.to(b, 'aria-label', a[0]); group.appendChild(b); });
+    var gl = S4.util.el('div', 's4-color-field-heading'); W.to(gl, '', 'Accents');
+    var hl = S4.util.el('label', 's4-color-field-heading'); W.to(hl, '', 'Hue'); hl.htmlFor = id + '-hue';
     var hue = document.createElement('input'); hue.type = 'range'; hue.className = 's4-color-field-hue'; hue.id = id + '-hue'; hue.min = 0; hue.max = 359; hue.step = 1;
     var stops = []; for (var k = 0; k <= 360; k += 30) stops.push('hsl(' + k + ' 75% 48%)');
     hue.style.setProperty('--_hues', 'linear-gradient(to right, ' + stops.join(', ') + ')');   /* the spectrum is the content here, made from data */

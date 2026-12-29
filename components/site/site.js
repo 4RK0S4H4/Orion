@@ -93,8 +93,7 @@
     if (!menu) {
       /* made from the header's own links and actions. It sits after the header, not inside it: a glass panel inside the
          glass header would only blur the header */
-      menu = S4.util.own(document.createElement('nav'));
-      menu.className = 's4-site-menu';
+      menu = S4.util.own(S4.util.el('nav', 's4-site-menu'));
       S4.util.words(header, function (W) {   /* again in another language: the header's own words have changed */
       menu.replaceChildren();
       menu.setAttribute('aria-label', button.getAttribute('aria-label') || W('Menu'));
@@ -107,8 +106,7 @@
       }
       var actions = header.querySelector('.s4-site-actions');
       if (actions && actions.children.length) {
-        var row = document.createElement('div');
-        row.className = 's4-site-menu-actions';
+        var row = S4.util.el('div', 's4-site-menu-actions');
         [].forEach.call(actions.children, function (a) {
           if (a.matches('.s4-site-menu-button, [data-keep]')) return;   /* a kept action stays in the header above the menu: never twice (GitHub #38) */
           var c = a.cloneNode(true);

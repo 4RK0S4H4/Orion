@@ -15,10 +15,10 @@ S4.register('slider', '.s4-slider', function (s) {
     var head = s.querySelector(':scope > .s4-slider-head');
     var lab = s.querySelector(':scope > label'), loose = lab || s.querySelector(':scope > output, :scope > input ~ input');
     if (loose) S4.util.bare(s, '<div class="s4-slider-head"> around its <label>, <output> and number field');
-    if (!head) { head = S4.util.own(document.createElement('div')); head.className = 's4-slider-head'; s.insertBefore(head, lab ? lab.nextSibling : s.firstChild); }
+    if (!head) { head = S4.util.own(S4.util.el('div', 's4-slider-head')); s.insertBefore(head, lab ? lab.nextSibling : s.firstChild); }
     if (!lab && !head.querySelector('label') && input.getAttribute('aria-label')) { var t = document.createElement('label'); t.textContent = input.getAttribute('aria-label'); if (input.id) t.htmlFor = input.id; head.appendChild(t); }
     var EXACT = 'input[type="number"], input[inputmode="numeric"], input[inputmode="decimal"]';
-    exact = s.querySelector(EXACT.split(', ').map(function (x) { return ':scope > ' + x + ', :scope > .s4-slider-head > ' + x; }).join(', '));
+    exact = s.querySelector(EXACT.split(/, ?/).map(function (x) { return ':scope > ' + x + ', :scope > .s4-slider-head > ' + x; }).join(', '));
     out = s.querySelector(':scope > output, :scope > .s4-slider-head > output');
     if (!out && !exact) { out = S4.util.own(document.createElement('output')); if (input.id) out.htmlFor = input.id; head.appendChild(out); }
     if (exact) {

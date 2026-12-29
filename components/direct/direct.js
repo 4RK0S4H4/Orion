@@ -17,7 +17,7 @@
   var S4 = window.S4, W = S4.util.words;
   var live;
   function say(text) {
-    if (!live) { live = document.createElement('div'); live.className = 's4-visually-hidden'; live.setAttribute('aria-live', 'assertive'); document.body.appendChild(live); }
+    if (!live) { live = S4.util.el('div', 's4-visually-hidden'); live.setAttribute('aria-live', 'assertive'); document.body.appendChild(live); }
     live.textContent = ''; setTimeout(function () { live.textContent = text; }, 30);
   }
   function kids(list) { return Array.prototype.filter.call(list.children, function (c) { return !c.hidden && !c.matches('.s4-list-subheader, [data-reorder-fixed], .s4-reorder-gap'); }); }

@@ -62,17 +62,17 @@
     input._s4datePicker = p;
 
     /* ---------- the field button ---------- */
-    var btn = S4.util.own(document.createElement('button')); btn.type = 'button'; btn.className = 's4-text-field-select s4-date-picker-field';
+    var btn = S4.util.own(S4.util.el('button', 's4-text-field-select s4-date-picker-field'));
     btn.id = (input.id || 's4-date-' + (++uid)) + '-button';
     btn.setAttribute('aria-haspopup', 'dialog'); btn.setAttribute('aria-expanded', 'false');
-    var text = document.createElement('span'); text.className = 's4-date-picker-value'; btn.appendChild(text);
+    var text = S4.util.el('span', 's4-date-picker-value'); btn.appendChild(text);
     if (label) label.htmlFor = btn.id;
     input.setAttribute('data-s4-native', ''); input.tabIndex = -1; input.setAttribute('aria-hidden', 'true');
     /* anything that focuses the native input (text-field.js on a click in the box, an app's validation) lands on the button */
     input.focus = function (o) { btn.focus(o); };
     input.before(btn);
     if (!field.querySelector(':scope > input ~ .s4-icon, :scope > input ~ .s4-icon-button')) {
-      var cal = S4.util.own(document.createElement('span')); cal.className = 's4-icon s4-date-picker-icon';
+      var cal = S4.util.own(S4.util.el('span', 's4-icon s4-date-picker-icon'));
       var inputs = field.querySelectorAll(':scope > input');   /* after the last input, so the field places it as a trailing icon */
       inputs[inputs.length - 1].after(cal); S4.icon.set(cal, 'calendar');
     }

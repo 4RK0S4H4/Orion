@@ -47,7 +47,7 @@
     var ed = null;        /* the cell being edited: { id, c, input, run } */
     var bad = new Map();  /* refused: what was typed and why, by 'id\nfield' */
     var stop = null, parked = false, busy = 0, run = null, note = null, drag = null, marked = new Map(), touch = false;
-    var knob = document.createElement('span'); knob.className = 's4-cell-handle'; knob.setAttribute('aria-hidden', 'true');
+    var knob = S4.util.el('span', 's4-cell-handle'); knob.setAttribute('aria-hidden', 'true');
 
     /* ---------- where things are ---------- */
     var vis = function () { return c.visible(); };
@@ -236,7 +236,7 @@
       var n = d.current, id = idOf(n), b = cc && id != null && typed(id, cc), why = words || (b && b.why), v = at(), td = cellAt(n, v);
       if (!why || !td) { if (note) { var gone = note; note = null; gone.remove(); } return; }
       if (!note) {
-        note = document.createElement('div'); note.className = 's4-tooltip s4-cell-note'; note.id = (t.id || 's4t') + '-note'; note.setAttribute('popover', 'manual');
+        note = S4.util.el('div', 's4-tooltip s4-cell-note'); note.id = (t.id || 's4t') + '-note'; note.setAttribute('popover', 'manual');
         note.innerHTML = '<span class="s4-icon" data-icon="error"></span><span></span>'; document.body.appendChild(note); S4.util.wear(note, t); S4.init(note); note.showPopover();
       }
       note.lastChild.textContent = why; S4.position(note, td, { gap: 4 });
@@ -246,8 +246,7 @@
     /* ---------- editing one cell ---------- */
     function edit(text, all) {
       var n = d.current, id = idOf(n), v = at(), td = cellAt(n, v); if (id == null || !edits(cc) || !td) return false;
-      var row = d.rows[item(n).i], b = typed(id, cc), start = b ? b.text : words(cc, row), input = document.createElement('input');
-      input.className = 's4-cell-input'; input.autocomplete = 'off'; input.spellcheck = false; input.tabIndex = -1;
+      var row = d.rows[item(n).i], b = typed(id, cc), start = b ? b.text : words(cc, row), input = S4.util.el('input', 's4-cell-input'); input.autocomplete = 'off'; input.spellcheck = false; input.tabIndex = -1;
       if (cc.th.getAttribute('data-edit') === 'number') input.inputMode = 'decimal';
       input.setAttribute('aria-label', W('{a}, {b}', { a: cc.label, b: d.name(row) })); input.setAttribute('enterkeyhint', 'done');
       input.value = text != null ? text : start;
@@ -587,7 +586,7 @@
     var t = d.table; if (!d.wrap || d.under('.s4-table-more')) return;
     if (!t.id) t.id = 's4t' + Math.random().toString(36).slice(2, 8);
     var menu = document.querySelector('.s4-menu[data-table-columns="#' + t.id + '"]'), b = document.createElement('button');
-    if (!menu) { menu = document.createElement('div'); menu.className = 's4-menu'; menu.setAttribute('data-table-columns', '#' + t.id); d.W.to(menu, 'aria-label', 'Columns'); S4.util.stand(t, menu); }
+    if (!menu) { menu = S4.util.el('div', 's4-menu'); menu.setAttribute('data-table-columns', '#' + t.id); d.W.to(menu, 'aria-label', 'Columns'); S4.util.stand(t, menu); }
     if (!menu.id) menu.id = t.id + '-columns';
     b.type = 'button'; b.className = 's4-button s4-table-more'; b.dataset.variant = 'text'; b.dataset.size = 'xs'; b.dataset.color = 'neutral'; b.setAttribute('data-menu', menu.id); b.hidden = true;
     if (d.wrap.dataset.when) b.dataset.when = d.wrap.dataset.when;

@@ -16,15 +16,15 @@
 
     /* select chevron */
     if (isSelect && !f.querySelector(':scope > select ~ .s4-icon, :scope > select ~ .s4-icon-button')) {
-      var ch = document.createElement('span'); ch.className = 's4-icon s4-text-field-chevron'; ch.dataset.icon = 'chevron-down';
+      var ch = S4.util.el('span', 's4-icon s4-text-field-chevron'); ch.dataset.icon = 'chevron-down';
       c.after(ch); S4.icon.set(ch, 'chevron-down');
     }
 
     /* a search field: the browser's own × is gone (text-field.css), so Orion's clear button takes its place while there is
        text; it empties the field, says so with an input event and puts the cursor back, as the search bar's does (decision 0127) */
     if (c.type === 'search' && !f.querySelector(':scope > input ~ .s4-icon-button')) {
-      var x = S4.util.own(document.createElement('button')); x.type = 'button'; x.className = 's4-icon-button'; S4.util.words(f).to(x, 'aria-label', 'Clear'); x.setAttribute('data-s4-clear', ''); x.hidden = !c.value;
-      var xi = document.createElement('span'); xi.className = 's4-icon'; x.appendChild(xi); S4.icon.set(xi, 'close'); c.after(x);
+      var x = S4.util.own(S4.util.el('button', 's4-icon-button')); S4.util.words(f).to(x, 'aria-label', 'Clear'); x.setAttribute('data-s4-clear', ''); x.hidden = !c.value;
+      var xi = S4.util.el('span', 's4-icon'); x.appendChild(xi); S4.icon.set(xi, 'close'); c.after(x);
       var clears = function () { x.hidden = !c.value; };
       c.addEventListener('input', clears); S4.util.follow(c, clears);
       x.addEventListener('click', function () { S4.util.put(c, ''); x.hidden = true; c.dispatchEvent(new Event('input', { bubbles: true })); c.focus(); });
@@ -33,7 +33,7 @@
     /* a select opens the glass menu instead of the browser's list */
     var trigger = null;
     if (isSelect && S4.menu) {
-      var menu = document.createElement('div'); menu.className = 's4-menu'; menu.setAttribute('role', 'listbox'); menu.dataset.fieldMenu = '';
+      var menu = S4.util.el('div', 's4-menu'); menu.setAttribute('role', 'listbox'); menu.dataset.fieldMenu = '';
       menu.id = 's4-select-' + Math.random().toString(36).slice(2, 8);
       trigger = S4.util.own(document.createElement('button')); trigger.type = 'button'; trigger._s4field = f; trigger.className = 's4-text-field-select';
       trigger.setAttribute('aria-haspopup', 'listbox'); trigger.setAttribute('aria-expanded', 'false');
@@ -44,7 +44,7 @@
       var build = function () {
         menu.innerHTML = '';
         [].forEach.call(c.options, function (o) {
-          var b = document.createElement('button'); b.type = 'button'; b.className = 's4-menu-item'; b.setAttribute('role', 'menuitemradio');
+          var b = S4.util.el('button', 's4-menu-item'); b.setAttribute('role', 'menuitemradio');
           b.setAttribute('aria-checked', o.selected); b.dataset.value = o.value; b.textContent = o.textContent;
           if (o.disabled) b.disabled = true;
           menu.appendChild(b);
@@ -108,7 +108,7 @@
 
     /* counter */
     if (f.hasAttribute('data-counter')) {
-      var ct = S4.util.own(document.createElement('span')); ct.className = 's4-text-field-counter'; ct.setAttribute('aria-hidden', 'true');
+      var ct = S4.util.own(S4.util.el('span', 's4-text-field-counter')); ct.setAttribute('aria-hidden', 'true');
       f.appendChild(ct);
       var count = function () { var max = c.getAttribute('maxlength'); ct.textContent = c.value.length + (max ? ' / ' + max : ''); };
       c.addEventListener('input', count); S4.util.follow(c, count); count();
@@ -125,7 +125,7 @@
       }
       if (c.getAttribute('aria-invalid') !== 'true') { c.setAttribute('aria-invalid', 'true'); f.dataset.s4ErrorSet = '1'; }
       if (msg) {
-        if (!sup) { sup = S4.util.own(document.createElement('div')); sup.className = 's4-text-field-supporting'; f.appendChild(sup); describe(sup); }
+        if (!sup) { sup = S4.util.own(S4.util.el('div', 's4-text-field-supporting')); f.appendChild(sup); describe(sup); }
         sup.textContent = msg;
       }
     };
