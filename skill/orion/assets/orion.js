@@ -10122,7 +10122,7 @@ S4.register('table', 'table.s4-table', function (table) {
       current = null; S4.util.put(input, ''); if (hidden) hidden.value = '';
       lb.close(); syncBtn(); validity(); fire(input);
     }
-    f._s4tell = function () { return { value: current ? current.value : free ? input.value : '', label: current ? current.label : free ? input.value : '', item: current }; };   /* s4-change, with every change of the input (core.js) */
+    f._s4tell = function () { var it = current || matchText() || null, typed = free ? input.value : ''; return { value: it ? it.value : typed, label: it ? it.label : typed, item: it }; };   /* s4-change, with every change of the input (core.js) */
     f._s4combo = { set: function (v) { var it = all.concat(results).find(function (x) { return x.value === v || x.label === v; }); if (it) { current = it; S4.util.put(input, it.label); if (hidden) hidden.value = it.value; } else if (free) { S4.util.put(input, v); } syncBtn(); validity(); } };
     /* the words written by the app, or a reset form */
     S4.util.follow(input, function () { current = matchText(); if (hidden) hidden.value = current ? current.value : free ? input.value : ''; syncBtn(); validity(); });

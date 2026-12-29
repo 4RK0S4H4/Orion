@@ -9,12 +9,14 @@
       that this build no longer answers to (scripts/api.mjs present()) must be renamed or removed by a migration entry
       after that release; and every rename's new name must exist (or be renamed or removed in turn by a later migration).
    4. The table's one list of methods, options and events (components/table/README.md) and the code agree, both ways.
+   5. Every public S4 name and every event the scripts send has a type in components/signatures.json, with every name of its detail,
+      and nothing is typed that is not there (decision 0151).
    Options (for the proofs in tests/upgrade.mjs): --base <api.json> compares with that snapshot instead of the last
    release, --migrations <dir> reads migrations from there. Exit 1 with one line per problem. No dependencies. */
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { join, resolve } from 'node:path';
-import { root, present, treeReader, tableProblems, KINDS, KIND_OF } from './api.mjs';
+import { root, present, treeReader, tableProblems, signatureProblems, signatures, KINDS, KIND_OF } from './api.mjs';
 
 const arg = (k) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : null; };
 const problems = [];
@@ -53,6 +55,8 @@ if (last && cmp(version, last) > 0 && !migs[version]) problems.push(`package.jso
 
 /* 2b. the table's one list of methods, options and events says what the code has, and all of it (decision 0146) */
 problems.push(...tableProblems(treeReader()));
+/* 2c. every public name and every event has a type, and the types say what the code does (decision 0151) */
+problems.push(...signatureProblems(treeReader()));
 
 /* 3. nothing public disappears without an entry. The entries of a version not released yet count (a major's rounds land one by one
    before package.json takes its number, and each brings its own) */
@@ -81,7 +85,7 @@ if (basePath) {
     if (covered[kind] && covered[kind].has(norm(kind, name))) continue;
     problems.push(`${kind} ${list === 'api' ? 'S4.' : ''}${name} is in the ${base.version || 'base'} API but not in this build, and no migration after ${base.version || 'it'} renames or removes it (add it to migrations/${version}.json)`);
   }
-  if (!problems.length) console.log(`API: ${n} public names of ${base.version || basePath} all present or migrated; ${released.length} releases intact; migrations ${Object.keys(migs).sort(cmp).join(', ') || 'none'}.`);
+  if (!problems.length) console.log(`API: ${n} public names of ${base.version || basePath} all present or migrated; ${Object.keys(signatures(treeReader()).api).length} S4 names and ${signatures(treeReader()).events.length} events typed; ${released.length} releases intact; migrations ${Object.keys(migs).sort(cmp).join(', ') || 'none'}.`);
 }
 if (problems.length) { console.error(problems.map((p) => '  x ' + p).join('\n')); process.exit(1); }
 if (!basePath) console.log('API: no release to compare with yet.');

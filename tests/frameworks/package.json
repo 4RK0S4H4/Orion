@@ -1,0 +1,10 @@
+{
+  "name": "orion-frameworks-tests",
+  "private": true,
+  "description": "What tests/frameworks.mjs and tests/modules.mjs check Orion against. Installed by the test job only (npm install --prefix tests/frameworks), never shipped.",
+  "dependencies": {
+    "@hotwired/turbo": "8.0.23",
+    "htmx.org": "2.0.11",
+    "typescript": "7.1.2"
+  }
+}

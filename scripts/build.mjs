@@ -416,10 +416,11 @@ for (const ex of existsSync(join(root, 'examples')) ? readdirSync(join(root, 'ex
     const out = src.replace(/<meta name="orion" content="[^"]*">/, `<meta name="orion" content="${pkg.version}">`);
     if (out !== src) outputs[page] = out;
   }
-  const { snapshot } = await import('./api.mjs');
+  const { snapshot, typesFile } = await import('./api.mjs');
   const overlay = { read: (p) => (typeof outputs[p] === 'string' ? outputs[p] : existsSync(join(root, p)) ? readFileSync(join(root, p), 'utf8') : null),
     list: (d) => (existsSync(join(root, d)) && statSync(join(root, d)).isDirectory() ? readdirSync(join(root, d)) : []) };
   outputs['components/api.json'] = JSON.stringify({ ...snapshot(overlay), version: pkg.version }, null, 1) + '\n';
+  outputs['components/orion.d.ts'] = outputs['skill/orion/assets/orion.d.ts'] = typesFile(JSON.parse(outputs['components/api.json']));   /* the types, for apps written in TypeScript (decision 0151) */
   if (existsSync(join(root, 'migrations'))) for (const f of readdirSync(join(root, 'migrations')).filter((f) => /^\d+\.\d+\.\d+\.json$/.test(f))) outputs['skill/orion/migrations/' + f] = readFileSync(join(root, 'migrations', f), 'utf8');
   outputs['skill/orion/migrations/decisions.json'] = JSON.stringify(Object.fromEntries(readdirSync(join(root, 'docs/decisions')).filter((f) => /^\d{4}-.*\.md$/.test(f)).sort().map((f) => [f.slice(0, 4), f])), null, 1) + '\n';   /* so the upgrade report links each decision */
   if (existsSync(join(root, 'releases/index.json'))) outputs['skill/orion/migrations/releases.json'] = readFileSync(join(root, 'releases/index.json'), 'utf8');

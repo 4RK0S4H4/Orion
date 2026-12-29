@@ -3,9 +3,56 @@
   "version": "2.3.0",
   "private": true,
   "homepage": "https://4rk0s4h4.github.io/Orion/",
-  "repository": { "type": "git", "url": "https://github.com/4RK0S4H4/Orion" },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/4RK0S4H4/Orion"
+  },
   "description": "Orion: a design language for web apps and sites, with a contrast-guaranteed glass layer for what floats.",
   "type": "module",
+  "types": "./components/orion.d.ts",
+  "exports": {
+    ".": {
+      "types": "./components/orion.d.ts",
+      "default": "./components/orion.mjs"
+    },
+    "./auto": {
+      "types": "./components/orion.d.ts",
+      "default": "./components/orion.auto.mjs"
+    },
+    "./core": {
+      "types": "./components/orion.d.ts",
+      "default": "./components/orion.core.mjs"
+    },
+    "./packs/*": {
+      "types": "./components/orion.d.ts",
+      "default": "./components/orion.*.mjs"
+    },
+    "./words/*": {
+      "types": "./components/orion.d.ts",
+      "default": "./components/orion.words.*.mjs"
+    },
+    "./icons/*": {
+      "types": "./components/orion.d.ts",
+      "default": "./components/assets/icons-*.mjs"
+    },
+    "./css": {
+      "types": "./components/orion.d.ts",
+      "default": "./components/orion.min.css"
+    },
+    "./css/*": {
+      "types": "./components/orion.d.ts",
+      "default": "./components/orion.*.min.css"
+    },
+    "./components/*": "./components/*",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "components",
+    "!components/**/*.html",
+    "tokens",
+    "LICENSES",
+    "NOTICE.md"
+  ],
   "engines": {
     "node": ">=20"
   },
@@ -74,6 +121,8 @@
     "test:charts": "node tests/charts.mjs",
     "test:sitephone": "node tests/site-phone.mjs",
     "test:builds": "node tests/builds.mjs",
-    "test:static": "node tests/static.mjs"
+    "test:static": "node tests/static.mjs",
+    "test:modules": "node tests/modules.mjs",
+    "test:frameworks": "node tests/frameworks.mjs"
   }
 }

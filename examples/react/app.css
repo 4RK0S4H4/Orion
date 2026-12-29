@@ -1,0 +1,7 @@
+/* the example's own layout: tokens only */
+.page { display: grid; gap: var(--s4-space-5); justify-items: start; inline-size: min(100% - 2 * var(--s4-space-4), 44rem); margin-inline: auto; padding-block: var(--s4-space-6); }
+.page > * { inline-size: 100%; }
+.page > .s4-button { inline-size: auto; }
+.top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s4-space-3); }
+.top h1 { margin: 0; }
+.top > div { flex: 0 1 20rem; }

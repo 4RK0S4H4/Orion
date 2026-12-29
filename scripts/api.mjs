@@ -121,7 +121,90 @@ export function snapshot(reader) {
   try { packs = ['core', ...Object.keys(JSON.parse(s.packs).packs)].sort(); } catch (e) { /* before decision 0069 */ }
   const table = tableDocs(reader.read('components/table/README.md')).map((n) => 'table.' + n);
   const version = ((s.js.match(/^\/\* (?:S4 )?Orion (\d+\.\d+\.\d+) runtime/) || [])[1]) || null;
-  return { version, skill: s.skill ? [s.skill] : [], classes, tokens, attrs, values, api, events, icons, files: uniq(s.assets), packs, table };
+  const sig = signatures(reader);
+  return { version, skill: s.skill ? [s.skill] : [], classes, tokens, attrs, values, api, events, icons, files: uniq(s.assets), packs, table, ...(sig ? { signatures: sig.api, types: sig.types, details: sig.events, renamedEvents: sig.renamed } : {}) };
+}
+
+/* ---------- what each name takes and gives, and what each event says (decision 0151) ----------
+   components/signatures.json is written by hand, in TypeScript's words; the snapshot carries it, orion.d.ts is made from it, and
+   signatureProblems holds it against the public list and the code, both ways */
+export function signatures({ read }) { const t = read('components/signatures.json'); return t ? JSON.parse(t) : null; }
+/* every event the scripts send: { event, from (the component's folder), keys (of the detail, when it is written as an object) } */
+export function sentEvents({ read, list }) {
+  const out = [];
+  for (const dir of list('components')) for (const f of list(`components/${dir}`).filter((n) => n.endsWith('.js') && !/vendor/.test(n) && dir !== 'assets')) {
+    const t = (read(`components/${dir}/${f}`) || '').replace(/\/\*[\s\S]*?\*\//g, '');
+    for (const m of t.matchAll(/(?:\bemit\([^']*?|new CustomEvent\()'(s4-[a-z-]+)'(, *(?:Object\.assign\()?\{(?: bubbles: true, cancelable: true, detail: \{)?)?/g)) {
+      const keys = []; let i = m.index + m[0].length, depth = 1, start = true;
+      if (m[2]) for (let q = ''; i < t.length && depth; i++) {
+        const c = t[i]; if (q) { if (c === '\\') i++; else if (c === q) q = ''; continue; }
+        if (c === "'" || c === '"') { q = c; continue; }
+        if (start && depth === 1) { const k = /^\s*(\w+)\s*:/.exec(t.slice(i, i + 60)); if (k) keys.push(k[1]); start = false; }
+        if ('{[('.includes(c)) depth++; else if ('}])'.includes(c)) depth--; else if (c === ',' && depth === 1) start = true;
+      }
+      out.push({ event: m[1], from: dir, keys: m[2] ? keys : null });
+    }
+    if (/_s4tell = function/.test(t)) out.push({ event: 's4-change', from: dir, keys: words((t.match(/_s4tell = function[\s\S]*?return (\{[\s\S]*?\});/) || [])[1], /[{,] (\w+):/g) });   /* what it tells core.js, which sends it */
+  }
+  return out;
+}
+/* the names a type has as members, through the names it is made of */
+function membersOf(type, types, seen = new Set()) {
+  const out = new Set([...type.matchAll(/(?:^|[{;,]\s*|readonly )(\w+)\??\s*[:(<]/g)].map((m) => m[1]));
+  for (const [, n] of type.matchAll(/\b([A-Z]\w+)\b/g)) if (types[n] && !seen.has(n)) { seen.add(n); membersOf(types[n], types, seen).forEach((x) => out.add(x)); }
+  return out;
+}
+export function signatureProblems(reader) {
+  const sig = signatures(reader), snap = snapshot(reader), out = [], where = 'components/signatures.json'; if (!sig) return [`${where} is missing`];
+  for (const n of snap.api) if (!(n in sig.api) && !(snap.api.some((x) => x.startsWith(n + '.')))) out.push(`S4.${n} is public and has no type: write it in ${where}`);
+  for (const n of Object.keys(sig.api)) if (!snap.api.includes(n)) out.push(`${where} types S4.${n}, which is not public (docs/framework.md or a README names what is)`);
+  const known = new Set(Object.keys(sig.types));
+  const LIB = /^(Record|Partial|Array|Promise|Element|HTML\w*|Document|DocumentFragment|Node|File|FileList|Blob|Set|Animation|Keyframe\w*|PropertyIndexedKeyframes|KeyboardEvent|EventTarget|AbortSignal|DOMRect|Image\w+|Clipboard\w+|ReadableStream|AsyncIterable|Iterable|S4Api|T|[A-Z][a-z]+Format|PluralRules|Collator|DisplayNames)$/;
+  for (const [n, t] of Object.entries({ ...sig.types, ...sig.api, ...Object.fromEntries(sig.events.map((e) => [e.event + ' of ' + e.from, e.detail])) })) for (const [, u] of t.replace(/'[^']*'/g, '').matchAll(/\b([A-Z]\w*)\b/g)) if (!known.has(u) && !LIB.test(u)) out.push(`${where}: ${n} uses the type ${u}, which is nowhere`);
+  /* events, both ways */
+  const sent = sentEvents(reader), old = (ev, from) => (sig.renamed || []).find((r) => r.event === ev && r.from.includes(from));
+  for (const e of sent) {
+    const says = sig.events.filter((x) => x.event === e.event && x.from === e.from), was = old(e.event, e.from);
+    if (was && e.keys) { if (!e.keys.some((k) => k in was.detail)) out.push(`components/${e.from} sends ${e.event} { ${e.keys.join(', ')} }, not as ${where} remembers it ("renamed")`); continue; }
+    if (!says.length) { out.push(`components/${e.from} sends ${e.event}, which ${where} does not say`); continue; }
+    const has = new Set(says.flatMap((x) => [...membersOf(x.detail, sig.types)]));
+    for (const k of e.keys || []) if (!has.has(k)) out.push(`components/${e.from} sends ${e.event} with "${k}", which ${where} does not say`);
+    if (e.event === 's4-change' && e.keys && !e.keys.includes('value') && !e.keys.includes('type')) out.push(`components/${e.from} sends s4-change without a value: every s4-change says what the control holds now as detail.value (or, for a thing that changes in several ways, detail.type)`);
+  }
+  for (const e of sig.events) if (!sent.some((x) => x.event === e.event && x.from === e.from)) out.push(`${where} says components/${e.from} sends ${e.event}; nothing there does`);
+  for (const e of snap.events) if (!sig.events.some((x) => x.event === e)) out.push(`the event ${e} is public and has no type: write it in ${where}`);
+  /* the table's own list */
+  const T = membersOf(sig.types.Table, {}), O = membersOf(sig.types.TableOptions, {}), C = membersOf(sig.types.TableColumns, {});
+  for (const n of tableDocs(reader.read('components/table/README.md'))) {
+    if (n.startsWith('s4-')) { if (n.includes(':') && !sig.types.TableChangeDetail.includes(`'${n.split(':')[1]}'`) && n !== 's4-change:columns') out.push(`TableChangeDetail in ${where} has no type for ${n}`); continue; }
+    const [set, name, what] = n.startsWith('columns.') ? [C, n.slice(8, -2), 'TableColumns'] : n.endsWith(':') ? [O, n.slice(0, -1), 'TableOptions'] : [T, n.replace(/^\.|\(\)$/g, ''), 'Table'];
+    if (!set.has(name)) out.push(`${what} in ${where} lacks ${name}, which a table has`);
+  }
+  return out;
+}
+/* orion.d.ts, from a snapshot (api.json) */
+export function typesFile(api) {
+  const L = [`/* Orion ${api.version}: the types of S4 and of every event. GENERATED by scripts/api.mjs from components/api.json, whose signatures are written in components/signatures.json. */`, ''];
+  for (const [n, t] of Object.entries(api.types)) L.push(t.startsWith('{') && !/^\{[\s\S]*\} [|&] /.test(t) ? `export interface ${n} ${t}` : `export type ${n} = ${t};`);
+  L.push('', '/** One event for every control: `detail.value` is what it holds now. `ChangeDetails` says what else each one tells. */', 'export interface ChangeDetails {');
+  const change = api.details.filter((e) => e.event === 's4-change');
+  const done = new Set();
+  for (const e of change) for (const sel of e.on.split(/, (?=\.)/)) if (!done.has(sel) && done.add(sel)) L.push(`  /** ${e.on} */`, `  ${JSON.stringify(sel.startsWith('.s4-') ? sel.slice(4).replace(/[^\w-].*$/, '') + (sel.includes(' with a date') ? '-date' : '') : 'listbox')}: ${e.detail};`);
+  L.push('}', '/** `S4Change<\'slider\'>` is the event of a slider; without a name, any control\'s. */',
+    "export type S4Change<K extends keyof ChangeDetails | 'any' = 'any'> = CustomEvent<K extends keyof ChangeDetails ? ChangeDetails[K] : { value?: any; type?: string; [more: string]: any }>;", '', '/** The other events, with the detail of each. */', 'export interface S4Events {', "  's4-change': S4Change;");
+  const byName = new Map(); for (const e of api.details) if (e.event !== 's4-change') { if (!byName.has(e.event)) byName.set(e.event, new Set()); byName.get(e.event).add(e.detail); }
+  for (const [n, set] of byName) { const all = [...set].filter((d) => d !== '{}'); L.push(`  /** ${[...new Set(api.details.filter((e) => e.event === n).map((e) => e.on))].join('; ').replace(/\*\//g, '')} */`, `  ${JSON.stringify(n)}: CustomEvent<${all.length > 1 ? 'Any<' + all.join(' & ') + '>' : all[0] || 'Record<string, never>'}>;`); }
+  L.push('}', '/** An event that several parts send: each says some of these. */', 'type Any<T> = { [K in keyof T]?: any };', '');
+  const tree = {}; for (const [n, t] of Object.entries(api.signatures)) { const [a, b] = n.split('.'); const x = (tree[a] ||= { own: '', in: {} }); if (b) x.in[b] = t; else x.own = t; }
+  L.push('export interface S4Api {');
+  for (const [n, x] of Object.entries(tree).sort()) {
+    const kids = Object.entries(x.in);
+    if (!kids.length) { L.push(`  ${n}: ${x.own};`); continue; }
+    L.push(`  ${n}: ${x.own ? x.own + ' & ' : ''}{`, ...kids.map(([k, t]) => `    ${k}: ${t};`), '  };');
+  }
+  L.push('}', '', '/** Orion. Importing it touches nothing; its first use in a page runs its scripts, and `S4.start()` sets the page up. */', 'export declare const S4: S4Api;', 'export default S4;', '',
+    'declare global {', '  interface Window { S4: S4Api }', '  interface ElementEventMap extends S4Events {}', '  interface DocumentEventMap extends S4Events {}', '}', '');
+  return L.join('\n');
 }
 
 /* A table's methods, options, events and columns: the one list in components/table/README.md, and what the code has (round 157).

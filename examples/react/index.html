@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="orion" content="2.3.0">
+<title>Expenses · Orion in React</title>
+<link rel="stylesheet" href="node_modules/orion/components/orion.core.min.css">
+<link rel="stylesheet" href="node_modules/orion/components/orion.data.min.css">
+<link rel="stylesheet" href="node_modules/orion/components/orion.charts.min.css">
+<link rel="stylesheet" href="app.css">
+<!-- where the names in the scripts are; a bundler finds them in package.json by itself -->
+<script type="importmap" nonce="NONCE">
+{ "imports": {
+  "react": "./node_modules/react/index.js",
+  "react-dom": "./node_modules/react-dom/index.js",
+  "react-dom/client": "./node_modules/react-dom/client.js",
+  "scheduler": "./node_modules/scheduler/index.js",
+  "orion/core": "./node_modules/orion/components/orion.core.mjs",
+  "orion/packs/data": "./node_modules/orion/components/orion.data.mjs",
+  "orion/packs/charts": "./node_modules/orion/components/orion.charts.mjs",
+  "orion/icons/app": "./node_modules/orion/components/assets/icons-app.mjs"
+} }
+</script>
+<script type="module" src="client.js" nonce="NONCE"></script>
+</head>
+<body>
+<div id="app"><!--APP--></div>
+</body>
+</html>
