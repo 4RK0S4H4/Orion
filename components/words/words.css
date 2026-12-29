@@ -9,7 +9,7 @@
   /* No letter spacing: it pulls joined letters apart and sets characters of one width askew. A heading's line, and the smallest labels', is one
      and a half times its size, which holds the marks of an Arabic, Bengali or Devanagari face (the other roles are 1.43 or more as they are).
      No slant and no weight that the face does not have. */
-  :is([lang|="ar"], [lang|="fa"], [lang|="ur"], [lang|="hi"], [lang|="mr"], [lang|="bn"], [lang|="th"], [lang|="ja"], [lang|="zh"]) {
+  :is([lang|="ar"], [lang|="fa"], [lang|="ur"], [lang|="hi"], [lang|="mr"], [lang|="bn"], [lang|="th"], [lang|="ja"], [lang|="ko"], [lang|="zh"]) {
     font-synthesis: none;
     letter-spacing: 0;
     --md-sys-typescale-display-large-line-height: 1.5em;
@@ -39,5 +39,5 @@
   }
   /* A long German, Dutch or Nordic word may end a line with a hyphen in running text, headings, rows, field labels, buttons and chips. Tabs, table
      heads, menus and the navigation keep their words whole: they scroll, wrap between words or grow. */
-  :is([lang|="de"], [lang|="nl"], [lang|="sv"], [lang|="da"], [lang|="fi"]) :is(p, h1, h2, h3, label, .s4-list-content, .s4-button, .s4-chip) { hyphens: auto; hyphenate-limit-chars: 12 5 5; }
+  :is([lang|="de"], [lang|="nl"], [lang|="sv"], [lang|="da"], [lang|="fi"]) :is(p, h1, h2, h3, label, summary, .s4-list-content, .s4-button, .s4-chip) { hyphens: auto; hyphenate-limit-chars: 12 5 5; }
 }

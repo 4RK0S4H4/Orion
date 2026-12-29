@@ -70,7 +70,7 @@
   function makeMenu(id, items, label) {
     var m = document.getElementById(id);
     if (!m) { m = document.createElement('div'); m.className = 's4-menu'; m.id = id; document.body.appendChild(m); }
-    if (label && !m.getAttribute('aria-label')) m.setAttribute('aria-label', label);
+    if (label) named(m, label);
     m.classList.add('s4-command-menu');
     var slot = slotted(items);
     m.innerHTML = items.map(function (it, n) { return itemHtml(it, slot, id, n); }).join('');
@@ -78,6 +78,8 @@
     sync(m);
     return m;
   }
+  /* the command's name, unless the app has written its own; a new name (another language) takes the place of the one written here */
+  function named(el, label) { var was = el.getAttribute('aria-label'); if (!was || was === el._s4named) el.setAttribute('aria-label', el._s4named = label); }
   function menu(name, items) {
     if (items === undefined) return menus[name];
     menus[name] = items;
@@ -105,7 +107,7 @@
       }
       var k = el.querySelector(':scope > .s4-kbd');
       if (k && c.shortcut && S4.desktop) k.textContent = S4.desktop.format(c.shortcut);
-      if (!el.textContent.trim() && !el.getAttribute('aria-label') && c.label) el.setAttribute('aria-label', c.label);
+      if (!el.textContent.trim() && c.label) named(el, c.label);
   }
   function refresh() { sync(document); S4.util.emit(document, 's4-commands', {}); }
   function schedule() { if (queued) return; queued = true; Promise.resolve().then(function () { queued = false; Object.keys(menus).forEach(render); refresh(); }); }
@@ -155,4 +157,5 @@
   /* menus show the state of the moment they open */
   document.addEventListener('s4-open', function (e) { if (e.target.classList && e.target.classList.contains('s4-menu')) sync(e.target); });
   S4.register('commands', '[data-cmd]', show);
+  S4.util.words(document.documentElement, schedule);   /* the names of the keys, in the language the page now has */
 })();

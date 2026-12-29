@@ -48,7 +48,7 @@ export function minCss(css) {
     .replace(/([^{};]*)(?=\{)/g, (sel) => (sel[0] === '@' ? sel : sel.replace(/ \+ /g, '+')))
     .replace(/([{;])outline:none(?=[;}!])/g, '$1outline:0').replace(/([{;])background:transparent(?=[;}!])/g, '$1background:none')
     .replace(/#([0-9a-f])\1([0-9a-f])\2([0-9a-f])\3(?![\w-])/gi, '#$1$2$3')
-    .replace(/::(before|after)\b/g, ':$1').replace(/\((width|height) ([<>]=?) /g, '($1$2').replace(/@media \(/g, '@media(').replace(/\(forced-colors:active\)/g, '(forced-colors)');   /* on or off: the feature by its name alone asks the same (round 156) */   /* the same values, shorter (round 125) */
+    .replace(/::(before|after)\b/g, ':$1').replace(/\((width|height) ([<>]=?) /g, '($1$2').replace(/@media \(/g, '@media(').replace(/\(forced-colors:active\)/g, '(forced-colors)').replace(/\(prefers-reduced-motion:reduce\)/g, '(prefers-reduced-motion)');   /* on or off: the feature by its name alone asks the same (round 156) */   /* the same values, shorter (round 125) */
   css = css.replace(/--_[a-zA-Z][\w-]*/g, (m) => short.get(m) || m);
   const plain = mergeSame(mergeLayers(css)).replace(/\{([^{}]*)\}/g, (m, body) => '{' + declarations(body).map(tight).join(';') + '}'), ordered = proven(plain, inOrder(plain));
   return mergeRules(gather(ordered)).replace(/(=?)\u0000(\d+)\u0000(\]?)/g, (m, eq, i, end) => eq + (eq && end && /^["']-?[A-Za-z_][\w-]*["']$/.test(keep[+i]) ? keep[+i].slice(1, -1) : keep[+i]) + end);

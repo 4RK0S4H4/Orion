@@ -237,7 +237,7 @@
       if (!why || !td) { if (note) { var gone = note; note = null; gone.remove(); } return; }
       if (!note) {
         note = document.createElement('div'); note.className = 's4-tooltip s4-cell-note'; note.id = (t.id || 's4t') + '-note'; note.setAttribute('popover', 'manual');
-        note.innerHTML = '<span class="s4-icon" data-icon="error"></span><span></span>'; document.body.appendChild(note); S4.init(note); note.showPopover();
+        note.innerHTML = '<span class="s4-icon" data-icon="error"></span><span></span>'; document.body.appendChild(note); S4.util.wear(note, t); S4.init(note); note.showPopover();
       }
       note.lastChild.textContent = why; S4.position(note, td, { gap: 4 });
       (ed ? ed.input : td).setAttribute('aria-describedby', note.id);
@@ -402,7 +402,7 @@
       h = dlg.querySelector('h2'); h.textContent = W(['{n} cell of {total} can’t be pasted', '{n} cells of {total} can’t be pasted'], { n: p.cells - n, total: p.cells });
       dlg.querySelector('[data-close="paste"]').textContent = W(['Paste the Other Cell', 'Paste the Other {n}'], { n: n });
       lines.forEach(function (l) { var dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = l[0]; dd.textContent = l[1]; dlg.querySelector('dl').append(dt, dd); });
-      document.body.appendChild(dlg); S4.init(dlg);
+      document.body.appendChild(dlg); S4.util.wear(dlg, t); S4.init(dlg);
       return new Promise(function (yes) {
         dlg.addEventListener('s4-close', function (e) {
           t.querySelectorAll('[data-s4-refused]').forEach(function (td) { td.removeAttribute('data-s4-refused'); });

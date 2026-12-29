@@ -8,6 +8,15 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 
 ## [Unreleased]
 
+### Words and region (round 156, decision 0150)
+
+- **Every word Orion writes can be another one**, for the page, for a language or for a part of the page, with `S4.words` (the new words pack, `components/words/`). English stays built in, and a page that asks for nothing shows what it showed.
+- **One source of language:** dates, times, numbers, percent, sorting, lists and the first day of the week follow the nearest `lang`. Change it on a live page and they change with it; what is typed stays, and a number in a field is written again in the new figures.
+- **A menu, panel, tip or message that stands elsewhere in the page** has the `lang` and `dir` of the part it belongs to.
+- **Different in English:** counts have a thousands separator everywhere (1,204 selected); one file reads "Only 1 file can be added."; a date field, a calendar and sorted columns follow the page's `lang`, no longer the browser's language, and so does the first day of the week where the page does not set it.
+- **Fixed:** the Maximize button, a submenu's name and an icon button's name followed the first words they were given for good.
+- **The .min files** write methods, arrow functions and line breaks shorter, which made room for all of this. The renamer refuses a parameter called `of`, which it used to leave without its name.
+
 ### Words and region: typefaces, right to left, long words (round 156, decision 0150)
 
 - **Right to left, faults found by reading every stylesheet.** Uneven sides now change sides in Arabic: chips with an icon, list rows, the search

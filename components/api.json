@@ -1682,6 +1682,7 @@
   "util.say",
   "util.win",
   "version",
+  "words",
   "workspace",
   "workspace.menu"
  ],

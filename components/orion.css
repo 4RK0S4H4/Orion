@@ -6617,6 +6617,7 @@
   }
   .s4-accordion-item[open] { --_bg: color-mix(in srgb, var(--md-sys-color-on-surface) 3%, var(--md-sys-color-surface-container-low)); }
   .s4-accordion-item > summary {
+    overflow-wrap: anywhere;
     position: relative;
     isolation: isolate;
     display: flex;
@@ -6624,7 +6625,7 @@
     justify-content: space-between;
     gap: var(--s4-space-4);
     min-height: calc(var(--s4-space-12) + var(--s4-space-2));
-    padding: var(--s4-space-2) var(--s4-space-4) var(--s4-space-2) var(--s4-space-4);
+    padding: var(--s4-space-2) var(--s4-space-4);
     list-style: none;
     cursor: pointer;
     font-family: var(--md-sys-typescale-title-medium-font);
@@ -7080,7 +7081,7 @@
     font-weight: var(--md-sys-typescale-title-medium-weight);
   }
 
-  .s4-table .s4-status { overflow-wrap: break-word; }   /* a column keeps the status's whole words (issue 78); only a word wider than its cell breaks */
+  .s4-table:not([data-fixed]) .s4-status { overflow-wrap: break-word; }   /* a column keeps the status's whole words (issue 78); one of a set width breaks the word that is wider, inside its pill (decision 0150) */
   .s4-table :is(th, td) {
     padding: 0 var(--s4-space-4);
     text-align: start;
@@ -10664,8 +10665,7 @@
   .s4-text-field > input:is([type="number"], [type="date"], [type="time"], [type="datetime-local"], [type="month"], [type="tel"], [inputmode="numeric"], [inputmode="decimal"]) { font-variant-numeric: tabular-nums; }
   .s4-text-field > input { height: var(--_h); padding-block: 0; }
   /* a phone number, an address and a figure are read left to right in every language, a leading + or - first; they stay at the field's start side */
-  .s4-text-field:dir(rtl) > input:is([type="tel"], [type="email"], [type="url"], [inputmode="numeric"], [inputmode="decimal"]) { direction: ltr; }
-  .s4-text-field:not(.s4-number-field):dir(rtl) > input:is([type="tel"], [type="email"], [type="url"], [inputmode="numeric"], [inputmode="decimal"]) { text-align: end; }
+  .s4-text-field:dir(rtl) > input:is([type="tel"], [type="email"], [type="url"], [inputmode="numeric"], [inputmode="decimal"]) { direction: ltr; text-align: var(--_ta, end); }   /* --_ta: a number field\'s own */
   .s4-text-field > input::-webkit-search-cancel-button,
   .s4-text-field > input::-webkit-search-decoration,
   .s4-text-field > input::-webkit-inner-spin-button,
@@ -10993,7 +10993,7 @@
     justify-self: var(--_js, center);
     min-inline-size: 2ch;
     max-inline-size: 100%;
-    text-align: var(--_ta, center);
+    text-align: var(--_ta);
     font-variant-numeric: tabular-nums;
   }
   .s4-text-field.s4-number-field > .s4-text-field-affix[data-suffix] { grid-column: 6; padding-inline: var(--s4-space-1) 0; }
@@ -11001,7 +11001,8 @@
   .s4-text-field.s4-number-field > :is(.s4-text-field-supporting, .s4-text-field-counter) { grid-column: 1 / -1; }
   .s4-number-field-step { color: var(--md-sys-color-on-surface); }
   .s4-number-field-step svg [opacity] { opacity: 1; }   /* a stepper's sign is drawn whole, never half toned */
-  /* the value hugs its unit */
+  /* the value stands in the middle, or hugs its unit */
+  .s4-number-field { --_ta: center; }
   .s4-number-field:has(> .s4-text-field-affix[data-suffix]) { --_ta: end; }
   .s4-number-field:has(> .s4-text-field-affix[data-prefix]) { --_ta: start; }
   .s4-number-field:dir(rtl):has(> .s4-text-field-affix[data-suffix]) { --_ta: start; }   /* the figure is read left to right there too (text-field.css) and still stands against its sign */
@@ -14064,7 +14065,7 @@
   /* No letter spacing: it pulls joined letters apart and sets characters of one width askew. A heading's line, and the smallest labels', is one
      and a half times its size, which holds the marks of an Arabic, Bengali or Devanagari face (the other roles are 1.43 or more as they are).
      No slant and no weight that the face does not have. */
-  :is([lang|="ar"], [lang|="fa"], [lang|="ur"], [lang|="hi"], [lang|="mr"], [lang|="bn"], [lang|="th"], [lang|="ja"], [lang|="zh"]) {
+  :is([lang|="ar"], [lang|="fa"], [lang|="ur"], [lang|="hi"], [lang|="mr"], [lang|="bn"], [lang|="th"], [lang|="ja"], [lang|="ko"], [lang|="zh"]) {
     font-synthesis: none;
     letter-spacing: 0;
     --md-sys-typescale-display-large-line-height: 1.5em;
@@ -14094,7 +14095,7 @@
   }
   /* A long German, Dutch or Nordic word may end a line with a hyphen in running text, headings, rows, field labels, buttons and chips. Tabs, table
      heads, menus and the navigation keep their words whole: they scroll, wrap between words or grow. */
-  :is([lang|="de"], [lang|="nl"], [lang|="sv"], [lang|="da"], [lang|="fi"]) :is(p, h1, h2, h3, label, .s4-list-content, .s4-button, .s4-chip) { hyphens: auto; hyphenate-limit-chars: 12 5 5; }
+  :is([lang|="de"], [lang|="nl"], [lang|="sv"], [lang|="da"], [lang|="fi"]) :is(p, h1, h2, h3, label, summary, .s4-list-content, .s4-button, .s4-chip) { hyphens: auto; hyphenate-limit-chars: 12 5 5; }
 }
 
 /* ---- glass/glass.css ---- */

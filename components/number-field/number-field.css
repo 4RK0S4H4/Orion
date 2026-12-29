@@ -18,7 +18,7 @@
     justify-self: var(--_js, center);
     min-inline-size: 2ch;
     max-inline-size: 100%;
-    text-align: var(--_ta, center);
+    text-align: var(--_ta);
     font-variant-numeric: tabular-nums;
   }
   .s4-text-field.s4-number-field > .s4-text-field-affix[data-suffix] { grid-column: 6; padding-inline: var(--s4-space-1) 0; }
@@ -26,7 +26,8 @@
   .s4-text-field.s4-number-field > :is(.s4-text-field-supporting, .s4-text-field-counter) { grid-column: 1 / -1; }
   .s4-number-field-step { color: var(--md-sys-color-on-surface); }
   .s4-number-field-step svg [opacity] { opacity: 1; }   /* a stepper's sign is drawn whole, never half toned */
-  /* the value hugs its unit */
+  /* the value stands in the middle, or hugs its unit */
+  .s4-number-field { --_ta: center; }
   .s4-number-field:has(> .s4-text-field-affix[data-suffix]) { --_ta: end; }
   .s4-number-field:has(> .s4-text-field-affix[data-prefix]) { --_ta: start; }
   .s4-number-field:dir(rtl):has(> .s4-text-field-affix[data-suffix]) { --_ta: start; }   /* the figure is read left to right there too (text-field.css) and still stands against its sign */

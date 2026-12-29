@@ -3,117 +3,69 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Fit to the Box · Orion</title>
+<title>Words and Languages · Orion</title>
 <link rel="preload" href="../assets/inter-variable.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../index.css">
 <link rel="stylesheet" href="../_example/example.css">
 <style>
   /* page-only: the demo's layout */
-  .fit-boxes { display: flex; flex-wrap: wrap; align-items: start; gap: var(--s4-space-4); }
-  .fit-box { inline-size: min(var(--fit-w), 100%); box-sizing: border-box; }
+  .wd-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: var(--s4-space-4); margin-block: var(--s4-space-4); }
 </style>
 </head>
 <body>
-<header class="ex-bar"><h1><a href="../">Components</a> / Fit to the Box</h1></header>
+<header class="ex-bar"><h1><a href="../">Components</a> / Words and Languages</h1></header>
 <main class="ex-main">
-  <p>Each piece lays itself out by the box it sits in, not by the window (decision 0109). Panes, split panes, cards, panels, forms and tables are boxes, so the same markup is a phone layout in a narrow side pane on a desktop and a desktop layout in a wide main area. A phone has all the information; a wide box adds, never removes.</p>
+  <p>Every word Orion writes by itself can be another one: for the whole page, for a language, or for one part of the page. Dates, numbers, sorting and the first day of the week follow the nearest <code>lang</code>, with no words given at all.</p>
 
-  <section class="ex-sec" aria-labelledby="h-boxes">
-    <h2 id="h-boxes">One Markup, Three Boxes</h2>
-    <p>The same card, stats, list and details in a 280, a 480 and an 800 wide pane. On a phone all three are narrow and show everything, stacked. From a medium box the card’s picture sits beside its words; in a wide box the details take two columns and the lines marked <code>data-wide-only</code> (the ferry times, Last Changed) join.</p>
-    <div class="fit-boxes">
-      <section class="s4-pane fit-box" style="--fit-w: calc(var(--s4-space-10) * 7)" aria-labelledby="fb-narrow" data-box="narrow">
-        <h3 class="s4-pane-title" id="fb-narrow">Side Pane, 280</h3>
-        <article class="s4-card" data-variant="filled" data-adapt>
-          <div class="s4-card-media"><img src="harbor.svg" alt="Boats in a harbor at sunset"></div>
-          <div class="s4-card-body">
-            <h4 class="s4-card-title">Harbor at Sunset</h4>
-            <p class="s4-card-subhead">3 days · 14 km</p>
-            <p class="s4-card-supporting">Walk the old docks at golden hour, then take the late ferry back.</p>
-            <p class="s4-card-supporting" data-wide-only>Best from May to September; the ferry runs every 40 minutes until 22:00.</p>
-          </div>
-          <div class="s4-card-actions"><button class="s4-button" data-variant="tonal" type="button">Save Trip</button></div>
-        </article>
-        <div class="s4-stat-row">
-          <div class="s4-stat" data-size="small"><span class="s4-stat-label">Steps Today</span><span class="s4-stat-value">8,420</span><span class="s4-stat-meta">12% more than yesterday</span></div>
-          <div class="s4-stat" data-size="small"><span class="s4-stat-label">Distance</span><span class="s4-stat-value">6.1 km</span><span class="s4-stat-meta">Goal 8 km</span></div>
+  <section class="ex-sec" aria-labelledby="wd-live">
+    <h2 id="wd-live">Switched While You Look</h2>
+    <p>The part below has a language of its own. Switch it: what is typed stays, the figures, the dates and the words change.</p>
+    <div class="s4-button-group" data-connected data-select="single" data-fit="content" aria-label="Language of the Part Below" id="wd-lang">
+      <button class="s4-button" type="button" value="en" aria-pressed="true">English</button>
+      <button class="s4-button" type="button" value="de" aria-pressed="false"><span lang="de">Deutsch</span></button>
+    </div>
+    <div class="s4-pane" id="wd-part" lang="en" role="group" aria-label="A Part of the Page">
+      <div class="wd-grid">
+        <div class="s4-text-field s4-number-field">
+          <label for="wd-litres">Diesel</label>
+          <input id="wd-litres" value="1234.5" data-min="0" data-max="5000" data-decimals="1">
+          <span class="s4-text-field-affix" data-suffix>l</span>
         </div>
-        <ul class="s4-list" aria-label="Stops, Side Pane, 280">
-          <li><a class="s4-list-item" href="#fb-narrow"><span class="s4-list-leading"><span class="s4-icon" data-icon="location"></span></span><span class="s4-list-content"><span class="s4-list-headline">Old Customs House</span><span class="s4-list-supporting">Museum, opens 10:00</span></span><span class="s4-list-trailing">0.4 km</span></a></li>
-          <li><a class="s4-list-item" href="#fb-narrow"><span class="s4-list-leading"><span class="s4-icon" data-icon="location"></span></span><span class="s4-list-content"><span class="s4-list-headline">Lighthouse Point</span><span class="s4-list-supporting">Viewpoint</span></span><span class="s4-list-trailing">2.2 km</span></a></li>
-        </ul>
-        <dl class="s4-dl" data-adapt>
-          <div class="s4-dl-row"><dt>Leaves</dt><dd>Friday 08:15</dd></div>
-          <div class="s4-dl-row"><dt>Returns</dt><dd>Sunday 21:40</dd></div>
-          <div class="s4-dl-row"><dt>Booked By</dt><dd>Dana Whitfield</dd></div>
-          <div class="s4-dl-row" data-wide-only><dt>Last Changed</dt><dd>2 days ago</dd></div>
-        </dl>
-      </section>
-      <section class="s4-pane fit-box" style="--fit-w: calc(var(--s4-space-10) * 12)" aria-labelledby="fb-medium" data-box="medium">
-        <h3 class="s4-pane-title" id="fb-medium">Medium Pane, 480</h3>
-        <article class="s4-card" data-variant="filled" data-adapt>
-          <div class="s4-card-media"><img src="harbor.svg" alt="Boats in a harbor at sunset"></div>
-          <div class="s4-card-body">
-            <h4 class="s4-card-title">Harbor at Sunset</h4>
-            <p class="s4-card-subhead">3 days · 14 km</p>
-            <p class="s4-card-supporting">Walk the old docks at golden hour, then take the late ferry back.</p>
-            <p class="s4-card-supporting" data-wide-only>Best from May to September; the ferry runs every 40 minutes until 22:00.</p>
-          </div>
-          <div class="s4-card-actions"><button class="s4-button" data-variant="tonal" type="button">Save Trip</button></div>
-        </article>
-        <div class="s4-stat-row">
-          <div class="s4-stat" data-size="small"><span class="s4-stat-label">Steps Today</span><span class="s4-stat-value">8,420</span><span class="s4-stat-meta">12% more than yesterday</span></div>
-          <div class="s4-stat" data-size="small"><span class="s4-stat-label">Distance</span><span class="s4-stat-value">6.1 km</span><span class="s4-stat-meta">Goal 8 km</span></div>
+        <div class="s4-text-field">
+          <label for="wd-day">Delivery</label>
+          <input id="wd-day" type="date" value="2026-11-20">
         </div>
-        <ul class="s4-list" aria-label="Stops, Medium Pane, 480">
-          <li><a class="s4-list-item" href="#fb-medium"><span class="s4-list-leading"><span class="s4-icon" data-icon="location"></span></span><span class="s4-list-content"><span class="s4-list-headline">Old Customs House</span><span class="s4-list-supporting">Museum, opens 10:00</span></span><span class="s4-list-trailing">0.4 km</span></a></li>
-          <li><a class="s4-list-item" href="#fb-medium"><span class="s4-list-leading"><span class="s4-icon" data-icon="location"></span></span><span class="s4-list-content"><span class="s4-list-headline">Lighthouse Point</span><span class="s4-list-supporting">Viewpoint</span></span><span class="s4-list-trailing">2.2 km</span></a></li>
-        </ul>
-        <dl class="s4-dl" data-adapt>
-          <div class="s4-dl-row"><dt>Leaves</dt><dd>Friday 08:15</dd></div>
-          <div class="s4-dl-row"><dt>Returns</dt><dd>Sunday 21:40</dd></div>
-          <div class="s4-dl-row"><dt>Booked By</dt><dd>Dana Whitfield</dd></div>
-          <div class="s4-dl-row" data-wide-only><dt>Last Changed</dt><dd>2 days ago</dd></div>
-        </dl>
-      </section>
-      <section class="s4-pane fit-box" style="--fit-w: calc(var(--s4-space-10) * 20)" aria-labelledby="fb-wide" data-box="wide">
-        <h3 class="s4-pane-title" id="fb-wide">Main Area, 800</h3>
-        <article class="s4-card" data-variant="filled" data-adapt>
-          <div class="s4-card-media"><img src="harbor.svg" alt="Boats in a harbor at sunset"></div>
-          <div class="s4-card-body">
-            <h4 class="s4-card-title">Harbor at Sunset</h4>
-            <p class="s4-card-subhead">3 days · 14 km</p>
-            <p class="s4-card-supporting">Walk the old docks at golden hour, then take the late ferry back.</p>
-            <p class="s4-card-supporting" data-wide-only>Best from May to September; the ferry runs every 40 minutes until 22:00.</p>
-          </div>
-          <div class="s4-card-actions"><button class="s4-button" data-variant="tonal" type="button">Save Trip</button></div>
-        </article>
-        <div class="s4-stat-row">
-          <div class="s4-stat" data-size="small"><span class="s4-stat-label">Steps Today</span><span class="s4-stat-value">8,420</span><span class="s4-stat-meta">12% more than yesterday</span></div>
-          <div class="s4-stat" data-size="small"><span class="s4-stat-label">Distance</span><span class="s4-stat-value">6.1 km</span><span class="s4-stat-meta">Goal 8 km</span></div>
-        </div>
-        <ul class="s4-list" aria-label="Stops, Main Area, 800">
-          <li><a class="s4-list-item" href="#fb-wide"><span class="s4-list-leading"><span class="s4-icon" data-icon="location"></span></span><span class="s4-list-content"><span class="s4-list-headline">Old Customs House</span><span class="s4-list-supporting">Museum, opens 10:00</span></span><span class="s4-list-trailing">0.4 km</span></a></li>
-          <li><a class="s4-list-item" href="#fb-wide"><span class="s4-list-leading"><span class="s4-icon" data-icon="location"></span></span><span class="s4-list-content"><span class="s4-list-headline">Lighthouse Point</span><span class="s4-list-supporting">Viewpoint</span></span><span class="s4-list-trailing">2.2 km</span></a></li>
-        </ul>
-        <dl class="s4-dl" data-adapt>
-          <div class="s4-dl-row"><dt>Leaves</dt><dd>Friday 08:15</dd></div>
-          <div class="s4-dl-row"><dt>Returns</dt><dd>Sunday 21:40</dd></div>
-          <div class="s4-dl-row"><dt>Booked By</dt><dd>Dana Whitfield</dd></div>
-          <div class="s4-dl-row" data-wide-only><dt>Last Changed</dt><dd>2 days ago</dd></div>
-        </dl>
-      </section>
+      </div>
+      <figure class="s4-chart" id="wd-chart" data-type="column" data-labels="2026-06,2026-07,2026-08,2026-09,2026-10" data-values="8200,6400,,9100,10250" data-name="Litres">
+        <figcaption class="s4-chart-title">Diesel <span class="s4-chart-subtitle">2026</span></figcaption>
+      </figure>
     </div>
   </section>
 
-  <section class="ex-sec" aria-labelledby="h-rule">
-    <h2 id="h-rule">The Rule</h2>
-    <p>Mark extra information with <code>data-wide-only</code>: a longer description, a second figure, a date it last changed. Never a control, a heading, a price or anything a person needs to finish what they came to do; the page checker fails a control or a heading inside one. Already fitting their box without an attribute: stat rows (as many columns as fit), forms (two columns from 600), tables (low-priority columns fold away), lists (tighter gaps under 300), steppers (labels under 480) and filters (one scrolling row under 600).</p>
+  <section class="ex-sec" aria-labelledby="wd-own">
+    <h2 id="wd-own">Your Own Word</h2>
+    <p>In this part the chart's button says Figures, because the page asked for it with <code>S4.words(element, { 'Table': 'Figures' })</code>. The chart above keeps Orion's word.</p>
+    <div class="s4-pane" id="wd-mine">
+      <figure class="s4-chart" data-labels="Mon,Tue,Wed,Thu,Fri" data-values="14,18,11,21,25" data-name="Calls">
+        <figcaption class="s4-chart-title">Calls a Day</figcaption>
+      </figure>
+    </div>
   </section>
-  <p class="ex-foot">Source: <code>components/fit/</code> · Solar icons by 480 Design (CC BY 4.0)</p>
+
+  <p class="ex-foot">Source: <code>components/words/</code></p>
 </main>
 <script src="../assets/icons.js"></script>
 <script src="../orion.js"></script>
+<script>
+  /* a few words of German, enough for the parts on this page */
+  S4.words('de', {
+    'Table': 'Tabelle', 'Chart': 'Diagramm', 'No Data': 'Keine Daten', 'Decrease {name}': '{name} verringern', 'Increase {name}': '{name} erhöhen',
+    'Previous Month': 'Vorheriger Monat', 'Next Month': 'Nächster Monat', 'Today': 'Heute', 'Clear': 'Löschen',
+    'Enter a number.': 'Geben Sie eine Zahl ein.', 'Enter {min} to {max}.': 'Geben Sie {min} bis {max} ein.'
+  });
+  S4.words(document.getElementById('wd-mine'), { 'Table': 'Figures' });
+  document.getElementById('wd-lang').addEventListener('s4-change', function (e) { document.getElementById('wd-part').lang = e.detail.value; });
+</script>
 <script src="../_example/example.js"></script>
 </body>
 </html>

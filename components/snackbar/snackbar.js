@@ -54,7 +54,7 @@
       c.innerHTML = '<span class="s4-icon" data-icon="close"></span>'; c.addEventListener('click', function () { api.dismiss(false, true); });
       el.appendChild(c); S4.init(c);
     }
-    ensureHost().appendChild(el);
+    ensureHost().appendChild(el); if (o.el) S4.util.wear(el, o.el);
     S4.transition.emerge(el, { from: 'bottom' });   /* out of the bottom edge it lives at (0091) */
     var ms = o.duration != null ? o.duration : (o.action ? 6000 : 4000), timer = null, held = false;
     function arm() { clearTimeout(timer); if (ms && !held) timer = setTimeout(function () { api.dismiss(false, true); }, ms); }

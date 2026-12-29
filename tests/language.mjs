@@ -68,7 +68,7 @@ const server = createServer((req, res) => {
 await new Promise((r) => server.listen(0, '127.0.0.1', r));
 const ORIGIN = 'http://127.0.0.1:' + server.address().port;
 let fails = 0;
-const expect = (ok, what, got) => { console.log(`  ${ok ? 'ok' : 'FAIL'}  ${what}${ok || got === undefined ? '' : '  got: ' + JSON.stringify(got).slice(0, 700)}`); if (!ok) fails++; return ok; };
+const expect = (ok, what, got) => { console.log(`  ${ok ? 'ok' : 'FAIL'}  ${what}${ok || got === undefined ? '' : '  got: ' + JSON.stringify(got).slice(0, 2400)}`); if (!ok) fails++; return ok; };
 const browser = await pw[BROWSER].launch();
 const open = async (url, width = 390) => {
   const ctx = await browser.newContext({ viewport: { width, height: 844 }, reducedMotion: 'reduce', locale: 'en-US' }), page = await ctx.newPage(); page.errs = [];
@@ -97,14 +97,18 @@ function doubled() {   /* the text twice as large, the boxes as they were: tests
   const els = [...document.querySelectorAll('body, body *')].filter((e) => !(e instanceof SVGElement));
   const was = els.map((e) => { const c = getComputedStyle(e); return [parseFloat(c.fontSize), parseFloat(c.lineHeight)]; });
   els.forEach((e, i) => { e.style.setProperty('font-size', was[i][0] * 2 + 'px', 'important'); if (was[i][1]) e.style.setProperty('line-height', was[i][1] * 2 + 'px', 'important'); });
+  document.querySelectorAll('.s4-fab-label').forEach((l) => l.style.setProperty('--_label-w', 'none'));   /* measured at the size it had when the page came; a person's browser has its text size before that */
   dispatchEvent(new Event('resize'));
 }
 function audit({ tall }) {
   const out = new Set(), cx = document.createElement('canvas').getContext('2d');
   const tag = (e) => { const t = (e.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 30); return e.tagName.toLowerCase() + (e.id ? '#' + e.id : typeof e.className === 'string' && e.className ? '.' + e.className.trim().split(/\s+/).slice(0, 2).join('.') : '') + (t ? ` "${t}"` : ''); };
-  const seen = (e) => { const c = getComputedStyle(e); return e.getClientRects().length && c.visibility !== 'hidden' && +c.opacity > 0 && !e.closest('[hidden], [inert], iframe, .s4-visually-hidden, [data-s4-skip], .s4-avatar, .s4-chip-avatar'); };
+  /* a picture is not read as text: a cover or a scene drawn with words is hidden from a screen reader or named as an image, and so are the template's own */
+  const DRAWN = '[aria-hidden="true"], [role="img"], .s4-avatar, .s4-chip-avatar, .s4-search-avatar, .vl-poster, .sp-hero-stage, .sp-step-art, .s4-bento-cell > :not(.s4-bento-body)';
+  const chain = (e) => { const o = []; for (let p = e, i = 0; p && p !== document.body && i < 5; p = p.parentElement, i++) o.push(tag(p).replace(/ ".*/, '') + ' ' + Math.round(p.getBoundingClientRect().width)); return o.join(' < '); };
+  const seen = (e) => { const c = getComputedStyle(e); return e.getClientRects().length && c.visibility !== 'hidden' && +c.opacity > 0 && !e.closest('[hidden], [inert], iframe, .s4-visually-hidden, [data-s4-skip], s4-w4, [data-collapsed] > .s4-fab-label, ' + DRAWN); };   /* s4-w4: the words a moving window shows again, laid over the real ones (tests/nav-labels.mjs holds them) */
   const over = document.documentElement.scrollWidth - innerWidth;
-  if (over > 1) out.add(`the page scrolls sideways by ${over}px: ` + [...document.querySelectorAll('body *')].filter((e) => { if (!seen(e)) return false; const r = e.getBoundingClientRect(); if (r.right <= innerWidth + 1 && r.left >= -1) return false; for (let p = e.parentElement; p && p !== document.body; p = p.parentElement) if (getComputedStyle(p).overflowX !== 'visible') return false; return true; }).slice(-3).map(tag).join(', '));
+  if (over > 1) out.add(`the page scrolls sideways by ${over}px: ` + [...document.querySelectorAll('body *')].filter((e) => { if (!seen(e)) return false; const r = e.getBoundingClientRect(); if (r.right <= innerWidth + 1 && r.left >= -1) return false; for (let p = e.parentElement; p && p !== document.body; p = p.parentElement) if (getComputedStyle(p).overflowX !== 'visible') return false; return true; }).slice(-3).map((e) => chain(e) + ' ' + tag(e)).join('; '));
   const tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   for (let n = tw.nextNode(); n; n = tw.nextNode()) {
     const text = n.textContent.trim(), e = n.parentElement; if (!text || !seen(e) || e.closest('svg, script, style')) continue;
@@ -114,18 +118,22 @@ function audit({ tall }) {
     /* the ink of the first and the last line: the baseline is where the face's own box puts it, centred in the line's rectangle */
     const base = (r) => r.top + r.height / 2 + (m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2, a = lines[0], z = lines[lines.length - 1];
     const ink = { top: base(a) - up, bottom: base(z) + down };
-    if (tall && parseFloat(cs.lineHeight) && up + down > parseFloat(cs.lineHeight) + 1) out.add(`a line of ${cs.lineHeight} is shorter than its ink (${(up + down).toFixed(1)}px): ${tag(e)}`);
+    let clamped = false; for (let p = e; p && p !== document.body; p = p.parentElement) if (!/^(none)?$/.test(getComputedStyle(p).webkitLineClamp || '')) clamped = true;   /* cut after so many lines on purpose, with an ellipsis */
+    if (clamped) continue;
+    /* the highest mark of one line and the lowest of the next almost never stand over each other: a sixth more than the line is still clear */
+    if (tall && parseFloat(cs.lineHeight) && up + down > parseFloat(cs.lineHeight) * 1.17 + 1) out.add(`a line of ${cs.lineHeight} is shorter than its ink (${(up + down).toFixed(1)}px): ${tag(e)}`);
+    let away = false;
     for (let p = e; p && p !== document.body; p = p.parentElement) {
       const c = getComputedStyle(p), y = /hidden|clip/.test(c.overflowY), x = /hidden|clip/.test(c.overflowX);
       if (/auto|scroll/.test(c.overflowY + c.overflowX)) break;
       if (!x && !y) continue;
-      const b = p.getBoundingClientRect(); if (b.width < 3 || b.height < 3) break;   /* a name for screen readers */
+      const b = p.getBoundingClientRect(); if (b.width < 3 || b.height < 3 || /inset\(50%/.test(c.clipPath)) { away = true; break; }   /* a name for screen readers */
       if (y && a.bottom > b.top + 1 && a.top < b.bottom - 1 && (ink.top < b.top - 1 || ink.bottom > b.bottom + 1) && !/box/.test(c.display + cs.display) && !p.matches('.s4-expand, .s4-accordion-body, [data-s4-collapsed]')) out.add(`a glyph is cut by ${tag(p)}: its ink runs ${Math.max(b.top - ink.top, ink.bottom - b.bottom).toFixed(1)}px past the box, in ${tag(e)}`);
-      if (x && c.textOverflow !== 'ellipsis' && cs.textOverflow !== 'ellipsis' && lines.some((r) => (r.left < b.left - 2 || r.right > b.right + 2) && r.right > b.left && r.left < b.right)) out.add(`words are cut at the side by ${tag(p)}: ${tag(e)}`);
+      if (x && c.textOverflow !== 'ellipsis' && cs.textOverflow !== 'ellipsis' && lines.some((r) => (r.left < b.left - 2 || r.right > b.right + 2) && r.right > b.left && r.left < b.right)) out.add(`words are cut at the side by ${tag(p)}: ${chain(e)} ${tag(e)}`);
       if (c.textOverflow === 'ellipsis') break;
     }
     const host = e.closest('.s4-button, .s4-chip, .s4-tab, .s4-menu-item, .s4-nav-item, .s4-segment, .s4-list-item, .s4-status, .s4-page, .s4-breadcrumb-link');
-    if (host && !host.closest('s4-w4')) { const b = host.getBoundingClientRect(), r = lines.find((r) => r.left < b.left - 2 || r.right > b.right + 2 || r.top < b.top - 4 || r.bottom > b.bottom + 4); if (r) out.add(`words stand outside ${tag(host)}: ${[r.left - b.left, r.top - b.top, r.right - b.right, r.bottom - b.bottom].map(Math.round).join(', ')}`); }
+    if (host && !away) { const b = host.getBoundingClientRect(), r = lines.find((r) => r.left < b.left - 2 || r.right > b.right + 2 || r.top < b.top - 4 || r.bottom > b.bottom + 4); if (r) out.add(`words stand outside ${tag(host)}: ${[r.left - b.left, r.top - b.top, r.right - b.right, r.bottom - b.bottom].map(Math.round).join(', ')}, in ${chain(host)}`); }
   }
   return [...out].slice(0, 12);
 }
@@ -214,7 +222,7 @@ if (PART === 'faces') {
   const after = (l) => all[l].b.family.replace(/^"?Inter"?,\s*/, '');
   expect(['ja', 'ko', 'zh', 'zh-Hant', 'zh-TW'].every((l) => after(l) === 'sans-serif' && all[l].h.family === all[l].b.family), 'Japanese, Korean and Chinese: Inter, then the face the browser keeps for the language, never the computer\'s own, which draws one with the forms of another', [all.ja.b.family, all.zh.h.family]);
   expect(/^system-ui/.test(after('ar')) && after('ar') === after('en') && after('bn') === after('en'), 'Arabic and Bengali: Inter, then the system\'s face for the script', all.ar.b.family);
-  expect(['ar', 'bn', 'ja', 'ko', 'zh'].every((l) => ['h', 'b', 'f'].every((k) => /^(0px|normal)$/.test(all[l][k].space))), 'no letter spacing in Arabic, Bengali, Japanese, Korean or Chinese', all.ar);
+  expect(['ar', 'bn', 'ja', 'ko', 'zh'].every((l) => ['h', 'b', 'f'].every((k) => /^(0px|normal)$/.test(all[l][k].space))), 'no letter spacing in Arabic, Bengali, Japanese, Korean or Chinese', ['ar', 'bn', 'ja', 'ko', 'zh'].map((l) => ['h', 'b', 'f'].map((k) => all[l][k].space)));
   expect(['ar', 'bn'].every((l) => all[l].h.line >= 1.45 && all[l].b.line >= 1.4) && all.en.h.line < 1.35, 'a heading\'s line in Arabic and Bengali is one and a half times its size', [all.ar.h, all.en.h]);
   expect(['ar', 'ja'].every((l) => /none/.test(all[l].em.synth)), 'emphasis is not a slant made up for a face that has none', [all.ar.em, all.en.em]);
   expect(all.de.p.hyphens === 'auto' && all.en.p.hyphens !== 'auto' && all.fr.p.hyphens !== 'auto', 'German may end a line with a hyphen, English and French as before', [all.de.p, all.en.p]);

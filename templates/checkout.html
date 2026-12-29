@@ -16,8 +16,8 @@
      keeps the running total and the seat hold, and the e-ticket with its door code (a scoped light tile, so it scans). -->
 <script>(function (k) { try { var t = JSON.parse(localStorage.getItem(k) || 'null'); if (t && t.mode && t.mode !== 'system') document.documentElement.dataset.theme = t.mode; } catch (e) {} })('velvet-theme');</script>
 <link rel="preload" href="../components/assets/inter-app.woff2?v=2c7b6d7" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../components/orion.core.min.css?v=921b002">
-<link rel="stylesheet" href="../components/orion.extras.min.css?v=fe35e07">
+<link rel="stylesheet" href="../components/orion.core.min.css?v=e3921b8">
+<link rel="stylesheet" href="../components/orion.extras.min.css?v=cb7cdd4">
 <link rel="stylesheet" href="brand/checkout.css?v=bd0b481">
 <style>
   /* The Velvet's own layout and elements: tokens only, nothing restyles an Orion component */
@@ -141,7 +141,7 @@
   .vl-lines li { display: flex; justify-content: space-between; gap: var(--s4-space-3); }
   .vl-lines li > :last-child { font-variant-numeric: tabular-nums; }
   .vl-lines li[data-note] { color: var(--md-sys-color-on-surface-variant); }
-  .vl-total { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s4-space-3); padding-block-start: var(--s4-space-3); font-size: var(--md-sys-typescale-title-large-size); line-height: var(--md-sys-typescale-title-large-line-height); font-weight: var(--md-sys-typescale-emphasized-title-large-weight); }
+  .vl-total { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--s4-space-3); padding-block-start: var(--s4-space-3); font-size: var(--md-sys-typescale-title-large-size); line-height: var(--md-sys-typescale-title-large-line-height); font-weight: var(--md-sys-typescale-emphasized-title-large-weight); }
   .vl-hold { display: grid; gap: var(--s4-space-2); padding: var(--s4-space-3) var(--s4-space-4); border-radius: var(--md-sys-shape-corner-large); background: var(--md-sys-color-surface-container-high); font-size: var(--md-sys-typescale-body-small-size); line-height: var(--md-sys-typescale-body-small-line-height); }
   .vl-hold[hidden] { display: none; }
   .vl-hold b { font-variant-numeric: tabular-nums; }
@@ -321,8 +321,8 @@
   </div>
 </div>
 <script src="../components/assets/icons-app.js?v=d6cce36"></script>
-<script src="../components/orion.core.min.js?v=37d36a5"></script>
-<script src="../components/orion.extras.min.js?v=0060056"></script>
+<script src="../components/orion.core.min.js?v=fa48a1c"></script>
+<script src="../components/orion.extras.min.js?v=3345854"></script>
 <script>
 /* The Velvet's brand: crimson (fidelity keeps it crimson), pure grays, soft corners, a Didone display face (decision 0055) */
 S4.theme.restore('velvet-theme', { mode: 'system', seed: '#8f1d2c', variant: 'fidelity', corners: 'soft', display: "Didot, 'Bodoni 72', 'Bodoni MT', 'Bodoni Moda', ui-serif, Georgia, serif" }, { only: ['mode'] });

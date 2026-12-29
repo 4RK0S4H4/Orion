@@ -23,7 +23,7 @@
   .tl-head > div:first-child { margin-inline-end: auto; }   /* the title takes the room; the period switch sits with the main action */
   .tl-kicker { margin: 0; color: var(--md-sys-color-on-surface-variant); font-size: var(--md-sys-typescale-label-large-size); line-height: var(--md-sys-typescale-label-large-line-height); font-weight: var(--md-sys-typescale-label-large-weight); }
   .tl-title { margin: 0; }
-  .tl-period { flex: none; }   /* the period switch keeps its own width; the header wraps instead */
+  .tl-period { flex: none; max-inline-size: 100%; }   /* the period switch keeps its own width; the header wraps instead */
 
   /* the grid: one column on a phone; hero + numbers, then the chart beside who owes us; from 1600 "Coming Up" joins as a third column */
   .tl-grid { display: grid; gap: var(--s4-layout-gap); grid-template-columns: minmax(0, 1fr); grid-template-areas: "hero" "numbers" "flow" "owed" "aging" "sits" "soon"; }
