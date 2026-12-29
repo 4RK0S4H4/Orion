@@ -215,12 +215,13 @@ if (PART === 'direction') {
 }
 
 /* ---------- an amount is one piece, wherever the text runs ---------- */
-/* the characters of an element as they are drawn, from left to right: [character, left, right]; spaces and marks of direction are not drawn */
+/* the characters of an element as they are drawn, from left to right: [character, left, right]; spaces and marks of direction are not drawn. Where a run of figures begins
+   WebKit gives a character two boxes, one with no width at the other end of the run: the wide one is the character */
 function drawn(sel) {
   const e = typeof sel === 'string' ? document.querySelector(sel) : sel, out = [], tw = document.createTreeWalker(e, NodeFilter.SHOW_TEXT), r = document.createRange();
   for (let n = tw.nextNode(); n; n = tw.nextNode()) for (let i = 0; i < n.length; i++) {
     if (/[\s\p{Cf}]/u.test(n.data[i])) continue;
-    r.setStart(n, i); r.setEnd(n, i + 1); const b = [...r.getClientRects()].pop(); if (b) out.push([n.data[i], b.left, b.right, b.top]);
+    r.setStart(n, i); r.setEnd(n, i + 1); const b = [...r.getClientRects()].sort((a, b) => b.width - a.width)[0]; if (b) out.push([n.data[i], b.left, b.right, b.top]);
   }
   return out.sort((a, b) => a[1] + a[2] - b[1] - b[2]);
 }

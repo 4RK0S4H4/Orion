@@ -251,11 +251,11 @@
   }
   /* a number and what belongs to it (a sign, a currency, a unit) as one piece in text that runs from right to left: the currency whole, to the left of the
      digits, as Arabic, Hebrew, Persian and Urdu have it ("US$ 29,100", never "$US 29,100"), and nothing round it pulled in. Intl's own marks do neither. In
-     a language written from left to right it is the text as it was */
+     a language written from left to right it is the text as it was. The mark behind the isolate is for Safari, which looks for no order in a line of figures alone */
   function piece(el, t) {
     if (!RTL.test(locale(el))) return t;
     var first = /^\P{Nd}*[A-Z\p{Sc}]|^\S*[A-Z]\S*$/iu.test(t);   /* a currency that is written before the digits, or a unit that touches them (20°C): that piece runs from left to right */
-    return '\u2067\u2066'[+first] + t.replace(/\u200f/g, '').replace(first ? /\p{Nd}.*/u : /(?<=\s)[A-Z\p{Sc}].*/iu, '\u2068$&\u2069') + '\u2069';
+    return (first ? '\u2066' : '\u2067\u200f') + t.replace(/\u200f/g, '').replace(first ? /\p{Nd}.*/u : /(?<=\s)[A-Z\p{Sc}].*/iu, '\u2068$&\u2069') + '\u2069';
   }
   var RTL = /^(ar|ckb|dv|fa|he|ps|sd|ug|ur|yi)\b/;
   function form(x, n, l) { return x[intl(l, 'PluralRules').select(n)] || x.other; }
@@ -1113,7 +1113,7 @@
      travel is 0 and spatial springs take 0ms. */
   var ENERGY = { calm: 0.6, lively: 1.25 };
   function energy(el) {
-    var e = ((el && el.closest && el.closest('[data-energy]')) || document.documentElement).getAttribute('data-energy');
+    var e = (el && el.closest && el.closest('[data-energy]') || document.documentElement).getAttribute('data-energy');
     return ENERGY[e] ? e : 'standard';
   }
   /* how far a pattern moves: px at standard energy, scaled by the element's energy */
@@ -1893,7 +1893,7 @@
     var mirror = function (x) { return rtl ? W - x : x; };
     /* an amount in right-to-left text comes as an isolate (S4.util.piece), and Safari's drawings know none: here, where every line runs from left to
        right, what stands at the left is written first, and embeddings take the place of isolates */
-    var plain = function (s) { return String(s).replace(/^\u2067(.*)(\s)\u2068(.*)\u2069{2}$/, '$3$2\u2067$1\u2069').replace(/[\u2066-\u2069]/g, function (c) { return '\u202b\u202c\u202a\u202b'[c.charCodeAt() & 3]; }); };
+    var plain = function (s) { return String(s).replace(/^\u2067\u200f(.*)(\s)\u2068(.*)\u2069{2}$/, '$3$2\u2067$1\u2069').replace(/[\u2066-\u2069]/g, function (c) { return '\u202b\u202c\u202a\u202b'[c.charCodeAt() & 3]; }); };
     var text = function (x, y, s, anchor, cls, to) { var e = svgEl('text', { x: r1(x), y: r1(y), 'text-anchor': anchor || 'middle', class: cls || 's4-chart-axis' }, to || grid); e.textContent = plain(s); return e; };
     var stroke = function (d, cls, to) { return svgEl('path', { d: d, class: 's4-chart-' + cls, fill: 'none' }, to || grid); };
     var path = function (d, cls, ci, to) { if (d) svgEl('path', { d: d, class: cls, fill: 'none', 'data-s': ci + 1 }, to || marks); };

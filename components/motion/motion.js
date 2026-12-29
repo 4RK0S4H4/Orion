@@ -26,7 +26,7 @@
      travel is 0 and spatial springs take 0ms. */
   var ENERGY = { calm: 0.6, lively: 1.25 };
   function energy(el) {
-    var e = ((el && el.closest && el.closest('[data-energy]')) || document.documentElement).getAttribute('data-energy');
+    var e = (el && el.closest && el.closest('[data-energy]') || document.documentElement).getAttribute('data-energy');
     return ENERGY[e] ? e : 'standard';
   }
   /* how far a pattern moves: px at standard energy, scaled by the element's energy */

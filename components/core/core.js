@@ -248,11 +248,11 @@
   }
   /* a number and what belongs to it (a sign, a currency, a unit) as one piece in text that runs from right to left: the currency whole, to the left of the
      digits, as Arabic, Hebrew, Persian and Urdu have it ("US$ 29,100", never "$US 29,100"), and nothing round it pulled in. Intl's own marks do neither. In
-     a language written from left to right it is the text as it was */
+     a language written from left to right it is the text as it was. The mark behind the isolate is for Safari, which looks for no order in a line of figures alone */
   function piece(el, t) {
     if (!RTL.test(locale(el))) return t;
     var first = /^\P{Nd}*[A-Z\p{Sc}]|^\S*[A-Z]\S*$/iu.test(t);   /* a currency that is written before the digits, or a unit that touches them (20°C): that piece runs from left to right */
-    return '\u2067\u2066'[+first] + t.replace(/\u200f/g, '').replace(first ? /\p{Nd}.*/u : /(?<=\s)[A-Z\p{Sc}].*/iu, '\u2068$&\u2069') + '\u2069';
+    return (first ? '\u2066' : '\u2067\u200f') + t.replace(/\u200f/g, '').replace(first ? /\p{Nd}.*/u : /(?<=\s)[A-Z\p{Sc}].*/iu, '\u2068$&\u2069') + '\u2069';
   }
   var RTL = /^(ar|ckb|dv|fa|he|ps|sd|ug|ur|yi)\b/;
   function form(x, n, l) { return x[intl(l, 'PluralRules').select(n)] || x.other; }
