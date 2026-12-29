@@ -18,4 +18,4 @@ results.forEach((r, i) => {
   if (r.status !== 0) { failed++; if (r.status == null) console.log(`\n${pages[i]}\n  ✗ the page checker did not finish (${r.signal || (r.error && r.error.message) || 'no exit code'})`); }
 });
 console.log(`\ntest:pages: ${pages.length} pages, ${failed} with errors (${Math.round((Date.now() - t0) / 1000)}s)`);
-process.exit(failed ? 1 : 0);
+process.exitCode = failed ? 1 : 0;   /* not exit(): a long report is still on its way to the log, and the page that failed was cut off */
