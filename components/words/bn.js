@@ -24,6 +24,7 @@ S4.words('bn', {
   'Close {name}': '{name} বন্ধ করুন',
   'Close {name} (unsaved changes)': '{name} বন্ধ করুন (পরিবর্তন সংরক্ষণ করা হয়নি)',
   'Close Others': 'অন্যান্য ট্যাব বন্ধ করুন',
+  'Close to the Left': 'বাঁদিকের ট্যাব বন্ধ করুন',
   'Close to the Right': 'ডানদিকের ট্যাব বন্ধ করুন',
   'Dismiss': 'বন্ধ করুন',
   'Done': 'সম্পন্ন',
@@ -225,7 +226,7 @@ S4.words('bn', {
   'Magenta': 'ম্যাজেন্টা',
   'Mono': 'মোনো',
   'Muted {name}': 'ম্লান {name}',
-  'Olive': 'জলপাই',
+  'Olive': 'জলপাই সবুজ',
   'Orange': 'কমলা',
   'Pink': 'গোলাপি',
   'Purple': 'বেগুনি',
@@ -243,7 +244,7 @@ S4.words('bn', {
 
   /* copying and code */
   'All^copied': 'সব',
-  'Code code': 'কোড',
+  'Code': 'কোড',
   'Copied': 'কপি করা হয়েছে',
   'Copied {name}': '{name} কপি করা হয়েছে',
   'Copy ^before its name': 'কপি করুন: ',
@@ -336,8 +337,8 @@ S4.words('bn', {
   /* what a cell refuses */
   '{name} can’t be edited here': '{name} এখানে সম্পাদনা করা যায় না',
   '{name} can’t be empty': '{name} খালি রাখা যাবে না',
-  '{name} can’t be less than {n}': '{name} {n}-এর কম হতে পারবে না',
-  '{name} can’t be more than {n}': '{name} {n}-এর বেশি হতে পারবে না',
+  '{name} can’t be less than {n}': '{name}-এর মান {n}-এর কম হতে পারবে না',
+  '{name} can’t be more than {n}': '{name}-এর মান {n}-এর বেশি হতে পারবে না',
   '{name} needs a number': '{name}-এ সংখ্যা দিতে হবে',
   '{name} needs a whole number': '{name}-এ পূর্ণসংখ্যা দিতে হবে',
   '{name}: {why}': '{name}: {why}',
@@ -375,14 +376,14 @@ S4.words('bn', {
   /* how the keyboard works, read out by a screen reader or shown under a table */
   'Arrow keys move between cells. In a cell that edits, type, or press Enter or F2: Enter saves and moves down, Tab moves on, Escape puts it back. Shift with the arrows selects cells; Ctrl+C copies, Ctrl+V pastes, Ctrl+D fills down, Delete empties, Ctrl+Z undoes. Shift+Space selects the row, Ctrl+A every row shown. Up from the first row reaches the column headers, Down returns.': 'তীর কী দিয়ে এক সেল থেকে অন্য সেলে যান। সম্পাদনাযোগ্য সেলে সরাসরি লিখুন, অথবা Enter বা F2 চাপুন: Enter চাপলে সংরক্ষণ হয়ে নিচের সেলে যায়, Tab চাপলে পরের সেলে যায়, Esc চাপলে আগের মান ফিরে আসে। Shift ও তীর কী দিয়ে একাধিক সেল নির্বাচন করুন; Ctrl+C দিয়ে কপি, Ctrl+V দিয়ে পেস্ট, Ctrl+D দিয়ে নিচের দিকে পূরণ, Delete দিয়ে খালি করুন, আর Ctrl+Z দিয়ে পূর্বাবস্থায় ফেরান। Shift+Space সারিটি নির্বাচন করে, Ctrl+A দেখানো সব সারি নির্বাচন করে। প্রথম সারি থেকে উপরের তীর চাপলে কলামের শিরোনামে যায়, নিচের তীর চাপলে ফিরে আসে।',
   'Arrow keys move between cells. In a cell that edits, type, or press Enter or F2: Enter saves and moves down, Tab moves on, Escape puts it back. Shift with the arrows selects cells; Ctrl+C copies, Ctrl+V pastes, Ctrl+D fills down, Delete empties, Ctrl+Z undoes. Up from the first row reaches the column headers, Down returns.': 'তীর কী দিয়ে এক সেল থেকে অন্য সেলে যান। সম্পাদনাযোগ্য সেলে সরাসরি লিখুন, অথবা Enter বা F2 চাপুন: Enter চাপলে সংরক্ষণ হয়ে নিচের সেলে যায়, Tab চাপলে পরের সেলে যায়, Esc চাপলে আগের মান ফিরে আসে। Shift ও তীর কী দিয়ে একাধিক সেল নির্বাচন করুন; Ctrl+C দিয়ে কপি, Ctrl+V দিয়ে পেস্ট, Ctrl+D দিয়ে নিচের দিকে পূরণ, Delete দিয়ে খালি করুন, আর Ctrl+Z দিয়ে পূর্বাবস্থায় ফেরান। প্রথম সারি থেকে উপরের তীর চাপলে কলামের শিরোনামে যায়, নিচের তীর চাপলে ফিরে আসে।',
-  'Arrow keys move between rows and cells. Space selects a row; Shift with Up, Down, Home, End or a click selects a range; Ctrl with a click adds or removes one, with the arrows moves without selecting; Ctrl+A selects every row shown; Escape clears. Up from the first row reaches the column headers: Left and Right move between each column\'s sort, options and resize controls, and Down returns to the rows.': 'তীর কী দিয়ে সারি ও সেলের মধ্যে যাওয়া-আসা করুন। স্পেস চাপলে একটি সারি নির্বাচিত হয়; Shift ধরে উপর বা নিচের তীর, Home, End চাপলে বা ক্লিক করলে একটি পরিসর নির্বাচিত হয়; Ctrl ধরে ক্লিক করলে একটি সারি যোগ হয় বা বাদ যায়, আর Ctrl ধরে তীর চাপলে নির্বাচন না করেই সরা যায়; Ctrl+A দেখানো সব সারি নির্বাচন করে; Esc নির্বাচন বাতিল করে। প্রথম সারি থেকে উপরের তীর চাপলে কলামের শিরোনামে যায়: বাঁ ও ডান তীর দিয়ে প্রতিটি কলামের সাজানো, বিকল্প ও প্রস্থ পরিবর্তনের নিয়ন্ত্রণে যান, নিচের তীর চাপলে সারিতে ফিরে আসে।',
+  'Arrow keys move between rows and cells. Space selects a row; Shift with Up, Down, Home, End or a click selects a range; Ctrl with a click adds or removes one, with the arrows moves without selecting; Ctrl+A selects every row shown; Escape clears. Up from the first row reaches the column headers: Left and Right move between each column\'s sort, options and resize controls, and Down returns to the rows.': 'তীর কী দিয়ে সারি ও সেলের মধ্যে যাওয়া-আসা করুন। স্পেস চাপলে একটি সারি নির্বাচিত হয়; Shift ধরে উপর বা নিচের তীর, Home, End চাপলে বা ক্লিক করলে একটি পরিসর নির্বাচিত হয়; Ctrl ধরে ক্লিক করলে একটি সারি নির্বাচনে যোগ হয় বা নির্বাচন থেকে বাদ যায়, আর Ctrl ধরে তীর চাপলে নির্বাচন না করেই সরা যায়; Ctrl+A দেখানো সব সারি নির্বাচন করে; Esc নির্বাচন বাতিল করে। প্রথম সারি থেকে উপরের তীর চাপলে কলামের শিরোনামে যায়: বাঁ ও ডান তীর দিয়ে প্রতিটি কলামের সাজানো, বিকল্প ও প্রস্থ পরিবর্তনের নিয়ন্ত্রণে যান, নিচের তীর চাপলে সারিতে ফিরে আসে।',
   'Arrow keys move between rows and cells. Up from the first row reaches the column headers: Left and Right move between each column\'s sort, options and resize controls, and Down returns to the rows.': 'তীর কী দিয়ে সারি ও সেলের মধ্যে যাওয়া-আসা করুন। প্রথম সারি থেকে উপরের তীর চাপলে কলামের শিরোনামে যায়: বাঁ ও ডান তীর দিয়ে প্রতিটি কলামের সাজানো, বিকল্প ও প্রস্থ পরিবর্তনের নিয়ন্ত্রণে যান, নিচের তীর চাপলে সারিতে ফিরে আসে।',
   'Right enters the cells; a click or Enter copies a cell; Ctrl+C copies.': 'ডান তীর চাপলে সেলে যায়; ক্লিক করলে বা Enter চাপলে একটি সেল কপি হয়; Ctrl+C দিয়েও কপি করা যায়।',
   'Right enters the cells; a click or Enter copies a cell; Shift with the arrows, Shift+click or a drag selects cells; Ctrl+C copies.': 'ডান তীর চাপলে সেলে যায়; ক্লিক করলে বা Enter চাপলে একটি সেল কপি হয়; Shift ও তীর কী, Shift+ক্লিক বা টেনে একাধিক সেল নির্বাচন করুন; Ctrl+C দিয়ে কপি করুন।',
-  'Shift with the arrows or a click selects a range, Ctrl adds one, Ctrl+A selects all. Up from the first row reaches the column headers: Left and Right choose sort, options or resize, Down comes back.': 'Shift ধরে তীর চাপলে বা ক্লিক করলে একটি পরিসর নির্বাচিত হয়, Ctrl দিয়ে একটি সারি যোগ হয়, Ctrl+A সব নির্বাচন করে। প্রথম সারি থেকে উপরের তীর চাপলে কলামের শিরোনামে যায়: বাঁ ও ডান তীর দিয়ে সাজানো, বিকল্প বা প্রস্থ পরিবর্তন বেছে নিন, নিচের তীর চাপলে ফিরে আসে।',
+  'Shift with the arrows or a click selects a range, Ctrl adds one, Ctrl+A selects all. Up from the first row reaches the column headers: Left and Right choose sort, options or resize, Down comes back.': 'Shift ধরে তীর চাপলে বা ক্লিক করলে একটি পরিসর নির্বাচিত হয়, Ctrl দিয়ে একটি সারি নির্বাচনে যোগ হয়, Ctrl+A সব নির্বাচন করে। প্রথম সারি থেকে উপরের তীর চাপলে কলামের শিরোনামে যায়: বাঁ ও ডান তীর দিয়ে সাজানো, বিকল্প বা প্রস্থ পরিবর্তন বেছে নিন, নিচের তীর চাপলে ফিরে আসে।',
   'Type to edit, Enter saves and moves down. Shift with the arrows selects cells, Ctrl+D fills down, Ctrl+Z undoes. Shift+Space selects the row. Up from the first row reaches the column headers.': 'সম্পাদনা করতে লিখতে শুরু করুন, Enter চাপলে সংরক্ষণ হয়ে নিচের সেলে যায়। Shift ও তীর কী দিয়ে একাধিক সেল নির্বাচন করুন, Ctrl+D দিয়ে নিচের দিকে পূরণ করুন, Ctrl+Z দিয়ে পূর্বাবস্থায় ফেরান। Shift+Space সারিটি নির্বাচন করে। প্রথম সারি থেকে উপরের তীর চাপলে কলামের শিরোনামে যায়।',
   'Type to edit, Enter saves and moves down. Shift with the arrows selects cells, Ctrl+D fills down, Ctrl+Z undoes. Up from the first row reaches the column headers.': 'সম্পাদনা করতে লিখতে শুরু করুন, Enter চাপলে সংরক্ষণ হয়ে নিচের সেলে যায়। Shift ও তীর কী দিয়ে একাধিক সেল নির্বাচন করুন, Ctrl+D দিয়ে নিচের দিকে পূরণ করুন, Ctrl+Z দিয়ে পূর্বাবস্থায় ফেরান। প্রথম সারি থেকে উপরের তীর চাপলে কলামের শিরোনামে যায়।',
-  'Up and Down move between rows, Right reaches a row\'s controls. Space selects a row; Shift with Up, Down, Home, End or a click selects a range; Ctrl with a click adds or removes one; Ctrl+A selects every row; Escape clears.': 'উপর ও নিচের তীর দিয়ে এক সারি থেকে অন্য সারিতে যান, ডান তীর দিয়ে সারির বোতাম ও অন্যান্য নিয়ন্ত্রণে যান। স্পেস চাপলে একটি সারি নির্বাচিত হয়; Shift ধরে উপর বা নিচের তীর, Home, End চাপলে বা ক্লিক করলে একটি পরিসর নির্বাচিত হয়; Ctrl ধরে ক্লিক করলে একটি সারি যোগ হয় বা বাদ যায়; Ctrl+A সব সারি নির্বাচন করে; Esc নির্বাচন বাতিল করে।',
+  'Up and Down move between rows, Right reaches a row\'s controls. Space selects a row; Shift with Up, Down, Home, End or a click selects a range; Ctrl with a click adds or removes one; Ctrl+A selects every row; Escape clears.': 'উপর ও নিচের তীর দিয়ে এক সারি থেকে অন্য সারিতে যান, ডান তীর দিয়ে সারির বোতাম ও অন্যান্য নিয়ন্ত্রণে যান। স্পেস চাপলে একটি সারি নির্বাচিত হয়; Shift ধরে উপর বা নিচের তীর, Home, End চাপলে বা ক্লিক করলে একটি পরিসর নির্বাচিত হয়; Ctrl ধরে ক্লিক করলে একটি সারি নির্বাচনে যোগ হয় বা নির্বাচন থেকে বাদ যায়; Ctrl+A সব সারি নির্বাচন করে; Esc নির্বাচন বাতিল করে।',
   'Up from the first row reaches the column headers: Left and Right choose sort, options or resize, Down comes back.': 'প্রথম সারি থেকে উপরের তীর চাপলে কলামের শিরোনামে যায়: বাঁ ও ডান তীর দিয়ে সাজানো, বিকল্প বা প্রস্থ পরিবর্তন বেছে নিন, নিচের তীর চাপলে ফিরে আসে।',
 
   /* moving things */

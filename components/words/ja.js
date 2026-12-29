@@ -24,6 +24,7 @@ S4.words('ja', {
   'Close {name}': '{name}を閉じる',
   'Close {name} (unsaved changes)': '{name}を閉じる（未保存の変更あり）',
   'Close Others': '他のタブを閉じる',
+  'Close to the Left': '左側のタブを閉じる',
   'Close to the Right': '右側のタブを閉じる',
   'Dismiss': '閉じる',
   'Done': '完了',
@@ -146,9 +147,9 @@ S4.words('ja', {
   'Not rated': '未評価',
   'Rated {value} out of {max}': '{max}点中{value}点の評価',
   'Rated {value} out of {max}, {n} reviews': '{max}点中{value}点の評価、レビュー{n}件',
-  '{label}, {n} stars': '{label}、星{n}つ',
+  '{label}, {n} stars': '{label}、星{n}個',
   '{n} of {max}': '{max}点中{n}点',
-  '{n} stars': '星{n}つ',
+  '{n} stars': '星{n}個',
   '{name}, done': '{name}、完了',
   '{name}, you are here': '{name}、現在のステップ',
 
@@ -243,7 +244,7 @@ S4.words('ja', {
 
   /* copying and code */
   'All^copied': 'すべての値',
-  'Code code': 'コード',
+  'Code': 'コード',
   'Copied': 'コピーしました',
   'Copied {name}': '{name}をコピーしました',
   'Copy ^before its name': 'コピー：',

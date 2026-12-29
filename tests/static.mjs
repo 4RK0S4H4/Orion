@@ -62,7 +62,7 @@ console.log('check.mjs --static: the checks that need no browser');
   expect(r.status === 1, `bad-static.html: errors exit 1 (exit ${r.status})`);
   expect(/^Static checks only \(--static\)\. Skipped: contrast as rendered/m.test(r.stdout) && noDownload(r.stdout + r.stderr), 'it says which browser checks were skipped, and suggests no download');
   { const l = check([join(fx, 'bad-lang-dir.html'), '--static']); expect(l.status === 1 && /the page is lang="ar" but stands left to right/.test(l.stdout), `bad-lang-dir.html: an Arabic page with no dir="rtl", read from the markup (decision 0150; exit ${l.status})`); }
-  for (const f of ['ok-language.html', 'ok-lean-reading.html', 'ok-lean-packs.html']) {
+  for (const f of ['ok-language.html', 'ok-lang-script.html', 'ok-lean-reading.html', 'ok-lean-packs.html']) {
     const g = check([join(fx, f), '--static']);
     expect(g.status === 0 && /✓ no problems found/.test(g.stdout), `${f}: clean, exit 0 (exit ${g.status}${g.status ? ': ' + g.stdout.split('\n').filter((l) => /^\s+[✗!]/.test(l)).slice(0, 3).join(' | ') : ''})`);
   }

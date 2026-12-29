@@ -26,6 +26,7 @@ S4.words('ar', {
   'Close {name}': 'إغلاق {name}',
   'Close {name} (unsaved changes)': 'إغلاق {name} (تغييرات غير محفوظة)',
   'Close Others': 'إغلاق علامات التبويب الأخرى',
+  'Close to the Left': 'إغلاق علامات التبويب التالية',
   'Close to the Right': 'إغلاق علامات التبويب التالية',
   'Dismiss': 'إغلاق',
   'Done': 'تم',
@@ -245,7 +246,7 @@ S4.words('ar', {
 
   /* copying and code */
   'All^copied': 'الكل',
-  'Code code': 'تعليمات برمجية',
+  'Code': 'تعليمات برمجية',
   'Copied': 'تم النسخ',
   'Copied {name}': 'تم النسخ: {name}',
   'Copy ^before its name': 'نسخ: ',
@@ -380,7 +381,7 @@ S4.words('ar', {
   'Arrow keys move between rows and cells. Up from the first row reaches the column headers: Left and Right move between each column\'s sort, options and resize controls, and Down returns to the rows.': 'تُستخدم مفاتيح الأسهم للتنقل بين الصفوف والخلايا. ينتقل السهم لأعلى من الصف الأول إلى رؤوس الأعمدة: يتنقل السهمان الأيمن والأيسر بين الفرز والخيارات وتغيير العرض لكل عمود، ويعود السهم لأسفل إلى الصفوف.',
   'Right enters the cells; a click or Enter copies a cell; Ctrl+C copies.': 'ينتقل السهم الأيسر إلى الخلايا؛ وينسخ النقر أو Enter خلية واحدة؛ وينسخ Ctrl+C التحديد.',
   'Right enters the cells; a click or Enter copies a cell; Shift with the arrows, Shift+click or a drag selects cells; Ctrl+C copies.': 'ينتقل السهم الأيسر إلى الخلايا؛ وينسخ النقر أو Enter خلية واحدة؛ ويحدد Shift مع الأسهم أو مع النقر، أو السحب، عدة خلايا؛ وينسخ Ctrl+C التحديد.',
-  'Shift with the arrows or a click selects a range, Ctrl adds one, Ctrl+A selects all. Up from the first row reaches the column headers: Left and Right choose sort, options or resize, Down comes back.': 'يحدد Shift مع الأسهم أو النقر نطاقًا، ويضيف Ctrl صفًا واحدًا، ويحدد Ctrl+A الكل. ينتقل السهم لأعلى من الصف الأول إلى رؤوس الأعمدة: يتنقل السهمان الأيمن والأيسر بين الفرز والخيارات وتغيير العرض، ويعود السهم لأسفل إلى الصفوف.',
+  'Shift with the arrows or a click selects a range, Ctrl adds one, Ctrl+A selects all. Up from the first row reaches the column headers: Left and Right choose sort, options or resize, Down comes back.': 'يحدد Shift مع الأسهم أو النقر نطاقًا، ويضيف Ctrl صفًا إلى التحديد، ويحدد Ctrl+A الكل. ينتقل السهم لأعلى من الصف الأول إلى رؤوس الأعمدة: يتنقل السهمان الأيمن والأيسر بين الفرز والخيارات وتغيير العرض، ويعود السهم لأسفل إلى الصفوف.',
   'Type to edit, Enter saves and moves down. Shift with the arrows selects cells, Ctrl+D fills down, Ctrl+Z undoes. Shift+Space selects the row. Up from the first row reaches the column headers.': 'يبدأ التعديل بمجرد الكتابة، ويحفظ Enter القيمة وينتقل لأسفل. يحدد Shift مع الأسهم عدة خلايا، ويعبّئ Ctrl+D لأسفل، ويتراجع Ctrl+Z عن آخر إجراء. يحدد Shift+Space الصف. ينتقل السهم لأعلى من الصف الأول إلى رؤوس الأعمدة.',
   'Type to edit, Enter saves and moves down. Shift with the arrows selects cells, Ctrl+D fills down, Ctrl+Z undoes. Up from the first row reaches the column headers.': 'يبدأ التعديل بمجرد الكتابة، ويحفظ Enter القيمة وينتقل لأسفل. يحدد Shift مع الأسهم عدة خلايا، ويعبّئ Ctrl+D لأسفل، ويتراجع Ctrl+Z عن آخر إجراء. ينتقل السهم لأعلى من الصف الأول إلى رؤوس الأعمدة.',
   'Up and Down move between rows, Right reaches a row\'s controls. Space selects a row; Shift with Up, Down, Home, End or a click selects a range; Ctrl with a click adds or removes one; Ctrl+A selects every row; Escape clears.': 'يتنقل السهمان لأعلى ولأسفل بين الصفوف، وينتقل السهم الأيسر إلى عناصر التحكم في الصف. يحدد مفتاح المسافة صفًا؛ ويحدد Shift مع السهم لأعلى أو لأسفل أو Home أو End أو النقر نطاقًا من الصفوف؛ ويضيف Ctrl مع النقر صفًا إلى التحديد أو يزيله منه؛ ويحدد Ctrl+A كل الصفوف؛ ويلغي Esc التحديد.',

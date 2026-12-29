@@ -262,28 +262,34 @@ The guide is `docs/foundations/writing.md` (copied to the skill's `references/wr
   Title Case`, `loud-title-case.html`). [0120, round 132]
 - **Title Case is for English.** A label takes the case of its own language, the nearest `lang`: French, Spanish and most others write it
   as a sentence, German keeps its nouns' capitals and no others, scripts without case (Arabic, Bengali, Japanese) have none to get wrong. The
-  page checker's rule follows the `lang` (`loud-title-case-lang.html`, `ok-language.html`); a name in a label keeps its capitals, and
-  `translate="no"` says that it is one. [0150]
+  page checker's rule follows the `lang` (`loud-title-case-lang.html`, `ok-language.html`): in French, Spanish, Portuguese and Italian it goes by the
+  plain words of the language that stand in no name (Comme, Cambios), so a person, a place or a product keeps its capitals with nothing said. [0150]
 
 ### Other languages [0150]
 Markup, the list of forms and how to add a language: `components/words/README.md`. For an app: the skill's `references/languages.md`.
 - **English is the key.** Every word a component shows, titles or announces is asked for by its English, as a whole sentence with places for names and numbers
   (`S4.util.words(el)`, always called `W`). English is built in; a page that asks for nothing shows it. Two meanings of one word are told apart after a `^`.
 - **`S4.words` (the words pack) says another word:** for every language, for one language, or inside one element. The nearest part of the page answers first, then the page,
-  then the language file, then English; `de-AT` before `de`. A label or message a component takes in its markup or options wins over all of them.
+  then the language file, then English; `zh-Hant-TW`, then `zh-Hant`, then `zh`. A label or message a component takes in its markup or options wins over all of them.
 - **A counted word has every form its language chooses between** (`Intl.PluralRules`), in the app's own tables too. Never a word glued to a number.
 - **One source of language: the nearest `lang`** (`S4.util.locale`), never the browser's while the page has one. Dates, times, numbers, percent, lists, sorting, plural forms, typed numbers and
   the first day of the week (`data-week-start` wins) follow it, and follow it again when it changes on a live page; what is half typed stays. What stands elsewhere in the page has the `lang` and
   `dir` of the part it belongs to. Counts have the language's thousands separator, in English too.
+- **Only what changed is written again:** a `lang`, a `dir` or an app's word on one part reaches that part and what belongs to it. A table is sorted again when its language changed, not for a direction. A part that was
+  out of the page, or moves to one in another language, speaks that when it is back.
+- **`lang` and `dir` are read as attributes,** never as properties: a form with a field of that name has the field there. `S4.util.right(el)` is the direction by the nearest `dir`, with no style asked for.
+- **One calendar on a page, the Gregorian,** in every language: `S4.util.intl` says so for tables, charts and apps as the date field does for itself. A page asks for another with its `lang` (`fa-u-ca-persian`) or an app with `calendar`;
+  the date field and the month step through Gregorian months all the same.
 - **A language is one file** (Arabic, Bengali, French, German, Japanese and Spanish; `components/words/<lang>.js`, built to `orion.words.<lang>.min.js`), in no bundle: linked after the words pack, or fetched when the person picks it. It holds every word,
   every plural form, every placeholder, and says in its first comment whether a native speaker has read it. None has been read yet.
 - **An amount is one piece in text that runs from right to left:** sign, digits and currency stand together, the currency whole and to the left of the digits ("US$ 29,100", "$ 29,100" in Hebrew, "−$۸٬۶۰۰" in Persian, "-$8,600" in Urdu).
   `S4.util.intl(el, 'NumberFormat', …)` with a currency or a unit writes it so, for every component and for apps; `S4.util.piece(el, text)` does it for a number the app puts a unit to itself. `.s4-amount` orders its parts by the language
   (`84.320 $` in German) and starts at the reading side; a page in English is as it was written. Digits keep their order while they roll. Proof: `test:language`'s `money` part, by where each character is drawn.
-- **Figures of any script are typed as they are written:** Arabic, Persian, Hindi, Bengali and full-width digits count as 0 to 9 in every field that takes a number or a code
-  (`S4.util.digits`), so a field never drops what a person's own keyboard types.
+- **Figures of any script are typed as they are written:** Arabic, Persian, Hindi, Bengali, Myanmar, Thai, full-width and every other script's digits count as 0 to 9 in every field that takes a number or a code
+  (`S4.util.digits`), so a field never drops what a person's own keyboard types. A number is read by its language's own marks (`S4.util.number`): in a field, beside a slider (which shows the plain number in
+  that language while it is typed over) and in the cells of a table that is sorted as it was written.
 - A language file needs the words pack, linked before it. `packs.mjs`, the page checker (`bad-words-pack.html`) and the build report one without it.
-- **Left and right are said where they are:** in right to left, the tab before is on the right, so doc tabs call moving there Move Right; a table's columns move to the side named.
+- **Left and right are said where they are:** in right to left, the tab before is on the right, so doc tabs call moving there Move Right, and closing the tabs after it Close to the Left; a table's columns move to the side named.
 - `check:language` fails a string in a component's script that reaches a person without being asked for, and an incomplete language file.
 - **A template in three languages:** `dashboard.html` opens in English and has German and Arabic in its More menu; the choice is kept. A language is named in its own words, in a menu or a setting,
   never as an accent.
@@ -1079,7 +1085,8 @@ Do, then offer Undo, instead of "Are you sure?".
 ## 13. Reach
 
 - **`lang` and `dir` go together**: a language written from right to left stands right to left, and a part in another language says both.
-  The page checker fails a page or a part where they disagree (`bad-lang-dir.html`); a few words inside a line need only `lang`. [0150]
+  The page checker fails a page or a part where they disagree (`bad-lang-dir.html`); a few words inside a line need only `lang`, and one word alone
+  (a language's name on a button) is a warning. With no browser it says nothing of a page whose script sets `dir`. [0150]
 - **Read from left to right in every language**: code, keys, one-time codes, phone numbers, web and mail addresses and color values as they are typed,
   the color spectrum. A figure or an amount goes by what it holds, so its minus stays first. [0150]
 - **An icon that points along the text mirrors; nothing else does**: a clock, a check, play and skip, a phone stay as drawn, and so do the
@@ -1271,7 +1278,8 @@ purpose. Everything below lives in `base.css` (core, site and tokens bundles) un
   one when no line between them could meet theirs, which the build proves by reading both again; the color and type tokens of a rule stand by
   value; a pack's banner names no credits, since it holds no face, icon or color engine. The sources keep the logical names. In the scripts a function
   without a name is an arrow (not where it reads `this` or `arguments`, is made with `new` or called on the spot), short names go in the order things are declared, and named
-  functions keep their names. The private marks scripts leave on elements (`_s4…`) have short names there too; nothing outside Orion may read one. [0138, 0150]
+  functions keep their names. The private marks scripts leave on elements (`_s4…`) have short names there too; nothing outside Orion may read one, and a name put together from pieces stops the build. A selector loses quotes and spaces only where
+  it is handed to `querySelector`, `matches`, `closest`, `S4.util.all` or `S4.register`. A rule with `:dir()` is joined only to another with it. [0138, 0150]
 
   | Bundle | Budget |
   |---|---|
@@ -1460,7 +1468,7 @@ reference holds each rule [0117].
 - `test:language` (`tests/language.mjs`, in all three engines): German, Arabic, Bengali, Japanese and words half as long again on 48 pages at 390
   and with text at 200% (no cut glyph, no sideways scroll, no words outside their control, icons that point mirrored), what is read from left
   to right, faces and spacing, `lang` changed on a page in use, and the dashboard's own switch between its three languages. [0150]
-- `test:region` (`tests/region.mjs`): words, figures, dates, a chart, key names, a calendar, a tip and the panes of a workspace follow the nearest `lang` on a live page, and an app's word stays in its part. [0150]
+- `test:region` (`tests/region.mjs`): words, figures, dates, a chart, key names, a calendar, a tip and the panes of a workspace follow the nearest `lang` on a live page, and an app's word stays in its part; what a field holds, how numbers are read and sorted, how little is written again, and the digits of every script. [0150]
 - `test:reach`: `rtl`, `print`, `zoom`, `reflow`, `reflowz`, `longtext`, `long320`, `dirflip`, `forced`, `motion`, `keys`,
   `contrast` (`prefers-contrast: more`).
 - `test:pages` (the page checker over templates, the Showcase, the hub, the gallery and the two examples, brand trial and installed web app, and every component's reference page), `test:layout`, `test:checker`

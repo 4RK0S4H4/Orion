@@ -27,7 +27,7 @@
      S4.register(name, init) is the older form: init(scope) runs for every element added, with S4.util.once.
      A batch of changes costs one pass: two queries of what was added, every init, then what they asked to measure (all
      reads, then all writes); what the inits add themselves is taken up in the same pass. */
-  var defs = [], live = new Map(), links = new WeakMap(), owned = new WeakSet(), byClass = {}, cache = {}, attrs = [], ready = false, busy = false, go;
+  var defs = [], live = new Map(), links = new WeakMap(), owned = new WeakSet(), byClass = {}, cache = {}, attrs = [], ready = false, busy = false, back, go;
   S4.register = function (name, sel, init) {
     /* the same part of the same component twice is one file loaded twice (the full bundle beside a pack, or a page written again
        with its scripts): it is set up once, on whatever the page holds now */
@@ -73,9 +73,10 @@
       if (!roots.length) { lookNow(); roots = changed(mo.takeRecords()); }
     }
     busy = false;
+    if (back) { back = 0; if (S4.words) S4.words.again(); }   /* a part is in the page again: the words written once on it, in the language of where it stands now */
   }
   function pass(roots, only) {
-    var jobs = [], icons = [], put = function (hit, el) { if (!only || hit.d === only) (jobs[hit.d.at] = jobs[hit.d.at] || []).push(el); };
+    var one, jobs = [], icons = [], put = function (hit, el) { if (!only || hit.d === only) { (jobs[hit.d.at] = jobs[hit.d.at] || []).push(el); back = back || !one && !only && hit.d.seen.has(el); } };
     var classes = function (el) {
       var c = el.getAttribute('class'), hits = c && cache[c];
       if (!c) return;
@@ -86,7 +87,7 @@
     var named = function (el) { attrs.forEach(function (h) { if (el.matches(h.sel)) put(h, el); }); };
     var sel = attrs.map(function (h) { return h.sel; }).join();
     roots.forEach(function (el) {
-      var one = Array.isArray(el); if (one) el = el[0];
+      one = Array.isArray(el); if (one) el = el[0];
       if (el.nodeType === 1) { classes(el); named(el); }
       if (one || !el.firstElementChild) return;
       /* what Orion drew into markup that was copied after it ran, or came from a server that had run it: drawn again below */
@@ -184,9 +185,9 @@
 
   var layoutFns = [], layoutQueued = false;
   function layoutChanged(list) {
-    if (list && list.some && list.some(function (r) { return !r.target._s4of && /^(lang|dir)$/.test(r.attributeName); })) spoken = 1;
+    if (list && list.some) list.forEach(function (r) { if (!r.target._s4of && /^(lang|dir)$/.test(r.attributeName)) spoken.add(r.target); });
     if (layoutQueued) return; layoutQueued = true;
-    requestAnimationFrame(function () { layoutQueued = false; if (spoken) { spoken = 0; if (S4.words) S4.words.again(); voices.forEach(safe); } layoutFns.slice().forEach(function (f) { try { f(); } catch (e) { /* one script's failure never stops the rest */ } }); lookNow(); });
+    requestAnimationFrame(function () { layoutQueued = false; if (spoken.size) retell(); layoutFns.slice().forEach(function (f) { try { f(); } catch (e) { /* one script's failure never stops the rest */ } }); lookNow(); });
   }
   new MutationObserver(layoutChanged).observe(root, { attributes: true, subtree: true, attributeFilter: ['dir', 'lang', 'data-scale', 'data-density', 'data-headings', 'data-corners', 'data-type-display', 'data-type-text', 'data-type-display-weight'] });
   /* and when a face arrives (issue 200): Safari laid a FAB's label out in a narrower face first, measured it there, and
@@ -231,20 +232,25 @@
      t.to(node, attribute or '' for its text, English, values) writes one, and writes it again when the language or the words change.
      t.low(name) is a name as it stands inside a sentence, t.form({ one: …, other: … }, n) a noun of the app's own beside a number. S4.util.words(el, fn) runs fn(t) now and
      at each such change, for as long as el is in the page: for a part that draws itself. */
-  var voices = new Set(), spoken, made = {}, tag = {};
+  var voices = new Map(), spoken = new Set(), made = {}, tag = {};   /* spoken: where the language, the direction or the words changed since the last frame */
   /* one step out: the element a part belongs to when it stands elsewhere in the page (S4.util.stand) */
   function outer(p) { return p._s4of || p.parentElement; }
+  /* what the nearest element that has the attribute says; never the property, which on a form is its field of that name */
+  function near(p, a) { for (var v; p && p.getAttribute && !(v = p.getAttribute(a)); p = outer(p)); return v; }
+  /* the text runs from right to left where el stands, by the nearest dir: no style is asked for, so no layout (S4.util.rtl asks the style) */
+  function right(el) { return /rtl/i.test(near(el, 'dir')); }
   /* the language of el, as Intl takes it: the nearest lang attribute; undefined (the reader's own) when there is none or it is no language */
   function locale(el) {
-    var l = el && el.trim ? el : '', p = l ? 0 : el;
-    for (; p && !(l = p.lang); p = outer(p));
-    if (!((l = l || root.lang) in tag)) try { tag[l] = Intl.getCanonicalLocales(l)[0]; } catch (e) { tag[l] = undefined; }
+    var l = el && el.trim ? el : near(el, 'lang') || root.lang;
+    if (!(l in tag)) try { tag[l] = Intl.getCanonicalLocales(l)[0]; } catch (e) { tag[l] = undefined; }
     return tag[l];
   }
   function english(el) { return /^en\b/.test(locale(el) || 'en'); }
-  /* new Intl[kind] in the language of el (or a language itself), made once for each set of options */
+  /* new Intl[kind] in the language of el (or a language itself), made once for each set of options. Dates are Gregorian in every language, as the date
+     field and the month step through them, unless opts.calendar or the page's own lang (fa-u-ca-persian) asks for another */
   function intl(el, kind, opts) {
     var l = locale(el); if (kind === 'ListFormat' && english(el)) l = 'en-GB'; /* a, b and c: no comma before the and, as Orion writes */
+    if (kind[0] === 'D' && !/-ca-/.test(l)) opts = Object.assign({ calendar: 'gregory' }, opts);
     var k = l + kind + JSON.stringify(opts), f = made[k], g;
     if (!f) { f = made[k] = new Intl[kind](l, opts); if (opts && /cur|unit/.test(opts.style)) { g = f.format; Object.defineProperty(f, 'format', { value: function (v) { return piece(l, g(v)); } }); } }
     return f;
@@ -258,6 +264,19 @@
     return (first ? '\u2066' : '\u2067\u200f') + t.replace(/\u200f/g, '').replace(first ? /\p{Nd}.*/u : /(?<=\s)[A-Z\p{Sc}].*/iu, '\u2068$&\u2069') + '\u2069';
   }
   var RTL = /^(ar|ckb|dv|fa|he|ps|sd|ug|ur|yi)\b/;
+  /* a number a person typed, read strictly in the language of el, never coerced (decision 0076): a sign, digits, that language's decimal
+     mark, its thousands mark only between whole groups ("1,234.5" is 1234.5 in English, "1.234,5" in German; "1,5" is refused in
+     English, not 15), spaces ignored. "abc", "1e3", "12abc" and "" give NaN. marks(el) is [decimal mark, thousands mark, how long a group between two marks is] */
+  function marks(el) {
+    var p = intl(el, 'NumberFormat').formatToParts(1234567.8), at = function (k) { return p.filter(function (x) { return x.type === k; }).map(function (x) { return x.value; }); };
+    return [at('decimal')[0] || '.', at('group')[0] || ',', (at('integer')[1] || '000').length];
+  }
+  function number(el, text) {
+    var m = marks(el), t = S4.util.digits(text == null ? '' : text).replace(/\s/g, '').replace(/\u2212/g, '-');
+    if (m[1].trim()) t = t.replace(/x/g, '?').split(m[1]).join('x');
+    t = t.split(m[0]).join('.');
+    return new RegExp('^[+-]?(\\d{1,3}(x\\d{' + m[2] + '})*x\\d{3}|\\d+)?(\\.\\d*)?$').test(t) && /\d/.test(t) ? +t.replace(/x/g, '') : NaN;
+  }
   function form(x, n, l) { return x[intl(l, 'PluralRules').select(n)] || x.other; }
   function words(el, fn) {
     var t = function (en, v) {
@@ -271,21 +290,26 @@
     }, say = function () { fn(t); };
     t.to = function (node, a, en, v) {
       var w = t(en, v); if (S4.words) S4.words.worn(node, a, w, function () { t.to(node, a, en, v); });
-      if (a) node.setAttribute(a, w); else node.textContent = w;
+      if (a) put(a, w, node); else if (node.textContent !== w) node.textContent = w;
     };
     t.form = function (x, n) { return form(x, n, locale(el)); };   /* the app's own noun: { one: 'row', other: 'rows' } and what else its language has */
     t.low = function (x) { return english(el) ? x.toLowerCase() : x; };   /* a name inside a sentence: small letters are an English habit (German nouns keep theirs) */
     t.title = function (x) { return english(el) ? x.replace(/(^|\s)\S/g, function (c) { return c.toUpperCase(); }) : x; };   /* Title Case is an English habit too */
-    if (fn) link(el, function () { say(); voices.add(say); return function () { voices.delete(say); }; });
+    if (fn) link(el, function () { say(); voices.set(say, el); return function () { voices.delete(say); }; });
     return t;
   }
-  function speak() { spoken = 1; layoutChanged(); }
+  /* the words of el, or of the page, have changed */
+  function speak(el) { spoken.add(el || root); layoutChanged(); }
+  /* the parts in what changed say their words again, and only they: a part that stands elsewhere counts where it belongs */
+  function retell() {
+    var l = spoken; spoken = new Set(); if (S4.words) S4.words.again();
+    voices.forEach(function (el, say) { while (el && !l.has(el)) el = outer(el); if (el || l.has(root)) safe(say); });
+  }
   /* a part of el that stands elsewhere in the page (a menu, a tip) has the lang and dir it would have had beside el, where those round it are others */
   function wear(node, el) {
     node._s4of = el;
     ['lang', 'dir'].forEach(function (a) {
-      var near = function (p) { for (var v; p && !(v = p.getAttribute(a)); p = outer(p)); return v; }, v = near(el);
-      if (v && v !== near(node.parentElement)) node.setAttribute(a, v); else node.removeAttribute(a);
+      var v = near(el, a); put(a, v !== near(node.parentElement, a) && v, node);
     });
   }
 
@@ -299,9 +323,10 @@
     rtl: function (el) { return getComputedStyle(el).direction === 'rtl'; },
     /* text put into markup a script writes */
     esc: function (t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); },
-    /* text a person typed, with its digits as computers read them: 0 to 9 for the Arabic, Persian, Hindi, Bengali and full-width ones, no marks of
-       direction. Every field that reads a number, a time or a code asks this first (round 156) */
-    digits: function (t) { return String(t).replace(/[\u200e\u200f\u061c\u2066-\u2069]/g, '').replace(/[٠-٩۰-۹०-९০-৯０-９]/g, function (c) { c = c.charCodeAt(); return (c >> 8 === 9 ? c - 6 : c) & 15; }); },
+    /* text a person typed, with its digits as computers read them: 0 to 9 for the Arabic, Hindi, Bengali, Myanmar, Thai, full-width ones and every other
+       script's (they start at 6 in the scripts of India, at 0 elsewhere; Limbu's, which do neither, stay), no marks of direction. Every field that reads
+       a number, a time or a code asks this first (round 156) */
+    digits: function (t) { return String(t).replace(/[\u200e\u200f\u061c\u2066-\u2069]/g, '').replace(/(?=[٠-９])(?![᥆-᥏])\p{Nd}/gu, function (c) { c = c.charCodeAt(); return (c >> 8 > 8 && c < 3584 ? c - 6 : c) & 15; }); },
     css: function (name, el) { return getComputedStyle(el || root).getPropertyValue(name).trim(); },
     /* true for anything that brings up a keyboard. Decision 0049: a script never moves focus into one of these;
        only the person does, by tapping it (opening something with a key press is the one exception, see S4.palette) */
@@ -382,10 +407,13 @@
     words: words,
     locale: locale,
     outer: outer,
+    right: right,
     speak: speak,
     wear: wear,
     intl: intl,
     piece: piece,
+    marks: marks,
+    number: number,
     measure: measure,
     placed: placed,
     tracks: tracks,
@@ -856,18 +884,27 @@
     clearTimeout(liveT); live.textContent = ''; liveT = setTimeout(function () { live.textContent = text; }, 60);
   };
 
-  /* a number a person typed, read strictly in the language of el, never coerced (decision 0076): a sign, digits, that language's decimal
-     mark, its thousands mark only between whole groups ("1,234.5" is 1234.5 in English, "1.234,5" in German; "1,5" is refused in
-     English, not 15), spaces ignored. "abc", "1e3", "12abc" and "" give NaN. marks(el) is [decimal mark, thousands mark, how long a group between two marks is] */
-  S4.util.marks = function (el) {
-    var p = S4.util.intl(el, 'NumberFormat').formatToParts(1234567.8), at = function (k) { return p.filter(function (x) { return x.type === k; }).map(function (x) { return x.value; }); };
-    return [at('decimal')[0] || '.', at('group')[0] || ',', (at('integer')[1] || '000').length];
+  /* words to look for, or to look in: small letters, no accents, no space at an end */
+  S4.util.fold = function (t) { return String(t == null ? '' : t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim(); };
+  /* a drag that has begun: move(event) for each step and end(event) when it is let go or taken away, heard on el, or on the window before anything else
+     hears it. still: while it answers true the page does not scroll under a finger. Returns the AbortController that ends it all: end() calls abort() */
+  S4.util.drag = function (el, move, end, still) {
+    var c = new AbortController(), on = function (t, f) { el.addEventListener(t, f, { signal: c.signal, capture: true, passive: false }); };
+    on('pointermove', move); on('pointerup', end); on('pointercancel', end);
+    if (still) on('touchmove', function (e) { if (still() && e.cancelable) e.preventDefault(); });
+    return c;
   };
-  S4.util.number = function (el, text) {
-    var m = S4.util.marks(el), t = S4.util.digits(text == null ? '' : text).replace(/\s/g, '').replace(/\u2212/g, '-');
-    if (m[1].trim()) t = t.replace(/x/g, '?').split(m[1]).join('x');
-    t = t.split(m[0]).join('.');
-    return new RegExp('^[+-]?(\\d{1,3}(x\\d{' + m[2] + '})*x\\d{3}|\\d+)?(\\.\\d*)?$').test(t) && /\d/.test(t) ? +t.replace(/x/g, '') : NaN;
+  /* a divider that is dragged: start(event) notes where it stands and returns move(event); done() when it is let go */
+  S4.util.grip = function (g, start, done) {
+    g.setAttribute('role', 'separator'); g.setAttribute('aria-orientation', 'vertical');
+    g.addEventListener('pointerdown', function (e) {
+      if (e.button) return;
+      e.preventDefault();
+      var end = function () { d.abort(); g.removeAttribute('data-dragging'); done(); }, d = S4.util.drag(g, start(e), end);
+      g.addEventListener('lostpointercapture', end, { signal: d.signal });   /* a divider drawn again while it is held */
+      g.setPointerCapture(e.pointerId); g.setAttribute('data-dragging', '');
+    });
+    return g;
   };
   /* the day a week starts on where el's language is spoken: 0 is Sunday, 1 Monday, 6 Saturday (decision 0150) */
   S4.util.weekStart = function (el) {
@@ -1330,33 +1367,10 @@
   /* what a tap set in motion: at the end of the task it is still in the same frame, after the app's own handlers, which fill a view
      while it is hidden; on a touch screen the pressed control is drawn first and the view comes in the frame after, so the tap
      itself answers as fast as before (decision 0145) */
-  var touch = window.matchMedia && matchMedia('(pointer: coarse)');
+  var touch = matchMedia('(pointer: coarse)');
   function soon(fn) {
-    if (touch && touch.matches && !document.hidden) requestAnimationFrame(function () { setTimeout(fn); });
+    if (touch.matches && !document.hidden) requestAnimationFrame(function () { setTimeout(fn); });
     else Promise.resolve().then(fn);
-  }
-  /* what changes with a view outside its box (the bar's title and Back, a nav bar) never just changes: called before the change, it
-     gives what to do after it. What comes fades in, what goes fades out where it stood, over what takes its room, and what has a new place
-     glides there, its words cross-fading (swap). Both places are read while the page is laid out */
-  function beside(els) {
-    var was = els.map(function (e) { return e._s4out ? 0 : e.getBoundingClientRect(); });
-    return function () {
-      els.map(function (e) { if (e._s4out) e._s4out(); return e.getBoundingClientRect(); }).forEach(function (r, i) {
-        var e = els[i], w = was[i], x, css = e.style;
-        if (r.width && w && w.width) {
-          if (w.width === r.width && w.left === r.left) return;
-          css.setProperty('--_tw', 'calc(' + w.width + 'px - 2 * var(--s4-space-2))');   /* the old title is cut where it was cut */
-          return move(e, w.left - r.left, 0).then(function (done) { if (done) css.removeProperty('--_tw'); });
-        }
-        if (r.width) return fade(e, true);
-        if (!w || !w.width) return;
-        css.setProperty('display', 'flex', 'important');
-        x = getComputedStyle(e).position === 'sticky'; css[x ? 'marginBlockStart' : 'position'] = x ? -w.height + 'px' : 'absolute';
-        e.inert = true;
-        e._s4out = function () { e._s4out = 0; e.inert = false; css.display = css.marginBlockStart = css.position = ''; };
-        fade(e, false).then(function (done) { if (done && e._s4out) { e._s4out(); restore(e); } });
-      });
-    };
   }
   /* The old view makes way at once and the new one slides in from the side you are heading, fading in: nothing waits for a view to
      leave. along: what changes with the view outside it (beside, above).
@@ -1370,11 +1384,11 @@
       function enter() {
         if (state.turn !== turn) return resolve(false);
         /* the way it reads comes from dir="", not from a computed style: that would lay the page out in the middle of the tap */
-        var l = to && lead(to), d = to && travel(to, parseFloat(M.token('--s4-motion-pattern-shared-axis-distance')) || 0) * (dir < 0 ? -1 : 1) * ((to.closest('[dir]') || 0).dir === 'rtl' ? -1 : 1);
-        var after = beside((along || []).filter(Boolean));
+        var l = to && lead(to), d = to && travel(to, parseFloat(M.token('--s4-motion-pattern-shared-axis-distance')) || 0) * (dir < 0 ? -1 : 1) * (S4.util.right(to) ? -1 : 1);
+        var after = along && S4.transition._beside && S4.transition._beside(along.filter(Boolean));
         if (from && from !== to) { from.hidden = true; clip(from, false); }
         if (onSwap) onSwap();
-        after();
+        if (after) after();
         if (!to) return resolve(true);
         to.hidden = false;
         state.anims = movers(to).map(function (m) { return m.animate([{ transform: 'translateX(' + d + 'px)' }, { transform: 'none' }], timing(to, 'switch', { delay: l })); })
@@ -1452,7 +1466,7 @@
     if (from !== to && (a.length !== b.length || a.some(function (p, i) { return !(i % 2) && p !== b[i]; }))) return swap(el, to, from, v);
     if (from === to) return;   /* already there, or rolling there (its text is the new words from the first frame) */
     if (M.reduced() || !(v == null ? el.getClientRects().length : v)) { el.textContent = to; return; }
-    var dir = n(to) < n(from) ? 'down' : 'up', f = document.createDocumentFragment(), q = '', right = (el.closest('[dir]') || 0).dir === 'rtl';
+    var dir = n(to) < n(from) ? 'down' : 'up', f = document.createDocumentFragment(), q = '', right = S4.util.right(el);
     b.forEach(function (p, i) {
       var o = i % 2 ? a[i] : p, k = Math.max(o.length, p.length), x, y, w = f;
       if (right && i % 2) { w = part('', '', ''); w.dir = 'ltr'; f.append(q, w); q = ''; }   /* a rolling digit is a box, and boxes run from right to left where the text does */
@@ -1490,7 +1504,7 @@
     reveal: reveal, emerge: emerge, sharedAxis: sharedAxis, enter: enter, move: move, fade: fade, restore: restore
   };
 
-  /* app only: a website has no dialog, so its bundle goes without (scripts/build.mjs) */
+  /* app only: a website has no dialog and no app bar, so its bundle goes without (scripts/build.mjs) */
   /* ---------- scrim: the page behind a modal dims with it ---------- */
   S4.transition.scrim = function (dialog, open, opts) {
     open = open !== false;
@@ -1499,6 +1513,29 @@
     var a = dialog.animate([{ opacity: from }, { opacity: +open }], { duration: s.duration, easing: s.easing, pseudoElement: '::backdrop', fill: open ? 'none' : 'forwards' });
     a.id = 's4-scrim';
     return a;
+  };
+  /* what changes with a view outside its box (the bar's title and Back, a nav bar) never just changes: called before the change, it
+     gives what to do after it. What comes fades in, what goes fades out where it stood, over what takes its room, and what has a new place
+     glides there, its words cross-fading (swap). Both places are read while the page is laid out */
+  S4.transition._beside = function (els) {
+    var was = els.map(function (e) { return e._s4out ? 0 : e.getBoundingClientRect(); });
+    return function () {
+      els.map(function (e) { if (e._s4out) e._s4out(); return e.getBoundingClientRect(); }).forEach(function (r, i) {
+        var e = els[i], w = was[i], x, css = e.style;
+        if (r.width && w && w.width) {
+          if (w.width === r.width && w.left === r.left) return;
+          css.setProperty('--_tw', 'calc(' + w.width + 'px - 2 * var(--s4-space-2))');   /* the old title is cut where it was cut */
+          return move(e, w.left - r.left, 0).then(function (done) { if (done) css.removeProperty('--_tw'); });
+        }
+        if (r.width) return fade(e, true);
+        if (!w || !w.width) return;
+        css.setProperty('display', 'flex', 'important');
+        x = getComputedStyle(e).position === 'sticky'; css[x ? 'marginBlockStart' : 'position'] = x ? -w.height + 'px' : 'absolute';
+        e.inert = true;
+        e._s4out = function () { e._s4out = 0; e.inert = false; css.display = css.marginBlockStart = css.position = ''; };
+        fade(e, false).then(function (done) { if (done && e._s4out) { e._s4out(); restore(e); } });
+      });
+    };
   };
   /* end of app only */
 })();
@@ -1605,7 +1642,7 @@
   function ruler(el) {
     var box = svgEl('svg', { class: 's4-chart-probe', 'aria-hidden': 'true', width: 0, height: 0 }, el), T = FACES.map(function (c) { var t = svgEl('text', { class: c }, box); t.textContent = '0000000000'; return t; });
     box.style.cssText = 'position:absolute;visibility:hidden';
-    var elW = el.clientWidth, css = getComputedStyle(el); if (!elW && ro) { box.remove(); return null; }   /* in a hidden screen */
+    var elW = el.clientWidth, css = getComputedStyle(el); if (!elW) { box.remove(); return null; }   /* in a hidden screen */
     var P = T.map(function (t) {
       var cs = getComputedStyle(t), font = cs.fontStyle + ' ' + cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily, gap = parseFloat(cs.letterSpacing) || 0, digit = t.getComputedTextLength() / 10 || parseFloat(cs.fontSize) * 0.64, k = font + gap + '/' + digit;
       return pens[k] || (pens[k] = { k: k, font: font, gap: gap, digit: digit, seen: new Map() });
@@ -1828,9 +1865,9 @@
   function open(el, on) { own(el, 's4-chart-table').hidden = !on; own(el, 's4-chart-toggle').setAttribute('aria-expanded', on); el.toggleAttribute('data-table', on); }
 
   /* ---------- a chart ---------- */
-  var io = window.IntersectionObserver ? new IntersectionObserver(function (seen) {
+  var io = new IntersectionObserver(function (seen) {
     seen.forEach(function (x) { if (!x.isIntersecting) return; io.unobserve(x.target); x.target._s4rv = 2; var svg = x.target.querySelector(':scope > .s4-chart-plot > svg'); if (svg) requestAnimationFrame(function () { requestAnimationFrame(function () { svg.removeAttribute('data-reveal'); }); }); });
-  }, { threshold: 0.25 }) : null;
+  }, { threshold: 0.25 });
 
   /* one drawing for one reason: a chart nobody has given numbers yet is not drawn (it has no news, not No Data), and one in a
      hidden screen is drawn when it is shown (the ResizeObserver says so), at the width it then has */
@@ -2190,7 +2227,7 @@
       table(el, sheet, name);
       var note = own(el, 's4-chart-note'); if (!said.length) { if (note) note.remove(); } else { if (!note) { note = h('p', 's4-chart-note'); plot.after(note); } note.textContent = said.join(' '); }
       if (!el._s4rv) {   /* first drawing: on screen while the page first draws it is simply there; anywhere else it reveals when it is seen */
-        el._s4rv = booting && place0.bottom > 0 && place0.top < innerHeight || !io ? 2 : 1;
+        el._s4rv = booting && place0.bottom > 0 && place0.top < innerHeight ? 2 : 1;
         if (el._s4rv === 1) io.observe(el);
       }
       if (el._s4rv === 1) svg.setAttribute('data-reveal', '');
@@ -2229,7 +2266,7 @@
      (GitHub #53: a figure added and drawn at once was drawn again when Orion started it) */
   function watch(el, now) {
     if (!now && !S4.util.once(el, 'chart')) return;
-    if (ro) ro.observe(el);
+    ro.observe(el);
     var said; S4.util.words(el, function () { if (said) draw(el); said = 1; });   /* its words and numbers in the language the page now has */
   }
   S4.chart = function (el, data) { draw(el, data); watch(el); };
@@ -2270,7 +2307,7 @@
     if (custom) custom.addEventListener('change', function () { send(rangeOf(ctl, 'custom')); });
   });
 
-  var ro = window.ResizeObserver ? new ResizeObserver(function (seen) {
+  var ro = new ResizeObserver(function (seen) {
     /* redraw on the next frame, never inside the observer (drawing changes the figure's height, which browsers report as a
        loop), and only when its width is not the one it was drawn at: the first report, a change of height and a chart hidden
        and shown again are no reason (round 119, GitHub #53) */
@@ -2278,7 +2315,7 @@
       var el = x.target, w = x.contentRect.width; if (!w || el._s4raf || Math.abs(w - el._s4w) < 1) return;
       el._s4raf = requestAnimationFrame(function () { el._s4raf = 0; draw(el); });
     });
-  }) : null;
+  });
   S4.register('chart', '.s4-chart', function (el) { if (S4.util.once(el, 'chart')) { draw(el); watch(el, 1); } });
   /* drawn before the page's own type was in: its labels were measured in another face */
   if (document.fonts && document.fonts.status === 'loading') document.fonts.ready.then(function () { document.querySelectorAll('.s4-chart[data-drawn]').forEach(function (el) { if (!el._s4w) return; var pen = ruler(el); if (!pen) { el._s4w = 0; return; } pen.done(); if (pen.id !== el._s4pen) draw(el); }); });
@@ -2676,7 +2713,7 @@ S4.register('fab', '.s4-fab-label', function (label) {
      data-s4-scrolling while it moves and for --s4-motion-linger after, then its pill fades out. Only where base.css draws the
      pill: a pointer (a touch screen's scrollbars are the system's), in Chromium or Firefox (Safari keeps its own); the page
      itself is marked on <html>. One passive listener for every scroller, an attribute written only when it changes. */
-  if (window.matchMedia && matchMedia('(hover: hover)').matches && window.CSS && CSS.supports && (CSS.supports('-webkit-app-region', 'drag') || !CSS.supports('selector(::-webkit-scrollbar)'))) {
+  if (matchMedia('(hover: hover)').matches && window.CSS && CSS.supports && (CSS.supports('-webkit-app-region', 'drag') || !CSS.supports('selector(::-webkit-scrollbar)'))) {
     var still = new WeakMap(), met = new WeakSet(), linger = 0, over = null, page = document.documentElement;
     /* what scrolls is marked once (data-s4-scroller, <body> for the page), and only that fades its pill (base.css): looked for under
        the pointer when the browser is idle, so nothing is laid out for it */
@@ -2826,25 +2863,19 @@ S4.register('fab', '.s4-fab-label', function (label) {
   function resizable(split) {
     var panes = split.querySelectorAll(':scope > .s4-split-pane'); if (panes.length < 2) return;
     var g = S4.util.own(S4.util.el('div', 's4-split-grip')); g.tabIndex = 0;
-    g.setAttribute('role', 'separator'); g.setAttribute('aria-orientation', 'vertical'); if (split.getAttribute('data-resize-label')) g.setAttribute('aria-label', split.getAttribute('data-resize-label')); else S4.util.words(split).to(g, 'aria-label', 'Resize panes');
+    if (split.getAttribute('data-resize-label')) g.setAttribute('aria-label', split.getAttribute('data-resize-label')); else S4.util.words(split).to(g, 'aria-label', 'Resize panes');
     split.insertBefore(g, panes[1]);
     var saved = store(split);
     if (saved && saved.size) { split.style.setProperty(side(split), saved.size + 'px'); split._s4size = saved.size; if (saved.collapsed) split.setAttribute('data-collapsed', ''); }
     var supporting = split.getAttribute('data-layout') === 'supporting';
-    g.addEventListener('pointerdown', function (e) {
-      if (e.button) return;
-      e.preventDefault(); g.setPointerCapture(e.pointerId); g.setAttribute('data-dragging', '');
+    S4.util.grip(g, function () {
       var rtl = S4.util.rtl(split);
-      var move = function (ev) {
+      return function (ev) {
         var r = split.getBoundingClientRect(), fromStart = rtl ? r.right - ev.clientX : ev.clientX - r.left;
         resize(split, supporting ? r.width - fromStart : fromStart, true);
       };
-      var up = function () {
-        g.removeEventListener('pointermove', move); g.removeEventListener('pointerup', up); g.removeEventListener('pointercancel', up);
-        g.removeAttribute('data-dragging');
-        if (!split.hasAttribute('data-collapsed')) { var v = Math.round(current(split)); store(split, { size: v, collapsed: false }); S4.util.emit(split, 's4-resize', { size: v, collapsed: false }); }
-      };
-      g.addEventListener('pointermove', move); g.addEventListener('pointerup', up); g.addEventListener('pointercancel', up);
+    }, function () {
+      if (!split.hasAttribute('data-collapsed')) { var v = Math.round(current(split)); store(split, { size: v, collapsed: false }); S4.util.emit(split, 's4-resize', { size: v, collapsed: false }); }
     });
     g.addEventListener('dblclick', function () { collapse(split); });
     g.addEventListener('keydown', function (e) {
@@ -2856,7 +2887,7 @@ S4.register('fab', '.s4-fab-label', function (label) {
       else if (e.key === 'Enter') { e.preventDefault(); collapse(split); }
     });
     sync(split);
-    if (window.ResizeObserver) new ResizeObserver(function () { sync(split); }).observe(split);
+    new ResizeObserver(function () { sync(split); }).observe(split);
   }
 
   S4.split = { open: function (split, on) { set(split, on !== false); }, resize: function (split, px) { resize(split, px); }, collapse: collapse };
@@ -2912,7 +2943,7 @@ S4.register('fab', '.s4-fab-label', function (label) {
       S4.util.words(app).to(k, 'aria-label', 'Back'); k.setAttribute('data-page-back', '');
       k.innerHTML = '<span class="s4-icon" data-icon="back"></span>';
       b.insertBefore(k, b.firstChild);
-      if (S4.init) S4.init(k);
+      S4.init(k);
     }
     return k;
   }
@@ -3331,7 +3362,7 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
     requestAnimationFrame(function () { requestAnimationFrame(function () { rail.removeAttribute('data-resizing'); }); });
   }
   var auto = rail.dataset.expand === 'auto' || (!own && !rail.hasAttribute('data-expanded') && appRail !== 'collapsed');
-  if (auto && window.ResizeObserver) {
+  if (auto) {
     var host = rail.closest('.s4-app') || document.documentElement;
     S4.util.live(rail, function (signal) {
       S4.util.hold(new ResizeObserver(function () {
@@ -3385,7 +3416,6 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
   var saved = key && parseFloat(read(key + '-width'));
   if (saved) rail.style.setProperty('--s4-nav-rail-expanded-width', saved + 'px');
   var grip = S4.util.own(S4.util.el('button', 's4-nav-rail-grip'));
-  grip.setAttribute('role', 'separator'); grip.setAttribute('aria-orientation', 'vertical');
   S4.util.words(rail, function (W) { grip.setAttribute('aria-label', W('Resize {name}', { name: rail.getAttribute('aria-label') || W('Sidebar') })); });
   grip.setAttribute('aria-valuemin', MIN); grip.setAttribute('aria-valuemax', MAX);
   rail.appendChild(grip);
@@ -3409,19 +3439,15 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
     else return;
     e.preventDefault();
   });
-  grip.addEventListener('pointerdown', function (e) {
-    if (e.button) return;
-    e.preventDefault();
+  S4.util.grip(grip, function (e) {
     var x0 = e.clientX, w0 = now(), rtl = S4.util.rtl(rail);
-    rail.setAttribute('data-resizing', ''); grip.setAttribute('data-dragging', ''); grip.setPointerCapture(e.pointerId);
-    function mv(ev) {
+    rail.setAttribute('data-resizing', '');
+    return function (ev) {
       var w = w0 + (rtl ? x0 - ev.clientX : ev.clientX - x0);
       if (w < SNAP) { if (rail.hasAttribute('data-expanded')) setOpen(false); }
       else { if (!rail.hasAttribute('data-expanded')) setOpen(true); size(w); }
-    }
-    function up() { rail.removeAttribute('data-resizing'); grip.removeAttribute('data-dragging'); grip.removeEventListener('pointermove', mv); grip.removeEventListener('pointerup', up); grip.removeEventListener('pointercancel', up); }
-    grip.addEventListener('pointermove', mv); grip.addEventListener('pointerup', up); grip.addEventListener('pointercancel', up);
-  });
+    };
+  }, function () { rail.removeAttribute('data-resizing'); });
   grip.addEventListener('dblclick', function () { setOpen(!rail.hasAttribute('data-expanded')); });
 });
 
@@ -3581,7 +3607,7 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
      insensitive); matches is how many stay visible. data-filter-empty="<selector>" shows an element when none match.
    - Clicking the bar's empty space focuses the input. */
 (function () {
-  function norm(s) { return (s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim(); }
+  var norm = S4.util.fold;
   S4.register('search', '.s4-search', function (box) {
     var input = box.querySelector('.s4-search-input, input');
     if (!input) return;
@@ -3703,7 +3729,7 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
     m.classList.add('s4-command-menu');
     var slot = slotted(items);
     m.innerHTML = items.map(function (it, n) { return itemHtml(it, slot, id, n); }).join('');
-    if (S4.init) S4.init(m);   /* wires a new menu once; draws the icons of a rebuilt one */
+    S4.init(m);   /* wires a new menu once; draws the icons of a rebuilt one */
     sync(m);
     return m;
   }
@@ -3960,7 +3986,6 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
     var w = key && parseFloat(stored(key + '-width'));
     if (w) el.style.setProperty('--s4-inspector-width', w + 'px');
     var grip = S4.util.own(S4.util.el('button', 's4-inspector-grip'));
-    grip.setAttribute('role', 'separator'); grip.setAttribute('aria-orientation', 'vertical');
     S4.util.words(el, function (W) { grip.setAttribute('aria-label', W('Resize {name}', { name: el.getAttribute('aria-label') || W('Inspector') })); });
     grip.setAttribute('aria-valuemin', min); grip.setAttribute('aria-valuemax', max);
     el.insertBefore(grip, el.firstChild);
@@ -3978,15 +4003,10 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
       else return;
       e.preventDefault();
     });
-    grip.addEventListener('pointerdown', function (e) {
-      if (e.button) return;
-      e.preventDefault();
+    S4.util.grip(grip, function (e) {
       var x0 = e.clientX, w0 = el.getBoundingClientRect().width, rtl = S4.util.rtl(el);
-      grip.setAttribute('data-dragging', ''); grip.setPointerCapture(e.pointerId);
-      function mv(ev) { size(w0 + (rtl ? ev.clientX - x0 : x0 - ev.clientX)); }
-      function up() { grip.removeAttribute('data-dragging'); grip.removeEventListener('pointermove', mv); grip.removeEventListener('pointerup', up); grip.removeEventListener('pointercancel', up); }
-      grip.addEventListener('pointermove', mv); grip.addEventListener('pointerup', up); grip.addEventListener('pointercancel', up);
-    });
+      return function (ev) { size(w0 + (rtl ? ev.clientX - x0 : x0 - ev.clientX)); };
+    }, function () {});
     grip.addEventListener('dblclick', function () { el.style.removeProperty('--s4-inspector-width'); if (key) store(key + '-width', null); });
     /* groups open and close in place (Reveal), like the accordion */
     el.addEventListener('click', function (e) {
@@ -4097,7 +4117,7 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
     items.forEach(function (top, i) {
       var id = bar.id + '-m' + i;
       S4.commands.build(id, top.items || [], top.label);
-      html += '<button class="s4-menubar-item" type="button" data-menu="' + id + '">' + String(top.label).replace(/[&<>"]/g, '') + '</button>';
+      html += '<button class="s4-menubar-item" type="button" data-menu="' + id + '">' + S4.util.esc(top.label) + '</button>';
     });
     bar.innerHTML = html;
     setup(bar);
@@ -4251,7 +4271,7 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
   var esc = S4.util.esc;
   function barOf(el) { return el && el.closest ? el.closest('.s4-doc-tabs') : null; }
   function listOf(bar) { return bar.querySelector('.s4-doc-tabs-list'); }
-  function tabs(bar) { return Array.prototype.slice.call(listOf(bar).querySelectorAll(':scope > .s4-doc-tab')); }
+  function tabs(bar) { return [].slice.call(listOf(bar).querySelectorAll(':scope > .s4-doc-tab')); }
   function labelOf(tab) { return tab.querySelector('.s4-doc-tab-label'); }
   function textOf(tab) { var l = labelOf(tab); return l ? l.textContent.replace(/\s+/g, ' ').trim() : ''; }
   function current(bar) { var l = listOf(bar).querySelector('.s4-doc-tab-label[aria-selected="true"]'); return l ? l.closest('.s4-doc-tab') : null; }
@@ -4347,7 +4367,7 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
     listOf(bar).insertBefore(tab, after ? after.nextElementSibling : null);
     prepare(bar, tab);
     bar.removeAttribute('data-empty');
-    if (S4.init) S4.init(tab);
+    S4.init(tab);
     if (o.select !== false) select(tab);
     fit(bar);
     return tab;
@@ -4376,7 +4396,7 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
     m.innerHTML = tabs(bar).map(function (t, i) {
       return '<button class="s4-menu-item" type="button" role="menuitemradio" tabindex="-1" data-check data-index="' + i + '" aria-checked="' + (t === cur) + '"><span class="s4-icon" data-icon="check"></span><span class="s4-menu-item-text">' + esc(textOf(t)) + (t.hasAttribute('data-modified') ? ' •' : '') + '</span></button>';
     }).join('');
-    if (S4.init) S4.init(m);
+    S4.init(m);
   }
 
   S4.docTabs = { add: add, select: function (t) { select(t, false); }, close: close, reopen: reopen, move: move, modified: modified,
@@ -4392,11 +4412,11 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
     var menu = S4.util.el('div', 's4-menu'); menu.id = bar.id + '-tab-menu';
     var k = function (s) { return S4.desktop ? '<kbd class="s4-kbd">' + S4.desktop.format(s) + '</kbd>' : ''; };
     var draw = function (W) {
-      var right = (bar.closest('[dir]') || 0).dir === 'rtl';   /* the tab before stands on the right there. The attribute, not the style: asked while the tabs are drawn, a style is a layout (test:mount) */
+      var right = S4.util.right(bar);   /* the tab before stands on the right there, and the ones after on the left */
       W.to(menu, 'aria-label', 'Tab Actions');
       menu.innerHTML = '<button class="s4-menu-item" type="button" data-value="close"><span class="s4-menu-item-text">' + esc(W('Close')) + '</span>' + k('mod+w') + '</button>' +
       '<button class="s4-menu-item" type="button" data-value="others"><span class="s4-menu-item-text">' + esc(W('Close Others')) + '</span></button>' +
-      '<button class="s4-menu-item" type="button" data-value="right"><span class="s4-menu-item-text">' + esc(W('Close to the Right')) + '</span></button>' +
+      '<button class="s4-menu-item" type="button" data-value="right"><span class="s4-menu-item-text">' + esc(W(right ? 'Close to the Left' : 'Close to the Right')) + '</span></button>' +
       '<hr class="s4-menu-divider">' +
       '<button class="s4-menu-item" type="button" data-value="left"><span class="s4-menu-item-text">' + esc(W(right ? 'Move Right' : 'Move Left')) + '</span>' + k('mod+shift+pageup') + '</button>' +
       '<button class="s4-menu-item" type="button" data-value="later"><span class="s4-menu-item-text">' + esc(W(right ? 'Move Left' : 'Move Right')) + '</span>' + k('mod+shift+pagedown') + '</button>';
@@ -4717,14 +4737,12 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
     },
     /* ---------- dividers ---------- */
     grip: function () {
-      var w = this, g = S4.util.own(S4.util.el('div', 's4-split-grip')); g.tabIndex = 0; g.setAttribute('role', 'separator'); w.el.append(g);
-      g.addEventListener('pointerdown', function (e) {
-        if (e.button) return; e.preventDefault(); g.setPointerCapture(e.pointerId); g.setAttribute('data-dragging', '');
-        var n = g._s4at[0], i = g._s4at[1], row = n.d === 'row', rtl = w.rtl(), from = row ? e.clientX : e.clientY, first = n.z[i], now = from, frame = 0;
-        var step = function () { frame = 0; w.push(n, i, first + (row && rtl ? from - now : now - from)); }, move = function (ev) { now = row ? ev.clientX : ev.clientY; if (!frame) frame = requestAnimationFrame(step); };
-        var up = function () { if (frame) { cancelAnimationFrame(frame); step(); } g.removeEventListener('pointermove', move); g.removeEventListener('lostpointercapture', up); g.removeAttribute('data-dragging'); w.keep(n); w.values(); w.tell('resize'); };
-        g.addEventListener('pointermove', move); g.addEventListener('lostpointercapture', up);
-      });
+      var w = this, g = S4.util.own(S4.util.el('div', 's4-split-grip')); g.tabIndex = 0; w.el.append(g); var n, i, frame = 0, step;
+      S4.util.grip(g, function (e) {
+        n = g._s4at[0]; i = g._s4at[1]; var row = n.d === 'row', rtl = w.rtl(), from = row ? e.clientX : e.clientY, first = n.z[i], now = from;
+        step = function () { frame = 0; w.push(n, i, first + (row && rtl ? from - now : now - from)); };
+        return function (ev) { now = row ? ev.clientX : ev.clientY; if (!frame) frame = requestAnimationFrame(step); };
+      }, function () { if (frame) { cancelAnimationFrame(frame); step(); } w.keep(n); w.values(); w.tell('resize'); });
       g.addEventListener('dblclick', function () { w.even(g); });
       g.addEventListener('keydown', function (e) {
         var n = g._s4at[0], i = g._s4at[1], row = n.d === 'row', by = e.shiftKey ? 64 : 16, k = { ArrowRight: row ? 1 : 0, ArrowLeft: row ? -1 : 0, ArrowDown: row ? 0 : 1, ArrowUp: row ? 0 : -1, Home: -1e5, End: 1e5 }[e.key];
@@ -4906,13 +4924,12 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
     function move(ev) { if (ev.pointerId === held) { ev.preventDefault(); at(ev); } }
     function end(ev) {
       if (ev.type === 'keydown') { if (ev.key !== 'Escape') return; ev.preventDefault(); ev.stopPropagation(); now = null; } else if (ev.pointerId !== held) return; else if (ev.type === 'pointercancel') now = null;
-      ['pointermove', 'pointerup', 'pointercancel', 'keydown'].forEach(function (t) { window.removeEventListener(t, t === 'pointermove' ? move : end, true); }); window.removeEventListener('touchmove', stop, true);
-      var go = now; now = null; show(); tab.removeAttribute('data-s4-dragging');
+      d.abort(); var go = now; now = null; show(); tab.removeAttribute('data-s4-dragging');
       window.addEventListener('click', eat, true); setTimeout(function () { window.removeEventListener('click', eat, true); });
       if (go) w.move(id, go.side, go.to ? go.to.a === id ? go.to.t.filter(function (t) { return t !== id; })[0] || id : go.to.a : null, go.i);
     }
-    function eat(ev) { ev.preventDefault(); ev.stopPropagation(); } function stop(ev) { if (ev.cancelable) ev.preventDefault(); }
-    window.addEventListener('pointermove', move, true); window.addEventListener('pointerup', end, true); window.addEventListener('pointercancel', end, true); window.addEventListener('keydown', end, true); window.addEventListener('touchmove', stop, { capture: true, passive: false }); at(e);
+    function eat(ev) { ev.preventDefault(); ev.stopPropagation(); }
+    var d = S4.util.drag(window, move, end, function () { return true; }); window.addEventListener('keydown', end, { signal: d.signal, capture: true }); at(e);
   }
 
   S4.workspace = function (el, o) {
@@ -4936,10 +4953,10 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
     el.addEventListener('pointerdown', function (e) {
       var t = !e.button && e.target.closest('.s4-doc-tab-label'); if (!t) return; t = t.parentNode; var id; w.pane.forEach(function (p, k) { if (p._s4tab === t) id = k; }); if (!id) return;
       /* a mouse drags at once; a finger holds first, so that the row of tabs still scrolls; the menu a longer hold opens ends it */
-      var sx = e.clientX, sy = e.clientY, armed = e.pointerType === 'mouse', timer = armed || setTimeout(function () { armed = true; }, 350), stop = function (ev) { if (armed && ev.cancelable) ev.preventDefault(); };
-      var off = function () { clearTimeout(timer); ['pointermove', 'pointerup', 'pointercancel'].forEach(function (k) { window.removeEventListener(k, k === 'pointermove' ? pre : off, true); }); window.removeEventListener('touchmove', stop, true); document.removeEventListener('s4-context', off); };
+      var sx = e.clientX, sy = e.clientY, armed = e.pointerType === 'mouse', timer = armed || setTimeout(function () { armed = true; }, 350);
+      var off = function () { clearTimeout(timer); d.abort(); };
       var pre = function (ev) { if (Math.abs(ev.clientX - sx) + Math.abs(ev.clientY - sy) < 7) return; off(); if (armed) drag(w, id, ev); };
-      window.addEventListener('pointermove', pre, true); window.addEventListener('pointerup', off, true); window.addEventListener('pointercancel', off, true); window.addEventListener('touchmove', stop, { capture: true, passive: false }); document.addEventListener('s4-context', off);
+      var d = S4.util.drag(window, pre, off, function () { return armed; }); document.addEventListener('s4-context', off, { signal: d.signal });
     }, on);
     return function () {   /* S4.destroy: the panes stand side by side as they were written, and what was arranged waits for S4.init */
       all.delete(el); if (last === w) last = null; el._s4plan = w.arrangement(); el.removeAttribute('data-s4-placed');
@@ -4990,7 +5007,7 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
   function visible(tree) {
     var out = [];
     (function walk(list) {
-      Array.prototype.forEach.call(list.children, function (li) {
+      [].forEach.call(list.children, function (li) {
         if (!li.classList.contains('s4-tree-item') || li.hasAttribute('data-loading')) return;
         out.push(li);
         if (isOpen(li) && !li.hasAttribute('data-closing')) { var g = groupOf(li); if (g) walk(g); }
@@ -5005,14 +5022,14 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
     item.tabIndex = 0; item.focus({ preventScroll: true });
     if (scroll !== false) reveal(item);
   }
-  function reveal(item) { var r = rowOf(item); if (r && r.scrollIntoView) r.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
+  function reveal(item) { var r = rowOf(item); if (r) r.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
 
   /* ---------- structure ---------- */
   function prepare(tree) {
     if (!tree.getAttribute('role')) tree.setAttribute('role', 'tree');
     var menu = tree.dataset.itemMenu;
     (function walk(list, level) {
-      Array.prototype.forEach.call(list.children, function (li) {
+      [].forEach.call(list.children, function (li) {
         if (!li.classList.contains('s4-tree-item')) return;
         if (li.hasAttribute('data-loading')) { li.setAttribute('role', 'none'); return; }
         li.setAttribute('role', 'treeitem');
@@ -5036,7 +5053,7 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
       });
     })(tree, 1);
     if (!focused(tree)) { var first = tree.querySelector('.s4-tree-item[aria-selected="true"]') || tree.querySelector('.s4-tree-item[role="treeitem"]'); if (first) first.tabIndex = 0; }
-    if (S4.init) S4.init(tree);
+    S4.init(tree);
   }
   function nodeHtml(n) {
     var kids = n.children && n.children.length, lazy = n.lazy && !kids, folder = Array.isArray(n.children) || lazy;
@@ -5084,12 +5101,12 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
       item.removeAttribute('aria-busy');
       render(tree, nodes || [], g);
       if (!(nodes || []).length) say('', W('Empty'));
-      if (S4.transition && isOpen(item)) S4.transition.reveal(g, { open: true });
+      if (isOpen(item)) S4.transition.reveal(g, { open: true });
     }, function () {
       item.removeAttribute('aria-busy');
       item.setAttribute('data-lazy', '');
       say('', W('Could not load.'), '<button class="s4-button" data-variant="text" data-size="xs" type="button" data-tree-retry>' + esc(W('Retry')) + '</button>');
-      if (S4.init) S4.init(g);
+      S4.init(g);
     });
   }
 
@@ -5232,7 +5249,7 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
       else if (e.key === outward) { e.preventDefault(); if (groupOf(item) && isOpen(item)) { open(item, false); return; } to = parentItem(item); if (!to) return; }
       else if (e.key === 'Enter' && !mod) { e.preventDefault(); if (apple && !e.shiftKey) rename(item); else if (groupOf(item)) open(item); else S4.util.emit(tree, 's4-select', { item: item }); return; }
       else if (e.key === 'F2') { e.preventDefault(); rename(item); return; }
-      else if (e.key === '*') { e.preventDefault(); var p = item.parentElement; Array.prototype.forEach.call(p.children, function (s) { if (s.classList.contains('s4-tree-item') && groupOf(s)) open(s, true); }); return; }
+      else if (e.key === '*') { e.preventDefault(); var p = item.parentElement; [].forEach.call(p.children, function (s) { if (s.classList.contains('s4-tree-item') && groupOf(s)) open(s, true); }); return; }
       else if (mod && !e.shiftKey && e.key.toLowerCase() === 'x') { e.preventDefault(); cut(selected(tree).length ? selected(tree) : [item]); return; }
       else if (mod && !e.shiftKey && e.key.toLowerCase() === 'v' && clip) { e.preventDefault(); paste(item); return; }
       else if (e.key.length === 1 && /\S/.test(e.key) && !mod && !e.altKey) {
@@ -5270,13 +5287,13 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
         if (f !== over) { if (over) rowOf(over).removeAttribute('data-drop'); over = f; if (over) rowOf(over).setAttribute('data-drop', ''); }
       }
       function upH() {
-        window.removeEventListener('pointermove', moveH, true); window.removeEventListener('pointerup', upH, true); window.removeEventListener('pointercancel', upH, true);
+        d.abort();
         if (!drag) return;
         drag.items.forEach(function (x) { x.removeAttribute('data-dragging'); });
         if (over) { rowOf(over).removeAttribute('data-drop'); moveInto(drag.items, over); }
         setTimeout(function () { document.documentElement.removeAttribute('data-s4-dragging'); });
       }
-      window.addEventListener('pointermove', moveH, true); window.addEventListener('pointerup', upH, true); window.addEventListener('pointercancel', upH, true);
+      var d = S4.util.drag(window, moveH, upH);
     });
   });
 })();
@@ -5489,7 +5506,7 @@ S4.register('accordion', '.s4-accordion', function (acc) {
     if (!live) { live = S4.util.el('div', 's4-visually-hidden'); live.setAttribute('aria-live', 'assertive'); document.body.appendChild(live); }
     live.textContent = ''; setTimeout(function () { live.textContent = text; }, 30);
   }
-  function kids(list) { return Array.prototype.filter.call(list.children, function (c) { return !c.hidden && !c.matches('.s4-list-subheader, [data-reorder-fixed], .s4-reorder-gap'); }); }
+  function kids(list) { return [].filter.call(list.children, function (c) { return !c.hidden && !c.matches('.s4-list-subheader, [data-reorder-fixed], .s4-reorder-gap'); }); }
   function label(item) { var h = item.querySelector('.s4-list-headline, .s4-card-title, [data-reorder-label]'); return (h ? h.textContent : item.textContent).replace(/\s+/g, ' ').trim().slice(0, 60); }
 
   /* ---------- 1. reorder ---------- */
@@ -5564,15 +5581,12 @@ S4.register('accordion', '.s4-accordion', function (acc) {
       if (sc) { window.scrollBy(0, sc); raf = requestAnimationFrame(step); }
     }
     function move(ev) { if (ev.pointerId !== pid) return; ev.preventDefault(); x = ev.clientX; y = ev.clientY; if (!raf) raf = requestAnimationFrame(step); }
-    /* once a drag has begun the page must not scroll under the finger (touch-action cannot be changed mid-touch) */
-    function noScroll(ev) { if (ev.cancelable) ev.preventDefault(); }
     function finish(cancel) {
       if (ended) return;
       if (!cancel) { settleGap(); follow(); }   /* the last movement may not have been drawn yet */
       ended = true;
       if (raf) cancelAnimationFrame(raf);
-      window.removeEventListener('pointermove', move, true); window.removeEventListener('pointerup', up, true); window.removeEventListener('pointercancel', stop, true); window.removeEventListener('keydown', key, true);
-      window.removeEventListener('touchmove', noScroll, { capture: true });
+      d.abort();
       var shown = item.getBoundingClientRect();
       if (!cancel) gap.parentElement.insertBefore(item, gap);   /* the touch is over: now the item really moves */
       gap.remove();
@@ -5588,11 +5602,9 @@ S4.register('accordion', '.s4-accordion', function (acc) {
         say(W(item)('{name} moved to position {i} of {total}', { name: label(item), i: to + 1, total: kids(toList).length }));
       }
     }
-    function up(ev) { if (ev.pointerId === pid) finish(false); }
-    function stop(ev) { if (ev.pointerId === pid) finish(true); }
-    function key(ev) { if (ev.key === 'Escape') { ev.preventDefault(); finish(true); } }
-    window.addEventListener('pointermove', move, true); window.addEventListener('pointerup', up, true); window.addEventListener('pointercancel', stop, true); window.addEventListener('keydown', key, true);
-    window.addEventListener('touchmove', noScroll, { capture: true, passive: false });
+    /* once a drag has begun the page must not scroll under the finger (touch-action cannot be changed mid-touch) */
+    var d = S4.util.drag(window, move, function (ev) { if (ev.pointerId === pid) finish(ev.type === 'pointercancel'); }, function () { return true; });
+    window.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') { ev.preventDefault(); finish(true); } }, { signal: d.signal, capture: true });
     follow();
   }
   function moveTo(item, toIndex, toList) {
@@ -5609,7 +5621,7 @@ S4.register('accordion', '.s4-accordion', function (acc) {
   /* the app hears it, and the page's history has it (S4.undo, decision 0146): taking it back is a move too, so the app hears that */
   var back = false;
   function moved(item, i, to, from, list) {
-    var put = function (at, where) { return function () { back = true; try { moveTo(item, at, where); } finally { back = false; } if (item.scrollIntoView) item.scrollIntoView({ block: 'nearest' }); }; };
+    var put = function (at, where) { return function () { back = true; try { moveTo(item, at, where); } finally { back = false; } item.scrollIntoView({ block: 'nearest' }); }; };
     var tell = function () { S4.util.emit(list, 's4-reorder', { item: item, from: i, to: to, fromList: from, toList: list, undo: back }); };
     if (S4.undo) S4.undo.note({ label: W(item)('{name} moved', { name: label(item) }), undo: put(i, from), redo: put(to, list), el: list }, tell); else tell();
   }
@@ -5625,14 +5637,14 @@ S4.register('accordion', '.s4-accordion', function (acc) {
     if (!hasHandle && e.target.closest('input, textarea, select, [contenteditable], .s4-swipe-actions')) return;
     var sx = e.clientX, sy = e.clientY, started = false, timer = null;
     var begin = function (ev) { if (started) return; started = true; cleanup(); drag(list, item, ev || e); };
-    var cleanup = function () { clearTimeout(timer); window.removeEventListener('pointermove', pre, true); window.removeEventListener('pointerup', cleanup, true); window.removeEventListener('pointercancel', cleanup, true); };
+    var cleanup = function () { clearTimeout(timer); d.abort(); };
     var pre = function (ev) {
       var far = Math.abs(ev.clientX - sx) + Math.abs(ev.clientY - sy) > 6;
       if (handle || e.pointerType === 'mouse') { if (far) { ev.preventDefault(); begin(ev); } }
       else if (far) cleanup();   /* a finger that moves before the hold ends is scrolling */
     };
     if (handle) e.preventDefault();   /* the handle never selects text or scrolls */
-    window.addEventListener('pointermove', pre, true); window.addEventListener('pointerup', cleanup, true); window.addEventListener('pointercancel', cleanup, true);
+    var d = S4.util.drag(window, pre, cleanup);
     if (!handle && e.pointerType !== 'mouse') timer = setTimeout(function () { if (navigator.vibrate) try { navigator.vibrate(8); } catch (x) {} begin(e); }, 350);
   }, true);
   /* a drag must not end as a click on what was dragged */
@@ -5708,12 +5720,9 @@ S4.register('accordion', '.s4-accordion', function (acc) {
       p.face.style.transform = 'translateX(' + dx + 'px)';
     }
     function end() {
-      window.removeEventListener('pointermove', move, true); window.removeEventListener('pointerup', up, true); window.removeEventListener('pointercancel', up, true);
-      window.removeEventListener('touchmove', hold, { capture: true });
+      d.abort();
       if (!active) row.removeAttribute('data-swiping');
     }
-    /* once the row is following the finger, the page must not also scroll or go back a page */
-    function hold(ev) { if (active && ev.cancelable) ev.preventDefault(); }
     function up(ev) {
       if (ev.pointerId !== pid) return; end(); if (!active) return;
       if (ev.type === 'pointercancel') { row.removeAttribute('data-swipe-commit'); swipeSet(row, row.hasAttribute('data-swiped')); return; }
@@ -5723,8 +5732,7 @@ S4.register('accordion', '.s4-accordion', function (acc) {
       if (far && primary) { row.removeAttribute('data-swipe-commit'); swipeSet(row, false); setTimeout(function () { primary.click(); }, 0); }
       else swipeSet(row, Math.abs(dx) > w / 2);
     }
-    window.addEventListener('pointermove', move, { capture: true, passive: false }); window.addEventListener('pointerup', up, true); window.addEventListener('pointercancel', up, true);
-    window.addEventListener('touchmove', hold, { capture: true, passive: false });
+    var d = S4.util.drag(window, move, up, function () { return active; });   /* once the row is following the finger, the page must not also scroll or go back a page */
   });
   /* Tab onto an action opens its row (a keyboard has no swipe; decision 0076), and Tab away closes what the keyboard opened */
   document.addEventListener('focusin', function (e) { var a = e.target.closest ? e.target.closest('.s4-swipe-actions') : null; if (a && !a.parentElement.hasAttribute('data-swiped')) { a.parentElement._s4key = true; swipeSet(a.parentElement, true); } });
@@ -5786,7 +5794,7 @@ S4.register('accordion', '.s4-accordion', function (acc) {
     });
     models.set(el, m); return m;
   }
-  function focusItem(x) { var f = face(x); if (f === x && !x.hasAttribute('tabindex')) x.tabIndex = -1; f.focus({ preventScroll: true }); if (f.scrollIntoView) f.scrollIntoView({ block: 'nearest' }); }
+  function focusItem(x) { var f = face(x); if (f === x && !x.hasAttribute('tabindex')) x.tabIndex = -1; f.focus({ preventScroll: true }); f.scrollIntoView({ block: 'nearest' }); }
   /* tiles in a grid: how many sit on the first line */
   function columns(el) { var xs = shown(el), top = xs[0] && xs[0].offsetTop, n = 0; while (n < xs.length && xs[n].offsetTop === top) n++; return Math.max(1, n); }
   function toggle(el, item, on) { var m = model(el), i = m.index(item); if (i >= 0) m.toggle(i, on); else { item.toggleAttribute('data-picked', on === undefined ? !item.hasAttribute('data-picked') : on); el._s4anchor = item; sync(el); } }
@@ -5806,8 +5814,8 @@ S4.register('accordion', '.s4-accordion', function (acc) {
     var sx = e.clientX, sy = e.clientY;
     var t = setTimeout(function () { off(); holdDone = true; if (navigator.vibrate) try { navigator.vibrate(8); } catch (x) {} toggle(el, item, true); }, 450);
     function mv(ev) { if (Math.abs(ev.clientX - sx) + Math.abs(ev.clientY - sy) > 8) off(); }
-    function off() { clearTimeout(t); window.removeEventListener('pointermove', mv, true); window.removeEventListener('pointerup', off, true); window.removeEventListener('pointercancel', off, true); }
-    window.addEventListener('pointermove', mv, true); window.addEventListener('pointerup', off, true); window.addEventListener('pointercancel', off, true);
+    function off() { clearTimeout(t); d.abort(); }
+    var d = S4.util.drag(window, mv, off);
   }, true);
   document.addEventListener('contextmenu', function (e) { if (holdDone) e.preventDefault(); }, true);
   /* while selecting, a tap on a row adds or removes it instead of opening it */
@@ -5906,7 +5914,7 @@ S4.register('accordion', '.s4-accordion', function (acc) {
     var want = x.querySelector('[data-autofocus]');
     if (!want || S4.util.typable(want)) { want = x; if (!x.hasAttribute('tabindex')) x.setAttribute('tabindex', '-1'); }
     want.focus({ preventScroll: true });
-    p.then(function (done) { if (done && x.scrollIntoView) x.scrollIntoView({ block: 'nearest', behavior: S4.motion.reduced() ? 'auto' : 'smooth' }); });
+    p.then(function (done) { if (done) x.scrollIntoView({ block: 'nearest', behavior: S4.motion.reduced() ? 'auto' : 'smooth' }); });
     S4.util.emit(x, 's4-open', { from: x._s4from });
     return p;
   }
@@ -5999,7 +6007,7 @@ S4.register('accordion', '.s4-accordion', function (acc) {
    rows, inline editing with Undo, a row actions menu, the selection bar, a column menu and the states. See README. */
 (function () {
   var S4 = window.S4;
-  var slice = function (l) { return Array.prototype.slice.call(l); };
+  var slice = function (l) { return [].slice.call(l); };
   var esc = S4.util.esc;
   function store(key, val) {
     if (!key) return null;
@@ -6136,7 +6144,7 @@ S4.register('accordion', '.s4-accordion', function (acc) {
       this.wrap.addEventListener('scroll', function () { self.edges(); }, { passive: true });
       /* laid out in the next frame, not inside the observer: a layout that changes the wrap's size from within its own
          notification looped WebKit's ResizeObserver on paper (issue 124) */
-      if (window.ResizeObserver) new ResizeObserver(function () { S4.util.measure(look); }).observe(this.wrap);
+      new ResizeObserver(function () { S4.util.measure(look); }).observe(this.wrap);
     }
     var look = function () { return self.look(); };
     S4.util.measure(look);
@@ -6187,7 +6195,7 @@ S4.register('accordion', '.s4-accordion', function (acc) {
       store(this.key, o);
     },
     /* dense rows for a mouse (data-dense-rows, decision 0146): 8 to each side of a cell instead of 16 */
-    slim: function () { return this.table.hasAttribute('data-dense-rows') && window.matchMedia && matchMedia('(pointer: fine)').matches ? 16 : 0; },
+    slim: function () { return this.table.hasAttribute('data-dense-rows') && matchMedia('(pointer: fine)').matches ? 16 : 0; },
     min: function (c) { return c.kind === 'field' ? Math.max(64, textWidth([c.label], c.th) * 0.5 + 48) - this.slim() : 0; },
     layout: function () { this.look()(); },
     /* measure the widths the browser chose once, then hold them: table-layout fixed from here on. Reads first, returns the
@@ -6256,7 +6264,7 @@ S4.register('accordion', '.s4-accordion', function (acc) {
       this.cols.forEach(function (c) {
         if (c.kind !== 'field' || c.th.querySelector(':scope > .s4-table-grip')) return;
         var g = S4.util.el('span', 's4-table-grip'); g.tabIndex = 0;
-        g.setAttribute('role', 'separator'); g.setAttribute('aria-orientation', 'vertical'); self.W.to(g, 'aria-label', 'Resize {name}', { name: c.label });
+        self.W.to(g, 'aria-label', 'Resize {name}', { name: c.label });
         g.setAttribute('aria-valuemin', Math.round(self.min(c)));
         g.setAttribute('aria-valuemax', '960');
         c.th.appendChild(g); c.grip = g;
@@ -6282,16 +6290,12 @@ S4.register('accordion', '.s4-accordion', function (acc) {
         });
         g.addEventListener('blur', function () { g.removeAttribute('data-resizing'); });
         g.addEventListener('dblclick', function (e) { e.preventDefault(); self.fit(c.field); });
-        g.addEventListener('pointerdown', function (e) {
-          if (e.button) return;
-          e.preventDefault(); e.stopPropagation();
-          g.setPointerCapture(e.pointerId);
-          var x0 = e.clientX, w0 = c.width, dir = rtl(g) ? -1 : 1, raf = 0, next = w0;
-          g.setAttribute('data-active', '');
-          function move(ev) { next = w0 + (ev.clientX - x0) * dir; if (!raf) raf = requestAnimationFrame(function () { raf = 0; self.width(c.field, next, true); }); }
-          function up() { g.removeEventListener('pointermove', move); g.removeEventListener('pointerup', up); g.removeEventListener('pointercancel', up); g.removeAttribute('data-active'); cancelAnimationFrame(raf); self.width(c.field, next); }
-          g.addEventListener('pointermove', move); g.addEventListener('pointerup', up); g.addEventListener('pointercancel', up);
-        });
+        var raf = 0, next;
+        S4.util.grip(g, function (e) {
+          e.stopPropagation(); g.setAttribute('data-active', '');
+          var x0 = e.clientX, w0 = next = c.width, dir = rtl(g) ? -1 : 1;
+          return function (ev) { next = w0 + (ev.clientX - x0) * dir; raf = raf || requestAnimationFrame(function () { raf = 0; self.width(c.field, next, true); }); };
+        }, function () { g.removeAttribute('data-active'); cancelAnimationFrame(raf); raf = 0; self.width(c.field, next); });
         g.addEventListener('click', function (e) { e.stopPropagation(); });
       });
       this.syncGrips();
@@ -6361,7 +6365,7 @@ S4.register('accordion', '.s4-accordion', function (acc) {
   var HAY = new WeakMap();
   function hay(r, fs) {
     var c = HAY.get(r), v = fs.map(function (f) { return r[f]; });
-    if (!c || c.v.length !== v.length || c.v.some(function (x, i) { return x !== v[i]; })) HAY.set(r, c = { v: v, s: v.map(function (x) { return x == null ? '' : String(x).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }).join('\0') });
+    if (!c || c.v.length !== v.length || c.v.some(function (x, i) { return x !== v[i]; })) HAY.set(r, c = { v: v, s: v.map(S4.util.fold).join('\0') });
     return c.s;
   }
   S4.tableHay = hay;
@@ -6379,7 +6383,7 @@ S4.register('accordion', '.s4-accordion', function (acc) {
     count: function (vs) { return vs.length; }
   };
 
-  function paper() { return !!window.matchMedia && matchMedia('print').matches; }
+  function paper() { return !!matchMedia('print').matches; }
   function Data(table, opts) {
     var self = this;
     this.table = table; this.opts = opts || {};
@@ -6406,7 +6410,7 @@ S4.register('accordion', '.s4-accordion', function (acc) {
       this.wrap.setAttribute('data-virtual', '');
       this.wrap.addEventListener('scroll', function () { self.schedule(); }, { passive: true });
       var wide = 0, rove = function () { self.headRove(); };   /* which header controls show is asked in the next frame: another part may have written in this one */
-      if (window.ResizeObserver) new ResizeObserver(function (e) {
+      new ResizeObserver(function (e) {
         self.viewport = 0; self.headH = null; var w = e[0].contentRect.width;
         if (w !== wide) { wide = w; self.known = {}; self.sure = self.measuredRow = false; }   /* another width wraps the words otherwise */
         self.schedule(); if (self.headRoving) S4.util.measure(rove);
@@ -6426,8 +6430,8 @@ S4.register('accordion', '.s4-accordion', function (acc) {
       var now = S4.util.locale(table), typing = self.W && self.typing(); if (typing) { typing.addEventListener('blur', function () { setTimeout(again); }, { once: true }); } else again();
       function again() {
         if (!self.loaded) return;
-        if (was !== now) { was = now; self.c.cols.forEach(function (c) { if (c.auto) c.width = 0; }); self.size(); }
-        self.known = {}; self.ask(true);
+        var same = was === now; if (!same) { was = now; self.c.cols.forEach(function (c) { if (c.auto) c.width = 0; }); self.size(); }
+        self.known = {}; self.ask(same ? 1 : true);
       }
     });
     this.headKeys();
@@ -6453,7 +6457,7 @@ S4.register('accordion', '.s4-accordion', function (acc) {
         c.auto = 1;
         var f = self.fmt(c), edit = self.input(c), custom = !edit && self.opts.cell && self.opts.cell[c.field];
         var data = custom ? drawnWidth(self.table, c.th, sample.map(function (r) { return custom(r[c.field], r); })) - pad : textWidth(sample.map(function (r) { return f(r[c.field]); }), self.table) + (edit ? 16 : 0);
-        var touch = window.matchMedia && matchMedia('(hover: none)').matches;
+        var touch = matchMedia('(hover: none)').matches;
         var head = textWidth([c.label], c.th) + (c.th.hasAttribute('aria-sort') ? 24 : 0) + (touch && self.table.hasAttribute('data-column-menu') ? 36 : 0);
         var agg = c.th.getAttribute('data-total'); if (agg && AGG[agg]) head = Math.max(head, textWidth([self.fmt(c, agg)(AGG[agg](self.rows.map(function (r) { return r[c.field]; }))).replace(/\p{Nd}/gu, function (c) { return c > '9' ? c : '0'; })], c.th));   /* the total (tabular figures, all as wide as a 0) is the widest figure of its column (it was cut: “$672,4…”) */
         c.width = Math.round(Math.min(320, Math.max(self.c.min(c), data, head) + pad));
@@ -6473,15 +6477,17 @@ S4.register('accordion', '.s4-accordion', function (acc) {
     },
     /* setRows, filter, search, sort and group draw once however many are called together (GitHub #56, decision 0138): after the
        app's own script, or as soon as anything of the table is read (view, items, a row, the selection); now() draws at once,
-       for a script that reads the page's own rows right after */
-    ask: function (columns) {
-      var self = this; if (columns !== true) this.told = false;
+       for a script that reads the page's own rows right after. quiet: no view event; 1: the same rows in the same order, only written again (other
+       words, another direction), so nothing is filtered or sorted */
+    ask: function (quiet) {
+      var self = this; if (!quiet) this.told = false;
+      this.same = quiet === 1 && (!this.due || this.same);
       if (!this.due) { this.due = true; Promise.resolve().then(function () { self.now(); }); }
       return this;
     },
     now: function () { if (this.due) this.draw(this.told !== false); return this; },
     filter: function (fn) { this.pred = fn || null; return this.ask(); },
-    search: function (q, fields) { this.query = String(q || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim(); this.searchFields = fields || null; return this.ask(); },
+    search: function (q, fields) { this.query = S4.util.fold(q); this.searchFields = fields || null; return this.ask(); },
     sort: function (field, dir) {
       this.sortBy = field && dir && dir !== 'none' ? { field: field, dir: dir } : null;
       this.c.cols.forEach(function (c) { if (c.th.hasAttribute('aria-sort')) c.th.setAttribute('aria-sort', this.sortBy && c.field === field ? dir : 'none'); }, this);
@@ -6519,7 +6525,7 @@ S4.register('accordion', '.s4-accordion', function (acc) {
       if (this.told === false) columns = false;   /* a change of what is shown is waiting: it is told, whoever draws */
       this.due = false; this.told = true;
       var keep = this.keepKey !== undefined ? this.keepKey : this.curKey(); this.keepKey = undefined;
-      this.compute();
+      if (!this.same) this.compute();
       this.estimate();
       this.heights = new Float64Array(this.items.length);
       for (var i = 0; i < this.items.length; i++) this.heights[i] = this.known[this.keyOf(this.items[i])] || this.est[this.items[i].t];
@@ -6909,7 +6915,7 @@ S4.register('accordion', '.s4-accordion', function (acc) {
       if (!el || !tr.contains(el)) return null;
       if (el === tr) return { row: true };
       var td = el.closest('td, th'); if (!td) return { row: true };
-      var q = td.querySelectorAll('button, a[href], input'), k = Array.prototype.indexOf.call(q, el);
+      var q = td.querySelectorAll('button, a[href], input'), k = [].indexOf.call(q, el);
       return { cell: td.cellIndex, k: el === td ? -1 : k };
     },
     focusBack: function (tr, spot) {
@@ -7244,7 +7250,7 @@ S4.register('accordion', '.s4-accordion', function (acc) {
 
 S4.register('table', 'table.s4-table', function (table) {
   if (S4.tableWrap) S4.tableCue(S4.tableWrap(table));
-  var slice = function (l) { return Array.prototype.slice.call(l); };
+  var slice = function (l) { return [].slice.call(l); };
   var bodies = function () { return slice(table.tBodies); };
   var bodyRows = function () { return bodies().reduce(function (a, b) { return a.concat(slice(b.rows)); }, []); };
   var headRow = function () { var h = table.tHead; return h && h.rows.length ? h.rows[h.rows.length - 1] : null; };
@@ -7286,16 +7292,13 @@ S4.register('table', 'table.s4-table', function (table) {
   }
 
   /* ---------- sorting ---------- */
-  var NUM = /^[\s(+\-−\p{Sc}]*\d[\d,.\s\u2019']*%?\s*\p{Sc}?\)?$/u;
+  /* a figure with its sign, its brackets for a loss, its percent and its currency ("$1,234", "US$ 5", "SAR 5" with the hard space Intl writes): the figure */
+  var NUM = /^(?:[\s(+\-−]|[A-Z]*\p{Sc}[A-Z]*|\P{Nd}+\u00a0)*(\d[\d,.٫٬\s\u2019']*)[%٪]?(?:\s*[A-Z]*\p{Sc}[A-Z]*|\u00a0\P{Nd}+)?\)?$/u;
   function key(cell) {
     if (!cell) return { n: null, s: '' };
-    var own = cell.hasAttribute('data-value'), raw = own ? cell.getAttribute('data-value') : S4.util.digits(cell.textContent).trim();
-    if (own ? raw !== '' && !isNaN(+raw) : NUM.test(raw)) {
-      var neg = /^[\s]*[(\-−]/.test(raw);
-      var n = parseFloat((own ? raw : raw.split(S4.util.marks(table)[1]).join('').replace(S4.util.marks(table)[0], '.')).replace(/[^\d.]/g, ''));
-      if (!isNaN(n)) return { n: neg ? -n : n, s: raw };
-    }
-    return { n: null, s: raw };
+    var own = cell.getAttribute('data-value'), raw = own ?? S4.util.digits(cell.textContent).trim(), m = own == null && NUM.exec(raw);
+    var n = own ? +own : m ? S4.util.number(table, m[1].replace(/[\u2019']/g, '')) * (/^\P{Nd}*[(\-−]/u.test(raw) ? -1 : 1) : NaN;
+    return { n: isNaN(n) ? null : n, s: raw };
   }
   function sort(col, dir) {
     var before = new Map(), by = S4.util.intl(table, 'Collator', { numeric: true, sensitivity: 'base' }).compare;
@@ -7361,7 +7364,7 @@ S4.register('table', 'table.s4-table', function (table) {
   function paint(tr) { var b = tr.querySelector('[data-check] input[type="checkbox"]'); tr.setAttribute('aria-selected', !!(b && b.checked)); }
   function rove(tr, focus) {
     rows().forEach(function (r) { var want = r === tr ? 0 : -1; if (r.tabIndex !== want) r.tabIndex = want; });
-    if (focus) { tr.focus({ preventScroll: true }); if (tr.scrollIntoView) tr.scrollIntoView({ block: 'nearest' }); }
+    if (focus) { tr.focus({ preventScroll: true }); tr.scrollIntoView({ block: 'nearest' }); }
   }
   function controls(tr) { return slice(tr.querySelectorAll('a[href], button, input, select, textarea')).filter(function (x) { return !x.disabled && x.getClientRects().length; }); }
   if (multi) {
@@ -7959,8 +7962,8 @@ S4.register('table', 'table.s4-table', function (table) {
         fn(n, v); if (dy || dx) raf = requestAnimationFrame(look);
       };
       var move = function (ev) { x = ev.clientX; y = ev.clientY; if (!raf) raf = requestAnimationFrame(look); };
-      var ac = new AbortController(), o = { signal: ac.signal, capture: true }, finish = function (ok) { return function (ev) { if (ev.type === 'keydown' && ev.key !== 'Escape') return; if (ev.type === 'keydown') { ev.preventDefault(); ev.stopPropagation(); } else if (raf) { cancelAnimationFrame(raf); look(); cancelAnimationFrame(raf); } ac.abort(); drag = null; done(ok); }; };
-      addEventListener('pointermove', move, o); addEventListener('pointerup', finish(true), o); addEventListener('pointercancel', finish(false), o); addEventListener('keydown', finish(false), o);
+      var c = S4.util.drag(window, move, end); addEventListener('keydown', end, { signal: c.signal, capture: true });
+      function end(ev) { if (ev.type === 'keydown') { if (ev.key !== 'Escape') return; ev.preventDefault(); ev.stopPropagation(); } else if (raf) { cancelAnimationFrame(raf); look(); cancelAnimationFrame(raf); } c.abort(); drag = null; done(ev.type === 'pointerup'); }
     }
     t.addEventListener('pointerdown', function (e) {
       touch = e.pointerType !== 'mouse';
@@ -8071,7 +8074,7 @@ S4.register('table', 'table.s4-table', function (table) {
 (function () {
   var S4 = window.S4;
   var esc = S4.util.esc;
-  function norm(s) { return String(s == null ? '' : s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim(); }
+  var norm = S4.util.fold;
   var uid = 0;
   function copy(o) { return JSON.parse(JSON.stringify(o || {})); }
   function blank() { return { q: '', f: {}, sort: null }; }
@@ -8521,7 +8524,7 @@ S4.register('table', 'table.s4-table', function (table) {
       if (/\s/.test((p[first ? c + 1 : c - 1] || {}).value)) gap = '\u00a0';
       if (first !== was) first ? whole.before(cur) : end.after(cur);
     }
-    if ((el.closest('[dir]') || 0).dir === 'rtl') {
+    if (S4.util.right(el)) {
       (cur && first ? cur : whole).before(put('\u2066'));
       (unit && first && !/[\u0590-\u08ff]/.test(unit.textContent) ? unit : end).after(put('\u2069'));
     }
@@ -8768,7 +8771,7 @@ S4.register('table', 'table.s4-table', function (table) {
   function sync(list) {
     if (list.hasAttribute('data-now')) list.style.setProperty('--_now', unit(list.getAttribute('data-now')));
     if (!list.hasAttribute('role')) list.setAttribute('role', 'list');
-    Array.prototype.forEach.call(list.children, function (li) {
+    [].forEach.call(list.children, function (li) {
       if (!li.querySelector(':scope > .s4-timeline-track')) li.insertAdjacentHTML('beforeend', '<span class="s4-timeline-track" aria-hidden="true"></span>');
       var a = unit(li.getAttribute('data-start')), b = unit(li.hasAttribute('data-end') ? li.getAttribute('data-end') : 1);
       li.style.setProperty('--_start', a); li.style.setProperty('--_end', +b < +a ? a : b);
@@ -9033,7 +9036,7 @@ S4.register('table', 'table.s4-table', function (table) {
     var head = fig.querySelector(':scope > .s4-code-head'), file = head && head.querySelector('.s4-code-file');
     var lang = (fig.getAttribute('data-lang') || (fig.getAttribute('data-variant') === 'diff' ? 'diff' : '')).toLowerCase();
     if (!pre.hasAttribute('tabindex')) pre.tabIndex = 0;
-    if (!pre.getAttribute('aria-label')) { if (file || NAMES[lang]) W.to(pre, 'aria-label', '{name} code', { name: file ? file.textContent.trim() : NAMES[lang] }); else W.to(pre, 'aria-label', 'Code code'); }
+    if (!pre.getAttribute('aria-label')) { if (file || NAMES[lang]) W.to(pre, 'aria-label', '{name} code', { name: file ? file.textContent.trim() : NAMES[lang] }); else W.to(pre, 'aria-label', 'Code'); }
     if (head && lang && NAMES[lang] && !head.querySelector('.s4-code-lang')) { var l = S4.util.el('span', 's4-code-lang'); l.textContent = NAMES[lang]; head.appendChild(l); }
     var bar = fig.querySelector('.s4-code-actions');
     if (!bar && !fig.hasAttribute('data-no-actions')) {
@@ -9107,9 +9110,9 @@ S4.register('table', 'table.s4-table', function (table) {
   function write(text, o) {
     o = o || {};
     if (o.rows) { text = toTSV(o.rows); o.html = toHTML(o.rows); }
-    var C = window.ClipboardItem; o.silent = o.silent !== false;
-    if (o.html && C) {
-      try { o.items = [new C({ 'text/plain': new Blob([String(text)], { type: 'text/plain' }), 'text/html': new Blob([o.html], { type: 'text/html' }) })]; } catch (e) { /* the text alone */ }
+    o.silent = o.silent !== false;
+    if (o.html) {
+      try { o.items = [new ClipboardItem({ 'text/plain': new Blob([String(text)], { type: 'text/plain' }), 'text/html': new Blob([o.html], { type: 'text/html' }) })]; } catch (e) { /* no ClipboardItem here: the text alone */ }
     }
     return S4.util.copy(text, o);
   }
@@ -9967,7 +9970,7 @@ S4.register('table', 'table.s4-table', function (table) {
         if (!closing) return;
         closing = false;
         try { pop.hidePopover(); } catch (e) {}
-        S4.transition.restore && S4.transition.restore(pop);
+        S4.transition.restore(pop);
       });
       S4.util.emit(field, 's4-close', {});
     }
@@ -10031,7 +10034,7 @@ S4.register('table', 'table.s4-table', function (table) {
       note.setAttribute('data-kind', kind);
       if (kind === 'loading') {
         var p = S4.util.el('div', 's4-progress'); p.dataset.type = 'circular'; p.setAttribute('aria-hidden', 'true'); note.appendChild(p);
-        if (S4.init) S4.init(note);
+        S4.init(note);
       }
       var t = S4.util.el('span', 's4-combobox-note-text'); t.textContent = text; note.appendChild(t);
       if (kind === 'error' && retry) {
@@ -10070,9 +10073,9 @@ S4.register('table', 'table.s4-table', function (table) {
   /* ---------- the combobox ---------- */
   function parse(tpl) {
     var out = [];
-    Array.prototype.forEach.call(tpl.content.children, function (el) {
+    [].forEach.call(tpl.content.children, function (el) {
       var add = function (o, group) { out.push({ value: o.value, label: (o.label || o.textContent).trim(), supporting: o.dataset.supporting || '', icon: o.dataset.icon || '', group: group || '', disabled: o.disabled }); };
-      if (el.tagName === 'OPTGROUP') Array.prototype.forEach.call(el.children, function (o) { add(o, el.label); });
+      if (el.tagName === 'OPTGROUP') [].forEach.call(el.children, function (o) { add(o, el.label); });
       else if (el.tagName === 'OPTION') add(el);
     });
     return out;
@@ -10395,7 +10398,7 @@ S4.register('table', 'table.s4-table', function (table) {
 
     input.addEventListener('input', function () { if (f._s4quiet) return; if (/[,;\n]/.test(input.value)) { var parts = input.value.split(/[,;\n]+/); var last = parts.pop(); parts.forEach(function (p) { add(p, true); }); input.value = last; sync(true); } refresh(); });
     input.addEventListener('paste', function (e) {
-      var text = (e.clipboardData || window.clipboardData).getData('text');
+      var text = e.clipboardData.getData('text');
       if (!/[,;\n\t]/.test(text)) return;
       e.preventDefault();
       var n = 0; text.split(/[,;\n\t]+/).forEach(function (p) { if (add(p, true)) n++; });
@@ -10670,7 +10673,7 @@ S4.register('table', 'table.s4-table', function (table) {
     }); });
     /* a paste is a whole code: it replaces what is there (appending to a full code would cut it off and keep the old one) */
     input.addEventListener('paste', function (e) {
-      var t = clean((e.clipboardData || window.clipboardData || { getData: function () { return ''; } }).getData('text'));
+      var t = clean(e.clipboardData.getData('text'));
       if (!t) return;
       e.preventDefault(); S4.util.put(input, t); input.dispatchEvent(new Event('input', { bubbles: true }));
     });
@@ -10737,7 +10740,6 @@ S4.register('table', 'table.s4-table', function (table) {
     var accept = input.getAttribute('accept') || (variant === 'avatar' ? 'image/*' : '');
     if (variant === 'avatar' && !input.accept) input.accept = 'image/*';
     var labelEl = f.querySelector('.s4-upload-label');
-    var labelText = labelEl ? labelEl.textContent.trim() : (input.getAttribute('aria-label') || W('Files'));
     var sup = f.querySelector('.s4-text-field-supporting');
     var helper = sup ? sup.textContent : '';
     if (!input.id) input.id = 's4-upload-' + (++uid);
@@ -10787,7 +10789,7 @@ S4.register('table', 'table.s4-table', function (table) {
 
     /* ---------- the list ---------- */
     var list = f.querySelector('.s4-upload-list');
-    if (!list && variant !== 'avatar') { list = S4.util.own(S4.util.el('ul', 's4-upload-list')); list.setAttribute('aria-label', labelText); (sup || input).after(list); }
+    if (!list && variant !== 'avatar') { list = S4.util.own(S4.util.el('ul', 's4-upload-list')); if (labelEl) list.setAttribute('aria-labelledby', labelEl.id); else if (input.getAttribute('aria-label')) list.setAttribute('aria-label', input.getAttribute('aria-label')); else W.to(list, 'aria-label', 'Files'); (sup || input).after(list); }
     if (variant === 'compact' && list) list.hidden = true;
     /* compact: a Remove button over the end of the row once a file is chosen */
     if (variant === 'compact') {
@@ -10831,7 +10833,7 @@ S4.register('table', 'table.s4-table', function (table) {
       retry.addEventListener('click', function () { setState(e, 'uploading', 0); S4.util.emit(f, 's4-retry', { id: e.id, file: e.file }); });
       rm.addEventListener('click', function () { remove(e); });
       e.li = li; e.meta = meta; e.bar = bar; e.retry = retry;
-      if (S4.init) S4.init(li);
+      S4.init(li);
       return li;
     }
     function setState(e, state, value, text) {
@@ -10885,7 +10887,7 @@ S4.register('table', 'table.s4-table', function (table) {
       if (!quiet) { say(W('Removed {name}.', { name: e.file.name })); changed(); }
     }
     function add(files) {
-      var list2 = Array.prototype.slice.call(files || []);
+      var list2 = [].slice.call(files || []);
       if (!list2.length || zone.disabled) return;
       if (single) { entries.slice().forEach(function (e) { remove(e, true); }); list2 = list2.slice(0, 1); }
       var added = 0, rejected = [];
@@ -10895,7 +10897,7 @@ S4.register('table', 'table.s4-table', function (table) {
         else if (maxSize && file.size > maxSize) reason = (f.dataset.msgSize || W('Too large: {size}.', { size: sized(file.size) })) + ' ' + W('The limit is {size}.', { size: sized(maxSize) });
         else if (maxFiles && entries.filter(function (e) { return e.state !== 'rejected'; }).length >= maxFiles) reason = W(['Only {n} file can be added.', 'Only {n} files can be added.'], { n: maxFiles });
         var e = { id: 'f' + (++uid), file: file, state: 'ready', retryable: !reason };
-        if (!reason && /^image\//.test(file.type) && window.URL && URL.createObjectURL) e.url = URL.createObjectURL(file);
+        if (!reason && /^image\//.test(file.type)) e.url = URL.createObjectURL(file);
         entries.push(e);
         if (variant === 'avatar') { if (reason) { showError(reason); entries.pop(); } else { setPhoto(e.url); showError(null); } }
         else { list.appendChild(row(e)); if (e.li) S4.transition.reveal(e.li, { open: true }); }
@@ -10922,7 +10924,7 @@ S4.register('table', 'table.s4-table', function (table) {
     };
 
     S4.util.words(f, function () { entries.forEach(function (e) { if (e.says) { var s = e.state; e.says(); e.state = s; } }); });
-    input.addEventListener('change', function () { if (own) return; add(Array.prototype.slice.call(input.files || [])); });
+    input.addEventListener('change', function () { if (own) return; add([].slice.call(input.files || [])); });
     /* drag and drop: an extra way, never the only one */
     var depth = 0;
     zone.addEventListener('dragenter', function (e) { if (!e.dataTransfer || [].indexOf.call(e.dataTransfer.types, 'Files') < 0) return; e.preventDefault(); depth++; f.setAttribute('data-over', ''); });
@@ -10995,6 +10997,7 @@ S4.register('table', 'table.s4-table', function (table) {
     var input = f.querySelector(':scope > input:not([type="hidden"])'); if (!input) return;
     var hidden = f.querySelector(':scope > input[type="hidden"]');
     var cycle = f.dataset.hourCycle, W = S4.util.words(f), read = function () { return parse(input.value, f); };
+    var at;   /* the time the field holds, whoever set it (NaN: not a time) */
     var span = function (d) { var h = Math.floor(d / 60), m = d % 60; return W(!h ? '{m} min^time' : m ? '{h} h {m} min^time' : '{h} h^time', { h: h, m: m }); };
     var show = function (min) { return S4.util.intl(f, 'DateTimeFormat', { hour: 'numeric', minute: '2-digit', hour12: cycle ? cycle === '12' : undefined }).format(new Date(2000, 0, 1, Math.floor(min / 60), min % 60)); };
     var step = Math.max(5, +f.dataset.step || 30);
@@ -11035,7 +11038,7 @@ S4.register('table', 'table.s4-table', function (table) {
       return '';
     }
     function sync() {
-      var v = read();
+      var v = at = read();
       input.setCustomValidity(message(v));
       if (!inForm && f.hasAttribute('data-error') && input.validity.valid) f.removeAttribute('data-error');
     }
@@ -11105,8 +11108,7 @@ S4.register('table', 'table.s4-table', function (table) {
     btn.disabled = input.disabled || input.readOnly;
     S4.util.follow(input, take);
     /* another language: the same time as it writes it; half a time a person typed stays */
-    var at = f._s4time.get(); S4.util.words(f, function () { if (at != null) S4.util.put(input, show(at)); sync(); });
-    f.addEventListener('s4-change', function (e) { at = e.detail.minutes; }); input.addEventListener('input', function () { at = f._s4time.get(); });
+    S4.util.words(f, function () { if (at || at === 0) S4.util.put(input, show(at)); sync(); });
   });
 })();
 
@@ -11316,7 +11318,7 @@ S4.register('table', 'table.s4-table', function (table) {
       if (bad.length) {
         e.preventDefault();
         var first = wrap(bad[0]);
-        if (first.scrollIntoView) first.scrollIntoView({ block: 'center', behavior: S4.motion.reduced() ? 'auto' : 'smooth' });
+        first.scrollIntoView({ block: 'center', behavior: S4.motion.reduced() ? 'auto' : 'smooth' });
         S4.util.emit(form, 's4-invalid', { fields: bad });
         return;
       }
@@ -11338,7 +11340,7 @@ S4.register('table', 'table.s4-table', function (table) {
    S4.datePicker.open(input) / .close(input) / .refresh(input). */
 (function () {
   var S4 = window.S4;
-  var PHONE = window.matchMedia ? matchMedia('(max-width: 599.98px)') : { matches: false };
+  var PHONE = matchMedia('(max-width: 599.98px)');
   var uid = 0, open = [];
 
   /* ---------- dates are yyyy-mm-dd strings (they compare as text); Date objects only for arithmetic, at local noon ---------- */
@@ -11857,7 +11859,7 @@ S4.register('slider', '.s4-slider', function (s) {
   var handle = mk('s4-slider-handle', thumb);
   var label = mk('s4-slider-value', mk('s4-slider-label', handle));
   [track, stops, thumb].forEach(function (e) { s.insertBefore(S4.util.own(e), input); });   /* the input stays last, on top */
-  var W = S4.util.words(s), nice = function () { return S4.util.intl(s, 'NumberFormat').format(input.value); };
+  var W = S4.util.words(s), nice = function (plain) { return S4.util.intl(s, 'NumberFormat', { useGrouping: !plain, maximumFractionDigits: 20 }).format(input.value); };   /* the value as the page's language writes it; plain: with no marks between thousands, to be typed over */
   /* data-value="heading" (0063): label and value on one row above the track, and an optional paired number field */
   var out = null, exact = null;
   if (s.dataset.value === 'heading') {
@@ -11872,13 +11874,13 @@ S4.register('slider', '.s4-slider', function (s) {
     if (!out && !exact) { out = S4.util.own(document.createElement('output')); if (input.id) out.htmlFor = input.id; head.appendChild(out); }
     if (exact) {
       ['min', 'max', 'step'].forEach(function (a) { if (!exact.hasAttribute(a) && input.hasAttribute(a)) exact.setAttribute(a, input.getAttribute(a)); });
-      if (!exact.getAttribute('aria-label') && !exact.labels.length) exact.setAttribute('aria-label', W('{name}, Exact', { name: ((head.querySelector('label') || {}).textContent || W('Value')).trim() }));
+      if (!exact.getAttribute('aria-label') && !exact.labels.length) S4.util.words(s, function () { exact.setAttribute('aria-label', W('{name}, Exact', { name: ((head.querySelector('label') || {}).textContent || W('Value')).trim() })); });
       var grouped = exact.type !== 'number';
-      exact.addEventListener('focus', function () { if (grouped) exact.value = input.value; });
+      exact.addEventListener('focus', function () { if (grouped) exact.value = nice(1); });
       exact.addEventListener('blur', function () { if (grouped) exact.value = nice(); });
       exact.addEventListener('change', function () {
-        var v = parseFloat(S4.util.digits(exact.value).replace(S4.util.intl(s, 'NumberFormat').format(.5)[1], '.').replace(/[^\d.\-]/g, '')); if (isNaN(v)) { exact.value = grouped ? nice() : input.value; return; }
-        S4.util.put(input, v); sync(); exact.value = document.activeElement === exact || !grouped ? input.value : nice();
+        var v = grouped ? S4.util.number(s, exact.value.replace(s.dataset.prefix || '%', '').replace(s.dataset.suffix || '%', '').replace(/[%\p{Sc}]/gu, '')) : exact.valueAsNumber; if (isNaN(v)) { exact.value = grouped ? nice() : input.value; return; }
+        S4.util.put(input, v); sync(); exact.value = grouped ? nice(document.activeElement === exact) : input.value;
         input.dispatchEvent(new Event('input', { bubbles: true })); input.dispatchEvent(new Event('change', { bubbles: true }));
       });
     }
@@ -12173,7 +12175,7 @@ S4.register('slider', '.s4-slider', function (s) {
     input.maxLength = 7;
     /* a pasted code is trimmed before the length limit cuts it ("  #abcdef " would have lost its end, decision 0076) */
     input.addEventListener('paste', function (e) {
-      var t = ((e.clipboardData || window.clipboardData || { getData: function () { return ''; } }).getData('text') || '');
+      var t = e.clipboardData.getData('text');
       if (t === t.trim() || !t.trim()) return;
       e.preventDefault(); input.setRangeText(t.trim(), input.selectionStart, input.selectionEnd, 'end'); input.dispatchEvent(new Event('input', { bubbles: true }));
     });
@@ -12211,7 +12213,7 @@ S4.register('slider', '.s4-slider', function (s) {
       var hsl = toHsl(value); if (hsl[1] > 0.02) hue.value = Math.round(hsl[0]);
       hue.setAttribute('aria-valuetext', W(['{n} degree', '{n} degrees'], { n: Math.round(+hue.value) }));
     }
-    function nameOf(v) { var b = Array.prototype.find.call(group.querySelectorAll('.s4-swatch'), function (x) { return hex(x.dataset.seed) === v; }); return b ? b.getAttribute('aria-label') : ''; }
+    function nameOf(v) { var b = [].find.call(group.querySelectorAll('.s4-swatch'), function (x) { return hex(x.dataset.seed) === v; }); return b ? b.getAttribute('aria-label') : ''; }
     function sync() {
       var ok = !input.value.trim() || !!hex(input.value);
       input.setCustomValidity(ok ? '' : (input.dataset.msg || W('Enter a color like {code}.', { code: '#4F46E5' })));
@@ -12254,7 +12256,7 @@ S4.register('slider', '.s4-slider', function (s) {
       if (!panel.matches(':popover-open') || closing) return;
       closing = true; sw.setAttribute('aria-expanded', 'false');
       if (openPanel === close) openPanel = null;
-      S4.transition.emerge(panel, { open: false }).then(function () { closing = false; try { panel.hidePopover(); } catch (e) {} S4.transition.restore && S4.transition.restore(panel); });
+      S4.transition.emerge(panel, { open: false }).then(function () { closing = false; try { panel.hidePopover(); } catch (e) {} S4.transition.restore(panel); });
       if (back !== false) sw.focus({ preventScroll: true });
     }
     sw.addEventListener('click', function () { if (input.disabled) return; panel.matches(':popover-open') && !closing ? close() : open(); });
@@ -12529,9 +12531,9 @@ S4.register('banner', '.s4-banner [data-dismiss]', function (btn) {
   function done(el, on) { el.toggleAttribute('data-done', on !== false); }
   S4.reward = { count: count, done: done };
 
-  var io = window.IntersectionObserver ? new IntersectionObserver(function (list) {
+  var io = new IntersectionObserver(function (list) {
     list.forEach(function (x) { if (x.isIntersecting) { io.unobserve(x.target); count(x.target, x.target.getAttribute('data-count-to')); } });
-  }, { threshold: 0.4 }) : null;
+  }, { threshold: 0.4 });
 
   S4.register('reward', '.s4-done-mark', function (m) {
     if (!m.querySelector('svg')) m.insertAdjacentHTML('beforeend', CHECK);
@@ -12540,7 +12542,7 @@ S4.register('banner', '.s4-banner [data-dismiss]', function (btn) {
   S4.register('reward', '[data-count-to]', function (el) {
     var f = fmt(el, {}), to = +el.getAttribute('data-count-to');
     el.setAttribute('aria-label', f(to));
-    if (io && !S4.motion.reduced()) { el.textContent = f(0); io.observe(el); } else el.textContent = f(to);
+    if (!S4.motion.reduced()) { el.textContent = f(0); io.observe(el); } else el.textContent = f(to);
   });
 })();
 
@@ -12731,7 +12733,7 @@ S4.register('banner', '.s4-banner [data-dismiss]', function (btn) {
     if (!d.hasAttribute('tabindex')) d.setAttribute('tabindex', '-1');
     return d;
   }
-  function narrow() { return window.matchMedia && window.matchMedia('(max-width: 599.98px)').matches; }
+  function narrow() { return matchMedia('(max-width: 599.98px)').matches; }
   function question(d) { return d.matches('.s4-dialog:not(.s4-palette, [data-fullscreen])'); }
   function shown(x) { return x && x.isConnected && x.getClientRects && x.getClientRects().length && !x.closest('[hidden]'); }
   /* decision 0090: anchored to its button from 600 wide (like a menu, S4.position), else the bottom card */
@@ -13606,7 +13608,7 @@ S4.register('jump-pill', '.s4-jump-pill[data-jump]', function (el) {
       }
       if (f.cap && f.on && g <= 0.5) f.on = false; f.cap = f.took = false; f.top = box.scrollTop; f.pill(f.gap());
     },
-    pill: function (g) { var show = !this.on && g > 96; if (show !== this.shown && this.c.pill) { this.shown = show; if (!show) S4.util.release(this.c.pill, this.c.last()); S4.transition && pill(this.c.pill, show); } },
+    pill: function (g) { var show = !this.on && g > 96; if (show !== this.shown && this.c.pill) { this.shown = show; if (!show) S4.util.release(this.c.pill, this.c.last()); pill(this.c.pill, show); } },
     /* the person scrolled: up lets go at once, back at the end takes hold again */
     scrolled: function (box) {
       var up = !this.took && box.scrollTop < this.top - 1, g;   /* just told to go to the end: what moved the page was the browser, as it got shorter */
@@ -13928,25 +13930,27 @@ S4.register('fast-index', '.s4-index', function (rail) {
    Words, and what was counted, dated and sorted with them, change on a live page when lang changes or S4.words is called again. */
 (function () {
   var S4 = window.S4, root = document.documentElement; if (!S4 || S4.words) return;
-  var said = new Map(), files = {}, worn = new WeakMap(), started;
+  var said = new WeakMap(), any, files = {}, worn = new WeakMap(), refs = [], started;
   S4.ready.then(function () { started = 1; });
   S4.words = function () {
     var a = [].slice.call(arguments), el = a[0].nodeType ? a.shift() : root, l = a[0].trim ? S4.util.locale(a.shift()) : '*', to = a[1] ? files : said.get(el) || {};
-    if (!a[1]) said.set(el, to);
+    if (!a[1]) { said.set(el, to); any = 1; }
     to[l] = Object.assign(to[l] || {}, a[0]);
-    if (started) S4.util.speak();
+    if (started) S4.util.speak(el);
   };
   /* what core asks: [the word or its forms, the language it is in]; nothing: English */
   S4.words.find = function (el, k) {
-    var l = S4.util.locale(el), tags = [l, l && l.split('-')[0], '*'], w;
+    var l = S4.util.locale(el), tags = [], w, t = l; for (; t; t = t.replace(/-?[^-]+$/, '')) tags.push(t); tags.push('*');   /* zh-Hant-TW, zh-Hant, zh */
     var look = function (map) { return map && tags.some(function (x) { var v = map[x] && map[x][k]; if (v != null) { if (x === '*') x = l; w = [v, x]; } return w; }); };
-    for (var p = said.size && el; p && !look(said.get(p));) p = S4.util.outer(p);
+    for (var p = any && el; p && !look(said.get(p));) p = S4.util.outer(p);
     if (!w && !look(said.get(root))) look(files);
     return w;
   };
   /* a word written once on a node (t.to): written again when the words change, unless the app has written its own there since */
-  S4.words.worn = function (node, a, w, again) { var o = worn.get(node) || {}; worn.set(node, o); o[a] = [w, again]; };
-  S4.words.again = function () {
-    document.querySelectorAll('*').forEach(function (n) { var o = worn.get(n); for (var a in o) if ((a ? n.getAttribute(a) : n.textContent) === o[a][0]) o[a][1](); });
+  S4.words.worn = function (node, a, w, again) {
+    var o = worn.get(node); if (!o) { worn.set(node, o = {}); if (refs.push(new WeakRef(node)) % 1e3 === 0) refs = refs.filter(function (r) { return r.deref(); }); }
+    o[a] = [w, again];
   };
+  /* every node that has one and is still held by someone, in the page or out of it for now; core.js asks again when a part comes back */
+  S4.words.again = function () { refs = refs.filter(function (r) { var n = r.deref(), o = n && worn.get(n); for (var a in o) if ((a ? n.getAttribute(a) : n.textContent) === o[a][0]) o[a][1](); return n; }); };
 })();

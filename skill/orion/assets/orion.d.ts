@@ -495,6 +495,7 @@ export interface S4Api {
     once: (element: Element, key: string) => boolean;
     own: <T extends Element>(node: T) => T;
     release: (box: Element, to?: HTMLElement | null) => boolean | void;
+    right: (element: Element) => boolean;
     rtl: (element: Element) => boolean;
     say: (text: string) => void;
     stand: (element: Element, node: Element, put?: (node: Element) => void) => void;

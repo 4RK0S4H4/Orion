@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Titres à l’anglaise</title>
-<!-- Known-loud fixture (round 156, decision 0150): tests/checker.mjs expects the page checker to WARN on three labels: "Marquer Comme Payé"
-     (French writes a label as a sentence), "Marcar Como Pagado" (so does Spanish, in a part with its own lang) and "Konto Und Zahlung"
+<!-- Known-loud fixture (round 156, decision 0150): tests/checker.mjs expects the page checker to WARN on four labels: "Marquer Comme Payé"
+     (French writes a label as a sentence), "Marcar Como Pagado" and "Guardar Cambios" (so does Spanish, in a part with its own lang) and "Konto Und Zahlung"
      (German keeps its nouns' capitals, never one on a small word). The labels beside them are right and are not warned about.  -->
 <link rel="stylesheet" href="../../components/orion.css">
 </head>
@@ -19,6 +19,7 @@
   <div class="s4-row" lang="es">
     <button class="s4-button" data-variant="tonal" data-color="neutral" type="button">Marcar Como Pagado</button>
     <button class="s4-button" data-variant="text" data-color="neutral" type="button">Marcar como pagado</button>
+    <button class="s4-button" data-variant="text" data-color="neutral" type="button">Guardar Cambios</button>
   </div>
   <div class="s4-row" lang="de">
     <button class="s4-button" data-variant="tonal" data-color="neutral" type="button">Konto Und Zahlung</button>

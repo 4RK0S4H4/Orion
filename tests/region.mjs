@@ -8,6 +8,10 @@
      digits    a code, a phone number, a number, a time, an exact value, a color and a range typed in Arabic, Persian, Hindi, Bengali or full-width digits
      drop      the upload zone's one sentence, with its button where the language puts it
      versions  an answer of the assistant that was not on the screen when the language changed speaks it when it comes back
+     holds     a time field shows the time it holds after the app, a reset or a return to the page set it; a slider's exact value is read and shown in the
+               page's language; a table written in the page sorts Arabic, Persian and Burmese amounts as numbers
+     asks      a form whose fields are named lang and dir says its own language; only the changed part is written again and a table there is not
+               sorted; what was out of the page, or moved to a part in another language, speaks it; tabs from right to left; one calendar; zh-Hant
    Usage: node tests/region.mjs [--browser=chromium|firefox|webkit] */
 import { readFileSync, existsSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -34,6 +38,16 @@ const MADE = {
     <div class="s4-text-field s4-color-field" id="color"><label for="c">Color</label><input id="c" value="#0b57d0"></div>
     <div class="s4-slider" data-value="heading" id="slider"><div class="s4-slider-head"><label for="s">Jobs</label><input type="text" id="x" inputmode="numeric"></div><input type="range" id="s" min="0" max="5000" value="10"></div>`),
   '/drop.html': page0('<div class="s4-upload" id="one"><input type="file" name="a"></div><div class="s4-upload" id="many"><input type="file" name="b" multiple></div>'),
+  '/holds.html': page0(`<form id="form"><div class="s4-text-field s4-time-field" id="time"><label for="t">Start</label><input id="t" value="09:30"><input type="hidden" name="t"></div></form>
+    <div class="s4-slider" data-value="heading"><div class="s4-slider-head"><label for="s">Rent</label><input type="text" id="x" inputmode="decimal"></div><input type="range" id="s" min="0" max="5000" step="0.5" value="1500.5"></div>
+    <div class="s4-slider" data-value="heading"><div class="s4-slider-head"><label for="s2">Rent</label><input type="number" id="x2"></div><input type="range" id="s2" min="0" max="5000" step="0.5" value="10"></div>
+    <table class="s4-table" id="sorts"><thead><tr><th aria-sort="none"><button class="s4-table-sort" type="button">Amount</button></th></tr></thead><tbody></tbody></table>`),
+  '/asks.html': page0(`<form id="form" lang="de" dir="rtl"><select name="lang"><option>fr</option></select><input name="dir" value="ltr"><p id="in"></p></form>
+    <section id="a"><div class="s4-table-wrap"><table class="s4-table" id="t1"><thead><tr><th data-field="n">Name</th></tr></thead></table></div></section>
+    <section id="b"><div class="s4-table-wrap"><table class="s4-table" id="t2"><thead><tr><th data-field="n">Name</th></tr></thead></table></div></section>
+    <section id="c"><figure class="s4-code" id="code"><pre><code>1</code></pre></figure></section><section id="d" lang="fr"></section>
+    <div class="s4-upload"><input type="file" multiple></div>
+    <div class="s4-doc-tabs" id="tabs"><div class="s4-doc-tabs-list"><div class="s4-doc-tab"><button class="s4-doc-tab-label" type="button">A</button></div></div></div>`),
   '/versions.html': page0('<section class="s4-assistant" id="chat" aria-label="Assistant"><ol class="s4-thread" aria-label="Conversation"></ol><div class="s4-assistant-foot"><form class="s4-composer s4-glass"><div class="s4-text-field"><textarea rows="1" aria-label="Question"></textarea></div><button class="s4-icon-button" type="submit" aria-label="Send"><span class="s4-icon" data-icon="send"></span></button></form></div></section>')
 };
 const server = createServer((q, r) => {
@@ -134,6 +148,50 @@ const open = async (path) => {
   same(await label(), ['Answer 2.', 'Erneut versuchen'], 'in German');
   await p.evaluate(() => chat.turnTo(document.querySelector('.s4-assistant-fork'), -1)); await p.waitForTimeout(300);
   same(await label(), ['Answer 1.', 'Erneut versuchen'], 'the first one, which was not there when the language changed, is German too');
+  await p.close();
+}
+{
+  console.log('holds');
+  const q = await open('/holds.html'), at = () => q.evaluate(() => [document.getElementById('t').value.replace(/\s/g, ' '), document.querySelector('#time [type="hidden"]').value]), lang = async (l) => { await q.evaluate((l) => { document.documentElement.lang = l; }, l); await q.waitForTimeout(250); };
+  await q.evaluate(() => { document.getElementById('t').value = '14:00'; }); await lang('de'); same(await at(), ['14:00', '14:00'], 'a time the app set is the one that is written in German'); await lang('en');
+  await q.evaluate(() => { document.getElementById('t').value = '16:15'; window.field = document.getElementById('time'); field.remove(); }); await q.waitForTimeout(100); await q.evaluate(() => { document.getElementById('form').append(field); }); await q.waitForTimeout(150);
+  same(await at(), ['4:15 PM', '16:15'], 'and the one that stands there when the field is back in the page');
+  await q.evaluate(() => document.getElementById('form').reset()); await q.waitForTimeout(100); await lang('de'); same((await at())[1], '09:30', 'a reset form'); say(/^0?9:30$/.test((await at())[0]), 'shows what it sends', await at());
+  const exact = async (id, t) => { await q.locator('#' + id).focus(); await q.locator('#' + id).fill(t); await q.locator('#' + id).blur(); return q.locator(id === 'x' ? '#s' : '#s2').inputValue(); };
+  const rest = await q.locator('#x').inputValue(); await q.locator('#x').focus(); same([rest, await q.locator('#x').inputValue()], ['1.500,5', '1500,5'], 'the exact value of a slider in German, and to be typed over');
+  same([await exact('x', '1.500'), await exact('x', '1.234,5'), await exact('x', '12,5'), await exact('x2', '700.5')], ['1500', '1234.5', '12.5', '700.5'], 'typed in German; a number field beside it speaks as computers do');
+  for (const l of ['ar-EG', 'fa', 'my', 'de', 'en']) {
+    const got = await q.evaluate(async (l) => {
+      document.documentElement.lang = l; await new Promise((r) => setTimeout(r, 200)); const t = document.getElementById('sorts'), out = [];
+      for (const o of [{ minimumFractionDigits: 2 }, { style: 'currency', currency: 'USD' }, { style: 'percent' }]) { const f = new Intl.NumberFormat(l, o); t.tBodies[0].innerHTML = [1234.5, 99.25, 10000, 5].map((v) => `<tr><td data-v="${v}">${f.format(v)}</td></tr>`).join(''); t.querySelector('th').setAttribute('aria-sort', 'none'); t.querySelector('button').click(); out.push([...t.querySelectorAll('td')].map((c) => c.dataset.v).join()); }
+      return out;
+    }, l); same(got, Array(3).fill('5,99.25,1234.5,10000'), `a table sorts numbers, amounts and percent in ${l}`);
+  }
+  await q.close();
+}
+{
+  console.log('asks');
+  const p = await open('/asks.html');
+  for (const l of ['de', 'fr']) await p.addScriptTag({ url: `/components/words/${l}.js` }); await p.waitForTimeout(300);
+  same(await p.evaluate(() => [S4.util.locale(document.getElementById('in')), S4.util.words(document.getElementById('in'))('Table')]), ['de', 'Tabelle'], 'a form with a field named lang');
+  const asked = await p.evaluate(async () => {
+    const rest = () => new Promise((r) => setTimeout(r, 250)), T = ['t1', 't2'].map((i) => { const t = S4.table(document.getElementById(i)); t.setRows([{ n: 'z' }, { n: 'ä' }, { n: 'b' }]); t.sort('n', 'ascending'); return t; }); await rest();
+    const n = { ask: [0, 0], sorts: 0 }, C = Object.getPrototypeOf(T[0]).compute; T.forEach((t, i) => { const ask = t.ask; t.ask = function () { n.ask[i]++; return ask.apply(this, arguments); }; }); Object.getPrototypeOf(T[0]).compute = function () { n.sorts++; return C.apply(this, arguments); };
+    const out = [], take = () => { out.push(JSON.stringify(n)); n.ask = [0, 0]; n.sorts = 0; };
+    document.getElementById('b').dir = 'rtl'; await rest(); take(); document.getElementById('b').lang = 'de'; await rest(); take(); return out;
+  });
+  same(asked, ['{"ask":[0,1],"sorts":0}', '{"ask":[0,1],"sorts":1}'], 'dir on one part: only its table is written again, and not sorted; lang: sorted too');
+  const wrap = () => p.evaluate(() => code.querySelector('.s4-code-actions .s4-button').textContent); await p.evaluate(() => { window.code = document.getElementById('code'); });
+  const en = await wrap(); await p.evaluate(() => code.remove()); await p.waitForTimeout(80); await p.evaluate(() => { document.documentElement.lang = 'de'; }); await p.waitForTimeout(250); await p.evaluate(() => document.getElementById('c').append(code)); await p.waitForTimeout(150); const de = await wrap();
+  await p.evaluate(() => document.getElementById('d').append(code)); await p.waitForTimeout(150); const fr = await wrap();
+  const want = await p.evaluate(() => ['de', 'fr'].map((l) => S4.util.words(document.getElementById(l === 'de' ? 'c' : 'd'))('Wrap'))); same([en, de, fr], ['Wrap', ...want], 'a part that was out of the page when the language changed, and one moved to a part in French');
+  same(await p.evaluate(() => [document.querySelector('.s4-upload-list').getAttribute('aria-label'), document.querySelector('#code pre').getAttribute('aria-label')]), ['Dateien', 'Bloc de code'], 'the list of an upload, and code with no name');
+  await p.evaluate(() => { document.documentElement.lang = 'en'; }); await p.waitForTimeout(250); const tab = () => p.evaluate(() => document.querySelector('#tabs-tab-menu [data-value="right"]').textContent.trim()), ltr = await tab();
+  await p.evaluate(() => { document.getElementById('tabs').dir = 'rtl'; }); await p.waitForTimeout(250); same([ltr, await tab()], ['Close to the Right', 'Close to the Left'], 'the tabs after one stand on the other side where they run from right to left');
+  same(await p.evaluate(() => ['fa', 'th', 'ar-SA', 'fa-u-ca-persian'].map((l) => S4.util.intl(l, 'DateTimeFormat', { year: 'numeric', month: 'short', day: 'numeric' }).resolvedOptions().calendar)), ['gregory', 'gregory', 'gregory', 'persian'], 'dates are Gregorian on the whole page, unless its lang asks for another calendar');
+  same(await p.evaluate(() => { S4.words('zh', { Table: 'zh' }); S4.words('zh-Hant', { Table: 'zh-Hant' }); const e = document.getElementById('d'); return ['zh-Hant-TW', 'zh-Hans-CN'].map((l) => { e.lang = l; return S4.util.words(e)('Table'); }); }), ['zh-Hant', 'zh'], 'a language is asked for step by step');
+  /* a script's digits stand in a row, 0 to 9 */
+  same(await p.evaluate(() => { const bad = []; for (let c = 0, from = -1; c < 0xffff; c++) { const t = String.fromCharCode(c); if (!/\p{Nd}/u.test(t)) { from = -1; continue; } if (from < 0 || c - from > 9) from = c; if (S4.util.digits(t) !== (c >> 4 === 0x194 ? t : String(c - from))) bad.push(c.toString(16)); } return bad; }), [], 'the digits of every script but one (Limbu) are read as 0 to 9');
   await p.close();
 }
 await browser.close(); server.close(); console.log(failed ? `region: ${failed} failed` : 'region: all passed'); process.exit(failed ? 1 : 0);

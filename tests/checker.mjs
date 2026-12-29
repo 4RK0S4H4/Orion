@@ -134,9 +134,10 @@
      bad-badge-spill.html a badge host put back to its icon's box, so "12" lands on the icon beside it (GitHub #38)
      bad-site-menu-fills.html  a site menu that repeats the header's kept filled action (decision 0070, GitHub #38)
      loud-title-case.html "Mark As Paid": a small word capitalised in the middle of a label (a warning, writing.md)
-     loud-title-case-lang.html  French, Spanish and German labels in English Title Case (warnings); ok-language.html is known-good: five
+     loud-title-case-lang.html  French, Spanish and German labels in English Title Case (warnings); ok-language.html is known-good: six
                         languages with their own case and direction (decision 0150)
      bad-lang-dir.html  an Arabic page with no dir="rtl", and an English part with one (decision 0150)
+     loud-lang-word.html  one Arabic word on a button with no dir (a warning); ok-lang-script.html: the page's script sets dir (tests/static.mjs)
      bad-picture-words.html / ok-picture-words.html  words on a photo they vanish into; words over a picture that read (0144)
      bad-wide-figure.html  money split at 1440 and sideways scroll at 768, with 390 and 1280 clean (0144)
      bad-load-shift.html / bad-board-rail.html  content that moves when the scripts arrive; a board's rail that folds then (0144)
@@ -416,6 +417,8 @@ const WARN_CASES = [
   ['loud-title-case.html', /label may not be Title Case: "Mark As Paid"/, 'a small word capitalised in the middle of a label (writing.md, GitHub #38)'],
   ['loud-title-case-lang.html', /label is in English Title Case in a page or part in "fr": "Marquer Comme Payé"/, 'a French label in English Title Case (decision 0150)'],
   ['loud-title-case-lang.html', /label is in English Title Case in a page or part in "es": "Marcar Como Pagado"/, 'a Spanish one, in a part with its own lang'],
+  ['loud-title-case-lang.html', /label is in English Title Case in a page or part in "es": "Guardar Cambios"/, 'one of two words, by a plain word of the language'],
+  ['loud-lang-word.html', /button#ll-ar is lang="ar" but stands left to right/, 'one Arabic word on a button with no dir: a warning, since one word reads the same either way'],
   ['loud-title-case-lang.html', /label is in English Title Case in a page or part in "de": "Konto Und Zahlung"[^\n]*"Und" stays lowercase/, 'a German small word with a capital'],
   ['loud-app-has.html', /\.lh-banner → styling by the view that shows: write \.s4-app:is\(:not\(\[data-current="today"\]\), \[data-sub\]\)/, 'an app\'s :has() by the view, with the attribute to write (decision 0138)'],
   ['loud-app-has.html', /\.lh-row → a :has\(\) on \.s4-content that styles what is inside it/, 'an app\'s :has() on the content that styles inside it (decision 0138)'],
@@ -451,9 +454,9 @@ for (const ok of ['ok-lean-reading.html', 'ok-lean-packs.html']) {
 expect(warned['loud-title-case.html'] && !/"Sign In Again"/.test(warned['loud-title-case.html'].stdout), 'loud-title-case.html: a word that belongs to its verb (Sign In) is not warned about');
 {
   const said = (r) => r.stdout.split('\n').filter((l) => /Title Case|decision 0150/.test(l)), fr = warned['loud-title-case-lang.html'];
-  expect(said(fr).length === 3, `loud-title-case-lang.html: only the three wrong labels are named, not the right ones beside them (${said(fr).length})`);
+  expect(said(fr).length === 4, `loud-title-case-lang.html: only the four wrong labels are named, not the right ones beside them (${said(fr).length})`);
   const g = spawnSync(process.execPath, [join(root, 'skill/orion/scripts/check.mjs'), join(root, 'tests/fixtures/ok-language.html'), '--out', join(root, 'tests/out/checker')], { encoding: 'utf8', timeout: 120000 });
-  expect(g.status === 0 && !said(g).length, `ok-language.html: Arabic, French, German, Japanese and English side by side, each with its own case and direction, pass (exit ${g.status}${said(g).length || g.status ? ': ' + g.stdout.slice(0, 400) : ''})`);
+  expect(g.status === 0 && !said(g).length, `ok-language.html: Arabic, French, Spanish, German, Japanese and English side by side, each with its own case and direction and names in every one, pass (exit ${g.status}${said(g).length || g.status ? ': ' + g.stdout.slice(0, 400) : ''})`);
 }
 
 /* 1c. the repo-wide clipboard lint, and the reach passes that need a known-bad page (decision 0073) */

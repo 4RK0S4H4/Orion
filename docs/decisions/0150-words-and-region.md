@@ -110,6 +110,25 @@ on "ر.س." than on "US$" in one column. Read from left to right "US$ 29,100" is
 The room: the scrim of a dialog is left out of the site bundle, which has no dialog (`app only` in `motion.js`); the table of brand dials in `core.js` says each value once; three variables nobody read are gone; letter spacing of none is no
 longer written again for each scale and face.
 
+## After an independent review (round 158)
+
+Another reader looked for faults in all of this. What changed as a rule, each with a test that failed before:
+
+- **What a field holds is said by whoever set it last.** A time field kept the time a person chose and wrote that again after the app, a form's reset or a return to the page had set another: it showed one time and sent the other.
+- **The attribute, not the property.** `form.lang` is the field named `lang`, so every reading of `lang` and `dir` goes by `getAttribute` (`S4.util.right` for the direction).
+- **Only what changed is written again.** A `dir` anywhere used to write every table again and walk the whole page (85 ms at 20,000 rows). Now a part hears of a change in itself or around it; the nodes that `W.to` wrote are kept by weak
+  references and asked one by one, in the page or out of it, and once more when a part comes back. An app's words for an element no longer keep that element alive.
+- **Numbers are read in the page's language everywhere:** in a table written in the page and in the exact field of a slider too, by the one `S4.util.number`, which is in core now because a site has sliders.
+- **One calendar.** `Intl` writes Persian and Thai dates in the calendar of the country, so a table said 1405 beside a date field that said 2026. Gregorian everywhere, unless the page's `lang` or the app asks.
+- **A tag is asked for step by step:** `zh-Hant-TW`, `zh-Hant`, `zh`.
+- **The .min files.** Four things the renamer could have got wrong and had not yet: an operator on the line after a function that is a value; a function that is made with `new` and does not say so itself; a list of file types or a sentence that looks like
+  a selector; a private mark whose name is put together. And two rules were joined, one with `:dir()`, so a browser that does not know it would have dropped both.
+- **The page checker** warned about names (Ana García, Microsoft Teams), failed a button with one Arabic word, and, with no browser, a page whose script sets `dir`.
+- **The languages:** German says Leeren and Zurücksetzen where nothing is deleted, forms for one file and several, and what the keys do to the selection; Spanish, French, Bengali, Arabic and Japanese have corrections of the same kinds. They are still not read by a native speaker.
+
+The room: six kinds of divider and drag share `S4.util.grip` and `S4.util.drag`; guards for browsers without `ResizeObserver`, `matchMedia` or `clipboardData` are gone (Orion needs far newer ones); one way to fold a word for searching; and what
+only an app's bar needs (`S4.transition._beside`) is left out of the site bundle. The full script has 0.55 KB free after all of the above.
+
 ## A template in three languages
 
 `templates/dashboard.html` opens in English and is as it was, but for Language in its More menu. It holds its own words in the same tables, with `S4.words` and `S4.util.words`, because an app needs exactly
@@ -118,6 +137,6 @@ what Orion needs: whole sentences, plural forms, amounts and dates written by th
 ## Not done
 
 - No native speaker has read any language file, or the template's German and Arabic.
-- Calendars other than the Gregorian one: a date field steps through Gregorian months in every language.
+- Calendars other than the Gregorian one: a date field steps through Gregorian months in every language. A page can have them in its tables and charts (`fa-u-ca-persian`).
 - Vertical writing.
 - An app's own text around a number ("29,100 US$" typed into Arabic markup) is the app's: it is one piece when `S4.util.intl` or `S4.util.piece` writes it.

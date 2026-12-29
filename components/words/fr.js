@@ -18,12 +18,13 @@ S4.words('fr', {
   'Change': 'Modification',
   'Change Photo': 'Changer la photo',
   'Clear': 'Effacer',
-  'Clear {name}': 'Effacer {name}',
+  'Clear {name}': 'Vider le champ {name}',
   'Clear All': 'Tout effacer',
   'Close': 'Fermer',
   'Close {name}': 'Fermer {name}',
   'Close {name} (unsaved changes)': 'Fermer {name} (modifications non enregistrées)',
   'Close Others': 'Fermer les autres',
+  'Close to the Left': 'Fermer les onglets à gauche',
   'Close to the Right': 'Fermer les onglets à droite',
   'Dismiss': 'Fermer',
   'Done': 'Terminé',
@@ -139,7 +140,7 @@ S4.words('fr', {
   'use at least 8 characters': 'utiliser au moins 8 caractères',
   'add numbers or symbols': 'ajouter des chiffres ou des symboles',
   'make it longer': 'choisir un mot de passe plus long',
-  'a few more words make it stronger': 'quelques mots de plus le renforceront',
+  'a few more words make it stronger': 'quelques mots de plus renforceront le mot de passe',
 
   /* ratings and steps */
   'Choose a rating.': 'Choisir une note.',
@@ -199,7 +200,7 @@ S4.words('fr', {
   'Uploading…': 'Importation…',
   '{n} at most': '{n} au maximum',
   '{n} B': '{n} o',
-  '{n} could not be added.': { one: '{n} n’a pas pu être ajouté.', many: '{n} n’ont pas pu être ajoutés.', other: '{n} n’ont pas pu être ajoutés.' },
+  '{n} could not be added.': { one: '{n} fichier n’a pas pu être ajouté.', many: '{n} de fichiers n’ont pas pu être ajoutés.', other: '{n} fichiers n’ont pas pu être ajoutés.' },
   '{n} GB': '{n} Go',
   '{n} KB': '{n} Ko',
   '{n} MB': '{n} Mo',
@@ -243,7 +244,7 @@ S4.words('fr', {
 
   /* copying and code */
   'All^copied': 'tout',
-  'Code code': 'Bloc de code',
+  'Code': 'Bloc de code',
   'Copied': 'Copié',
   'Copied {name}': 'Copié : {name}',
   'Copy ^before its name': 'Copier : ',
@@ -372,14 +373,14 @@ S4.words('fr', {
   /* how the keyboard works, read out by a screen reader or shown under a table */
   'Arrow keys move between cells. In a cell that edits, type, or press Enter or F2: Enter saves and moves down, Tab moves on, Escape puts it back. Shift with the arrows selects cells; Ctrl+C copies, Ctrl+V pastes, Ctrl+D fills down, Delete empties, Ctrl+Z undoes. Shift+Space selects the row, Ctrl+A every row shown. Up from the first row reaches the column headers, Down returns.': 'Les touches fléchées passent d’une cellule à l’autre. Dans une cellule modifiable, saisir du texte ou appuyer sur Entrée ou F2 : Entrée enregistre et descend, Tab passe à la cellule suivante, Échap rétablit la valeur précédente. Maj avec les flèches sélectionne des cellules ; Ctrl+C copie, Ctrl+V colle, Ctrl+D recopie vers le bas, Suppr efface le contenu, Ctrl+Z annule. Maj+Espace sélectionne la ligne, Ctrl+A toutes les lignes affichées. Depuis la première ligne, la flèche haut mène aux en-têtes de colonne ; la flèche bas ramène aux cellules.',
   'Arrow keys move between cells. In a cell that edits, type, or press Enter or F2: Enter saves and moves down, Tab moves on, Escape puts it back. Shift with the arrows selects cells; Ctrl+C copies, Ctrl+V pastes, Ctrl+D fills down, Delete empties, Ctrl+Z undoes. Up from the first row reaches the column headers, Down returns.': 'Les touches fléchées passent d’une cellule à l’autre. Dans une cellule modifiable, saisir du texte ou appuyer sur Entrée ou F2 : Entrée enregistre et descend, Tab passe à la cellule suivante, Échap rétablit la valeur précédente. Maj avec les flèches sélectionne des cellules ; Ctrl+C copie, Ctrl+V colle, Ctrl+D recopie vers le bas, Suppr efface le contenu, Ctrl+Z annule. Depuis la première ligne, la flèche haut mène aux en-têtes de colonne ; la flèche bas ramène aux cellules.',
-  'Arrow keys move between rows and cells. Space selects a row; Shift with Up, Down, Home, End or a click selects a range; Ctrl with a click adds or removes one, with the arrows moves without selecting; Ctrl+A selects every row shown; Escape clears. Up from the first row reaches the column headers: Left and Right move between each column\'s sort, options and resize controls, and Down returns to the rows.': 'Les touches fléchées parcourent les lignes et les cellules. Espace sélectionne une ligne ; Maj avec flèche haut, flèche bas, Début, Fin ou un clic sélectionne une plage ; Ctrl avec un clic ajoute ou retire une ligne, et avec les flèches se déplace sans sélectionner ; Ctrl+A sélectionne toutes les lignes affichées ; Échap annule la sélection. Depuis la première ligne, la flèche haut mène aux en-têtes de colonne : les flèches gauche et droite parcourent les commandes de tri, d’options et de largeur de chaque colonne, et la flèche bas ramène aux lignes.',
+  'Arrow keys move between rows and cells. Space selects a row; Shift with Up, Down, Home, End or a click selects a range; Ctrl with a click adds or removes one, with the arrows moves without selecting; Ctrl+A selects every row shown; Escape clears. Up from the first row reaches the column headers: Left and Right move between each column\'s sort, options and resize controls, and Down returns to the rows.': 'Les touches fléchées parcourent les lignes et les cellules. Espace sélectionne une ligne ; Maj avec flèche haut, flèche bas, Début, Fin ou un clic sélectionne une plage ; Ctrl avec un clic ajoute une ligne à la sélection ou l’en retire, et avec les flèches se déplace sans sélectionner ; Ctrl+A sélectionne toutes les lignes affichées ; Échap annule la sélection. Depuis la première ligne, la flèche haut mène aux en-têtes de colonne : les flèches gauche et droite parcourent les commandes de tri, d’options et de largeur de chaque colonne, et la flèche bas ramène aux lignes.',
   'Arrow keys move between rows and cells. Up from the first row reaches the column headers: Left and Right move between each column\'s sort, options and resize controls, and Down returns to the rows.': 'Les touches fléchées parcourent les lignes et les cellules. Depuis la première ligne, la flèche haut mène aux en-têtes de colonne : les flèches gauche et droite parcourent les commandes de tri, d’options et de largeur de chaque colonne, et la flèche bas ramène aux lignes.',
   'Right enters the cells; a click or Enter copies a cell; Ctrl+C copies.': 'La flèche droite entre dans les cellules ; un clic ou Entrée copie une cellule ; Ctrl+C copie.',
   'Right enters the cells; a click or Enter copies a cell; Shift with the arrows, Shift+click or a drag selects cells; Ctrl+C copies.': 'La flèche droite entre dans les cellules ; un clic ou Entrée copie une cellule ; Maj avec les flèches, Maj+clic ou un glissement sélectionne des cellules ; Ctrl+C copie.',
-  'Shift with the arrows or a click selects a range, Ctrl adds one, Ctrl+A selects all. Up from the first row reaches the column headers: Left and Right choose sort, options or resize, Down comes back.': 'Maj avec les flèches ou un clic sélectionne une plage, Ctrl ajoute une ligne, Ctrl+A sélectionne tout. Depuis la première ligne, la flèche haut mène aux en-têtes de colonne : les flèches gauche et droite choisissent le tri, les options ou la largeur, et la flèche bas ramène aux lignes.',
+  'Shift with the arrows or a click selects a range, Ctrl adds one, Ctrl+A selects all. Up from the first row reaches the column headers: Left and Right choose sort, options or resize, Down comes back.': 'Maj avec les flèches ou un clic sélectionne une plage, Ctrl ajoute une ligne à la sélection, Ctrl+A sélectionne tout. Depuis la première ligne, la flèche haut mène aux en-têtes de colonne : les flèches gauche et droite choisissent le tri, les options ou la largeur, et la flèche bas ramène aux lignes.',
   'Type to edit, Enter saves and moves down. Shift with the arrows selects cells, Ctrl+D fills down, Ctrl+Z undoes. Shift+Space selects the row. Up from the first row reaches the column headers.': 'Saisir du texte pour modifier ; Entrée enregistre et descend. Maj avec les flèches sélectionne des cellules, Ctrl+D recopie vers le bas, Ctrl+Z annule. Maj+Espace sélectionne la ligne. Depuis la première ligne, la flèche haut mène aux en-têtes de colonne.',
   'Type to edit, Enter saves and moves down. Shift with the arrows selects cells, Ctrl+D fills down, Ctrl+Z undoes. Up from the first row reaches the column headers.': 'Saisir du texte pour modifier ; Entrée enregistre et descend. Maj avec les flèches sélectionne des cellules, Ctrl+D recopie vers le bas, Ctrl+Z annule. Depuis la première ligne, la flèche haut mène aux en-têtes de colonne.',
-  'Up and Down move between rows, Right reaches a row\'s controls. Space selects a row; Shift with Up, Down, Home, End or a click selects a range; Ctrl with a click adds or removes one; Ctrl+A selects every row; Escape clears.': 'Les flèches haut et bas parcourent les lignes ; la flèche droite mène aux commandes d’une ligne. Espace sélectionne une ligne ; Maj avec flèche haut, flèche bas, Début, Fin ou un clic sélectionne une plage ; Ctrl avec un clic ajoute ou retire une ligne ; Ctrl+A sélectionne toutes les lignes ; Échap annule la sélection.',
+  'Up and Down move between rows, Right reaches a row\'s controls. Space selects a row; Shift with Up, Down, Home, End or a click selects a range; Ctrl with a click adds or removes one; Ctrl+A selects every row; Escape clears.': 'Les flèches haut et bas parcourent les lignes ; la flèche droite mène aux commandes d’une ligne. Espace sélectionne une ligne ; Maj avec flèche haut, flèche bas, Début, Fin ou un clic sélectionne une plage ; Ctrl avec un clic ajoute une ligne à la sélection ou l’en retire ; Ctrl+A sélectionne toutes les lignes ; Échap annule la sélection.',
   'Up from the first row reaches the column headers: Left and Right choose sort, options or resize, Down comes back.': 'Depuis la première ligne, la flèche haut mène aux en-têtes de colonne : les flèches gauche et droite choisissent le tri, les options ou la largeur, et la flèche bas ramène aux lignes.',
 
   /* moving things */

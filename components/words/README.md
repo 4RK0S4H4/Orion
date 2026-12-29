@@ -27,9 +27,9 @@ S4.words(document.getElementById('orders'), 'de', { 'Table': 'Zahlen' });       
   version that Orion no longer asks for does nothing.
 - **What stands after a `^` in a key** tells two meanings apart (`Down^change`, `Esc^key`). It belongs to the key and is never written in the translation.
 - **The nearest answer wins:** the element, then what is round it, then the page, then the language file, then English. `S4.words` of the app always wins over a language file, whichever was loaded first.
-  `de-AT` is asked before `de`.
+  `zh-Hant-TW` is asked first, then `zh-Hant`, then `zh`.
 - **A label or message in the markup wins over all of them** (`data-msg-required`, `data-label-expand`, `aria-label`), and so do a component's own options (`S4.assistant.words`).
-- It can be called at any time: what shows is written again.
+- It can be called at any time: what shows is written again, and with an element only what is in it.
 
 ## Plural forms
 
@@ -40,7 +40,7 @@ A counted word is an object with every form its language chooses between (`Intl.
 ## A language, a region, a live page
 
 `lang` decides, on the page or on any part of it: `<html lang="ar" dir="rtl">`, `<section lang="en" dir="ltr">`. Write `dir` beside every `lang` that is written the other way than what is round it. The country counts where it
-changes something: `en-GB` writes 20 Nov and starts the week on Monday, `en` writes Nov 20 and starts it on Sunday.
+changes something: `en-GB` writes 20 Nov and starts the week on Monday, `en` writes Nov 20 and starts it on Sunday. Dates are Gregorian in every language; `lang="fa-u-ca-persian"` or `{ calendar: 'persian' }` asks for another calendar.
 
 Change `lang` and `dir` on a live page and Orion's words, dates, figures, sorting and icons follow. What is half typed stays. A language can be fetched at that moment: add its script to the page, and the
 words are written when it is in. `templates/dashboard.html` does this for three languages, with its own words in `S4.words` tables too.
@@ -66,15 +66,15 @@ A key of the app's that is also one of Orion's changes Orion's word too. Where t
 |---|---|
 | `W = S4.util.words(el)`, `W('Remove {name}', { name: x })` | a sentence, whole, with places for what is put in. Never glue one from pieces, and never put markup in it |
 | `W(['{n} Row', '{n} Rows'], { n: 3 })` | a counted word: English's two forms. `by` names another number that chooses the form |
-| `W.to(node, 'aria-label', 'Close')` | written once and left alone: it is written again when the language or the words change, unless the app has written its own there since. `''` is the node's text |
-| `S4.util.words(el, function (W) { … })` | a part that draws itself: the function runs now, and again at each change of language or words for as long as `el` is in the page. Draw from the state, so that running twice changes nothing |
+| `W.to(node, 'aria-label', 'Close')` | written once and left alone: it is written again when the language or the words change, unless the app has written its own there since; also when the node was out of the page meanwhile. `''` is the node's text |
+| `S4.util.words(el, function (W) { … })` | a part that draws itself: the function runs now, and again at each change of language, direction or words in `el` or around it, for as long as `el` is in the page. Draw from the state, so that running twice changes nothing |
 | `/* words */ { … }` before a table of words | words kept apart from where they are used |
 | `W.low(name)` | a name inside a sentence: small letters in English only |
 | `W.form({ one: …, other: … }, n)` | a noun the app gave, beside a number |
 | `S4.util.intl(el, 'DateTimeFormat', options)` | every date, number, list and comparison: an `Intl` object in `el`'s language, made once. Never `toLocaleString()` and never `navigator.language` |
 | `S4.util.piece(el, '40 GB')` | a number the script puts a currency or a unit to by hand: one piece in text that runs from right to left. `S4.util.intl` with a `currency` or a `unit` does it by itself |
 | `S4.util.number(el, text)`, `S4.util.digits(text)` | a number as a person typed it, read in that language |
-| `S4.util.weekStart(el)`, `S4.util.locale(el)`, `S4.util.rtl(el)` | the first day of the week, the language, the direction |
+| `S4.util.weekStart(el)`, `S4.util.locale(el)`, `S4.util.rtl(el)` | the first day of the week, the language, the direction. `S4.util.right(el)` is the direction by the nearest `dir`, with no layout. Never `el.lang` or `el.dir`: on a form that is its field of that name |
 | `S4.util.stand(el, node)` | a menu, a tip or a panel that stands elsewhere in the page: it gets the `lang` and `dir` of `el` |
 
 A label or message the app gives in the markup is used as it is and wins over `W`. A new or changed word needs a build (which writes `en.json`), a note in `notes.json` where its meaning is not plain on its own, and a

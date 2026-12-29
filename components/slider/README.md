@@ -72,7 +72,7 @@ spring, its thumb and both track parts together: the one place something moves u
 title-large at the end), for a tool where the number is what people read: a recipe's hydration, a calculator's input.
 An `<output>` you write yourself is kept; without one, slider.js adds it and fills it with the formatted value. An
 `<input type="number">` (or a text input with `inputmode="numeric"`, which shows the number grouped, "2,400,000",
-while it is not being typed in) in the slider becomes a paired exact-value field (filled, medium corners) that stays in step
+while it is not being typed in, and plain, in the page's language, while it is) in the slider becomes a paired exact-value field (filled, medium corners) that stays in step
 with the range both ways: use it when the range is too large to land on an exact value by dragging.
 
 **Do:** pair with a visible label and, for money, a text field for exact entry; use `data-stops` when only a few values

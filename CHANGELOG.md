@@ -41,6 +41,22 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 - **A language file without the words pack, or before it, is reported** by the page checker, `packs.mjs` and the build; a page that calls `S4.words` needs the pack.
 - **Fixed:** an answer of the assistant that was not on the screen when the language changed kept its old button words; an answer that ended in a number and a full stop ("There are 12.") lost them; the upgrade script knows language files.
 
+### Words and region: after an independent review (round 158, decision 0150)
+
+- **Fixed: a time field could show one time and send another.** A time the app set, a form's reset or a return to the page was forgotten at the next change of `lang` or `dir`.
+- **Fixed:** a form with a field named `lang` or `dir` took the field for its language or direction.
+- **Fixed: a table written in the page sorts amounts in Arabic, Persian and Burmese as numbers,** and amounts with a currency code or letters in every language ("SAR 1,234.50", "US$ 5", "1.234,50 kr" with the hard space `Intl` writes).
+- **Fixed: the exact field of a slider** reads "1.500" and "1.234,5" as German writes them, and shows the plain number in the page's language while it is typed over.
+- **Fixed:** words written once on a part that was out of the page, the names of an upload's list and of a slider's exact field, now follow the language. `S4.words(element, …)` no longer keeps the element in memory.
+- **Faster:** a `lang` or `dir` that changes on one part writes only that part again; a table is sorted again only when its language changed.
+- **One calendar on a page:** dates in tables and charts are Gregorian in Persian and Thai too, as in the date field. `lang="fa-u-ca-persian"` or `{ calendar }` asks for another.
+- **`zh-Hant-TW` finds the words of `zh-Hant`** before those of `zh`; digits of every script are read, Myanmar's included; code with no name is "Code", not "Code code", to a screen reader.
+- **Document tabs from right to left** say Close to the Left for the tabs that come after.
+- **The page checker** leaves names in French, Spanish, Portuguese and Italian labels alone (Ana García, Microsoft Teams), only warns about one Arabic word without `dir`, and with no browser passes a page whose script sets `dir`.
+- **German, Spanish, French, Bengali, Arabic and Japanese:** corrections in the words for clearing, files, passwords, the selection keys and stars. An app that replaced Orion's `Code code` now says `Code`.
+- **The .min files** are safer: see decision 0150.
+- **Dividers and drags** (panes, the rail, the inspector, columns, rows, tabs) share one set of listeners. A divider that is drawn again while it is held lets go.
+
 ### Words and region: amounts (round 156, decision 0150)
 
 - **An amount in Arabic, Hebrew, Persian and Urdu is one piece,** its currency whole and to the left of the digits: "US$ −8,600", where the browser drew "$−8,600 US". `S4.util.intl` does it for every table, chart, stat and app; `S4.util.piece` does

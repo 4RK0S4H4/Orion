@@ -261,7 +261,7 @@
         if (state.turn !== turn) return resolve(false);
         /* the way it reads comes from dir="", not from a computed style: that would lay the page out in the middle of the tap */
         var l = to && lead(to), d = to && travel(to, parseFloat(M.token('--s4-motion-pattern-shared-axis-distance')) || 0) * (dir < 0 ? -1 : 1) * (S4.util.right(to) ? -1 : 1);
-        var after = along && S4.transition.beside && S4.transition.beside(along.filter(Boolean));
+        var after = along && S4.transition._beside && S4.transition._beside(along.filter(Boolean));
         if (from && from !== to) { from.hidden = true; clip(from, false); }
         if (onSwap) onSwap();
         if (after) after();
@@ -393,7 +393,7 @@
   /* what changes with a view outside its box (the bar's title and Back, a nav bar) never just changes: called before the change, it
      gives what to do after it. What comes fades in, what goes fades out where it stood, over what takes its room, and what has a new place
      glides there, its words cross-fading (swap). Both places are read while the page is laid out */
-  S4.transition.beside = function (els) {
+  S4.transition._beside = function (els) {
     var was = els.map(function (e) { return e._s4out ? 0 : e.getBoundingClientRect(); });
     return function () {
       els.map(function (e) { if (e._s4out) e._s4out(); return e.getBoundingClientRect(); }).forEach(function (r, i) {

@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Languages</title>
+<!-- Known-loud fixture (round 158, decision 0150): a button with one Arabic word and no dir. One word reads the same either way, so
+     tests/checker.mjs expects a WARNING, not a failure; the paragraph of several words in tests/fixtures/bad-lang-dir.html fails.  -->
+<link rel="stylesheet" href="../../components/orion.css">
+</head>
+<body>
+<main style="padding: 16px">
+  <h1>Language</h1>
+  <button class="s4-button" data-variant="tonal" data-color="neutral" type="button" lang="ar" id="ll-ar">العربية</button>
+</main>
+<script src="../../components/assets/icons.js"></script>
+<script src="../../components/orion.js"></script>
+</body>
+</html>

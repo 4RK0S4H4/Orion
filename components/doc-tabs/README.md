@@ -30,7 +30,7 @@ Parts of one job that people look at together and arrange side by side are a [wo
 | `.s4-doc-tab` + `.s4-doc-tab-label` | One tab: the label is the `role="tab"` button; `aria-controls` names its panel |
 | `data-modified` on a tab | Unsaved changes: the close button is a dot until you point at the tab |
 | `.s4-doc-tabs-new` | Your new-tab button (wire it to a command) |
-| Added by the script | Each tab's close button, the All Tabs menu button (shown only when the tabs don't fit), the right-click menu (Close, Close Others, Close to the Right, Move Left, Move Right) |
+| Added by the script | Each tab's close button, the All Tabs menu button (shown only when the tabs don't fit), the right-click menu (Close, Close Others, Close to the Right, Move Left, Move Right; the sides are the ones on the screen, so from right to left it says Close to the Left) |
 | `data-keys="off"` | This row ignores the window-wide keys |
 | Events on `.s4-doc-tabs` | `s4-change { value, tab, index, panel }` (`value`: the panel's id); `s4-close { tab, panel, modified }` before closing (`preventDefault()` keeps it); `s4-reorder { item, from, to }` |
 | Script | `S4.docTabs.add(bar, { label, icon, panel, modified, select, next })`, `.select(tab)`, `.close(tab)`, `.reopen(bar)`, `.move(tab, index)`, `.modified(tab, on)`, `.tabs(bar)`, `.current(bar)` |

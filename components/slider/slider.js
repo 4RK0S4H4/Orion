@@ -23,7 +23,7 @@ S4.register('slider', '.s4-slider', function (s) {
     if (!out && !exact) { out = S4.util.own(document.createElement('output')); if (input.id) out.htmlFor = input.id; head.appendChild(out); }
     if (exact) {
       ['min', 'max', 'step'].forEach(function (a) { if (!exact.hasAttribute(a) && input.hasAttribute(a)) exact.setAttribute(a, input.getAttribute(a)); });
-      if (!exact.getAttribute('aria-label') && !exact.labels.length) exact.setAttribute('aria-label', W('{name}, Exact', { name: ((head.querySelector('label') || {}).textContent || W('Value')).trim() }));
+      if (!exact.getAttribute('aria-label') && !exact.labels.length) S4.util.words(s, function () { exact.setAttribute('aria-label', W('{name}, Exact', { name: ((head.querySelector('label') || {}).textContent || W('Value')).trim() })); });
       var grouped = exact.type !== 'number';
       exact.addEventListener('focus', function () { if (grouped) exact.value = nice(1); });
       exact.addEventListener('blur', function () { if (grouped) exact.value = nice(); });
