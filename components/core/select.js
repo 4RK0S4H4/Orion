@@ -26,7 +26,8 @@
     g.addEventListener('pointerdown', function (e) {
       if (e.button) return;
       e.preventDefault();
-      var d = S4.util.drag(g, start(e), function () { d.abort(); g.removeAttribute('data-dragging'); done(); });
+      var end = function () { d.abort(); g.removeAttribute('data-dragging'); done(); }, d = S4.util.drag(g, start(e), end);
+      g.addEventListener('lostpointercapture', end, { signal: d.signal });   /* a divider drawn again while it is held */
       g.setPointerCapture(e.pointerId); g.setAttribute('data-dragging', '');
     });
     return g;
