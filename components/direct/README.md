@@ -67,3 +67,9 @@ Tab (decision 0076: they stay in the focus order, covered by the row, and Tab on
 an action that removes the row hands focus to the next one). Picked rows carry `aria-checked`.
 **Motion:** Morph calm for rows making room and settling; nothing animates while your finger is down.
 **Tokens:** `secondary-container`, `primary`, `surface-container-highest`, `--s4-size-touch-target`, `--s4-space-*`.
+
+<!-- sheet
+<ul class="s4-list" data-reorder><li><div class="s4-list-item"><button class="s4-drag-handle" type="button" aria-label="Move Budget"></button>…</div></li></ul>
+~ `data-reorder-group` · swipe: `<li data-swipe>` with `.s4-swipe-actions` · several at once: `data-selectable data-selection-bar="#bar"` and a `.s4-selection-bar`
+> S4.reorder.move s4-reorder s4-selection
+-->

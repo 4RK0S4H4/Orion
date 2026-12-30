@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: picture-led-site
+expected_outcome: |
+  A website in kiln-lane/ on body.s4-site with the site bundle and the scene pack, whose first screen is about this kiln and nothing else: a cover from edge to edge, one or two edges, quiet sections between. The pictures are drawn, rendered or set in type for this site and said to be so, with what to photograph and in which shapes; nothing is made up (no reviews, no press, no customers, no photograph passed off as the yard). A character only if it follows from the kiln, proven by characters.mjs. The page checker run on every page and its errors fixed.

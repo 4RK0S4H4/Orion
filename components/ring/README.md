@@ -32,3 +32,8 @@ Always give it an `aria-label`.
 - Don't use it for something still loading (that is progress).
 
 **Pack:** `extras` (`orion.extras.min.css` and `.js`, decision 0122; a lean page that uses `.s4-ring` links it after core; the full bundle and the site bundle hold it as before).
+
+<!-- sheet
+<div class="s4-ring" data-value="0.36" aria-label="Degree Progress"><span class="s4-ring-value">36%</span></div>
+~ `data-size` s, l
+-->

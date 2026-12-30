@@ -50,3 +50,9 @@ a button changes the value without the field focused, the new value is announced
 
 **Tokens:** the text field's, `--s4-size-icon-button`, `--s4-size-button-small` (inline buttons).
 **Motion:** State only (the buttons' press layer).
+
+<!-- sheet
+<div class="s4-text-field s4-number-field"><label for="guests">Guests</label><input id="guests" name="guests" value="2" data-min="1" data-max="12"></div>
+~ `data-step` · `data-decimals` · in a row: `data-inline` with `aria-label`
+> S4.numberField.value S4.numberField.set s4-change
+-->

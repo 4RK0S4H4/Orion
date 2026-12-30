@@ -144,3 +144,9 @@ that is not a button or has no name or value (`tests/fixtures/bad-copy-box.html`
 **Tokens:** `--md-sys-color-surface-container-high`, `--md-sys-color-on-surface`, `--md-sys-color-on-surface-variant`,
 `--md-sys-shape-corner-large`, `--md-sys-typescale-label-medium-*`, `-body-large-*`, `-body-medium-*`, `--md-ref-typeface-mono`,
 `--md-sys-state-*`, `--s4-motion-state`, `--s4-size-touch-target`, `--s4-space-*`, `--s4-focus-ring-width`.
+
+<!-- sheet
+<button class="s4-copy" type="button"><span class="s4-copy-label">Order Number</span><span class="s4-copy-value">A-20418-77</span></button>
+~ `data-copy-value` · `data-mono` on the value · on a text field: `data-copy` · `data-copy-all="#id"` on a button · a table: `data-copy-cells`, `data-copy-range`
+> S4.util.copy S4.copy.set s4-copy
+-->

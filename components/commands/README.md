@@ -103,3 +103,10 @@ here, then decide where each appears. `S4.palette.register` still works and adds
 disabled items keep their place and say so (`aria-disabled`).
 
 **Tokens:** none of its own; menus, the menu bar and the palette draw it.
+
+<!-- sheet
+S4.commands.add([{ id: 'file.save', label: 'Save', icon: 'save', shortcut: 'mod+s', enabled: () => dirty, run: save }]);
+S4.commands.menu('row-menu', ['edit.copy', '-', 'edit.delete']);   // fills <div class="s4-menu" id="row-menu">
+~ a button runs one with `data-cmd="file.save"` · `type: 'check'` with `checked` · undo for the page: `<html data-undo>`
+> S4.commands.run S4.commands.refresh S4.undo.add S4.undo S4.undo.redo
+-->

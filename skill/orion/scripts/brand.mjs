@@ -12,13 +12,14 @@
    inside m3color.js since round 0071), so the file is exactly what the browser would have written.
    Regenerate it when the brand color changes or after updating Orion.
 
-   Usage: node brand.mjs --seed '#4c7a2a' [--variant auto|fidelity|vibrant|tonal|expressive|…] [--surfaces neutral|tinted] --out brand.css
+   Usage: node brand.mjs --seed '#4c7a2a' [--variant auto|tonal|vibrant|fidelity|expressive|content|neutral|monochrome|rainbow|fruit-salad] [--surfaces neutral|tinted] --out brand.css
           (--seed also takes a named accent: blue, indigo, violet, pink, red, orange, amber, green, teal)
    In the repo it reads components/; as the skill's copy it reads ../assets/. No dependencies. */
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { dirname, join, resolve } from 'node:path';
+import { dirname, join } from 'node:path';
 import vm from 'node:vm';
+import { started, words, quit, room } from './cli.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const first = (...c) => c.map((p) => join(here, p)).find((p) => existsSync(p));
@@ -28,6 +29,8 @@ const SRC = {
   css: first('../tokens/tokens.css', '../assets/orion.css'),
 };
 
+/* what S4.theme takes for them (S4.theme.dials, core.js); tests/static.mjs holds the two lists together */
+export const VARIANTS = ['auto', 'tonal', 'vibrant', 'fidelity', 'expressive', 'content', 'neutral', 'monochrome', 'rainbow', 'fruit-salad'], SURFACES = ['neutral', 'tinted'];
 let engine = null, m3Text = null;
 /* the build hands over the m3color.js it is about to write, so a brand always follows the kit being built */
 export function useM3(text) { m3Text = text; engine = null; }
@@ -53,6 +56,8 @@ export function brandCss({ seed, variant = 'auto', surfaces = 'neutral' } = {}) 
   const { kit, glass, accents } = colorEngine();
   const hex = accents[String(seed).toLowerCase()] || seed;
   if (!/^#[0-9a-f]{6}$/i.test(hex || '')) throw new Error(`brand.mjs: --seed must be a #rrggbb color or a named accent, got ${seed}`);
+  if (!VARIANTS.includes(variant)) throw new Error(`brand.mjs: --variant is one of ${VARIANTS.join(', ')}, not ${variant}`);   /* another word was written into the file and never matched the page's theme (round 159) */
+  if (!SURFACES.includes(surfaces)) throw new Error(`brand.mjs: --surfaces is one of ${SURFACES.join(', ')}, not ${surfaces}`);
   if (hex.toLowerCase() === '#000000') throw new Error('brand.mjs: black is the monochrome default; it needs no brand file');
   const cfg = { seed: hex.toLowerCase(), variant, variantSet: variant !== 'auto', surfaces: surfaces === 'tinted' ? 'tinted' : 'neutral' };
   const names = kit.brandKeys(cfg).join(' ');
@@ -63,13 +68,12 @@ ${kit.pageCss(cfg, 0)}
 `;
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const arg = (n) => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : undefined; };
-  const seed = arg('seed'), out = arg('out');
-  if (!seed || !out) { console.error("Usage: node brand.mjs --seed '#4c7a2a' [--variant auto] [--surfaces neutral|tinted] --out brand.css"); process.exit(2); }
-  try {
-    const css = brandCss({ seed, variant: arg('variant') || 'auto', surfaces: arg('surfaces') || 'neutral' });
-    writeFileSync(resolve(out), css);
-    console.log(`Wrote ${out} (${(Buffer.byteLength(css) / 1024).toFixed(1)} KB). Link it right after Orion's stylesheet (orion.css, orion.core.min.css or orion.site.min.css).`);
-  } catch (e) { console.error(e.message); process.exit(1); }
+if (started(import.meta.url)) {
+  const usage = "Usage: node brand.mjs --seed '#4c7a2a' [--variant auto] [--surfaces neutral|tinted] --out brand.css", { get, rest } = words(usage, { values: ['--seed', '--variant', '--surfaces', '--out'] });
+  const seed = get('--seed'), out = get('--out');
+  if (!seed || !out || rest.length) quit(usage);
+  const at = room(out); let css;
+  try { css = brandCss({ seed, variant: get('--variant') || 'auto', surfaces: get('--surfaces') || 'neutral' }); } catch (e) { quit(e.message); }
+  writeFileSync(at, css);
+  console.log(`Wrote ${out} (${(Buffer.byteLength(css) / 1024).toFixed(1)} KB). Link it right after Orion's stylesheet (orion.css, orion.core.min.css or orion.site.min.css).`);
 }

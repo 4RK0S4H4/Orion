@@ -40,3 +40,9 @@ beside the stars.
 
 **Tokens:** `--md-sys-color-primary` (filled), `--s4-color-control` (empty), `--s4-size-icon-large` (input stars),
 `--s4-size-touch-target`, `--s4-shape-control` (the focus ring's corner). **Motion:** State (a star filling).
+
+<!-- sheet
+<span class="s4-rating" data-value="4.5" data-count="128"></span>
+<fieldset class="s4-rating" data-input data-name="service"><legend>Rate the Service</legend></fieldset>
+> S4.rating.set s4-change
+-->

@@ -60,3 +60,9 @@ button's name says "unsaved changes" when the dot shows; forced colors give ever
 
 **Tokens:** `--s4-size-doc-tab`, `--s4-shape-control`, `--md-sys-color-surface-container-lowest` and in the dark `-surface-dim` (current tab, the sheet's color),
 `--md-sys-color-surface-container` (the row, the window's frame), label-large type.
+
+<!-- sheet
+<div class="s4-doc-tabs"><div class="s4-doc-tabs-list" aria-label="Open Files"></div></div>
+~ your script adds each file; its panel is an element with that id · `data-modified` on a tab · `data-keys="off"`
+> S4.docTabs.add S4.docTabs.modified S4.docTabs.current s4-change s4-close
+-->

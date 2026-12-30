@@ -1,15 +1,16 @@
 # Orion app rules: deciding what goes on a screen
 
-Hand-written (not generated). Moved here from SKILL.md in round 118: the full decision rules behind SKILL.md's ten.
+Hand-written (not generated). The full decision rules behind SKILL.md's ten.
 Open it when you choose between components (list or table, tabs or a button group, a dialog or a panel), or wonder how
-Orion does a behaviour (states, forms, selection, undo, motion, glass, words). Markup is in `components.md`, screen
+Orion does a behaviour (states, forms, selection, undo, motion, glass, words). Markup is in `markup.md`, all about
+a part in `components.md`, screen
 layouts in `patterns.md`, the reasoning behind each foundation in `color.md`, `typography.md`, `motion.md`, `glass.md`.
 
 ## Using Orion in an app (decisions 0104, 0107)
 
 Apps tailor, Orion supplies: Orion is the base and the rules, not a cage, and an app is tailored to its purpose. In practice:
 
-- **Use Orion for anything it has.** A choice or filter is `.s4-chip` (a row that must stay one line is `data-scroll`), an action `.s4-button`, a text style the class `.s4-<role>` (+ `.s4-emphasized`), never a hand-written `font:` shorthand or your own button with its own hover and focus.
+- **Use Orion for anything it has.** A choice or filter is `.s4-chip` (a row that must stay one line is `data-scroll`), an action `.s4-button`, a text style the class `.s4-<role>` (+ `.s4-emphasized`), never a hand-written `font:` shorthand or your own button with its own hover and focus (words that open something, with no look of their own, are fine: "Actions").
 - **Make the app's signature pieces from Orion's rules** in the app's own stylesheet with an app prefix (`.mp-cup`): tokens only, both color modes, a named motion pattern or none, no shadows. Never invent a `--s4-` or `--md-sys-` token and never `var(--s4-x, fallback)` for one Orion lacks: declare your own (`--mp-x`), or log what is missing. The checker fails both.
 - **Sections you can see (0106).** Put a group of rows in a `.s4-pane` or `.s4-card` (they step a segmented list's rows from their own tone; a box you draw yourself does not) and head it with `<h3 class="s4-group-title">` (or an `li.s4-list-subheader` inside the list): never an `h4` styled as body text. A list in a pane is `data-style="segmented"` or `data-dividers`, never bare text rows. Text at the top of a view needs no margin of its own: a `p` that is a direct child of `.s4-view` gets the gap under it, so never write `margin: 0` on the block under it; the checker fails text under 8px above a pane or card.
 - **Pieces Orion has for apps (0107):** a heading with an action at its end is `.s4-section-head` (heading + one `data-variant="text" data-color="neutral"` button); a week of days is `.s4-month[data-week]` (one joined track, `data-icons` for an icon under a day); a picture that may be missing or fail is a frame with `data-fallback` holding the `img` and one quiet tile (icon, a word where there is room).
@@ -50,7 +51,13 @@ Orion is a language, not a kit of parts: design the app from what it does, then 
 ## Actions
 
 - One **filled** button per area for the main action, and one per screen at rest (0070: the next act on the work in front of the person); **tonal** for a strong second; **text** for the rest. Nothing is ever outlined (decision 0023): fields, chips, checkboxes, radios and cards are filled; the old `outlined` variants draw filled. Small things are pills (chips, status, buttons, fields, FAB); no sharp or squared corners on them.
-- A **FAB** only when one action dominates a screen (Add Bill); never two FABs.
+- A **FAB** only when one action dominates a screen (Add Bill); never two FABs. In its default color it is the standing "add" and doesn't count as the
+  filled action: one filled button for the next act may stand on the same screen. In `data-color="primary"` it is the filled action, and nothing else is filled.
+- **A row does one thing, or two side by side.** A row that opens *or* acts is one control: the item itself is the link, the button or the label. A row that opens
+  *and* acts (open the ticket, start it) is static, with two controls in it and neither inside the other: its title is the opener, a plain `<button>` or `<a>` in a class of the app that only takes the
+  browser's look off, and the one action stands at the end. `kanban.html` does it (`.kb-card-title`). A third thing goes in a row menu.
+- **A piece of your own that people press** (a seat, a bike on its hook) can be a `<button class="s4-card">` with your class: it brings the state layer, the focus
+  ring and the target; the ground, the padding and what is in it are yours.
 - Icon-only actions are icon buttons with `aria-label` and usually a `data-tooltip`. The tooltip, slider value chip, letter bubble, jump pill and chart readout are one small-glass family (decision 0102): one pill in three token heights (28, 36, 44); never size or shape one by hand.
 - **Tabs, button group or chips** (decision 0059): if it swaps what is on the screen, it is **tabs** (`.s4-tabs`, every tab with a `tabpanel`); if it changes a value or how the same thing is shown (Week / Month / Year on a chart, list or grid, units), it is a **connected button group** (`data-connected data-select="single|multi"`, 2 to 5 short options, the Ink Track, its selection the inverted neutral pill, decision 0111); if it narrows a collection and there can be many, it is **filter chips**. Never a button group with `aria-controls` panels, never tabs without panels: the page checker fails both.
 - A destructive answer is `data-variant="tonal" data-color="error"` and Cancel is `tonal` in a dialog; Orion makes Cancel neutral and fills the destructive answer with the error color (decision 0141), so never color either by hand. In a form, an expand or a floating panel, Cancel is `text` beside the filled main action, as every template writes it. Whatever opens a destructive question is tonal `error` too, never a filled red button. A per-row delete stays a plain icon button.
@@ -82,11 +89,11 @@ Orion is a language, not a kit of parts: design the app from what it does, then 
   (`.s4-thread`, `.s4-message[data-from="me"]`) with a glass `.s4-composer`.
 - Charts: `.s4-chart` and the charts pack (`orion.charts.min.*`; decisions 0118, 0140): what is missing is `null`, never 0 (a gap, No Data); dates are ISO (`2026-11-02`), placed at their true distance and written in the page's language; past six series Orion folds or says so; series in the seed's colors, proven 3:1 and color-blind safe, a table, a description and the arrow keys for every chart; `data-stack` stacks. Never draw a chart by hand in fixed colors (the checker fails it); a shape it lacks only from role colors, with a table.
 
-## Data at scale (decision 0061; markup in `components.md`)
+## Data at scale (decision 0061; markup in `markup.md`, with a detail beside it `patterns.md`)
 
 - Keyboard: a data table is two Tab stops (header, body); never add `tabindex` to cells or header controls yourself.
 - More than about 50 rows, or rows from data: `S4.table(table, { cell, detail }).setRows(rows)` inside `.s4-states`, `data-sticky` on the wrap and a height (`--s4-table-max-height`). Pin the identifying column (`th[data-pin]`); `data-resizable` and `data-key` for tools used daily; `data-column-menu` past six columns; `data-edit` only for short values (Undo follows); `th[data-priority="1…5"]` on columns that may fold away at narrower widths (never the one a person scans, 0083). A record opens as a page, never a dialog. Phones stack rows; `data-layout="scroll"` only for numbers compared across a row.
-- **People who change figures all day** (a price list, a count, hours): `data-cells` on the same table (the cells pack, decision 0146). One cell is current; typing edits, Enter and Tab save and go on, Escape puts back; a block copies, pastes from a spreadsheet and fills down (Ctrl+D). Give a column `parse: { field: (text, row) => value or { refuse: 'Needs a time, like 07:42' } }`; the words and what was typed stay on the cell. Save quietly on `s4-change` `type: 'edit'` (its `changes`) and call `t.refuse(change, words)` when the server says no. A click picks a cell there, not the row. Never build an editable grid by hand.
+- **People who change figures all day** (a price list, a count, hours): `data-cells` on the same table (the cells pack, decision 0146). One cell is current; typing edits, Enter and Tab save and go on, Escape puts back; a block copies, pastes from a spreadsheet and fills down (Ctrl+D). Give a column `parse: { field: (text, row) => value or { refuse: 'Needs a time, like 07:42' } }`; the words and what was typed stay on the cell. Save quietly on `s4-change` `type: 'edit'` (its `changes`) and call `t.refuse(change, words)` when the server says no. A click picks a cell there, not the row. Never build an editable grid by hand. An app's own thing on top of a table uses its documented methods and events (`components.md`, Table, "Every method, option and event").
 - `data-dense-rows` for a mouse (rows 28; a finger keeps 52) and `data-fit-columns` for narrow windows (words go on to a second line, then columns fold and "2 Columns Hidden" says so), on any data table (the cells pack). Give the column that names the row `data-primary`, and the least needed `data-priority`.
 - **Undo is one history:** `<html data-undo>`, and the app's own steps with `S4.undo.add({ label: 'Order archived', undo, redo })`. Tables, boards, reordering and snackbars with Undo write to it by themselves. mod+Z never takes a text field's own undo. In a menu: `run: () => S4.undo()`, `enabled: () => S4.undo.can`.
 - **A view that fills the window** (a table or panes that scroll, a bar that stays): `data-fill-view` on the `.s4-view` and on the part that takes the rest (the table's wrap, a list, a `.s4-split`). Never `:has()` rules on the shell.
@@ -104,6 +111,8 @@ Orion is a language, not a kit of parts: design the app from what it does, then 
 - **A room of panes** (decision 0147; start from `workspace.html`): three or more things kept in view together and arranged by the person are a `.s4-workspace`, never splits in splits (the inner panes end up a sliver; the checker fails it). Each `<section class="s4-workspace-pane" data-pane="plan" aria-label="Plan">` says the smallest size it is useful at (`data-min="240 200"`) and how early it gives way (`data-priority`, 5 first; the main one 1 with `data-closable="false"`); a log or console is `data-place="bottom"`. Put `S4.workspace.menu` in the menu bar and give `data-workspace-key`. What does not fit becomes a tab by itself: write no breakpoints for panes. A list with a detail is still a `.s4-split`.
 - Window buttons: on a Mac and in an installed web app the system draws them. Only a frameless Windows or Linux shell draws `.s4-window-controls` (Minimize, Maximize, Close as `.s4-window-control[data-window-action]`, empty buttons with an `aria-label`): full cells to the window's top and end edges so the corner hits Close (decision 0072); never restyle them smaller or pad them away from the edge.
 - Settings is a view with categories, search and instant changes with Undo (mod+comma), never a dialog. Standard keys: mod+N/O/S/W/Z, mod+Shift+Z, mod+F, mod+comma, F2 (Enter on a Mac) to rename, Shift+F10 for the context menu. Put `data-density` on `<html>` so menus and panels follow it.
+- **A single letter as a shortcut** (T, N) works only while the part it belongs to has the keyboard, or it can be turned off in the settings: someone who speaks their input would set it off with every word (WCAG 2.1.4). A `S4.commands` shortcut is for the whole window, so give it `mod` or `alt`.
+- **Something that ticks by itself** (a clock, a feed, a position on a map) writes text into the text node that is there (`node.data = '07:42'`), only when it changed, and is no live region: it would be read out all day. A new row goes in with `t.update` or `setRows`, not by rebuilding the list.
 
 ## An assistant in a tool (decision 0149; start from `assistant.html`)
 
@@ -127,7 +136,7 @@ changed without it. Never add one because tools have them; if the owner did not 
 
 **Three kinds of place** (decision 0050): a **view** (`.s4-view`, a destination in the navigation); a **page** (`<section class="s4-subpage" data-page="order" hidden>`, opened with `data-page-open="order" data-page-id="42"`: going *into* one thing, with Back in the bar, its own title and URL `#view/page/id`; fill it in its `s4-open { id }` event); and acting **in place** (the ladder below). Reading or working on one item is a page, never a dialog.
 
-## App behaviours that are part of the language (decision 0051; markup in `components.md`)
+## App behaviours that are part of the language (decision 0051; markup in `markup.md`)
 
 - **States:** every list, table and pane sits in `.s4-states` with `data-when` parts for loading (skeleton rows), empty, error (Try Again) and offline. Never a blank box or a lone spinner. `S4.states.load(el, promise)`.
 - **Forms:** `<form class="s4-form">`: errors appear on leaving a field, never while typing; settings use `data-autosave` and a `.s4-form-status` ("Saved"), no Save button; reversible actions just happen and offer Undo.
@@ -248,15 +257,16 @@ Request: "Add a screen to my expenses app listing this month's bills, with a way
 </section>
 <dialog class="s4-bottom-sheet" id="add-bill" aria-labelledby="add-bill-h">
   <h2 class="s4-sheet-title" id="add-bill-h">Add Bill</h2>
-  <div class="s4-sheet-content">
-    <div class="s4-text-field"><input id="vendor"><label for="vendor">Vendor</label></div>
-    <div class="s4-text-field"><span class="s4-text-field-affix" data-prefix>$</span><input id="amount" inputmode="decimal"><label for="amount">Amount</label></div>
-  </div>
-  <div class="s4-sheet-actions"><button class="s4-button" data-variant="text" data-close="cancel" type="button">Cancel</button><button class="s4-button" data-close="save" type="button">Save Bill</button></div>
+  <form class="s4-form s4-sheet-content" id="add-bill-form" method="post">
+    <div class="s4-text-field"><input id="vendor" name="vendor" required data-msg-required="Enter who the bill is from."><label for="vendor">Vendor</label></div>
+    <div class="s4-text-field"><span class="s4-text-field-affix" data-prefix>$</span><input id="amount" name="amount" inputmode="decimal" required data-msg-required="Enter the amount."><label for="amount">Amount</label></div>
+  </form>
+  <div class="s4-sheet-actions"><button class="s4-button" data-variant="text" data-close="cancel" type="button">Cancel</button><button class="s4-button" type="submit" form="add-bill-form">Save Bill</button></div>
 </dialog>
 ```
 
 Why it looks like this: a list (scan and open), grouped with a subtotal; a status word, not a red row; one FAB for the one
 dominant action, inside its view so it floats above the nav bar and leaves with the screen, and it opens the sheet; Title Case labels,
-sentence-case nothing here; amounts in tabular figures; no colors, sizes or motion written by hand. Handle
-`s4-close` on the sheet (`e.detail.value === 'save'`) and confirm with `S4.snackbar({ text: 'Bill added', action: 'Undo' })`.
+sentence-case nothing here; amounts in tabular figures; no colors, sizes or motion written by hand. Save has
+no `data-close`: the form answers `s4-submit` once it is right, and your script saves, calls `e.preventDefault()` and
+`S4.sheet.close('add-bill', 'save')`, and confirms with `S4.snackbar({ text: 'Bill added', undo, redo })`.

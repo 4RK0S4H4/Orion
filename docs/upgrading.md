@@ -10,7 +10,7 @@ means the steps below, with no guesswork.
   templates carry it. `core.js` warns in the console, and the page checker fails, when the stamp and the loaded files
   disagree (a half-done upgrade).
 - **`orion.json` at the app's root**, written by `node <skill>/scripts/upgrade.mjs <app-dir> --init` when the app is
-  started and kept by every upgrade:
+  started and kept by every upgrade (a site with a character also has `brand.character`: its name, its file and the `.json` it is written from):
 
 ```json
 {
@@ -34,18 +34,37 @@ means the steps below, with no guesswork.
   `/* Orion issue: ... */` with no number; the upgrade lists it as not filed yet and never reads a number out of a note.
   Write the number in both places once it is filed. `ignore` lists folders the upgrade must not touch (build output).
 
+## Between two releases
+
+The latest Orion on `main` is often past the last release: its files still say `2.3.0` and hold what is written of 3.0.0 so far. The script knows, because
+each release keeps the SHA-1 of its files, and it treats that code as what it is (decision 0152):
+
+- The app gets the files and every step written so far of the next version's migration. The stamp stays at the number the files say, and
+  `orion.json` tells the rest:
+
+  ```json
+  "orion": "2.3.0",
+  "unreleased": { "toward": "3.0.0", "code": "ec2cb84027", "steps": ["rewrite s4-chart 1f0a2b3c", "3.0.0-one-change-event"] }
+  ```
+
+  `code` names the exact files, `steps` what was done. Leave both to the script; name both in a problem you log.
+- A later run, on newer code or on the released 3.0.0, does only the steps that are not on that list, so nothing is done twice. The release clears `unreleased`.
+- The older release is never put over newer code. An app that loads Orion from an address gets released files only, since an address names a release.
+- **To stay on releases,** use a checkout of the repo with `--to 2.3.0` (it holds every release's files; the skill alone doesn't).
+
 ## Update to latest Orion (the app session's steps)
 
 1. **Get the latest Orion.** If the repo `4RK0S4H4/Orion` is attached, `git pull` it and use it as the source
    (`--source <repo>`). Otherwise download the latest skill and use the unpacked folder as the source, even when an
    older skill is installed:
    `curl -L -o orion.skill https://github.com/4RK0S4H4/Orion/raw/main/skill/dist/orion.skill && unzip -o orion.skill -d /tmp/orion-latest`
-   (source `/tmp/orion-latest/orion`). Its `migrations/releases.json` lists the published releases.
+   (source `/tmp/orion-latest/orion`). Its `migrations/releases.json` lists the published releases; what you get may be newer than the last of them (above).
 2. **Read `orion.json`** (and `orion-upgrade.md` from the last upgrade, if any). No `orion.json`: the script finds the
    version from the stamps, the banners of vendored files or release URLs; an app with none of them counts as 1.0.0
    and the report says so.
 3. **Dry run:** `node <source>/scripts/upgrade.mjs <app-dir> --source <source>` (in a repo checkout the script is
-   `skill/orion/scripts/upgrade.mjs`). Read the plan: the files it will replace, every rename, anything blocked.
+   `skill/orion/scripts/upgrade.mjs`). Read the plan: the files it will replace, every rename, anything blocked,
+   anything left alone. Commit the app's own work first: the script says when some isn't.
 4. **Apply:** the same with `--write`. It replaces vendored files, pins URLs, applies the renames by context, links
    packs a lean page now needs, regenerates the brand file, updates the stamps and `orion.json`, writes
    `orion-upgrade.md` and runs the page checker when Playwright is installed.
@@ -54,7 +73,7 @@ means the steps below, with no guesswork.
    glance at the screens for them. Try removing each workaround whose issue the report says is fixed; keep it if the checker
    or the screens disagree.
 6. **Check:** `node <source>/scripts/check.mjs` on every page, then look at the screens at 390 and 1280, light and dark.
-7. **Commit** ("Update to Orion 1.2.0"), and log any Orion defect found on the way (SKILL.md, "Found a problem in
+7. **Commit** ("Update to Orion 1.2.0"; the report gives the words when the code is not a release), and log any Orion defect found on the way (SKILL.md, "Found a problem in
    Orion?"): a `from-app` issue, never a patch to Orion's files.
 
 **A major version** (`"major": true` in its migration) changes how things should look. After the mechanical part,
@@ -66,6 +85,11 @@ is swapped for the nearest stock component.
 
 - **Dry run by default**; `--write` changes files. `--to <version>` stops at an earlier version (vendored files come
   from `releases/<version>/` in a repo checkout).
+- **All of it or none.** Each file is written whole beside its place and then moved into it, `orion.json` last. A full disk or a run that is stopped leaves
+  the old file or the new one, never half of one. A second run finds nothing to do and writes nothing, so the ticks in `orion-upgrade.md` stay.
+- **Only the app's own files.** A link is never followed, to read or to write, and nothing is written outside the folder. A file that is not UTF-8 is not
+  touched, since writing it would lose its letters: the report names it, and says when it uses Orion and still has to be upgraded.
+- **An `orion.json` it can't read stops it** with one line that says why, before anything is written.
 - **Token-aware, not search and replace:** a class is renamed only inside `class=""`, in selectors and as a whole word
   in JavaScript strings; a token only as a whole `--name`; an attribute only as an attribute; a value only on its
   attribute; an `S4.*` name only whole. `s4-chip-set` is not `s4-chip`, and a word in a paragraph is never a class.

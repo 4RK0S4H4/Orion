@@ -57,3 +57,9 @@ uses icons, dots and flags only.
 **Don't**
 - Don't add a fifth mark; if a day needs more, say it in the line that opens when it is tapped.
 - Don't use it to pick a date for a field (that is the date picker); to pick a day on the page itself, add `data-pick`.
+
+<!-- sheet
+<div class="s4-month" data-month="2026-11" data-pick aria-label="Schedule" data-marks='{"2026-11-18":"dot"}' data-mark-labels='{"dot":"Course Due"}'></div>
+~ marks: dot, band, flag · `data-legend` · `data-week` · `data-min`, `data-max` · `data-disabled`, `data-disabled-days="0 6"` · `data-week-start="1"`
+> S4.month.set S4.month.select s4-change
+-->

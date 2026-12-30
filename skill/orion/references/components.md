@@ -248,7 +248,7 @@ large 96, each also as an extended FAB with a label.
 | `data-fixed` | pins it 16dp from the bottom end corner, above the nav bar (inside `.s4-app`, put it in its view) and the safe area, at `--s4-z-fab` | — |
 | `aria-label` | required when there's no label | — |
 
-Elevation level 3, level 4 on hover; the shared state layer for hover / focus / press.
+Glass in its own color, with no shadow; the shared state layer for hover, focus and press.
 
 **Do**
 - Use one FAB per screen, for a constructive action (Add Bill, Scan Receipt, Pay).
@@ -256,7 +256,12 @@ Elevation level 3, level 4 on hover; the shared state layer for hover / focus / 
 
 **Don't**
 - Don't use a FAB for minor or destructive actions (Delete, Settings).
-- Don't put two FABs on one screen; use a FAB plus regular buttons.
+- Don't put two FABs on one screen; use a FAB plus regular buttons. In its default color a FAB is the standing "add" action and
+  not the screen's one filled action, so one filled button for the next act may stand beside it; in `data-color="primary"` it is that
+  one filled action, and nothing else is filled (decision 0070; the page checker counts it so).
+
+**The last row under it.** A `data-fixed` FAB lies over the content. End a view whose last row holds a control or a number at its
+end with room for it: `padding-block-end: calc(var(--s4-size-fab) + var(--s4-space-8))` in the app's own stylesheet.
 
 **Accessibility:** native `<button>`, at least 56dp; icon-only FABs need `aria-label`; when collapsed, the label text stays
 in the accessibility tree; forced-colors mode draws a border.
@@ -382,11 +387,12 @@ context beside it). Works inside an [app shell](#app); window classes are contai
 | Part / attribute | Values | Default |
 |---|---|---|
 | `data-fill-view` on a `.s4-view` and on parts in it | **the view fills the window** (decision 0146): the page does not scroll; each part with the attribute takes what is left and scrolls by itself (a table's wrap, a list; a `.s4-split`'s panes scroll each on their own), the others keep their height. Under 600 wide or 480 high the page scrolls as ever. Give the long part the attribute too, or its end cannot be reached (the page checker fails it) | off |
-| `data-width` on `.s4-content` or `.s4-view` | `reading` (720: articles, forms, settings, sign-in), `wide` (1600: tables, boards, editors), `full` (no cap, content only) | 1200 |
+| `data-width` on `.s4-content`, a `.s4-view` or a `.s4-subpage` | `reading` (720: articles, forms, settings, sign-in), `wide` (1600: tables, boards, editors), `full` (no cap, content only) | 1200 |
 | `.s4-split` | grid of two `.s4-split-pane`s, 24 apart | — |
 | `data-layout` | `list-detail`, `supporting` | `list-detail` |
 | `data-open` (split) | list-detail under 840: the detail replaces the list | absent (list shown) |
-| `[data-split-open]` / `[data-split-back]` | inside the split: set / clear `data-open`; back buttons hide from 840. The picked `data-split-open` row is inverted beside its detail (decision 0143) | — |
+| `[data-split-open]` / `[data-split-back]` | inside the split: set / clear `data-open`; back buttons hide from 840, and under it wherever the top app bar shows Back for this detail (`data-s4-back` on the split, set by `layout.js`); a row that holds only the button goes with it. Keep the button: it is the way back where no bar shows one. The picked `data-split-open` row (`aria-current="true"`, or `aria-selected` in a listbox) is inverted beside its detail (decision 0143) | — |
+| `tr[data-split-open]` | a table's row: the detail opens when the table fires `s4-select` (a click, a tap, Enter; a double-click where a click picks), after your own listener on the table has filled it. Its checkbox and its menu don't open it. `aria-current="true"` marks the open one (round 159) | — |
 | `data-sticky` (pane) | from 840 the pane stays in view under the top app bar and scrolls inside itself | — |
 | `data-sticky="fill"` (pane) | the same, and the pane is as tall as the window under the bars, short or not, with its last part (a composer) at the bottom: a conversation of three messages keeps its composer at the foot of the screen, on a phone too (decision 0133) | — |
 | `data-detail-title` (split) | under 840 the top app bar names the open item with it; it is read again whenever it changes while the detail is open, so set it when you fill the detail (decision 0133) | — |
@@ -411,7 +417,8 @@ double-click or Enter collapses the side pane and brings it back. `S4.split.resi
 
 **Behaviour (`layout.js`):** clicks on `[data-split-open]` / `[data-split-back]` toggle `data-open`, run the shared
 axis (spatial movement, effects fade) when one pane replaces the other, and fire `s4-toggle { open }` on the split.
-`S4.split.open(split, true|false)` does it from code, e.g. on a listbox's `s4-change`.
+`S4.split.open(split, true|false)` does it from code, e.g. on a listbox's `s4-change`. Where one pane replaces the other the focus goes with it: to the
+detail, and back to the row that opened it; from 840 it stays on the row (round 159: it fell to `<body>` when the list was hidden).
 
 **When to use what:** list-detail when people pick one item from many and act on it; supporting pane when one main
 thing needs context (a form with a summary, an article with related links); plain views when screens are siblings.
@@ -539,7 +546,7 @@ The screen's title, its navigation button and up to three actions. Small, medium
 | `data-size` | `medium` (112, 136 with subtitle; headline-medium), `large` (120, 152; display-small) | small (64; title-large) |
 | `data-align` | `center` (small only) | start |
 | `data-scrolled` | set by `top-app-bar.js` while content is under the bar | — |
-| `.s4-app-bar-title-group` | `.s4-app-bar-title` + optional `.s4-app-bar-subtitle` | — |
+| `.s4-app-bar-title-group` | `.s4-app-bar-title` + optional `.s4-app-bar-subtitle`; always written: it holds the title's place and its space beside Back | — |
 | `.s4-app-bar-actions` | trailing icon buttons (at most 3; put the rest in a "More Options" menu) | — |
 | any other child | the leading slot (navigation icon button); it reads `on-surface`, and a component placed there keeps its own colors (a filled button its `on-primary`, GitHub #19) | — |
 
@@ -1644,6 +1651,10 @@ Forced-colors mode draws a real border.
 `--md-sys-color-outline-variant`, `--md-sys-elevation-level0`–`2`, `--md-sys-typescale-title-medium-*`,
 `--md-sys-typescale-body-medium-*`, `--md-sys-state-*`, `--md-sys-motion-spring-fast-effects`.
 
+**A piece of your own that you press** (a bike on its hook, a seat, a tile) can be a `<button class="s4-card">` with a class of the app: it
+brings the state layer, the focus ring and the touch target, and what is in it, its padding and its ground are yours. A card is a container,
+so an `@container` rule on something inside it measures the card: name the container you mean (`@container s4-app (width >= 840px)`).
+
 ---
 
 <a id="pane"></a>
@@ -1827,7 +1838,10 @@ Group by date or status with subheaders; put the group total in the subheader. A
 - Use `aria-current="page"` for the current item in navigation lists, `aria-selected` only inside a listbox.
 
 **Don't**
-- Don't put two interactive controls in one interactive item (a link item with a switch in it).
+- Don't put a control inside an interactive item (a link item with a switch in it). An item that opens and also acts is a
+  static `div.s4-list-item` with two controls side by side, neither inside the other: its headline holds the opener, a plain
+  `<button>` or `<a>` with only the browser's button look taken off (`.kb-card-title` in `kanban.html`; Orion draws its focus
+  ring), and its trailing slot the one action. More actions go in a row menu.
 - Don't mix one-, two- and three-line items in a list without reason; set `data-lines` on the list to even them out.
 - Don't show status by color alone; use a [status](#status) pill with a label.
 
@@ -2042,7 +2056,7 @@ A copied row has the columns folded to fit too, in every table; a copied block o
 | `expand(id, open)` | a row's details; without `open` it flips |
 | `update(id, patch)` | changes a row in the data and on screen |
 | `remove(ids)`, `restore(rows)` | takes rows out and returns them; `restore` puts those back where they were, for Undo |
-| `redraw()` | draws again when the app changed what `cell` or `detail` would write |
+| `redraw()` | draws the rows on screen again, when the app changed what `cell`, `row` or `detail` would write; the focus stays where it is |
 | `reveal(n)` | scrolls the nth line shown into view (from 0; a group's line counts) |
 | `selection()`, `selectedRows()` | the picked ids (the shown ones in the table's order, then any the filter hides), or their rows |
 | `select(ids, { add })`, `clear()` | picks rows (`'all'` is every row the filter shows), or none |
@@ -2530,7 +2544,7 @@ S4 addition. Labelled values on a detail screen: an order's date, total and stat
 
 | Part / attribute | Values | Default |
 |---|---|---|
-| `.s4-dl-row` | one label and its value, at least 48 tall, a divider between rows | — |
+| `.s4-dl-row`, or a bare `<div>` | one label and its value, at least 48 tall, a divider between rows | — |
 | `dt` | body-medium, on-surface-variant, Title Case | — |
 | `dd` | body-large, end-aligned, tabular figures; may hold a status, link or icon button | — |
 | `data-layout="stacked"` | label above value (long values, narrow panes) | side by side, wraps when tight |
@@ -2543,7 +2557,7 @@ S4 addition. Labelled values on a detail screen: an order's date, total and stat
 - Don't use it for things people compare across many items; that's a [table](#table).
 - Don't make rows clickable; use a [list](#list) for things that open.
 
-**Accessibility:** a real `<dl>`; the `div` wrappers are allowed by HTML. Forced colors draw the dividers.
+**Accessibility:** a real `<dl>`; `div` is the only group HTML allows in it, so a bare one is a row too. Forced colors draw the dividers.
 
 **Tokens:** `--md-sys-color-outline-variant`, `--md-sys-typescale-body-medium-*`, `--md-sys-typescale-body-large-*`,
 `--s4-size-touch-target`, `--s4-size-divider`.
@@ -4003,13 +4017,14 @@ punctuation, currency and arrows) and weights 400 to 900 (Orion writes 400 to 70
 dependency-free subsetter: glyph IDs stay, so kerning and figures keep working; small capitals, tabular figures and
 the optical size axis are kept.
 
-| File, gzipped (font as sent) | App bundle | Site bundle | Budget (`npm run check`) |
+| File | App bundle | Site bundle | Budget, gzipped (`npm run check`) |
 |---|---|---|---|
-| Stylesheet | `orion.min.css` 63 KB | `orion.site.min.css` 41 KB | 44 KB |
-| Runtime | `orion.min.js` 114 KB | `orion.site.min.js` 26 KB | 30 KB |
-| Font | `inter-variable.woff2` 161 KB | `inter-site.woff2` 67 KB | 70 KB |
-| Icons | `icons-solar.js` 37 KB | `icons-site.js` 11 KB (the 37 icons the site templates draw; any other name fetches `icons-solar.js` once) | 12 KB |
-| **Together** | **375 KB** | **147 KB** | **150 KB** |
+| Stylesheet | `orion.min.css` | `orion.site.min.css` | 44 KB |
+| Runtime | `orion.min.js` | `orion.site.min.js` | 30 KB |
+| Font | `inter-variable.woff2` | `inter-site.woff2` | 70 KB |
+| Icons | `icons-solar.js` | `icons-site.js` (the icons the site templates draw; any other name fetches `icons-solar.js` once) | 12 KB |
+
+What each file weighs today: the skill's `setup.md`, "What they weigh", which the build writes. The site bundle is well under half of the app bundle.
 
 `npm run check` fails past a budget, when a site template uses a class the site stylesheet does not have, or a
 component whose script the site runtime leaves out. A site that needs one of those (a dialog, a data table, a chart)
@@ -4084,7 +4099,7 @@ without a shadow or a line.
 <section class="s4-cover" data-place="end">
   <picture class="s4-cover-picture"><source media="(width >= 840px)" srcset="wide.webp"><img src="tall.webp" width="900" height="1600" alt="…"></picture>
   <div class="s4-cover-words">
-    <div class="s4-cover-head"><h1 class="s4-cover-title" style="--s4-fit: 2.82">Ashpan</h1><p class="s4-site-lead">…</p></div>
+    <div class="s4-cover-head"><h1 class="s4-cover-title" style="--s4-fit: 3.47">Ashpan</h1><p class="s4-site-lead">…</p></div>
     <div class="s4-cover-foot">…</div>
   </div>
 </section>
@@ -4118,7 +4133,7 @@ without a shadow or a line.
 |---|---|---|
 | `.s4-site-header` | lies on the cover, then is glass once the page has moved | `data-over` (the bar's name waits for the scroll, because the cover says it), `data-over="name"` (shown from the start); a `data-keep` button waits until the cover's own button has gone |
 | `.s4-cover` | the first screen | `data-layout="screen"` (a screen of an app beside or under the words), `data-layout="beside"` (any picture, the words on the page), or neither (the words on the picture); `data-place="end | start | spread"` (where the words are); `data-shade="low | medium | high"` (one even tone over the picture) |
-| `.s4-cover-title` | a title that fills its column | `--s4-fit`: the width of its longest line in em; the page checker names it when it is wrong. A word is never broken; a second line is a `<br>` |
+| `.s4-cover-title` | a title that fills its column | `--s4-fit`: the width of its longest line in em; the page checker names it when it is wrong. A word is never broken; a second line is a `<br>`. It fills its `.s4-cover-head`, which also works without a `.s4-cover` around it, for a first screen that is a drawing or type alone |
 | `.s4-story` | a picture that holds while the steps pass | `data-long` on the picture: a tall one that travels with the steps; `data-shots` with a `.s4-story-shot` in each step: a closer picture for each on a phone, for anything with small words in it |
 | `.s4-bleed` | a picture from edge to edge | `data-drift` (it settles from slightly larger as it passes); `--s4-bleed-ratio`, `--s4-bleed-ratio-wide`, `--s4-bleed-at` |
 | `.s4-edge-pair` | a picture and a color, side by side from 840; under it the words come first and then their picture, whichever comes first in the markup | |
@@ -4176,7 +4191,7 @@ their ascent and descent are set to their letters, so every browser puts a title
 |---|---|---|
 | `ember` | Warm and dark, with a sharp broken-letter face; firm corners | A restaurant, a bar, a cellar |
 | `poster` | One flat color with two more beside it, very wide letters, round corners | A festival, a show, a launch |
-| `workshop` | A soft paper ground, a sturdy face, soft corners | A maker, a shop, a market |
+| `workshop` | A soft paper ground, a sturdy face, round corners | A maker, a shop, a market |
 | `field` | Black and white with very large titles in Inter; no typeface of its own | Research, an archive, an exhibition |
 
 `data-ground="second"` and `"third"` on a section use the character's other flat colors, where it has them (`poster`).
@@ -4234,6 +4249,9 @@ straight onto the field: `field.setAttribute('data-error', 'That code has expire
 `s4-submit`, never the form's own `submit`: the form checks itself on submit, and a `submit` handler of yours may run
 before it.
 
+**In a floating panel** the form is the panel's content and its submit button stands in the panel's actions, with
+`form="its-id"` and no `data-close`; the script closes the panel from `s4-submit` ([Floating Panels](#sheet), "A form in a panel").
+
 **When to use what**
 - A form you send (sign up, checkout, a new record): a submit button, errors on blur.
 - Settings and anything edited in place: `data-autosave`, no Save button, a quiet "Saved".
@@ -4255,7 +4273,7 @@ moved into a field for you (decision 0049); the saved mark is a status region.
 
 Lets people enter and edit text. A filled box with medium corners (decisions 0009, 0023, 0024): no outline, surface-container-highest fill and the label
 above the box, always visible. Icons, prefix / suffix, supporting text, counter, error state, select and auto-growing
-textarea. 48dp tall, tabular figures. There is one look: `data-variant` is ignored.
+textarea. 48dp tall (`--s4-size-touch-target`; `--s4-size-text-field`, 56, is the search field), tabular figures. There is one look: `data-variant` is ignored.
 
 ```html
 <div class="s4-text-field">
@@ -4368,6 +4386,10 @@ chooses, Escape closes the list (a second Escape clears the field), Tab leaves. 
 **When to use:** more than about seven options, or options from a server (people, places, products), or a value that may
 be new (`data-free`). **Not:** up to about seven fixed options (a select, which opens the same glass list, or radios);
 several values (the [tag input](#tag-input)); a command (the [palette](#palette)); filtering a page (the [search](#search) bar).
+
+**Options you have already** (a dozen customers in the app's own data) go in the `<template>`, also when your script writes the field: they
+are found at once. `S4.combobox.source` is for a server: it waits 220 ms after the last key and says Searching…. The template is read
+when the field appears, so a list that changes is a field written again.
 
 **Do** name the options as people know them and add a supporting line when two could be confused. Put the list's
 `<template>` in the order you want it shown; matches that start with the text come first. **Don't** put actions in the
@@ -4740,6 +4762,10 @@ comes back.
 | `data-range-end="id"` | Selects a range: the first choice is the start, the second the end (swapped if earlier); the end goes into the input with that id. |
 
 Choosing a date sets the input's value, fires `input` and `change` on it and `s4-change { value }` on the field.
+**From your script:** set the input as you would any other, `input.value = '2026-11-26'` (or `''`), and the words in the field
+follow by themselves, as they do after a form's reset; like the browser, that fires no `change`. `S4.datePicker.open(input)` and `S4.datePicker.close(input)` show and hide
+the calendar. `S4.datePicker.refresh(input)` writes the field again; only code from before Orion followed the input needs it.
+
 The header's month button switches to a month and year chooser; Clear empties the field, Today jumps to today.
 Under 600 wide the calendar is a centered floating panel.
 
@@ -5550,7 +5576,7 @@ Glass (decision 0042): a notification is a raised object. Text and the action ar
 emphasized weight), which the glass guarantee keeps at AA. Leaves on the calm spring, words first.
 
 ```js
-S4.snackbar({ text: 'Bill archived', action: 'Undo', onAction: restore });
+S4.snackbar({ text: 'Bill archived', undo: () => restore(bill), redo: () => archive(bill) });   // the Undo button, and mod+Z and mod+Shift+Z where the page has data-undo
 S4.snackbar('Staples marked as paid');
 S4.snackbar({ text: 'Couldn’t sync 3 bills. Check your connection.', action: 'Retry', multiline: true, closable: true });
 ```
@@ -5558,7 +5584,9 @@ S4.snackbar({ text: 'Couldn’t sync 3 bills. Check your connection.', action: '
 | Option | Default |
 |---|---|
 | `text` | required; sentence case, past tense for confirmations ("Bill archived") |
-| `action`, `onAction` | one short action, usually Undo or Retry |
+| `undo`, `redo` | two functions. `undo` writes the Undo button in the page's language and takes the change back; on a page that keeps a history (`<html data-undo>`) the same step answers mod+Z, and `redo` puts it back on mod+Shift+Z (without `redo` that key has nothing to do) |
+| `action`, `onAction` | one short action of another kind: Retry, Open, View. `action: 'Undo'` still works and has no redo |
+| `el` | the element whose language the Undo button is written in, on a page in several |
 | `closable` | adds a close icon button |
 | `multiline` | text on its own line, action below |
 | `duration` | 4000ms, or 6000ms with an action; `0` keeps it until dismissed |
@@ -5840,7 +5868,7 @@ light scrim; a tool panel keeps the float tint.
 <button class="s4-button" data-sheet="add-expense">Add Expense</button>
 <dialog class="s4-bottom-sheet" id="add-expense" aria-labelledby="ae-h">
   <h2 class="s4-sheet-title" id="ae-h">Add Expense</h2>
-  <div class="s4-sheet-content">…fields…</div>
+  <div class="s4-sheet-content">…what it holds; a form: below…</div>
   <div class="s4-sheet-actions"><button class="s4-button" data-variant="text" data-close="cancel">Cancel</button><button class="s4-button" data-close="save">Save</button></div>
 </dialog>
 <dialog class="s4-side-sheet" id="filters">
@@ -5862,6 +5890,31 @@ are the same functions). Opening never focuses a text field (decision 0049); `da
 `.s4-sheet-handle` in older markup draws nothing. On a phone a swipe down puts a panel away (it follows the finger, and
 leaves past a quarter of its height or after a flick); it never starts on a field, a slider or scrolled content, and it is
 never the only way out.
+
+**A form in a panel** closes when it is right, never before. `data-close` closes at once, so the button that saves has
+none: it submits the form it names, the form shows what is wrong, and `s4-submit` comes only when nothing is.
+
+```html
+<dialog class="s4-bottom-sheet" id="add-bill" aria-labelledby="ab-h">
+  <h2 class="s4-sheet-title" id="ab-h">Add Bill</h2>
+  <form class="s4-form s4-sheet-content" id="add-bill-form" method="post">
+    <div class="s4-text-field"><input id="ab-vendor" name="vendor" required data-msg-required="Enter who the bill is from."><label for="ab-vendor">Vendor</label></div>
+  </form>
+  <div class="s4-sheet-actions"><button class="s4-button" data-variant="text" data-close="cancel" type="button">Cancel</button><button class="s4-button" type="submit" form="add-bill-form">Save Bill</button></div>
+</dialog>
+```
+```js
+const form = document.getElementById('add-bill-form'), panel = document.getElementById('add-bill');
+form.addEventListener('s4-submit', (e) => {
+  e.preventDefault();                       // the browser sends nothing
+  save(e.detail.values);                    // by the fields' names: { vendor: '…' }
+  S4.sheet.close(panel, 'save');
+});
+panel.addEventListener('s4-close', () => form.reset());   // empty, and with no messages, for the next one
+```
+
+A server that may refuse: wait for its answer before closing, and put a refusal on its field
+(`field.setAttribute('data-error', '…')`). The page checker warns about a panel that closes before its form is checked.
 
 **Modal or tool panel?** A panel that is a short task you finish or cancel (Add Expense) is modal: the default. A
 panel that is a tool for the page behind it (filters, an inspector, formatting) is `data-modeless`: its controls act at

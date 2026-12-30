@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Known Bad: A Panel That Closes Before It Checks</title>
+<!-- Known-bad fixture (round 159): two panels whose save button closes them before the form is checked, and two that are right.
+     tests/static.mjs expects the first two to be warned about and nothing else. Never "fix" it. -->
+<link rel="stylesheet" href="../../components/orion.core.min.css">
+</head>
+<body>
+<main class="s4-content"><h1>Panels</h1>
+  <button class="s4-button" type="button" data-sheet="loose">Add Bill</button>
+</main>
+<dialog class="s4-bottom-sheet" id="loose" aria-labelledby="loose-h">
+  <h2 class="s4-sheet-title" id="loose-h">Add Bill</h2>
+  <div class="s4-sheet-content"><div class="s4-text-field"><input id="l1" name="vendor" required><label for="l1">Vendor</label></div></div>
+  <div class="s4-sheet-actions"><button class="s4-button" data-variant="text" data-close="cancel" type="button">Cancel</button><button class="s4-button" data-close="save" type="button">Save Loose</button></div>
+</dialog>
+<dialog class="s4-side-sheet" id="wrapped" aria-labelledby="wrapped-h">
+  <form class="s4-form" method="post">
+    <h2 class="s4-sheet-title" id="wrapped-h">Add Bill</h2>
+    <div class="s4-text-field"><input id="w1" name="vendor"><label for="w1">Vendor</label></div>
+    <div class="s4-sheet-actions"><button class="s4-button" data-variant="text" data-close="cancel" type="button">Cancel</button><button class="s4-button" data-variant="tonal" data-close="save" type="submit">Save Wrapped</button></div>
+  </form>
+</dialog>
+<dialog class="s4-bottom-sheet" id="right" aria-labelledby="right-h">
+  <h2 class="s4-sheet-title" id="right-h">Edit Bill</h2>
+  <form class="s4-form s4-sheet-content" id="right-form" method="post"><div class="s4-text-field"><input id="r1" name="vendor" required><label for="r1">Vendor</label></div></form>
+  <div class="s4-sheet-actions"><button class="s4-button" data-variant="text" data-color="error" data-close="delete" type="button">Delete Bill</button><button class="s4-button" data-variant="text" data-close="cancel" type="button">Cancel</button><button class="s4-button" type="submit" form="right-form">Save Right</button></div>
+</dialog>
+<dialog class="s4-side-sheet" id="tool" data-modeless aria-labelledby="tool-h">
+  <div class="s4-sheet-header"><h2 class="s4-sheet-title" id="tool-h">Filters</h2><button class="s4-icon-button" data-close aria-label="Close" type="button"><span class="s4-icon" data-icon="close"></span></button></div>
+  <div class="s4-sheet-content"><p>Nothing here has to be right.</p></div>
+  <div class="s4-sheet-actions"><button class="s4-button" data-close="done" type="button">Show Records</button></div>
+</dialog>
+<script src="../../components/assets/icons-app.js"></script>
+<script src="../../components/orion.core.min.js"></script>
+</body>
+</html>

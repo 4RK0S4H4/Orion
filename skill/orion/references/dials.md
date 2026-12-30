@@ -1,6 +1,6 @@
 # Orion brand dials: making an app its own
 
-Hand-written (not generated). Moved here from SKILL.md in round 118. Open it when an app needs a character of its own:
+Hand-written (not generated). Open it when an app needs a character of its own:
 a brand color, corners, a heading face, density, energy, a themed region, or app-wide defaults. The values a dial takes
 are fixed (`S4.theme.dials`); token values are in `tokens.md`, the color reasoning in `color.md`.
 
@@ -16,7 +16,7 @@ S4.theme.restore('my-app-theme', { seed: '#a33a12', corners: 'soft', display: 's
 | Dial | Values | Reach for it when |
 |---|---|---|
 | `seed` (+ `variant`) | any color, or a named accent; variant `auto` (default) keeps a muted or deep seed's own color | the app has a brand color |
-| `surfaces` | `neutral` (default), `tinted` | the app should be colored all over |
+| `surfaces` | `neutral` (default), `tinted` | the app should be colored all over. Leave `variant` out with it: `fidelity` of a muted color gives surfaces that look gray. One painted panel in a neutral app is a region instead: `data-accent` with `data-surfaces="tinted"` on it |
 | `gray` | `pure` (default), `warm`, `cool` | only when the person asks for a warmer or cooler gray: never pick it yourself, whatever the kind of app. Light and dark are neutral by default apart from the accent; warm and cool tint light mode only (dark stays neutral) |
 | `page` | `soft` (an app's default), `plain` (a website's) | never write the default. `plain` in an app: one long text or a form with no cards; `soft` on a website: many cards |
 | `corners` | `round` (default), `soft`, `firm` | soft: friendly but less playful. firm: dense professional tools. Never sharper |
@@ -38,9 +38,9 @@ A value that is not in this table is a mistake, not a variation (decision 0067):
 Choose the dials as one character, not one at a time: an app that turns every dial stops looking designed. Of your own
 choosing, about three of the brand dials above (`surfaces`, `page`, `corners`, `display` with `displayWeight`, `text`,
 `scale`, `headings`) usually make it. `density`, `energy` and the app defaults below are not part of that count: they
-follow from what the app is (a desktop tool is `auto` density and calm). A template already carries a worked-out character
+follow from what the app is (a desktop tool is `auto` density and calm), so a dense tool may well write six attributes. A template already carries a worked-out character
 and may set five to seven attributes: keep its set whole (dropping one that clashes with your brand) or replace it with
-your own few, but never add dials on top of it (the three is guidance from round 118, not a rule decision 0055 makes).
+your own few, but never add dials on top of it.
 The attributes a template writes on `<html>` and the `S4.theme.restore` call at the end of its body name the same values:
 the attributes paint the first frame, the call saves and restores the person's own choices; keep both and keep them equal.
 Pair them with intent:

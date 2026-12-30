@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>A Cover Title with No Box to Fill</title>
+<!-- known bad (round 159, tests/checker.mjs): the title stands straight in the page, in no .s4-cover-head and no section, so its size follows the window -->
+<link rel="stylesheet" href="../../components/orion.site.min.css">
+<link rel="stylesheet" href="../../components/orion.scene.min.css">
+
+</head>
+<body class="s4-site">
+<header class="s4-site-header"><div class="s4-site-bar"><a class="s4-site-logo" href="#top">Known Bad</a><div class="s4-site-actions"><button class="s4-icon-button s4-site-menu-button" type="button" aria-label="Menu"><span class="s4-icon" data-icon="menu"></span></button></div></div></header>
+<main id="main">
+<header id="top"><h1 class="s4-cover-title" style="--s4-fit: 4.6">Quiet Hill</h1></header>
+<section class="s4-site-section" id="more"><h2 class="s4-site-title">More</h2><p>Words on the page.</p></section>
+</main>
+<script src="../../components/assets/icons-site.js"></script>
+<script src="../../components/orion.site.min.js"></script>
+<script src="../../components/orion.scene.min.js"></script>
+
+</body>
+</html>

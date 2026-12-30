@@ -1150,6 +1150,7 @@
   "data-row-menu",
   "data-rows",
   "data-s4-anchored",
+  "data-s4-back",
   "data-s4-emerge",
   "data-s4-focus",
   "data-s4-input",
@@ -1535,6 +1536,9 @@
   "copy.toHTML",
   "copy.toTSV",
   "copy.write",
+  "datePicker.close",
+  "datePicker.open",
+  "datePicker.refresh",
   "desktop.enter",
   "desktop.format",
   "desktop.inspector",
@@ -1924,7 +1928,8 @@
   "orion.words.min.js",
   "orion.workspace.min.css",
   "orion.workspace.min.js",
-  "packs.json"
+  "packs.json",
+  "tokens.json"
  ],
  "packs": [
   "assistant",
@@ -2164,6 +2169,9 @@
   "reorder.move": "(item: Element, index: number, list?: Element) => number",
   "swipe.open": "(row: Element) => void",
   "selection.items": "(list: Element) => HTMLElement[]",
+  "datePicker.open": "(input: HTMLInputElement) => void",
+  "datePicker.close": "(input: HTMLInputElement) => void",
+  "datePicker.refresh": "(input: HTMLInputElement) => void",
   "codeField.clear": "(field: Element) => void",
   "colorField.value": "(field: Element) => string | null",
   "colorField.set": "(field: Element, color: string) => void",

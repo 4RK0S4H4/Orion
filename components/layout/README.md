@@ -30,11 +30,12 @@ context beside it). Works inside an [app shell](../app/); window classes are con
 | Part / attribute | Values | Default |
 |---|---|---|
 | `data-fill-view` on a `.s4-view` and on parts in it | **the view fills the window** (decision 0146): the page does not scroll; each part with the attribute takes what is left and scrolls by itself (a table's wrap, a list; a `.s4-split`'s panes scroll each on their own), the others keep their height. Under 600 wide or 480 high the page scrolls as ever. Give the long part the attribute too, or its end cannot be reached (the page checker fails it) | off |
-| `data-width` on `.s4-content` or `.s4-view` | `reading` (720: articles, forms, settings, sign-in), `wide` (1600: tables, boards, editors), `full` (no cap, content only) | 1200 |
+| `data-width` on `.s4-content`, a `.s4-view` or a `.s4-subpage` | `reading` (720: articles, forms, settings, sign-in), `wide` (1600: tables, boards, editors), `full` (no cap, content only) | 1200 |
 | `.s4-split` | grid of two `.s4-split-pane`s, 24 apart | — |
 | `data-layout` | `list-detail`, `supporting` | `list-detail` |
 | `data-open` (split) | list-detail under 840: the detail replaces the list | absent (list shown) |
-| `[data-split-open]` / `[data-split-back]` | inside the split: set / clear `data-open`; back buttons hide from 840. The picked `data-split-open` row is inverted beside its detail (decision 0143) | — |
+| `[data-split-open]` / `[data-split-back]` | inside the split: set / clear `data-open`; back buttons hide from 840, and under it wherever the top app bar shows Back for this detail (`data-s4-back` on the split, set by `layout.js`); a row that holds only the button goes with it. Keep the button: it is the way back where no bar shows one. The picked `data-split-open` row (`aria-current="true"`, or `aria-selected` in a listbox) is inverted beside its detail (decision 0143) | — |
+| `tr[data-split-open]` | a table's row: the detail opens when the table fires `s4-select` (a click, a tap, Enter; a double-click where a click picks), after your own listener on the table has filled it. Its checkbox and its menu don't open it. `aria-current="true"` marks the open one (round 159) | — |
 | `data-sticky` (pane) | from 840 the pane stays in view under the top app bar and scrolls inside itself | — |
 | `data-sticky="fill"` (pane) | the same, and the pane is as tall as the window under the bars, short or not, with its last part (a composer) at the bottom: a conversation of three messages keeps its composer at the foot of the screen, on a phone too (decision 0133) | — |
 | `data-detail-title` (split) | under 840 the top app bar names the open item with it; it is read again whenever it changes while the detail is open, so set it when you fill the detail (decision 0133) | — |
@@ -59,7 +60,8 @@ double-click or Enter collapses the side pane and brings it back. `S4.split.resi
 
 **Behaviour (`layout.js`):** clicks on `[data-split-open]` / `[data-split-back]` toggle `data-open`, run the shared
 axis (spatial movement, effects fade) when one pane replaces the other, and fire `s4-toggle { open }` on the split.
-`S4.split.open(split, true|false)` does it from code, e.g. on a listbox's `s4-change`.
+`S4.split.open(split, true|false)` does it from code, e.g. on a listbox's `s4-change`. Where one pane replaces the other the focus goes with it: to the
+detail, and back to the row that opened it; from 840 it stays on the row (round 159: it fell to `<body>` when the list was hidden).
 
 **When to use what:** list-detail when people pick one item from many and act on it; supporting pane when one main
 thing needs context (a form with a summary, an article with related links); plain views when screens are siblings.
@@ -81,3 +83,12 @@ the accessibility tree; Back (browser or button) returns focus to the list's pag
 `--s4-layout-inspector-width`, `--s4-layout-pane-gap`, `--s4-size-top-app-bar`, `--s4-motion-pattern-shared-axis-distance`.
 
 **Rhythm (decision 0106):** blocks in a view are 16 apart: a pane, card or `.s4-stack` has its own gap, and a line of text that is a direct child of a `.s4-view` or `.s4-content` gets 16 before the block under it, so intro text never touches a card. Write the gap with a token (`--s4-space-4`), never `margin: 0` over it; the page checker fails text less than 8px above a filled surface.
+
+<!-- sheet
+<div class="s4-split" id="inbox">
+  <section class="s4-split-pane" aria-label="Messages"><ul class="s4-list"><li><button class="s4-list-item" type="button" data-split-open>…</button></li></ul></section>
+  <section class="s4-split-pane" data-sticky aria-label="Message"><div class="s4-row"><button class="s4-button" data-variant="text" type="button" data-split-back>Inbox</button></div>…</section>
+</div>
+~ the open row: `aria-current="true"` · a table in the first pane: `patterns.md`, "A table beside its detail" · `--s4-split-list` the first pane's width · `data-layout="supporting"` · `data-resizable` · `data-detail-title` · on a pane: `data-sticky="fill"`, `data-join="extra-large"` · on `.s4-content`, a view or a page: `data-width` reading, wide (full: the content only); `data-fill-view`
+> S4.split.open S4.split.collapse s4-toggle
+-->

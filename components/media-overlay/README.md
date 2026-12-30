@@ -27,3 +27,8 @@ Pack `inputs`.
 **Do:** keep it to a caption, a counter and one strip per frame (at most two layers of glass).
 **Don't:** use a solid dark scrim chip, or put glass chips on content that is not a picture.
 **Accessibility:** the picture has its own `alt`; the strip's controls are real buttons and a range; the counter is text.
+
+<!-- sheet
+<figure class="s4-media-overlay"><img src="harbour.jpg" alt="Boats at dusk"><figcaption class="s4-media-chip" data-place="bottom-start">Harbour</figcaption></figure>
+~ `data-place` top-start, top-end, bottom-start, bottom-end · video controls: `.s4-media-bar`
+-->

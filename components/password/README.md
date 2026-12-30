@@ -37,3 +37,8 @@ polite live region; the Caps Lock notice is a status. Errors follow the text fie
 
 **Tokens:** `--md-sys-color-error`, `--s4-color-warning`, `--s4-color-success`, `--md-sys-shape-corner-full` (segments).
 **Motion:** State.
+
+<!-- sheet
+<div class="s4-text-field s4-password"><label for="pw">Password</label><input id="pw" name="password" type="password" autocomplete="current-password"></div>
+~ a new one: `data-strength`, `autocomplete="new-password"` · its form has `method="post"`
+-->

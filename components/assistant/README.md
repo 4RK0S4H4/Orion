@@ -89,3 +89,9 @@ same markup in each. It finds what scrolls.
 motion (nothing glides) and 390 wide with the on-screen keyboard's space gone are tested.
 
 **Tokens:** the message's, prose's, card's and progress's own; `--s4-space-*`, `--md-sys-color-on-surface-variant`, `--md-sys-color-surface-container-high`, `--md-sys-color-surface-container-highest`.
+
+<!-- sheet
+<section class="s4-assistant" id="helper" aria-label="Assistant"><ol class="s4-thread" aria-label="Conversation"></ol><div class="s4-assistant-foot">… the message composer …</div></section>
+~ before the thread, `.s4-assistant-start` with `data-ask` chips
+> S4.assistant
+-->

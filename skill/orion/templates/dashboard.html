@@ -283,12 +283,13 @@
 <!-- a new invoice is a task you save or cancel: a modal floating panel (decision 0054) -->
 <dialog class="s4-side-sheet" id="tl-new" aria-labelledby="tl-new-h">
   <div class="s4-sheet-header"><h2 class="s4-sheet-title" id="tl-new-h">New Invoice</h2><button class="s4-icon-button" data-close type="button" aria-label="Close"><span class="s4-icon" data-icon="close"></span></button></div>
-  <div class="s4-sheet-content s4-stack">
-    <div class="s4-text-field"><input id="tl-client" type="text" autocomplete="organization"><label for="tl-client">Client</label></div>
-    <div class="s4-text-field"><input id="tl-project" type="text" autocomplete="off"><label for="tl-project">Project</label></div>
-    <div class="s4-text-field"><input id="tl-amount" type="text" inputmode="decimal" autocomplete="off"><label for="tl-amount">Amount</label></div>
-  </div>
-  <div class="s4-sheet-actions"><button class="s4-button" data-variant="text" data-close="cancel" type="button">Cancel</button><button class="s4-button" data-variant="filled" data-close="save" type="button">Save Draft</button></div>
+  <!-- Save Draft sends the form it names and has no data-close: the panel stays open until the form is right -->
+  <form class="s4-form s4-sheet-content" id="tl-new-form" method="post">
+    <div class="s4-text-field"><input id="tl-client" name="client" type="text" autocomplete="organization" required data-msg-required="Enter the client’s name."><label for="tl-client">Client</label></div>
+    <div class="s4-text-field"><input id="tl-project" name="project" type="text" autocomplete="off"><label for="tl-project">Project (Optional)</label></div>
+    <div class="s4-text-field"><input id="tl-amount" name="amount" type="text" inputmode="decimal" autocomplete="off" required data-msg-required="Enter what the invoice comes to."><label for="tl-amount">Amount</label></div>
+  </form>
+  <div class="s4-sheet-actions"><button class="s4-button" data-variant="text" data-close="cancel" type="button">Cancel</button><button class="s4-button" data-variant="filled" type="submit" form="tl-new-form">Save Draft</button></div>
 </dialog>
 <script src="icons-app.js"></script>
 <script src="orion.core.min.js"></script>
@@ -329,7 +330,7 @@ S4.words('de', {
   'Coming Up': 'Demnächst', 'The next thirty days, as booked.': 'Die nächsten dreißig Tage, wie gebucht.', 'Payroll': 'Gehälter', 'Studio rent': 'Studiomiete', 'Contoso deposit': 'Anzahlung Contoso', 'Adobe and Figma': 'Adobe und Figma', 'Studio insurance': 'Studioversicherung', 'Expected {day}': 'Erwartet am {day}', 'Promised {day}': 'Zugesagt für {day}', 'In': 'Ein', 'Out': 'Aus', 'Net': 'Saldo',
   '{n} open · {usd}': '{n} offen · {usd}', 'Client': 'Kunde', 'Project': 'Projekt', 'Status': 'Status', 'Due': 'Fällig', 'Amount': 'Betrag', 'Sent': 'Gesendet', 'Paid': 'Bezahlt',
   '{n} accounts': { one: '{n} Konto', other: '{n} Konten' }, 'Savings stopped syncing on {day}. Balances there may be out of date.': 'Das Rücklagenkonto wird seit dem {day} nicht mehr synchronisiert. Die Beträge dort sind womöglich veraltet.', 'Reconnect': 'Neu verbinden',
-  'Operating': 'Geschäftskonto', 'Checking ·· 4412': 'Girokonto ·· 4412', 'Updated {minutes}': 'Aktualisiert {minutes}', 'Savings': 'Rücklagen', 'Reserve ·· 0907': 'Tagesgeld ·· 0907', 'Last synced {day}': 'Zuletzt synchronisiert am {day}', 'Save Draft': 'Entwurf speichern',
+  'Operating': 'Geschäftskonto', 'Checking ·· 4412': 'Girokonto ·· 4412', 'Updated {minutes}': 'Aktualisiert {minutes}', 'Savings': 'Rücklagen', 'Reserve ·· 0907': 'Tagesgeld ·· 0907', 'Last synced {day}': 'Zuletzt synchronisiert am {day}', 'Save Draft': 'Entwurf speichern', 'Project (Optional)': 'Projekt (optional)', 'Enter the client’s name.': 'Geben Sie den Namen des Kunden ein.', 'Enter what the invoice comes to.': 'Geben Sie den Rechnungsbetrag ein.',
   'Reminders sent to {n} clients': { one: 'Erinnerung an {n} Kunden gesendet', other: 'Erinnerungen an {n} Kunden gesendet' }, 'Reconnecting Savings…': 'Das Rücklagenkonto wird neu verbunden …', 'Draft saved': 'Entwurf gespeichert', 'Open': 'Öffnen'
 });
 S4.words('ar', {
@@ -349,7 +350,7 @@ S4.words('ar', {
   'Coming Up': 'قريبًا', 'The next thirty days, as booked.': 'الثلاثون يومًا القادمة، كما هي مسجلة.', 'Payroll': 'الرواتب', 'Studio rent': 'إيجار الاستوديو', 'Contoso deposit': 'دفعة Contoso المقدمة', 'Adobe and Figma': 'Adobe وFigma', 'Studio insurance': 'تأمين الاستوديو', 'Expected {day}': 'متوقع في {day}', 'Promised {day}': 'موعود في {day}', 'In': 'وارد', 'Out': 'صادر', 'Net': 'الصافي',
   '{n} open · {usd}': 'المفتوحة: {n} · {usd}', 'Client': 'العميل', 'Project': 'المشروع', 'Status': 'الحالة', 'Due': 'الاستحقاق', 'Amount': 'المبلغ', 'Sent': 'مُرسَلة', 'Paid': 'مدفوعة',
   '{n} accounts': { zero: 'لا حسابات', one: 'حساب واحد', two: 'حسابان', few: '{n} حسابات', many: '{n} حسابًا', other: '{n} حساب' }, 'Savings stopped syncing on {day}. Balances there may be out of date.': 'توقفت مزامنة حساب التوفير في {day}. قد تكون أرصدته قديمة.', 'Reconnect': 'إعادة الاتصال',
-  'Operating': 'الجاري', 'Checking ·· 4412': 'حساب جارٍ ·· 4412', 'Updated {minutes}': 'آخر تحديث {minutes}', 'Savings': 'التوفير', 'Reserve ·· 0907': 'احتياطي ·· 0907', 'Last synced {day}': 'آخر مزامنة في {day}', 'Save Draft': 'حفظ المسودة',
+  'Operating': 'الجاري', 'Checking ·· 4412': 'حساب جارٍ ·· 4412', 'Updated {minutes}': 'آخر تحديث {minutes}', 'Savings': 'التوفير', 'Reserve ·· 0907': 'احتياطي ·· 0907', 'Last synced {day}': 'آخر مزامنة في {day}', 'Save Draft': 'حفظ المسودة', 'Project (Optional)': 'المشروع (اختياري)', 'Enter the client’s name.': 'أدخل اسم العميل.', 'Enter what the invoice comes to.': 'أدخل مبلغ الفاتورة.',
   'Reminders sent to {n} clients': { zero: 'لم يُرسَل أي تذكير', one: 'أُرسِل تذكير إلى عميل واحد', two: 'أُرسِل تذكير إلى عميلين', few: 'أُرسِل تذكير إلى {n} عملاء', many: 'أُرسِل تذكير إلى {n} عميلًا', other: 'أُرسِل تذكير إلى {n} عميل' }, 'Reconnecting Savings…': 'جارٍ إعادة توصيل حساب التوفير…', 'Draft saved': 'حُفظت المسودة', 'Open': 'فتح'
 });
 /* Orion's own words in each, fetched when the language is first picked */
@@ -371,7 +372,7 @@ function said(text) {
   return W(key, v);
 }
 /* every word of the markup, found once, with what writes it; English is put back as it was */
-var parts = [], NAMES = ['aria-label', 'data-tooltip', 'data-title', 'data-label-expand', 'data-label-collapse'];
+var parts = [], NAMES = ['aria-label', 'data-tooltip', 'data-msg-required', 'data-title', 'data-label-expand', 'data-label-collapse'];
 document.querySelectorAll('.s4-app, .s4-menu, .s4-side-sheet').forEach(function (box) {
   box.querySelectorAll('[data-say]').forEach(function (el) {
     var was = el.innerHTML, apart = el.firstElementChild;
@@ -409,7 +410,8 @@ chart();
 
 document.getElementById('tl-remind').addEventListener('click', function () { S4.snackbar({ text: W('Reminders sent to {n} clients', { n: 3 }), action: W('Undo') }); });
 document.getElementById('tl-reconnect').addEventListener('click', function () { S4.snackbar(W('Reconnecting Savings…')); });
-document.getElementById('tl-new').addEventListener('s4-close', function (e) { if (e.detail && e.detail.value === 'save') S4.snackbar({ text: W('Draft saved'), action: W('Open') }); });
+document.getElementById('tl-new-form').addEventListener('s4-submit', function (e) { e.preventDefault(); S4.sheet.close('tl-new', 'save'); });   /* only once every field is right */
+document.getElementById('tl-new').addEventListener('s4-close', function (e) { document.getElementById('tl-new-form').reset(); if (e.detail && e.detail.value === 'save') S4.snackbar({ text: W('Draft saved'), action: W('Open') }); });
 </script>
 </body>
 </html>

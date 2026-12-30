@@ -53,3 +53,9 @@ new value through `S4.util.say`. Reduced motion: the figure and delta change at 
 
 **Accessibility:** the parts read as one number ("$1,284.50"); the mark has a role and a name; the delta is hidden from
 assistive tech and the new value, the direction and the delta are announced once through the shared live region.
+
+<!-- sheet
+<span class="s4-amount" data-size="hero" data-value="84320" data-currency="USD" data-decimals="0"><span class="s4-amount-cur">$</span><span class="s4-amount-whole">84,320</span></span>
+~ with decimals: `.s4-amount-dec` · a unit: `.s4-amount-unit`
+> S4.amount.set
+-->

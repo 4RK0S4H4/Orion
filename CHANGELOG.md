@@ -8,6 +8,45 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 
 ## [Unreleased]
 
+### The skill (round 159, decision 0152)
+
+Two more sessions built with only this skill (a bike shop's tool, an observatory's site). What they missed is here first:
+
+- **A markup sheet,** `references/markup.md`: every component's smallest correct markup, its options, calls and events on 39 KB, where `components.md` has 400. The build writes it from the end of each component's README and holds every name in it against the code.
+- **A panel with a form stays open until the form is right.** The recipe is under Floating Panels. The Dashboard, Data Table and List and Detail templates closed theirs unchecked; now an empty one says what is missing. The page checker warns about a panel that closes first.
+- **With no browser** the page checker also reads the classes and icons an app's scripts write, where the source leaves no doubt, and `references/checker.md` has seven things to find out by reading and computing.
+- **A drawing of your own** (`references/patterns.md`): colors a thing has of its own (paint, a product), a ramp from light to dark in both modes, and all that a picker over a drawing owes.
+- **For sites:** what "not like every other website" asks for, a form with no server behind it, a date, and the big title without a cover. The restaurant's booking page wrote "Booked" with nothing behind it; it writes an email for the guest to send, and says so.
+- **Rules that were unclear:** a row that opens and also acts, when a FAB is the one filled action, which template a one-screen tool starts from, options a combobox has already.
+- **`S4.datePicker`** and the snackbar's `undo` and `redo` are documented, and `S4.datePicker` has types.
+- **`orion.json` records a site's character,** and the upgrade proves and writes its file again. `packs.mjs` names the scene pack and the character on a website.
+- **Fixed:** `data-width` on a `.s4-subpage` moved the bar and left the page at full width. A `.s4-cover-title` with no box to fill fails the page checker. With the system set to more contrast, a dark or light part of a page with a character kept its standard colors.
+
+After an independent review (no component is new):
+
+- **An upgrade knows which code it ships.** `main` is past 2.3.0 and its files still say so: an app that took them got none of the steps for 3.0. Now the steps written so far are done, `orion.json` says `unreleased`, each step is done once, and 3.0.0 clears it.
+- **An upgrade keeps to the app.** It never follows a link, leaves a file that is not UTF-8 alone, stops in one line at an `orion.json` it can't read, warns about uncommitted work, and moves whole files into place, so a full disk leaves no half file. Run again it writes nothing.
+- **Scripts that failed in silence:** `check.mjs --static` called a missing page clean. Every script of the skill says in one line what was wrong with how it was started, and works when the skill is linked, where five did nothing. `brand.mjs` refuses a variant `S4.theme` doesn't have.
+- **A table beside its detail** (`references/patterns.md`): the recipe for the most ordinary tool, with the open row, the widths, the phone, and when it is a pane, a page or in place. `tr[data-split-open]` is new.
+- **Fixed: Back lay on a title with no `.s4-app-bar-title-group`,** which the markup sheet wrote. The sheet has the group, a bare title is safe, and the page checker fails a control on a title.
+- **Fixed: on a phone the focus fell to `<body>`** when a split opened its detail (since 1.0.0). It goes to the detail and comes back to the row.
+- **Fixed: an open detail had two Backs on a phone,** the top bar's arrow and the pane's own button under it (since 1.0.0; the rule against it never won over `.s4-row`). The pane's button steps aside where the top bar shows Back for that detail, and stays where none does. From 840 its row no longer leaves an empty gap above the detail.
+- **A bare `<div>` in an `.s4-dl` is a row,** like one with `.s4-dl-row`: its label stood on one line and its value on the next. The table recipe wrote it that way.
+- **Fixed in tables:** `redraw()` did not draw rows again that were on screen; a focused row on a phone threw its checkbox into the lines and tinted its words, not the row.
+- **`S4.theme.variantFor()`** answers `null` until the color engine has loaded; it said `vibrant`, right or wrong.
+- The sheet's cover example split its title; its scripts threw on a page that links Orion at the end of the body; two references sent the reader to the long file for markup. The build fails a lost backtick and a section that a reference names and nobody wrote.
+
+- **The skill follows the way a session works:** what is being made, what to read for it, the closest template, making it its own, build, look, check, hand over. Tools come first. `SKILL.md` is 180 lines (it was 230).
+- **Seven questions before the markup** (the idea, what comes first, one memorable thing, accent and type, density, pictures, what stays quiet), and a look at the page before the checks.
+- **Art direction for websites:** where pictures come from when there are none, what must never be made up, what makes a page generic and what to do instead, and how to build a tool's site, a shop, a long story and a place (`references/sites.md`).
+- **A dark mode with its own accent:** a character file with two seeds and nothing else (`references/characters.md`).
+- **Fixed: the skill's `characters.mjs` could not run in an app.** It needs Orion's tokens, which the skill did not ship. `test:static` now runs the skill's scripts where only the skill is.
+- **What each file weighs** is one table in `references/setup.md`, written by the build. Two references gave two different numbers.
+- **The Data Table template is its own thing:** monochrome, in Inter, its rows first under one line of figures; the decades moved to Insights. It was the dashboard's green, serif and headline figures over again.
+- **Fixed:** the Assistant template set a warm gray and the Workspace template a cool one, which only the person may ask for. The build refuses it in a template.
+- **Three new evals:** a picture-led site, an assistant in a tool, a price list worked in all day.
+- New words on: a page where time passes and the page checker, single letters as shortcuts, reading the mode on screen, a face of one width, tinted surfaces that come out gray.
+
 ### How things close: a lab (round 161, issue 226)
 
 - `explore/motion-3.html` asks how menus, panels, questions and the bar for picked rows close. In every new option words and glass leave together. Nothing in Orion has changed yet.

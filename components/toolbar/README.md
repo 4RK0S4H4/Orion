@@ -46,3 +46,8 @@ gets a border (its shape is otherwise only a background).
 
 **Tokens:** `--s4-shape-toolbar`, `--s4-size-top-app-bar` (64), `--md-sys-color-surface-container`,
 `--md-sys-color-primary-container`, `--md-sys-elevation-level3`, `--s4-z-fab`.
+
+<!-- sheet
+<div class="s4-toolbar" role="toolbar" aria-label="Bill Actions"><button class="s4-icon-button" type="button" aria-label="Share"><span class="s4-icon" data-icon="share"></span></button></div>
+~ `data-type="docked"` · `data-orientation="vertical"` · floating: in `.s4-toolbar-dock` · `.s4-toolbar-divider`
+-->

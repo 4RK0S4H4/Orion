@@ -61,3 +61,8 @@ app's group labels are labels, not kickers. There is no old-style figures dial: 
 
 **Tokens:** `--md-sys-typescale-*`, `--s4-type-caps-tracking`, `--md-sys-color-primary`, `--md-sys-color-surface-container-low/-high`,
 `--md-sys-shape-corner-large`, `--s4-size-divider`.
+
+<!-- sheet
+<article class="s4-prose"><h1>Getting Paid Faster</h1><p class="s4-prose-lead">Three habits.</p><h2>Send It the Same Day</h2><p>Clients pay in order.</p></article>
+~ inside `<main class="s4-content" data-width="reading">`
+-->

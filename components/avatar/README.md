@@ -27,3 +27,8 @@ A person or thing as a circle: initials, a photo or an icon. Moved out of the li
 **Accessibility:** Initials are text; photos need `alt`. The status dot is decorative, so put the status in `aria-label`.
 
 **Tokens:** surface-container roles, `on-surface`, `on-surface-variant`, `--s4-color-success` and `error` for status, `--s4-surface-here` for the dot's ring, shape `full` and `large`, spacing `--s4-space-*`, spring tokens. No outlines (decision 0023).
+
+<!-- sheet
+<span class="s4-avatar" aria-label="Maya Chen">MC</span>
+~ `data-size` xs, s, m, l, xl · `data-tone` · `data-status` online, busy, away · `.s4-avatar-group`
+-->

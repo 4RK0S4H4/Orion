@@ -30,3 +30,9 @@ related values (a [form](../form/) with autosave); anything that needs a choice 
 **Focus:** the text field's marks: a quiet hairline after a tap, the focus ring from the keyboard.
 **Accessibility:** a real `<input>` with its label; the message is tied with `aria-describedby` and announced.
 **Tokens:** `--s4-shape-text-field`, `--md-sys-color-surface-container-high` (hover), the focus tokens. **Motion:** State.
+
+<!-- sheet
+<div class="s4-inline-edit"><label for="owner">Owner</label><input id="owner" value="Ana Ribeiro" required></div>
+~ a heading: `s4-headline-small` on it, `aria-label` on the input · `data-no-undo`
+> S4.inlineEdit.set s4-change
+-->

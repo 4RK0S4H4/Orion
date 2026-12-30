@@ -30,6 +30,6 @@
 
   @container (width >= 600px) {
     .s4-dl[data-adapt] { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--s4-space-8); }
-    .s4-dl[data-adapt] > .s4-dl-row:nth-child(2) { border-block-start: 0; }
+    .s4-dl[data-adapt] > :nth-child(2) { border-block-start: 0; }
   }
 }

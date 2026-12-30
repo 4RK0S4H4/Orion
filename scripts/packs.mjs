@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* The lean app bundle (decision 0069): which packs a page needs, from what the page itself writes.
-   `node packs.mjs page.html [--assets dir]` prints the packs the page needs and the link tags to use, in the order the
+   `node packs.mjs page.html [--assets dir]` prints the packs the page needs and the link tags to use (exit 1 while a page links too few), in the order the
    packs are documented (setup.md: data, commands, desktop, direct, inputs, sitekit, copy, fit, imagecolor, charts, spark, code, extras).
    On a website (body.s4-site) that does not link the lean core it says what references/sites.md says instead: the site
    bundle, or the full bundle when the page uses an app part the site bundle lacks (round 138).
@@ -18,6 +18,7 @@
 import { readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
+import { started, words, quit, read } from './cli.mjs';
 
 /* soft needs: a component whose script lends a hand to another's (it checks first, so nothing breaks without it, but a
    feature is lost): doc tabs reorder with the direct-manipulation script. */
@@ -141,15 +142,16 @@ export function siteGaps(src, dir) {
   return { classes, names: names.map((n) => 'S4.' + n) };
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url) && process.argv[2]) {
-  const here = dirname(fileURLToPath(import.meta.url));
-  const ai = process.argv.indexOf('--assets');
-  const dir = ai > 0 ? process.argv[ai + 1] : [join(here, '../assets'), join(here, '../components')].find((d) => existsSync(join(d, 'packs.json')));
+if (started(import.meta.url)) {
+  const here = dirname(fileURLToPath(import.meta.url)), usage = 'Usage: node packs.mjs page.html [--assets <folder with packs.json>]', { get, rest } = words(usage, { values: ['--assets'] }), at = rest[0];
+  if (rest.length !== 1) quit(usage);
+  const dir = get('--assets') || [join(here, '../assets'), join(here, '../components')].find((d) => existsSync(join(d, 'packs.json')));
+  if (!dir || !existsSync(join(dir, 'packs.json'))) quit(`there is no packs.json in ${dir || 'the skill'}: --assets names the folder that has Orion's files`);
   const index = JSON.parse(readFileSync(join(dir, 'packs.json'), 'utf8'));
-  const page = readFileSync(process.argv[2], 'utf8');
+  const page = read(at);
   /* the page's own local scripts count too: classes and calls the app's script writes (round 125, GitHub #26) */
   const own = [...uncomment(page).matchAll(/<script[^>]+src="([^"?#:]+\.m?js)/g)].map((m) => m[1]).filter((f) => !/^(orion|icons|m3color)/.test(f.split('/').pop()))
-    .map((f) => join(dirname(process.argv[2]), f)).filter((f) => existsSync(f));
+    .map((f) => join(dirname(at), f)).filter((f) => existsSync(f));
   const src = [page, ...own.map((f) => script(readFileSync(f, 'utf8')))].join('\n');
   const site = /<body[^>]*class="[^"]*\bs4-site\b/.test(page), lean = /orion\.core\.min\.(css|js)/.test(uncomment(page));
   for (const w of wordsProblems(src)) { console.error(`WORDS: the page ${w}`); process.exitCode = 1; }
@@ -160,7 +162,13 @@ if (process.argv[1] === fileURLToPath(import.meta.url) && process.argv[2]) {
     const missing = gaps ? [...gaps.classes.map((c) => '.' + c), ...gaps.names] : [];
     console.log('a website (body.s4-site): references/sites.md, "Files"');
     if (!gaps) console.log('  (no orion.site.min.css or orion.min.css beside packs.json: pass --assets <dir> to check what the site bundle holds)');
-    else if (!missing.length) console.log('  the site bundle holds everything this page uses: link inter-site.woff2 (preload), orion.site.min.css, the brand file, then icons-site.js and orion.site.min.js (both defer)');
+    else if (!missing.length) {
+      /* the scene pack and a character are links beside the site bundle (round 159): named when the page uses them */
+      const html = uncomment(page), sc = existsSync(join(dir, 'orion.scene.min.css')) ? new Set(readFileSync(join(dir, 'orion.scene.min.css'), 'utf8').match(/(?<=\.)s4-(?:cover|story|bleed|edge)[a-z0-9-]*/g) || []) : new Set();
+      const worn = (html.match(/<html[^>]*\bdata-character=["']([^"']+)/) || [])[1], scene = /\bdata-(?:arrive|drift|edge)\b/.test(src) || [...new Set(uncomment(src).match(/\bs4-[a-z0-9-]+/g) || [])].some((c) => sc.has(c));
+      console.log(`  the site bundle holds everything this page uses: link inter-site.woff2 (preload), orion.site.min.css${scene ? ', orion.scene.min.css' : ''}, ${worn ? `characters/${worn}.css (in place of a brand file)` : 'the brand file'}, then icons-site.js, orion.site.min.js${scene ? ' and orion.scene.min.js (all defer)' : ' (both defer)'}`);
+      if (scene && !/orion\.scene\.min\.css/.test(html)) { console.error('SCENE PACK: the page uses a part of the scene pack and does not link orion.scene.min.css'); process.exitCode = 1; }
+    }
     else {
       console.log(`  it uses ${missing.slice(0, 8).join(', ')}${missing.length > 8 ? ` and ${missing.length - 8} more` : ''}, which the site bundle lacks: load orion.min.css and orion.min.js instead (an app part on a site)`);
       if (!full && /orion\.site\.min\.(css|js)/.test(page)) { console.error(`SITE BUNDLE: the page links the site bundle but uses ${missing.slice(0, 3).join(', ')}, which it lacks (references/sites.md: load orion.min.css and orion.min.js)`); process.exitCode = 1; }
@@ -177,7 +185,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url) && process.argv[2]) {
     if (ic.problem && lean) { console.error(`ICONS: the page ${ic.problem}`); process.exitCode = 1; }
     if (have.size) {
       const miss = need.packs.filter((p) => !have.has(p)), extra = [...have].filter((p) => p !== 'core' && !need.packs.includes(p));
-      if (miss.length) { console.error(`MISSING packs: ${miss.join(', ')}`); process.exitCode = 1; }
+      if (miss.length) { console.error(`MISSING packs: ${miss.join(', ')} (link them as above; the exit code is 1 until the page does)`); process.exitCode = 1; }
       if (extra.length) console.log(`unused packs linked: ${extra.join(', ')} (nothing the page or its own scripts write uses them; the page checker also counts what its scripts render once loaded)`);
     }
   }

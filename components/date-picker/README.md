@@ -20,6 +20,10 @@ comes back.
 | `data-range-end="id"` | Selects a range: the first choice is the start, the second the end (swapped if earlier); the end goes into the input with that id. |
 
 Choosing a date sets the input's value, fires `input` and `change` on it and `s4-change { value }` on the field.
+**From your script:** set the input as you would any other, `input.value = '2026-11-26'` (or `''`), and the words in the field
+follow by themselves, as they do after a form's reset; like the browser, that fires no `change`. `S4.datePicker.open(input)` and `S4.datePicker.close(input)` show and hide
+the calendar. `S4.datePicker.refresh(input)` writes the field again; only code from before Orion followed the input needs it.
+
 The header's month button switches to a month and year chooser; Clear empties the field, Today jumps to today.
 Under 600 wide the calendar is a centered floating panel.
 
@@ -30,3 +34,9 @@ Under 600 wide the calendar is a centered floating panel.
 roving focus in the grid; today and the selected day are announced.
 
 **Tokens:** `--s4-shape-menu`, `--md-sys-color-primary`, `--md-sys-color-secondary-container`, glass tokens.
+
+<!-- sheet
+<div class="s4-text-field"><label for="due">Due Date</label><input id="due" name="due" type="date" min="2026-01-01"></div>
+~ `data-disabled-dates` · a range: `data-range-end="to"` and `<input id="to" type="date" hidden>` · from a script: `input.value = '2026-11-26'`
+> S4.datePicker.open s4-change
+-->

@@ -49,3 +49,8 @@ For bills: Paid is neutral or success, Scheduled neutral, In Review warning, Ove
 `--s4-color-{success,warning,info}-container` and their `on-` roles, `--md-sys-color-error-container`, `--md-sys-color-on-error-container`,
 `--md-sys-color-{primary,secondary,tertiary}` (the wash, at `--md-sys-state-dragged-state-layer-opacity`), `--md-sys-color-on-surface`,
 `--md-sys-typescale-label-medium-*`, `--md-sys-shape-corner-small`, `--s4-space-1`, `--s4-space-2`, `--s4-space-6`.
+
+<!-- sheet
+<span class="s4-status" data-tone="error">Overdue</span>
+~ `data-tone` success, warning, info, error, primary, secondary, tertiary (none: neutral) · `data-dot`
+-->

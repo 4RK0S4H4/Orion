@@ -41,3 +41,9 @@ disabled uses the 12% / 38%; forced-colors mode draws a border on contained vari
 
 **Tokens:** `--s4-shape-icon-button`, `--md-sys-shape-corner-*` (square and pressed shapes), `--s4-size-icon-button`,
 `--s4-size-button-*`, `--s4-size-icon*`, `--md-sys-motion-spring-fast-spatial` (shape morph), `--md-sys-state-*`.
+
+<!-- sheet
+<button class="s4-icon-button" type="button" aria-label="Edit Bill"><span class="s4-icon" data-icon="edit"></span></button>
+~ `data-variant` filled, tonal · `data-size` · `data-width` narrow, wide · a toggle as on a button
+> S4.icon.set s4-change
+-->

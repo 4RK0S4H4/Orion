@@ -48,7 +48,8 @@ runs one check again and again (four at a time loads the runner like the suite's
    files, writes the stamp and `orion.json`, reports the judgment items and the fixed workaround, and the page checker is
    clean; a synthetic future major (`orion-3`) must turn `app-2` into `app-2.expected` byte for byte (look-alikes untouched);
    `scripts/check-api.mjs` must fail a public name that vanishes without a migration entry. `test:checker` also proves
-   `bad-stamp.html` (a stamp that disagrees with the loaded files).
+   `bad-stamp.html` (a stamp that disagrees with the loaded files). Then `tests/upgrade-safe.mjs` (round 159, no browser): a copy of Orion
+   between two releases, links, other encodings, a broken `orion.json`, uncommitted work, a full disk, a killed run, and a second run that writes nothing.
 
 7. **`npm run test:network`** (`tests/network.mjs`, issue 107, about 30 seconds): every template, the Showcase, the hub and the brand
    trial are loaded in Chromium from a server that gzips text like a static host, and every request is recorded. It fails on one file

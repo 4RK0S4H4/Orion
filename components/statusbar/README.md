@@ -32,3 +32,7 @@ segment the only way to reach what it opens; don't use color alone; don't fill i
 
 **Tokens:** `--s4-size-statusbar`, `--md-sys-color-surface-container` (the window's frame), label-medium type, `--s4-color-success`,
 `--s4-color-warning`, `--s4-color-info`.
+
+<!-- sheet
+<footer class="s4-statusbar" aria-label="Status"><span class="s4-statusbar-item"><span class="s4-statusbar-dot" data-tone="success"></span>Saved</span><span class="s4-statusbar-spacer"></span><button class="s4-statusbar-item" type="button">100%</button></footer>
+-->

@@ -2,7 +2,7 @@
 
 Lets people enter and edit text. A filled box with medium corners (decisions 0009, 0023, 0024): no outline, surface-container-highest fill and the label
 above the box, always visible. Icons, prefix / suffix, supporting text, counter, error state, select and auto-growing
-textarea. 48dp tall, tabular figures. There is one look: `data-variant` is ignored.
+textarea. 48dp tall (`--s4-size-touch-target`; `--s4-size-text-field`, 56, is the search field), tabular figures. There is one look: `data-variant` is ignored.
 
 ```html
 <div class="s4-text-field">
@@ -67,3 +67,9 @@ forced-colors mode draws real borders.
 
 **Tokens:** `--s4-size-text-field`, `--s4-shape-text-field`, `--md-sys-color-surface-container-highest`,
 `--md-sys-typescale-body-large/body-small-*`, `--s4-motion-spring-fast-spatial-calm` (label), `--md-sys-state-*`.
+
+<!-- sheet
+<div class="s4-text-field"><input id="amount" name="amount" inputmode="decimal"><label for="amount">Amount</label></div>
+~ the control may be a `select` or a `textarea` · `<span class="s4-text-field-affix" data-prefix>$</span>` (or `data-suffix`) before the input · `.s4-text-field-supporting` · `data-counter` · `data-error="…"`. A select or a date set from your script draws itself again
+> s4-change
+-->

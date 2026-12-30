@@ -891,18 +891,20 @@
       var self = this, tr = this.rendered.get('r' + id), btn = tr && tr.querySelector('.s4-table-expand');
       if (btn) btn.setAttribute('aria-expanded', open);
       if (open) {
-        this.expanded.add(id); this.redraw();
+        this.expanded.add(id); this.redraw(1);
         var d = this.rendered.get('d' + id), body = d && d.querySelector('.s4-table-detail-body');
         if (body) S4.transition.reveal(body, { open: true }).then(function () { S4.transition.restore(body); body.style.overflow = ''; delete self.known['d' + id]; self.schedule(); });
       } else {
         var dd = this.rendered.get('d' + id), b2 = dd && dd.querySelector('.s4-table-detail-body');
-        var done = function () { self.expanded.delete(id); self.redraw(); };
+        var done = function () { self.expanded.delete(id); self.redraw(1); };
         if (b2) S4.transition.reveal(b2, { open: false }).then(done); else done();
       }
       S4.util.emit(this.table, 's4-toggle', { id: id, open: open, row: this.rows[this.index[id]] });
     },
     /* recompute the items but keep every drawn row (no flash, nothing re-inserted that did not move) */
-    redraw: function () {
+    redraw: function (kept) {
+      /* asked for by the app, the rows on screen are made afresh (what cell or row would write has changed); the table's own calls keep them (round 159) */
+      if (!kept) slice(this.body.querySelectorAll('tr[data-id]')).forEach(function (tr) { this.afresh(tr, tr.dataset.id); }, this);
       var keep = this.curKey();
       var old = this.heights, oldItems = this.items, oldKeys = {}, self = this;
       oldItems.forEach(function (it, i) { oldKeys[self.keyOf(it)] = old[i]; });
@@ -919,16 +921,20 @@
     update: function (id, patch, silent) {
       var i = this.index[String(id)]; if (i == null) return;
       var row = this.rows[i]; for (var k in patch) row[k] = patch[k];
-      var tr = this.rendered.get('r' + id);
-      if (tr) {
-        /* the row is drawn again: whatever in it had focus (or is about to: a Tab that is leaving an edited cell) keeps it, on the same cell */
-        var fa = document.activeElement, spot = this.focusSpot(fa === document.body || !fa ? this.nextFocus : fa, tr); this.nextFocus = null;
-        var fresh = this.make({ t: 'r', i: i }, +tr.dataset.n); tr.replaceWith(fresh); this.rendered.set('r' + id, fresh); this.roving();
-        delete this.known['r' + id]; this.schedule();
-        if (spot) this.focusBack(fresh, spot);
-      }
+      this.afresh(this.rendered.get('r' + id), id);
       this.totals();
       if (!silent) S4.util.emit(this.table, 's4-change', { type: 'update', id: String(id), row: row, patch: patch });
+    },
+    /* one drawn row, or its details, made again (details that hold the focus stay as they are) */
+    afresh: function (tr, id) {
+      var d = tr && tr.matches('.s4-table-detail') ? 'd' : 'r', i = this.index[String(id)];
+      if (tr && (d === 'r' || !tr.contains(document.activeElement))) {
+        /* the row is drawn again: whatever in it had focus (or is about to: a Tab that is leaving an edited cell) keeps it, on the same cell */
+        var fa = document.activeElement, spot = this.focusSpot(fa === document.body || !fa ? this.nextFocus : fa, tr); this.nextFocus = null;
+        var fresh = this.make({ t: d, i: i }, +tr.dataset.n); tr.replaceWith(fresh); this.rendered.set(d + id, fresh); this.roving();
+        delete this.known[d + id]; this.schedule();
+        if (spot) this.focusBack(fresh, spot);
+      }
     },
     /* where focus is inside a row, as something that survives the row being drawn again: { row } or { cell, k } (k-th control in the cell) */
     focusSpot: function (el, tr) {
@@ -1017,7 +1023,7 @@
         }
         var tr = e.target.closest('tbody tr'); if (!tr || !self.body.contains(tr)) return;
         var n = +tr.dataset.n, it = self.items[n]; if (!it) return;
-        if (it.t === 'g') { var k = it.key; if (self.collapsed.has(k)) self.collapsed.delete(k); else self.collapsed.add(k); self.current = n; self.redraw(); var g = self.row(n); if (g) g.focus({ preventScroll: true }); return; }
+        if (it.t === 'g') { var k = it.key; if (self.collapsed.has(k)) self.collapsed.delete(k); else self.collapsed.add(k); self.current = n; self.redraw(1); var g = self.row(n); if (g) g.focus({ preventScroll: true }); return; }
         if (it.t !== 'r') return;
         self.current = n; self.roving();
         var id = self.id(self.rows[it.i], it.i);
@@ -1100,7 +1106,7 @@
       if (it.t === 'g') {
         if (k === 'Enter' || k === ' ' || (k === 'ArrowRight') === (dir > 0) && (k === 'ArrowRight' || k === 'ArrowLeft')) {
           var key = it.key, open = !this.collapsed.has(key), want = k === 'Enter' || k === ' ' ? !open : (k === 'ArrowRight') === (dir > 0);
-          e.preventDefault(); if (want !== open) { if (want) this.collapsed.delete(key); else this.collapsed.add(key); this.redraw(); var g = this.row(n); if (g) g.focus({ preventScroll: true }); }
+          e.preventDefault(); if (want !== open) { if (want) this.collapsed.delete(key); else this.collapsed.add(key); this.redraw(1); var g = this.row(n); if (g) g.focus({ preventScroll: true }); }
         }
         return;
       }

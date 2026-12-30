@@ -63,3 +63,10 @@ from the glass over every backdrop.
 
 **Tokens:** `--s4-shape-dialog`, `--s4-shape-screen` (phone bottom corners), `--s4-space-4` (inset), `--s4-scrim-opacity`,
 `--s4-glass-tint-opacity-modal`, `--s4-size-touch-target` (answers on a phone), title-large and body-medium type.
+
+<!-- sheet
+<button class="s4-button" data-variant="tonal" data-color="error" type="button" data-dialog="ask">Delete Bill</button>
+<dialog class="s4-dialog" id="ask" aria-labelledby="ask-h"><h2 class="s4-dialog-headline" id="ask-h">Delete this bill?</h2><div class="s4-dialog-content">It can’t be undone.</div><div class="s4-dialog-actions"><button class="s4-button" data-variant="tonal" data-close="cancel" type="button">Cancel</button><button class="s4-button" data-variant="tonal" data-color="error" data-close="delete" type="button">Delete</button></div></dialog>
+~ a question, never a form
+> S4.dialog.open S4.dialog.close s4-close
+-->

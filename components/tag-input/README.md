@@ -49,3 +49,9 @@ keyboard (repeated in `tag-input.css` for the input that sits one level deeper).
 **Tokens:** `--s4-shape-text-field` (the box), `--s4-shape-chip`, `--md-sys-color-secondary-container` (the chips, so they
 stand off the field in both color modes and on glass), `--s4-size-chip`. **Motion:** Reveal (a chip leaving), Follow
 (the list).
+
+<!-- sheet
+<div class="s4-text-field s4-tag-input" data-name="labels" data-create><label for="labels">Labels</label><div class="s4-tag-input-row"><input id="labels"></div><template><option>Taxes</option></template></div>
+~ `data-values="Taxes, Household"` · `data-max`
+> S4.tagInput.values S4.tagInput.set S4.tagInput.source s4-change
+-->

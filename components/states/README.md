@@ -54,3 +54,14 @@ place and focus stay where they were.
 
 **Accessibility:** `aria-busy` while loading; the container is a polite live region, so the new state is announced.
 **Motion:** State (the arriving part fades in). **Tokens:** skeleton, empty state and banner tokens; `--s4-space-*`.
+
+<!-- sheet
+<div class="s4-states" data-state="loading">
+  <div data-when="loading" data-rows="4"></div>
+  <ul data-when="ready" class="s4-list" hidden></ul>
+  <div data-when="empty" class="s4-empty" hidden>…</div>
+  <div data-when="error" class="s4-empty" hidden>… <button class="s4-button" data-variant="tonal" type="button" data-retry>Try Again</button></div>
+</div>
+~ `data-offline="auto"` with a part for `offline`
+> S4.states.set S4.states.load s4-retry
+-->

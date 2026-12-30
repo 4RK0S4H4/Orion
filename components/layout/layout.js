@@ -19,20 +19,28 @@
     var app = split.closest('.s4-app');
     /* inside an app, closing on a phone is "Back": the page stack closes it (and keeps the browser history in step) */
     if (!on && !fromHistory && narrow(split) && app && S4.pages && S4.pages.depth(app)) { S4.pages.back(app); return; }
+    var at = document.activeElement, small = narrow(split), pane = split.querySelector(on ? '.s4-split-pane ~ .s4-split-pane' : '.s4-split-pane');
+    /* the focus goes where the person goes: on what opens or closes it, it fell to <body> with the pane that hides (round 159) */
+    var to = small && pane && !pane.contains(at) && (at === document.body || split.contains(at)) && (!on && split._s4from && split._s4from.isConnected ? split._s4from : pane);
+    if (on) split._s4from = at === document.body ? 0 : at;
     split.toggleAttribute('data-open', !!on);
-    if (!on) split._s4title = null;
-    if (narrow(split)) {
+    if (!on) { split._s4title = null; split.removeAttribute('data-s4-back'); }
+    if (small) {
       window.scrollTo({ top: 0, behavior: 'instant' });
-      var pane = split.querySelector(on ? '.s4-split-pane ~ .s4-split-pane' : '.s4-split-pane');
       /* a view switch: in from the side you're heading */
       if (pane) S4.transition.enter(pane, on ? 1 : -1);
       if (app && S4.pages) {
         /* inside an app: the same chrome and Back as a pushed page */
-        if (on && !fromHistory) split._s4title = S4.pages.sub(app, { title: split.getAttribute('data-detail-title') || '', close: function () { set(split, false, true); } });
+        if (on && !fromHistory) {
+          split._s4title = S4.pages.sub(app, { title: split.getAttribute('data-detail-title') || '', close: function () { set(split, false, true); } });
+          /* one Back: with the bar's on screen, the pane's own steps aside (round 159) */
+          split.toggleAttribute('data-s4-back', [].some.call(app.querySelectorAll('.s4-app-bar-back'), function (b) { return b.getClientRects().length; }));
+        }
       } else if (!fromHistory) {
         if (on) history.pushState({ s4split: true }, '');
         else if (history.state && history.state.s4split) { history.back(); }
       }
+      if (to) { to.tabIndex = to.tabIndex; to.focus({ preventScroll: true }); }
     }
     S4.util.emit(split, 's4-toggle', { open: !!on });
   }
@@ -108,8 +116,10 @@
     new MutationObserver(function () { if (split._s4title) split._s4title(split.getAttribute('data-detail-title')); }).observe(split, { attributes: true, attributeFilter: ['data-detail-title'] });
     split.addEventListener('click', function (e) {
       var t = e.target.closest('[data-split-open], [data-split-back]');
-      if (!t || t.closest('.s4-split') !== split) return;
+      if (!t || t.closest('.s4-split') !== split || t.matches('tr')) return;
       set(split, t.hasAttribute('data-split-open'));
     });
+    /* a table's row opens when the table says so (a click, a double-click where a click picks, a tap, Enter), after the app has filled the detail */
+    split.addEventListener('s4-select', function (e) { if (e.target.matches('tr[data-split-open]')) set(split, true); });   /* the row may be drawn again by then: it is not asked where it is */
   });
 })();

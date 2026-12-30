@@ -5,7 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="orion" content="2.3.0">
 <title>Book a Table · Ashpan</title>
-<!-- Template: Restaurant, the Booking Page. The third page of restaurant.html: a short form in the page, the hours and the way there. -->
+<!-- Template: Restaurant, the Booking Page. The third page of restaurant.html: a short form in the page, the hours and the way there.
+     There is no server behind it, so it never says "Booked": the form writes an email the guest reads and sends, and says so. With a
+     server, send e.detail.values in the s4-submit handler and say "Booked" only when the answer has come. -->
 <meta name="description" content="Thirty seats, from seven. Book one, or come and stand by the fire.">
 <meta name="theme-color" content="#130d0b">
 <meta property="og:type" content="website">
@@ -15,9 +17,9 @@
 <link rel="preload" href="../components/assets/inter-site.woff2?v=0c4bcb2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../components/characters/ember.woff2?v=2d3ec52" as="font" type="font/woff2" crossorigin>
 <style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>   <!-- the soft change from page to page: said here too, so it is known before the first frame -->
-<link rel="stylesheet" href="../components/orion.site.min.css?v=a1c2fe9">
+<link rel="stylesheet" href="../components/orion.site.min.css?v=d60411a">
 <link rel="stylesheet" href="../components/orion.scene.min.css?v=87ecadf">
-<link rel="stylesheet" href="../components/characters/ember.css?v=16d88aa">
+<link rel="stylesheet" href="../components/characters/ember.css?v=530e692">
 <style>
   /* Ashpan's own pieces: the list of dishes and the hours */
   .ash-say { max-inline-size: 22ch; margin: 0; font-family: var(--s4-site-title-font); font-size: calc(var(--s4-site-title-size) * 1.15); line-height: calc(var(--s4-site-title-line-height) * 1.14); font-weight: var(--s4-site-title-weight); letter-spacing: var(--s4-site-title-tracking); text-wrap: balance; }
@@ -37,6 +39,8 @@
   .ash-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4-space-5); max-inline-size: calc(var(--s4-space-16) * 7); }
   .ash-form fieldset { min-inline-size: 0; display: grid; gap: var(--s4-space-3); margin: 0; padding: 0; border: 0; }
   .ash-form legend { padding: 0; margin-block-end: var(--s4-space-3); font-size: var(--md-sys-typescale-title-medium-size); font-weight: var(--md-sys-typescale-title-medium-weight); }
+  .ash-send { display: grid; gap: var(--s4-space-3); justify-items: start; }
+  .ash-send > p { margin: 0; color: var(--md-sys-color-on-surface-variant); }
   .ash-visit { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4-site-section-gap); }
   @media (width >= 840px) { .ash-visit { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); } }
 </style>
@@ -63,7 +67,7 @@
   <section class="s4-site-section" aria-labelledby="visit">
     <div class="s4-site-section-head"><h1 class="s4-hero-title" id="visit">Book a Table</h1><p class="s4-site-lead">Thirty seats, from seven. Two of them are always kept for people who just walk in.</p></div>
     <div class="ash-visit">
-      <form class="ash-form s4-form" action="#booked" novalidate>
+      <form class="ash-form s4-form" method="post">
         <fieldset><legend>How Many</legend>
           <div class="s4-button-group" data-connected data-select="single" aria-label="Seats">
             <button class="s4-button" type="button" value="1" aria-pressed="false">1</button><button class="s4-button" type="button" value="2" aria-pressed="true">2</button><button class="s4-button" type="button" value="3" aria-pressed="false">3</button><button class="s4-button" type="button" value="4" aria-pressed="false">4</button><button class="s4-button" type="button" value="5" aria-pressed="false">5</button>
@@ -74,7 +78,7 @@
           </div></fieldset>
         <div class="s4-text-field"><input id="bk-name" name="name" autocomplete="name" required data-msg-required="Enter the name the table is under."><label for="bk-name">Name</label></div>
         <div class="s4-text-field"><input id="bk-tel" name="tel" type="tel" autocomplete="tel" required data-msg-required="Enter a phone number, in case the fire goes out."><label for="bk-tel">Phone</label></div>
-        <div><button class="s4-button" data-size="m" type="submit">Book for Tonight</button></div>
+        <div class="ash-send"><button class="s4-button" data-size="m" type="submit">Write the Email</button><p class="s4-body-medium">It opens in your mail app for you to send. The table is yours when we answer.</p></div>
       </form>
       <div class="ash-stack">
         <h2 class="s4-site-title" id="hours">Hours</h2>
@@ -103,13 +107,17 @@
   </div>
 </footer>
 <script src="../components/assets/icons-site.js?v=b01d0d0" defer></script>
-<script src="../components/orion.site.min.js?v=7827cbd" defer></script>
+<script src="../components/orion.site.min.js?v=d218bbd" defer></script>
 <script src="../components/orion.scene.min.js?v=429fd74" defer></script>
 <script>
 addEventListener('DOMContentLoaded', function () {
-  document.querySelector('.ash-form').addEventListener('submit', function (e) {
-    e.preventDefault(); if (!this.checkValidity()) return;
-    S4.snackbar({ text: 'Booked for tonight. See you at the fire.' });
+  var form = document.querySelector('.ash-form');
+  form.addEventListener('s4-submit', function (e) {   /* only once every field is right */
+    e.preventDefault();
+    var v = e.detail.values, seats = S4.buttonGroup.value(form.querySelector('[aria-label="Seats"]')), time = S4.buttonGroup.value(form.querySelector('[aria-label="Time"]'));
+    location.href = 'mailto:table@ashpan.example?subject=' + encodeURIComponent('A table tonight at ' + time) + '&body=' +
+      encodeURIComponent('Tonight at ' + time + ', a table for ' + seats + '.\r\n\r\n' + v.name + '\r\n' + v.tel);
+    S4.snackbar({ text: 'Your mail app should open now. Nothing is booked until we answer.' });
   });
 });
 </script>

@@ -184,3 +184,15 @@ Escape, typeahead) and return focus; the grips are separators with values and ar
 lights or the Windows overlay, the native menu built from `S4.commands.native`, focus and full-screen states) and an
 installed web app with window controls overlay. Neither can be run in this repository's CI; they are kept small and
 follow the documented APIs.
+
+<!-- sheet
+<div class="s4-app" data-window>
+  <header class="s4-titlebar"><span class="s4-titlebar-title">Ledger</span></header>
+  <nav class="s4-nav-rail" aria-label="Main" data-resizable>…</nav>
+  <div class="s4-app-body">…</div>
+  <aside class="s4-inspector" aria-label="Inspector">…</aside>
+  <footer class="s4-statusbar" aria-label="Status">…</footer>
+</div>
+~ on `<html>`: `data-density="auto"` · title bar: `data-variant` tabs, unified; `data-controls="start"` · anywhere: `data-shortcut="mod+k"`, `data-context-menu="menu-id"`, `<kbd class="s4-kbd"></kbd>`
+> S4.desktop.format S4.desktop.inspector s4-context
+-->

@@ -6,10 +6,13 @@
                      (outside <template>, <pre>, <code>, <iframe> and anything under data-s4-skip, as in the browser)
      unknown icon    a data-icon="name" that the page's icon file does not hold, nor icons-solar.js beside it (the file a
                      lean or site page fetches for any other name); skipped when the page adds icons (S4.icon.add)
+   and since round 159 the same two in what the page's own scripts write, where the source leaves no doubt (written.mjs). There a
+   class counts as known when a stylesheet or Orion's own script names it: that the app's script says it proves nothing.
    Either is skipped when a stylesheet, script or icon file it would need cannot be read (another address, or a link a script
    writes), and the class audit runs only once Orion's own stylesheet (an @layer s4 block) has been read. */
 import { readFileSync, existsSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
+import { writtenParts } from './written.mjs';
 
 const VOID = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr']);
 const SKIP_TAGS = new Set(['template', 'pre', 'code', 'iframe']);
@@ -64,6 +67,26 @@ export function passwordAudit(html) {
   return out;
 }
 
+/* A panel that closes before its form is checked (round 159): data-close closes at once, so on the button that saves it lets an
+   empty or wrong form through and the form's own messages are never seen. Asked only of a panel that holds a .s4-form or a
+   required field, and of the button that saves: filled, or a submit button; not of Cancel, a bare Close or a red answer. */
+export function panelAudit(html) {
+  const out = [], body = html.replace(/<!--[\s\S]*?-->/g, '').replace(/<(script|style|template|pre|code)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, '');
+  const attr = (a, n) => { const m = new RegExp(`\\s${n}(?:\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s"'>]+)))?(?=[\\s/]|$)`, 'i').exec(a); return m ? (m[1] ?? m[2] ?? m[3] ?? '').trim() : null; };
+  for (const [, a, inside] of body.matchAll(/<dialog\b((?:[^>"']|"[^"]*"|'[^']*')*)>([\s\S]*?)<\/dialog>/gi)) {
+    if (!/\bs4-(?:bottom|side)-sheet\b/.test(attr(a, 'class') || '')) continue;
+    const form = /<form\b[^>]*\bclass=["'][^"']*\bs4-form(?![\w-])/i.test(inside);
+    if (!form && !/<(?:input|select|textarea)\b(?:[^>"']|"[^"]*"|'[^']*')*\srequired\b/i.test(inside)) continue;
+    for (const [, b, words] of inside.matchAll(/<button\b((?:[^>"']|"[^"]*"|'[^']*')*)>([\s\S]*?)<\/button>/gi)) {
+      const to = attr(b, 'data-close'), variant = attr(b, 'data-variant');
+      if (!to || /^(cancel|close|dismiss|discard)$/i.test(to) || attr(b, 'data-color') === 'error') continue;
+      if (!/^submit$/i.test(attr(b, 'type') || '') && variant && variant !== 'filled') continue;
+      out.push(`"${words.replace(/<[^>]*>/g, '').trim().slice(0, 40)}" in the panel "${attr(a, 'id') || ''}" has data-close="${to}", which closes at once: the form is never checked. Make it a submit button with no data-close, <button class="s4-button" type="submit"${form ? '' : ' form="…"'}>, and close the panel from the form's s4-submit (components.md, Floating Panels, "A form in a panel")`);
+    }
+  }
+  return out;
+}
+
 export function markupAudit(file, html) {
   const out = [], dir = dirname(file);
   const local = (href) => { if (/^([a-z]+:)?\/\//i.test(href) || /^data:/i.test(href)) return null; const f = resolve(dir, href.split(/[?#]/)[0]); return existsSync(f) ? f : null; };
@@ -90,13 +113,18 @@ export function markupAudit(file, html) {
     const f = local(href);
     if (f) { if (!readCss.has(f)) { readCss.add(f); sheet(readFileSync(f, 'utf8'), dirname(f)); } } else unreadable = true;   /* remote, or a link a script writes: it cannot be read */
   }
-  const scripts = [];
+  const scripts = [], own = [], styled = new Set(known);   /* own: the app's scripts, [where, code]; styled: what a stylesheet or Orion's scripts name */
+  let n = 0;
   for (const m of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
     const src = (/\ssrc=["']?([^"'\s>]+)/.exec(m[1]) || [])[1];
-    if (!src) { scripts.push(m[2]); continue; }
-    const f = local(src); if (f) scripts.push(readFileSync(f, 'utf8')); else if (remote(src)) unreadable = true;
+    if (!src) { n++; scripts.push(m[2]); const orions = /\bOrion \d+\.\d+\.\d+ runtime\b|\bwindow\.S4\s*=/.test(m[2]);
+      if (orions) names(m[2], styled); else if (!/\btype=["']?(?!module|text\/javascript|application\/javascript)/i.test(m[1])) own.push([`<script> #${n}`, m[2]]); continue; }
+    const f = local(src); if (!f) { if (remote(src)) unreadable = true; continue; }
+    const code = readFileSync(f, 'utf8'); scripts.push(code);
+    if (/(^|\/)(orion|icons|m3color)[\w.-]*\.js$/.test(src.split(/[?#]/)[0])) names(code, styled); else own.push([src.split(/[?#]/)[0], code]);
   }
   for (const t of scripts) names(t, known);
+  const written = own.flatMap(([at, code]) => writtenParts(code).map((x) => ({ ...x, at: `${at}, line ${x.line}` })));
   if (!unreadable && orion) {   /* only when Orion's own stylesheet was read (a page that links it from a script, or from another address, is not judged) */
     const seen = new Set();
     for (const p of parts) for (const c of p.classes) {
@@ -104,6 +132,8 @@ export function markupAudit(file, html) {
       seen.add(c);
       out.push({ text: `unknown class .${c} on ${where(p)}: nothing in Orion or the page defines it (check the name in the component's README; read from the markup)` });
     }
+    for (const x of written) if (x.kind === 'class' && !styled.has(x.name) && !seen.has(x.name)) { seen.add(x.name);
+      out.push({ text: `unknown class .${x.name}, written by ${x.at}: nothing in Orion or the page's stylesheets defines it (check the name in references/markup.md; read from the script)` }); }
   }
 
   /* icons: the page's icon file and icons-solar.js beside it (what a lean or site page fetches for a name it lacks) */
@@ -121,6 +151,8 @@ export function markupAudit(file, html) {
         seen.add(p.icon);
         out.push({ text: `unknown icon "${p.icon}" on ${where(p)}: ${iconSrc[0].split('/').pop()}${existsSync(solar) ? ' and icons-solar.js beside it have' : ' has'} no icon of that name (the names are in references/icons.md; read from the markup)` });
       }
+      if (set.size) for (const x of written) if (x.kind === 'icon' && !set.has(x.name) && !seen.has(x.name)) { seen.add(x.name);
+        out.push({ text: `unknown icon "${x.name}", written by ${x.at}: ${iconSrc[0].split('/').pop()}${existsSync(solar) ? ' and icons-solar.js beside it have' : ' has'} no icon of that name (the names are in references/icons.md; read from the script)` }); }
     }
   }
   return out;

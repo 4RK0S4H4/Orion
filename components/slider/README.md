@@ -86,3 +86,9 @@ screen readers are native; focus ring on the handle; 48dp tall target.
 
 **Tokens:** `--md-sys-color-primary`, `secondary-container`, `on-surface`, the float glass tokens (`--s4-glass-tint-float`, `-tint-opacity-float`, `-blur-float`, `-saturation-float`), `--s4-glass-edge-line`, `--s4-space-*`,
 `--md-sys-typescale-label-large-*`, `--md-sys-motion-spring-fast-spatial`.
+
+<!-- sheet
+<label for="budget">Monthly Budget</label><div class="s4-slider" data-label data-prefix="$"><input type="range" id="budget" min="0" max="2000" step="10" value="1240"></div>
+~ `data-stops` · `data-suffix`
+> s4-change
+-->

@@ -68,3 +68,10 @@ The inline confirm moves focus to its first answer and back to the button.
 
 **Tokens:** `surface-container-high`, `on-surface`, shape `large`, spacing `--s4-space-*`, `--s4-expand-gap` (public
 knob: the gap of the container it sits in, when that is not 16).
+
+<!-- sheet
+<button class="s4-button" type="button" data-expand="reply">Reply</button>
+<div class="s4-expand" id="reply" data-variant="inset" hidden><form class="s4-expand-body s4-form">… <div class="s4-expand-actions"><button class="s4-button" data-variant="text" type="button" data-expand-close="cancel">Cancel</button><button class="s4-button" type="submit">Send</button></div></form></div>
+~ `data-group` · a question in place: `data-confirm="id"` and `.s4-confirm`
+> S4.expand.open S4.expand.close s4-open s4-close
+-->

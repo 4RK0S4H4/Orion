@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Known Bad: What a Script Writes</title>
+<!-- Known-bad fixture (round 159). The markup is clean; every fault is in what the page's own script writes, which a run with no
+     browser reads from the source (written.mjs). tests/static.mjs expects each class and icon below named "bad" to be reported,
+     and none of those named "maybe": they are put together from parts, taken from data or changed afterwards.
+     Never "fix" it. -->
+<link rel="stylesheet" href="../../components/orion.core.min.css">
+</head>
+<body>
+<main class="s4-content"><h1>Rows</h1><ul class="s4-list" id="rows"></ul></main>
+<script src="../../components/assets/icons-app.js"></script>
+<script src="../../components/orion.core.min.js"></script>
+<script>
+  /* '<i class="s4-maybe-comment">' */
+  const icon = (name) => `<span class="s4-icon" data-icon="${name}"></span>`;   // "<i class='s4-maybe-line'>"
+  const quoted = /"<i class='s4-maybe-regex'>/;
+  function row(r, late) {
+    return '<li class="s4-list-item ' + (late ? 's4-bad-late' : 's4-list-subheader') + ' s4-bad-joined">' + icon('bad-helper') + icon('calendar') +
+      '<span class="s4-maybe-' + r.kind + '"></span><span class="s4-icon" data-icon="' + r.icon + '"></span></li>';
+  }
+  const list = document.getElementById('rows');
+  list.innerHTML = [{ kind: 'a', icon: 'maybe-data' }].map((r) => `<li class="s4-bad-template s4-maybe-${r.kind}">${row(r, true)}</li>`).join('');
+  const el = document.createElement('div'), on = true;
+  el.className = on ? 's4-bad-choice' : 's4-card';
+  el.classList.add('s4-pane', 's4-bad-added');
+  el.setAttribute('data-icon', on ? 'bad-set' : 'add');
+  el.dataset.icon = 'bad-dataset';
+  el.innerHTML = '<b class="s4-maybe-{n}">'.replace('{n}', 'x');
+  document.querySelector('.s4-maybe-selector');
+  el.addEventListener('s4-change', () => {});
+</script>
+</body>
+</html>

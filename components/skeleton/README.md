@@ -25,3 +25,8 @@ A quiet placeholder while content loads. Same shape and size as what will replac
 **Accessibility:** The wave stops under `prefers-reduced-motion`. Skeletons carry no text; the busy region tells screen readers loading is happening.
 
 **Tokens:** surface-container roles, `on-surface`, `on-surface-variant`, shape `full` and `large`, spacing `--s4-space-*`, spring tokens. No outlines (decision 0023).
+
+<!-- sheet
+<div aria-busy="true"><div class="s4-skeleton" data-shape="text"></div></div>
+~ `data-shape` text, pill, circle · lists draw their own: [states](#states)
+-->

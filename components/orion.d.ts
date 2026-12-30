@@ -295,6 +295,11 @@ export interface S4Api {
     renew: (box: Element) => void;
     rows: (table: Element) => Promise<boolean>;
   };
+  datePicker: {
+    open: (input: HTMLInputElement) => void;
+    close: (input: HTMLInputElement) => void;
+    refresh: (input: HTMLInputElement) => void;
+  };
   desktop: {
     platform: 'mac' | 'windows' | 'linux' | 'ios' | 'android' | (string & {});
     format: (shortcut: string) => string;

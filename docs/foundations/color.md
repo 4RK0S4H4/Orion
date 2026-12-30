@@ -31,7 +31,8 @@ accessible scheme and no component changes.
   colors) gets **fidelity**, which keeps the seed's own color; a vivid one (the named blue, violet, pink, red, orange, a
   magenta, a chartreuse) gets **vibrant**. `vibrant` raises a muted seed's chroma to about 74 and turns it neon (a coral
   terracotta, a mint green, a hot pink plum), so name it only when the user asks for a bright version. **Tonal** is for
-  subtle or photo-sampled colors; tinted mode uses it by default. `S4.theme.variantFor(seed)` says what auto will pick.
+  subtle or photo-sampled colors; tinted mode uses it by default. `S4.theme.variantFor(seed)` says what auto will pick
+  (`null` until the color engine has loaded, which a page with a seed does by itself; ask on `s4-theme`).
 - **A fixed brand paints on the first frame** (decision 0063): a seed is generated in the browser by default, so a
   branded page would paint monochrome for a moment. An app whose brand is fixed writes a brand file once,
   `node scripts/brand.mjs --seed '#4c7a2a' [--variant fidelity] [--surfaces tinted] --out brand.css` (the skill carries

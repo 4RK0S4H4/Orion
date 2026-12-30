@@ -36,3 +36,9 @@ on/off; focus ring on the track; forced-colors mode uses system colors.
 
 **Tokens:** `--md-sys-color-primary`, `on-primary`, `primary-container`, `surface-container-highest`, `outline`,
 `--md-sys-motion-spring-fast-spatial`, `--md-sys-state-*`, `--s4-size-touch-target`.
+
+<!-- sheet
+<label class="s4-switch"><input type="checkbox" role="switch" checked><span class="s4-switch-track"><span class="s4-switch-handle"></span></span>Autopay</label>
+~ for what applies at once · `data-icons`
+> s4-change
+-->

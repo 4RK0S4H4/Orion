@@ -101,3 +101,12 @@ half the height; the track adds its padding), `--md-sys-color-surface-container-
 `--md-sys-color-on-surface-variant` (labels), `--md-sys-color-inverse-surface` and `--md-sys-color-inverse-on-surface` (the ink and its labels' copies), `--s4-motion-ink`,
 `--s4-motion-ink-calm` (the ink), `--s4-motion-morph` (press and fusing corners), `--s4-motion-state` (hover colors),
 `--md-sys-color-on-surface` (labels on glass), plus the button and icon-button tokens.
+
+<!-- sheet
+<div class="s4-button-group" data-connected data-select="single" aria-label="Period">
+  <button class="s4-button" type="button" value="week">Week</button>
+  <button class="s4-button" type="button" value="month" aria-pressed="true">Month</button>
+</div>
+~ `data-select="multi"` · `data-fit="content"` · without `data-connected` and `data-select`: actions side by side
+> S4.buttonGroup.value S4.buttonGroup.set s4-change
+-->

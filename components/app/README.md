@@ -74,3 +74,16 @@ bubbles up to the same `.s4-app`, so a listener there reads only events that car
 The button is neutral so the screen's one accent stays free (decisions 0070, 0085); it stays inside the box (so its focus ring is never cut),
 and on a narrow box it moves under the heading. One action a heading; more go in a menu. The page checker fails a head
 that does not start with a heading and warns on a second or loud action.
+
+<!-- sheet
+<div class="s4-app">
+  <nav class="s4-nav-rail" aria-label="Main">…</nav>
+  <div class="s4-app-body">
+    <header class="s4-top-app-bar"><div class="s4-app-bar-title-group"><h1 class="s4-app-bar-title">Bills</h1></div></header>
+    <main class="s4-content"><section class="s4-view" data-view="bills" data-title="Bills">…</section></main>
+  </div>
+  <nav class="s4-nav-bar" aria-label="Main">…</nav>
+</div>
+~ rail and bar are both optional, and a tool with one screen has neither · in a view: `.s4-page-header`, `.s4-section`, `.s4-section-title` · `.s4-app` says `data-current` by itself
+> S4.app.go s4-change
+-->

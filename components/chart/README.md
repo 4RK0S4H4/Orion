@@ -99,3 +99,9 @@ two value scales in one chart (make two); don't stack series that are not parts 
 **Tokens:** `primary`, `--s4-series-2…6` (seeded), `--s4-series-quiet-2…6` (no seed), `outline-variant`, `on-surface`,
 `on-surface-variant`, label, title and body type scale. **Motion:** Reveal (`--s4-motion-reveal-content`), Switch for rolling numbers,
 State (marks step back while one is read).
+
+<!-- sheet
+<figure class="s4-chart" data-type="column" data-labels="2026-06,2026-07,2026-08" data-values="820,,910" data-format="currency:USD" data-name="Spending"><figcaption class="s4-chart-title">Spending by Month</figcaption></figure>
+~ `data-type` line, area, column, bar, donut, scatter, histogram, heat · `data-series` (JSON) · `data-stack` · `data-refs` · `data-legend="toggle"` · an empty place is missing, not 0
+> S4.chart
+-->

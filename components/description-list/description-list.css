@@ -7,7 +7,7 @@
    (long values, narrow panes). Values may hold a status, a link or an icon button. */
 @layer s4.components {
   .s4-dl { margin: 0; display: flex; flex-direction: column; }
-  .s4-dl-row {
+  .s4-dl-row, :where(.s4-dl) > div {   /* an HTML dl takes only div as a group: a bare one is a row too; no weight of its own, so data-wide-only still hides it */
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -16,7 +16,7 @@
     min-block-size: var(--s4-size-touch-target);
     padding-block: var(--s4-space-2);
   }
-  .s4-dl-row + .s4-dl-row { border-block-start: var(--s4-size-divider) solid var(--md-sys-color-outline-variant); }
+  .s4-dl > div + div { border-block-start: var(--s4-size-divider) solid var(--md-sys-color-outline-variant); }
   .s4-dl dt {
     color: var(--md-sys-color-on-surface-variant);
     font-family: var(--md-sys-typescale-body-medium-font);
@@ -40,7 +40,6 @@
     letter-spacing: var(--md-sys-typescale-body-large-tracking);
     font-variant-numeric: tabular-nums;
   }
-  .s4-dl[data-layout="stacked"] .s4-dl-row { flex-direction: column; align-items: stretch; justify-content: center; }
+  .s4-dl[data-layout="stacked"] > div { flex-direction: column; align-items: stretch; justify-content: center; }
   .s4-dl[data-layout="stacked"] dd { justify-content: flex-start; text-align: start; }
-  @media (forced-colors: active) { .s4-dl-row + .s4-dl-row { border-block-start-color: CanvasText; } }
 }

@@ -36,3 +36,9 @@ forced-colors mode uses system colors.
 
 **Tokens:** `--md-sys-color-primary`, `on-primary`, `on-surface-variant`, `error`, `on-error`,
 `--md-sys-shape-corner-extra-small`, `--md-sys-motion-spring-fast-spatial`, `--md-sys-state-*`.
+
+<!-- sheet
+<label class="s4-checkbox"><input type="checkbox" name="remind"><span class="s4-checkbox-box"></span>Remind Me</label>
+~ `data-indeterminate` · `data-error`
+> s4-change
+-->

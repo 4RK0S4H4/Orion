@@ -356,7 +356,7 @@ Markup, the list of forms and how to add a language: `components/words/README.md
   table folds its low-priority columns. A pane's padding follows the window class (`@container s4-app`).
 - The `fit` pack: `data-wide-only` (extra information only in a wide box, never a control, heading or status: the page
   checker fails one, `tests/fixtures/bad-wide-only.html`), `.s4-card[data-adapt]` (picture above the words when narrow,
-  beside them from 400), `.s4-dl[data-adapt]` (two columns of rows from 600).
+  beside them from 400), `.s4-dl[data-adapt]` (two columns of rows from 600). A row of an `.s4-dl` is a `.s4-dl-row` or a bare `<div>`, the same. [0152]
 - An app's own piece uses an unnamed `@container (…)`; a rule meant for the whole app names `s4-app`. Never a window media
   query for a piece's own layout.
 
@@ -725,7 +725,8 @@ Do, then offer Undo, instead of "Are you sure?".
   Collapsed, a section title is a 16dp gap; its padding opens and closes with the edge (Morph), so the rows under it glide
   and never jump when the rail starts to expand or once a collapse has arrived; the mid-motion pass fails a `row jump`. [0115]
 - The top app bar's leading slot is `on-surface` with no weight of its own: a component in the bar (a filled button, a chip)
-  keeps its own colors. [GitHub #19]
+  keeps its own colors. [GitHub #19] The title is written in a `.s4-app-bar-title-group`; a title written bare still has the title's place, so the
+  Back that an open page or detail brings stands beside it. The checker fails a control that lies on a title, also in the bar once Back is in it (`titles.mjs`, `bad-title-covered.html`). [0152]
 - Tabs are the navigation family: no tray, labels on the surface, a neutral indicator (`on-surface` at 34% light, 24.5% dark with white words
   over what the tabs sit on, 2:1 or more from it), an `on-surface` heavier selected label (7:1 on the indicator), every tab
   has a panel. [0113]
@@ -762,6 +763,10 @@ Do, then offer Undo, instead of "Are you sure?".
   detail is open (the title cross-fades). `data-sticky="fill"` makes a sticky pane as tall as the window under the bars, with
   its last part (a composer) at the bottom; a plain `data-sticky` pane is as tall as what it holds. A third pane
   (`data-join="extra-large"`) joins from 1600 only. [0133, issue 56]
+- **Where one pane replaces the other, the focus goes with it** [0050, 0152]: to the detail pane, and back to the row that opened it, in an app and in a split on a page of its own; from 840 it stays on the row. Since 1.0.0 it fell to `<body>` when the list was hidden. (`test:regress`)
+- **One Back** [0093, 0152]: under 840 the pane's own `data-split-back` button steps aside, with a row that holds only it, wherever the top app bar shows Back for that detail; where no bar shows one it stays. From 840 it is gone. It leaves no empty row and takes no focus. (`test:regress`)
+- **A table beside its detail** [0152] is a split whose first pane holds the table and takes the width (`--s4-split-list: calc(100% - 22rem)`, so the table keeps 600). Its rows say `data-split-open`, the open one `aria-current="true"`, inverted like every
+  open row (0143), with no mark under 840 while the table stands alone (0085). The detail opens on the table's own `s4-select`, so a checkbox, a menu or a click that picks never opens it. The recipe is in `patterns.md`; `test:regress` runs it from there.
 - **Never a split in a split** [0147]: a split keeps no smallest size. Three or more panes people arrange are a `.s4-workspace` (§11). The page checker fails a split's pane under 200 px.
 - **A view that fills the window** [0146]: `data-fill-view` on the `.s4-view` and on each part in it that takes the rest and scrolls (a table's wrap, a list, a
   `.s4-split`, whose panes scroll each on their own). The page does not scroll. Under 600 wide or 480 high it scrolls as ever. Never `:has()` rules on the shell for it. More in it
@@ -974,6 +979,7 @@ Do, then offer Undo, instead of "Are you sure?".
   page checker and suite fail a selection bar docked in a top bar (`tests/fixtures/bad-selection-docked.html`).
 
 ### Data at scale [0061, 0065, 0067, 0083, 0146]
+- `redraw()` draws the rows on screen again (what `cell`, `row` or `detail` would write has changed), the focus where it was. A stacked row carries its hover, focus and press layer whole, and its checkbox stays in its corner when the row has the focus. [0152]
 - More than about 50 rows, or rows from data: `S4.table(el, opts).setRows(rows)` (virtual rows, a real `<table>`, the
   identifying column `data-pin`ned; `data-resizable`, `data-key`, `data-column-menu` for daily tools; `data-edit` only for
   short values, with Undo).
@@ -1257,11 +1263,32 @@ purpose. Everything below lives in `base.css` (core, site and tokens bundles) un
   `body.s4-site` page that does not link the lean core it gives `sites.md`'s answer: the site bundle, or the full bundle
   when the page uses a part the site bundle lacks (it names them, and exits 1 if the page links the site bundle anyway).
   [0131]
+- **`upgrade.mjs` keeps a character** [0152]: `orion.json` has `brand.character` (name, file, the `.json` it is made from); an upgrade proves and writes the file again, and lists it when the `.json` is gone.
+- **`upgrade.mjs` knows what code it ships** [0152, 0075]: files that are not those of the release they name (its SHA-1 list) are unreleased code. An app that keeps Orion's files gets that code and
+  the migrations past the number, keeps the number, and `orion.json` says `unreleased` (`toward`, `code`, `steps`); each step has a name and is done once, also on the way to the release, which clears the
+  record. An older release never replaces newer code; an app on addresses stays on releases. `--init` records it too. (`tests/upgrade-safe.mjs`)
+- **A script the skill ships never fails in silence** [0152] (`cli.mjs`): a file that is not there, a word it doesn't know, a missing or wrong value is one line and exit 2, never a stack, never "no problems found". Started through a link to the skill it works.
+  `check.mjs` reports a page it can't read as an error and goes on with the others; `brand.mjs` takes the variants `S4.theme` takes. (`test:static`)
+- **`upgrade.mjs` writes all of it or nothing** [0152] (`files.mjs`): whole files moved into place, `orion.json` last, put back when a move fails; a run with nothing to do writes nothing. It never follows a link or
+  leaves the app's folder, does not touch a file that is not UTF-8 (both are named), stops in one line at an `orion.json` it can't read, and says before it writes when the app's git has uncommitted work.
 - **`upgrade.mjs --init` records** (round 138): the seed as written (a hex color or a named accent such as `mono`), from
   `S4.theme`/`restore` in a page or the app's own scripts it loads, else from the brand file's header; `load.bundle` per
   page kind (`lean`, `site`, `full`, or `mixed` with `load.byPage`). A workaround is `/* Orion issue #123: … */` (filed) or
   `/* Orion issue: … */` (not filed yet, in a comment); in `orion.json` `overrides[].issue` is a number, `"#123"` or Orion's
   issue URL, and anything else (missing, `null`, a note) means not filed yet: listed, never matched to an issue. [0131]
+- **The skill's path** [0152]: `SKILL.md` goes from what is being made (tool, desktop app, phone app, site, change, upgrade) through the closest template, seven
+  questions that make it its own, build, look and check to handing over; about 180 lines, tools first. What files weigh stands in one table of `setup.md`,
+  written by the build, which fails a weight in any other hand-written reference. `test:static` runs `characters.mjs` and `brand.mjs` from a copy of the skill alone.
+- **The markup sheet** [0152]: every component README ends with `<!-- sheet … -->`: the one smallest correct markup, a line `~` with its opt-in attributes, a line `>` with its S4 calls and events by name. The build
+  fails a README without one, a class, attribute, icon, call or event in it that Orion does not have, an element left open and an id that is not there; it writes what a call takes and an event says from
+  `signatures.json`, the pack from `packs.json`, and `references/markup.md`, 45 KB at most. `test:regress` opens each entry as it is written there, and the app shell with a page and a split's detail open at 390 and 700.
+- **A form in a floating panel** [0152, 0051, 0054]: the form is the panel's content (`form.s4-form.s4-sheet-content`), its submit button stands in `.s4-sheet-actions` with `form="…"` and no `data-close`, `s4-submit` closes the panel, `s4-close` resets
+  the form. A panel with a form or a required field whose saving button has `data-close` is warned about (`bad-panel-form.html`).
+- **A row opens or acts; one that does both is static** with two controls side by side, neither inside the other, the opener a plain button or link without a look of its own. A FAB is the screen's one filled action only in `data-color="primary"`. [0152, 0070]
+- **A color a thing has of its own** (paint, a product, a team) is app data: a `--_name` custom property in the app's stylesheet, for both modes, a 1px `outline` hairline round the shape, its name in words. The checker accepts it there and nowhere else. [0152, 0104]
+- **A page with no server behind it never says that something was booked, sent or subscribed** [0152]: its form writes an email the person sends, and the page says so (`restaurant-visit.html`).
+- **Pictures on a site are honest** [0152]: photographs of the person's, real screens, a drawing, a render or type alone; no made-up review, customer, logo, number or place.
+- **Templates differ by what the job needs** (what comes first, layout, density, type), not by color, and none sets `data-gray`: the build fails one that does. [0152, 0043]
 - **Test builds** (round 125, GitHub #26; built again by five fresh sessions in round 141, GitHub #40): five apps made from
   the packaged skill alone (a habit tracker to install, a booking flow, a content site, a desktop settings tool, a chat) are
   evals in `skill/orion/evals/builds/` (the app's own files and its builder's `LOG.md`, no copied Orion files), each with its
@@ -1425,7 +1452,7 @@ release; the snapshot records every `S4.*` name the docs list, including members
 ### The page checker (`node skill/orion/scripts/check.mjs page.html`)
 (0131, round 138: the checks that read the page's files run first, for every page, and are always reported: the app CSS lint,
 invented tokens, fonts, the lean packs and icon file, the direct clipboard call, and, when no browser pass runs, unknown
-`s4-` classes and icon names read from the markup (`markup.mjs`). `--static` runs only those. With no Playwright or no
+`s4-` classes and icon names read from the markup (`markup.mjs`) and, where the source leaves no doubt, from what the page's own scripts write (`written.mjs`, `bad-static-script.html`; round 159). `--static` runs only those. With no Playwright or no
 Chromium it prints them, then one line naming the browser checks it skipped and what they need (`--chromium=<path>`,
 `S4_CHROMIUM`; nothing is downloaded). Exit 0 clean, 1 errors, 2 usage, 3 the static half clean but the browser checks
 did not run. Proven with no browser by `npm run test:static` (CI: the `tokens` job, no Playwright; the
@@ -1514,7 +1541,7 @@ reference holds each rule [0117].
   `color-kit.js`; the color engine loads only when a page sets a seed, round 0071), `components/assets/inter-app.woff2`
   and `inter-site.woff2` (`scripts/font-subset.mjs`), `components/api.json`, `skill/orion/assets/*`,
   `skill/orion/references/*` except the hand-written `patterns.md`, `setup.md`, `dials.md`, `app-rules.md`, `sites.md`,
-  `languages.md` and `checker.md`; `npm run build`
+  `characters.md`, `languages.md` and `checker.md` (and in `setup.md` the tables between its markers); `npm run build`
   stamps every local asset's `?v=`.
 - A new clickable component reads `--s4-shape-control` and joins `dialAudit`. [0058]
 - Before naming a class or attribute, grep for it.

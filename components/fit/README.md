@@ -53,3 +53,8 @@ it: `@container s4-app (min-width: 1100px)`, because a split pane or a card arou
 
 **Pack:** `fit` (`orion.fit.min.css`; a page that writes `data-adapt` or `data-wide-only` links it; without it nothing is
 hidden). **Tokens:** `--s4-space-8`, the card's own radius.
+
+<!-- sheet
+<article class="s4-card" data-adapt><div class="s4-card-media">…</div><div class="s4-card-body">…</div></article>
+~ `data-adapt` also on `.s4-dl` · `data-wide-only` on what only a wide box shows
+-->

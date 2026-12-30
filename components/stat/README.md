@@ -41,3 +41,8 @@ optional change or note. The loudest thing on a dashboard should be the numbers,
 
 **Tokens:** `--md-sys-typescale-display-small-*`, `--md-sys-typescale-emphasized-display-small-weight`,
 `--md-sys-typescale-label-large-*`, `--md-sys-typescale-body-small-*`, `--md-sys-color-on-surface(-variant)`.
+
+<!-- sheet
+<div class="s4-stat-row"><div class="s4-stat"><span class="s4-stat-label">Revenue</span><span class="s4-stat-value">$48.2K</span><span class="s4-stat-meta">+8% vs. September</span></div></div>
+~ `data-size` hero (once), small
+-->

@@ -46,13 +46,14 @@ const IDENTITY = [
   [/\bM3E\b/, 'Orion is its own design language, not M3E (decision 0103)'],
   [/Material You/i, 'Orion is its own design language, not Material You (decision 0103)'],
   [/\bformerly\b[^.\n]{0,40}\bS4\b/i, 'do not present Orion as "formerly" anything outside records (decision 0103)'],
+  [/Liquid Glass[- \u2013](inspired|like|style|look|effect)/i, 'Orion\'s glass is its own: very clear, on what floats (decisions 0004, 0103)'],
   [/Material Design|Google\/Android look/i, 'Orion is its own design language (decision 0103)'],
   [/\bs4-orion\b/i, 'the repo, the working branch (main), the skill and saved keys are Orion; s4-orion is an old name (decision 0103, owner 2026-12-15)'],
 ];
 /* The one place the old names may stand outside records: the skill's legacy trigger clause, so apps made earlier still upgrade. */
 const LEGACY_CLAUSE = 'an app that already uses Orion or the older S4 Orion or S4 Material skills';
 /* known-bad cases: every one of these must be caught, or the check itself is broken (run on every `npm run check:words`) */
-const SELF_TEST = ['Orion (formerly S4 Orion)', 'built on Material 3 Expressive', 'M3 Expressive buttons', 'the M3E look', 'Material You style', 'a Material 3 look', 'Material Design', 'a Google/Android look', 'push s4-orion'];
+const SELF_TEST = ['Orion (formerly S4 Orion)', 'built on Material 3 Expressive', 'M3 Expressive buttons', 'the M3E look', 'Material You style', 'a Material 3 look', 'Material Design', 'a Google/Android look', 'push s4-orion', 'clear and Liquid Glass-inspired'];
 for (const bad of SELF_TEST) if (!IDENTITY.some(([re]) => re.test(bad))) { console.log(`check-words self-test: "${bad}" is not caught`); process.exit(1); }
 if (IDENTITY.some(([re]) => re.test('M3Color.scheme from m3color.js, Material Color Utilities (Apache 2.0)'))) { console.log('check-words self-test: the technical credit must not match'); process.exit(1); }
 const SKIP_DIRS = new Set(['decisions', 'history', 'issues', 'reviews', 'dist', 'node_modules', 'out', 'img']);

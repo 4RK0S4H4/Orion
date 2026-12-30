@@ -12,7 +12,7 @@ light scrim; a tool panel keeps the float tint.
 <button class="s4-button" data-sheet="add-expense">Add Expense</button>
 <dialog class="s4-bottom-sheet" id="add-expense" aria-labelledby="ae-h">
   <h2 class="s4-sheet-title" id="ae-h">Add Expense</h2>
-  <div class="s4-sheet-content">…fields…</div>
+  <div class="s4-sheet-content">…what it holds; a form: below…</div>
   <div class="s4-sheet-actions"><button class="s4-button" data-variant="text" data-close="cancel">Cancel</button><button class="s4-button" data-close="save">Save</button></div>
 </dialog>
 <dialog class="s4-side-sheet" id="filters">
@@ -35,6 +35,31 @@ are the same functions). Opening never focuses a text field (decision 0049); `da
 leaves past a quarter of its height or after a flick); it never starts on a field, a slider or scrolled content, and it is
 never the only way out.
 
+**A form in a panel** closes when it is right, never before. `data-close` closes at once, so the button that saves has
+none: it submits the form it names, the form shows what is wrong, and `s4-submit` comes only when nothing is.
+
+```html
+<dialog class="s4-bottom-sheet" id="add-bill" aria-labelledby="ab-h">
+  <h2 class="s4-sheet-title" id="ab-h">Add Bill</h2>
+  <form class="s4-form s4-sheet-content" id="add-bill-form" method="post">
+    <div class="s4-text-field"><input id="ab-vendor" name="vendor" required data-msg-required="Enter who the bill is from."><label for="ab-vendor">Vendor</label></div>
+  </form>
+  <div class="s4-sheet-actions"><button class="s4-button" data-variant="text" data-close="cancel" type="button">Cancel</button><button class="s4-button" type="submit" form="add-bill-form">Save Bill</button></div>
+</dialog>
+```
+```js
+const form = document.getElementById('add-bill-form'), panel = document.getElementById('add-bill');
+form.addEventListener('s4-submit', (e) => {
+  e.preventDefault();                       // the browser sends nothing
+  save(e.detail.values);                    // by the fields' names: { vendor: '…' }
+  S4.sheet.close(panel, 'save');
+});
+panel.addEventListener('s4-close', () => form.reset());   // empty, and with no messages, for the next one
+```
+
+A server that may refuse: wait for its answer before closing, and put a refusal on its field
+(`field.setAttribute('data-error', '…')`). The page checker warns about a panel that closes before its form is checked.
+
 **Modal or tool panel?** A panel that is a short task you finish or cancel (Add Expense) is modal: the default. A
 panel that is a tool for the page behind it (filters, an inspector, formatting) is `data-modeless`: its controls act at
 once, there is no Apply button, and you keep working in the page while it is open. Dialogs are always modal.
@@ -51,3 +76,15 @@ panel; open a panel for something that fits in place (`.s4-expand`) or for a lon
 
 **Tokens:** `--s4-shape-sheet`, `--s4-shape-screen` (phone bottom corners), `--s4-space-4` (inset), `--s4-scrim-opacity`,
 `--s4-glass-tint-opacity-modal`, glass tokens.
+
+<!-- sheet
+<button class="s4-button" type="button" data-sheet="add">Add Bill</button>
+<dialog class="s4-bottom-sheet" id="add" aria-labelledby="add-h">
+  <h2 class="s4-sheet-title" id="add-h">Add Bill</h2>
+  <form class="s4-form s4-sheet-content" id="add-form" method="post">… fields …</form>
+  <div class="s4-sheet-actions"><button class="s4-button" data-variant="text" data-close="cancel" type="button">Cancel</button><button class="s4-button" type="submit" form="add-form">Save Bill</button></div>
+</dialog>
+<script type="module">const f = document.getElementById('add-form'); f.addEventListener('s4-submit', (e) => { e.preventDefault(); save(e.detail.values); S4.sheet.close('add', 'save'); });</script>
+~ `.s4-side-sheet` · a tool beside the page: `data-modeless` · `data-placement="center"` · `data-persistent` · no form: `.s4-sheet-content` is a `div`, its buttons have `data-close="value"`
+> S4.sheet.open S4.sheet.close dialog:s4-open dialog:s4-close
+-->

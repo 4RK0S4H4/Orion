@@ -29,3 +29,7 @@ Inside a surface that is not a pane, set `--_gap` on the list to that surface's 
 
 **Don't**
 - Don't use it for one value (that is progress) or for amounts (that is a bar chart).
+
+<!-- sheet
+<ol class="s4-timeline" data-now="0.34" aria-label="Courses"><li data-start="0" data-end="0.2" data-state="done"><span class="s4-timeline-label">Composition</span></li><li data-start="0.2" data-end="0.46" data-state="current"><span class="s4-timeline-label">Accounting</span></li></ol>
+-->

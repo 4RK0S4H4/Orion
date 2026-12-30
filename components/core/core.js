@@ -835,9 +835,9 @@
     if (only) { var o = read(key) || {}; only.forEach(function (n) { o[n] = t[n]; }); t = o; }   /* other keys in a shared save stay as they were */
     try { localStorage.setItem(key, JSON.stringify(t)); } catch (e) {}
   }
-  /* the variant a seed gets when none is named (see AUTO_VARIANT); needs m3color.js, so it answers 'vibrant' until that has loaded */
+  /* the variant a seed gets when none is named (see AUTO_VARIANT); needs m3color.js, so it answers null until that has loaded (it said 'vibrant', right or wrong, until round 159) */
   S4.theme.variantFor = function (seed) {
-    return window.M3Color && seed ? K().page().variantFor(seed) : 'vibrant';
+    return window.M3Color && seed ? K().page().variantFor(seed) : null;
   };
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', metaThemeColor);
   /* One event for every control (decision 0151): s4-change, whose detail.value is what the control holds now. The browser's own

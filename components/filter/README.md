@@ -85,3 +85,9 @@ status that waits for typing to pause.
 **Motion:** Reveal for renaming a view in place; Emerge for the menus and the panel; State elsewhere.
 **Tokens:** chip, search, list and floating panel tokens; label-large for the count and option counts, title-small for
 facet titles; `--s4-space-*`.
+
+<!-- sheet
+<div class="s4-filter" data-for="#bills" data-key="bills" aria-label="Filter bills"><div class="s4-filter-bar"><div class="s4-search" role="search"><span class="s4-icon" data-icon="search"></span><input class="s4-search-input" type="search" aria-label="Search bills"></div><button class="s4-button" data-variant="tonal" type="button" data-filter-add data-menu="add-filter">Add Filter</button><div class="s4-menu" id="add-filter" aria-label="Add a filter"></div></div><div class="s4-filter-active" aria-label="Active Filters" hidden></div><p class="s4-filter-count"></p></div>
+~ `data-url` · more parts (views, sort, a panel): copy them from `data-table.html`
+> S4.filter s4-change
+-->

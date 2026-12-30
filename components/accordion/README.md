@@ -31,3 +31,7 @@ Sections that open and close. Built on native `<details>`, so it needs no JavaSc
 **Pack:** `extras` (`orion.extras.min.css` and `.js`, decision 0122; a lean page that uses `.s4-accordion` links it after core; the full bundle and the site bundle hold it as before).
 
 **Tokens:** surface-container roles, `on-surface`, `on-surface-variant`, shape `full` and `large`, spacing `--s4-space-*`, spring tokens. No outlines (decision 0023).
+
+<!-- sheet
+<div class="s4-accordion"><details class="s4-accordion-item" name="faq"><summary>What is autopay?<span class="s4-icon" data-icon="chevron-down"></span></summary><div class="s4-accordion-body">Pays the bill on its due date.</div></details></div>
+-->

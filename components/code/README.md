@@ -70,3 +70,9 @@ region. Forced colors: the block, inline code and marked lines get a system bord
 `error-container`, `--md-ref-typeface-mono`, body-medium size, body-large line height, label-large.
 
 **Pack:** `code` (`orion.code.min.css` and `.js`, decision 0140; in Orion 2 it was part of `data`; the full bundle holds it).
+
+<!-- sheet
+<figure class="s4-code" data-lang="js" data-lines><figcaption class="s4-code-head"><span class="s4-code-file">table.js</span></figcaption><pre><code>const n = 1;</code></pre></figure>
+~ `data-mark="6-8"` · `data-variant="diff"` · in a line: `.s4-code-inline`, `.s4-kbd`
+> S4.code.render
+-->

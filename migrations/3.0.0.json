@@ -573,6 +573,39 @@
      "interface\\s+Window\\b[^\\n]*S4|declare\\s+(?:const|var)\\s+S4\\b"
     ]
    }
+  },
+  {
+   "id": "3.0.0-variant-for",
+   "decision": "0152",
+   "title": "S4.theme.variantFor answers null before the color engine is there",
+   "what": "It said 'vibrant' until m3color.js had loaded, right or wrong. Ask again on the s4-theme event, or treat null as not known yet.",
+   "find": {
+    "text": [
+     "S4\\.theme\\.variantFor\\("
+    ]
+   }
+  },
+  {
+   "id": "3.0.0-table-beside-detail",
+   "decision": "0152",
+   "title": "A table that opens a detail beside it",
+   "what": "Only for a .s4-split with a table in its first pane. The table's own script may open the split, move the focus and color the open row by hand; Orion does all three now: give the rows data-split-open and aria-current in S4.table's row option, and drop the hand-made parts. references/patterns.md, \"A table beside its detail\".",
+   "find": {
+    "text": [
+     "S4\\.split\\.open\\("
+    ]
+   }
+  },
+  {
+   "id": "3.0.0-dl-bare-rows",
+   "decision": "0152",
+   "title": "A bare <div> in an .s4-dl is a row",
+   "what": "It gets a row's height, its divider, and its label and value on one line, like one with .s4-dl-row. Drop the app's own rules that laid such rows out, or look at the list once.",
+   "find": {
+    "text": [
+     "s4-dl\"[^>]*>\\s*<div>"
+    ]
+   }
   }
  ],
  "fixed": [],

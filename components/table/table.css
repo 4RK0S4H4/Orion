@@ -156,16 +156,14 @@
   }
 
   /* ---------- clickable rows: tr[tabindex] ----------
-     base.css gives these rows the shared ::before state layer, but an absolutely positioned box inside a table row
-     gets an anonymous cell of its own in Chromium, pushing every cell one column over. So while the table is a real
-     table, the layer is drawn on the cells instead (same color and opacities); stacked rows use base's ::before. */
-  .s4-table tr[tabindex] { --_state: 0; cursor: pointer; }
-  .s4-table tr[tabindex]::before { display: none; }
+     The shared ::before state layer would get an anonymous cell of its own in Chromium, pushing every cell one column over.
+     So while the table is a real table, the layer is drawn on the cells (same color and opacities), and on the row itself once rows are stacked. */
+  .s4-table tr[tabindex] { --_state: 0; cursor: pointer; background: color-mix(in srgb, currentColor calc(var(--_tr, 0) * 100%), transparent); }
   @media (hover: hover) { .s4-table tr[tabindex]:hover { --_state: var(--md-sys-state-hover-state-layer-opacity); } }
   .s4-table tr[tabindex]:focus-visible { --_state: var(--md-sys-state-focus-state-layer-opacity); outline-offset: calc(var(--s4-focus-ring-width) * -1); }
   .s4-table tr[tabindex]:active { --_state: var(--md-sys-state-pressed-state-layer-opacity); }
   .s4-table tr[tabindex] > :is(td, th) {
-    background-color: color-mix(in srgb, currentColor calc(var(--_state) * 100%), transparent);
+    background-color: color-mix(in srgb, currentColor calc(var(--_state) * 100%), var(--_cell-bg, transparent));   /* into the cell's own color, so a pinned (opaque) cell shows it too */
     transition: background-color var(--s4-motion-state);
   }
 
@@ -192,8 +190,9 @@
     .s4-table,
     .s4-table caption,
     .s4-table :is(tbody, tfoot, tr, td) { display: block; }
-    .s4-table tr[tabindex]::before { display: block; }
-    .s4-table tr[tabindex] > :is(td, th) { background-color: transparent; }
+    /* the same colors as before while nothing is pointed at, so no cell starts a transition when the window crosses 600 */
+    .s4-table tr[tabindex] { --_tr: var(--_state); }
+    .s4-table tr[tabindex] > :is(td, th) { --_state: 0; }
     .s4-table tbody tr + tr > :is(td, th),
     .s4-table tbody + tbody tr:first-child > :is(td, th),
     .s4-table tfoot :is(td, th) { border-block-start: 0; }
@@ -289,8 +288,7 @@
 
   @media (forced-colors: active) {
     .s4-table-wrap { border: 1px solid CanvasText; }
-    .s4-table tr[tabindex]::before { display: none; }
-    .s4-table tbody tr:has(> [data-check] input:checked), .s4-table tbody tr[data-picked] { outline: var(--s4-focus-ring-width) solid Highlight; outline-offset: calc(var(--s4-focus-ring-width) * -1); }
+    .s4-table tbody tr:is(:has(> [data-check] input:checked), [data-picked], [data-split-open][aria-current="true"]) { outline: var(--s4-focus-ring-width) solid Highlight; outline-offset: calc(var(--s4-focus-ring-width) * -1); }
   }
 }
 
@@ -301,8 +299,6 @@
 @layer s4.components {
   .s4-table-wrap { --_table-bg: var(--md-sys-color-surface-container-low); overflow-anchor: none; }
   .s4-table tbody tr { --_row-bg: var(--_table-bg, var(--md-sys-color-surface-container-low)); }
-  /* the state layer is mixed into the cell's own color, so a pinned (opaque) cell shows it too */
-  .s4-table tr[tabindex] > :is(td, th) { background-color: color-mix(in srgb, currentColor calc(var(--_state) * 100%), var(--_cell-bg, transparent)); }
 
   /* a data table or a sideways-scrolling one: a wrap with a height scrolls in both directions */
   .s4-table-wrap[data-virtual] {

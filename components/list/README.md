@@ -53,7 +53,10 @@ Group by date or status with subheaders; put the group total in the subheader. A
 - Use `aria-current="page"` for the current item in navigation lists, `aria-selected` only inside a listbox.
 
 **Don't**
-- Don't put two interactive controls in one interactive item (a link item with a switch in it).
+- Don't put a control inside an interactive item (a link item with a switch in it). An item that opens and also acts is a
+  static `div.s4-list-item` with two controls side by side, neither inside the other: its headline holds the opener, a plain
+  `<button>` or `<a>` with only the browser's button look taken off (`.kb-card-title` in `kanban.html`; Orion draws its focus
+  ring), and its trailing slot the one action. More actions go in a row menu.
 - Don't mix one-, two- and three-line items in a list without reason; set `data-lines` on the list to even them out.
 - Don't show status by color alone; use a [status](../status/) pill with a label.
 
@@ -67,3 +70,15 @@ and segmented items.
 `--md-sys-color-surface-container-low`, `--md-sys-color-primary-container`, `--md-sys-color-outline-variant`,
 `--md-sys-typescale-body-large-*`, `-body-medium-*`, `-label-small-*`, `-title-small-*`, `-title-medium-*`,
 `--md-sys-state-*`.
+
+<!-- sheet
+<ul class="s4-list" data-dividers>
+  <li><a class="s4-list-item" href="/bills/10482">
+    <span class="s4-list-leading"><span class="s4-avatar">IM</span></span>
+    <span class="s4-list-content"><span class="s4-list-headline">Iron Mountain</span><span class="s4-list-supporting">Due Oct 28</span></span>
+    <span class="s4-list-trailing"><span class="s4-list-amount">$1,240.00</span></span>
+  </a></li>
+</ul>
+~ the item is a `div` (static), `a`, `button` or `label` (a switch in it) · `data-style="segmented"` · `data-lines` 2, 3 · a group: `<li class="s4-list-subheader">` · to pick: `role="listbox"`, `<li role="none"><div class="s4-list-item" role="option" data-value="…">` · a row that opens and also acts: a `div` with two controls side by side
+> s4-select s4-change
+-->

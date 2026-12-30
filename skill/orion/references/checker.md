@@ -1,6 +1,6 @@
 # The page checker
 
-Hand-written (not generated). Moved here from SKILL.md in round 118. Open it when you run the checker, read what it
+Hand-written (not generated). Open it when you run the checker, read what it
 reports, or wonder whether a rule is checked at all. Every message names the decision behind it; the rule itself is in
 `app-rules.md` (screens), `setup.md` (files and layout), `dials.md`, `sites.md`, `glass.md` or `motion.md`.
 
@@ -16,11 +16,41 @@ same word and overflow checks frozen in the middle of every motion (rail, dialog
 
 **No browser here** (decision 0131): the checks that read the page's files run first and are always reported (the CSS lint,
 invented tokens, fonts, the lean packs and icon file, direct clipboard calls, and unknown `s4-` classes and icon names read
-from the markup). With no Playwright or no Chromium it prints those, then one line naming the browser checks it skipped and
+from the markup and from what your scripts write: `class="…"` and `data-icon="…"` in strings and template literals, `className`, `classList`,
+`setAttribute`, `dataset.icon`, `S4.icon.set`, and a helper such as `icon('add')`). It reads only names that are certain: one that is put
+together (`'s4-' + kind`) or comes from data is yours to check against `markup.md` and `icons.md`. With no Playwright or no Chromium it prints those, then one line naming the browser checks it skipped and
 what they need: pass `--chromium=<path>` (or set `S4_CHROMIUM`) to a Chrome or Chromium installed there, or run it where one
 is. It downloads nothing. `--static` runs only the static half. Exit codes: 0 clean, 1 errors, 2 usage, 3 the static half
-clean but the browser checks did not run (say so when you hand over: contrast, overflow, motion and the screenshots were
+clean but the browser checks did not run. A file that is not there is an error, never a clean page. (After 3, say so when you hand over: contrast, overflow, motion and the screenshots were
 not checked).
+
+**Looking with no browser.** The checks above say nothing about how the page looks. Find out by reading and computing, in this order, at 390 by 844 and at 1280 by 800:
+
+1. **What is on the first screen.** Add up the heights from the top: the bar 64, a stat's label and figure about 80, a button 40, a field 48 with 24 for its label, list rows 56, 72 or 88, table rows 52, 16 between
+   blocks, and the nav bar 80 off the bottom of a phone. What they came for must end above the fold, and be the largest thing there.
+2. **What fits its line.** Letters times the text size times 0.5 (sentences), 0.55 (labels, amounts) or 0.6 (a short word, a big title). A phone's content is 358 wide. A button adds 32 to its words, and 26 for an icon. Do it for every
+   row that must stay one line, for the longest name in the narrowest column, and for the longest word on its own. German is a third longer.
+3. **What can widen the page.** Each grid of your own says `minmax(0, 1fr)`, nothing has a fixed width over 320, a wide thing scrolls inside its own box, long names may wrap.
+4. **Colors you paired yourself.** Proven: `on-X` on `X`, and `on-surface` and `on-surface-variant` on every surface step. For any other pair take the two values from `tokens.md` or your brand file, once light and once
+   dark, and compute: `node -e "import('<skill>/scripts/characters.mjs').then((m) => console.log(m.ratio('#5f6368', '#ffffff')))"`. Words need 4.5, icons and drawn marks 3.
+5. **Your drawings.** Make each a picture if the machine can (`convert`, `rsvg-convert` or a Python library, with the roles replaced by their values in each mode) and look at that. If not: every point inside the `viewBox`, every label's
+   width by rule 2, no two labels in one place.
+6. **What a script does.** Run the parts that need no page in Node, and with a DOM library already on the machine the main task from start to end. Read each state once as markup: empty, error, one item, a very long name.
+7. **The order.** Read the markup from top to bottom as the keyboard does. Every `data-view`, `data-page-open`, `data-sheet`, `data-menu` and `for` names something that exists.
+
+Then say in the hand-over that nobody has seen the page, and ask for two pictures: a phone in dark mode, a desktop in light.
+
+**A form in a panel** (decision 0152). It warns when a floating panel holds a form or a required field and the button that saves has `data-close`: that closes at once, so nothing is checked. The recipe is under Floating Panels in `components.md`.
+
+**A control on a title.** It fails a button, link or field that lies on a heading beside it, and looks at the top app bar again with Back in it and a page's name as its title, since both come only when a page or a split's detail opens. Write the title in a `.s4-app-bar-title-group`. A link stretched over a whole card is fine.
+
+**A color a thing has of its own** (paint, a product, a team): declared once as a `--_name` custom property in the app's stylesheet it is accepted, in light and dark; the same color anywhere else in the CSS fails (`patterns.md`, "A drawing of your own").
+
+**A page where time passes.** The motion checks compare pictures of the page before, during and after a menu or a view, so a clock or a moving mark reads as
+something the motion dropped, and the number of errors changes from run to run. Let the page start with its clock held when `navigator.webdriver` is true (the checker's browser says so),
+look at the moving page yourself, and write both in the Orion report. Don't call the part a live region to silence it: a screen reader would read every tick.
+
+**It takes a while on a big page** (minutes, with many views, menus and panels) and prints each page when that page is done. While you work, `--static` answers in seconds.
 
 **A password in the address** (decision 0148). It fails a named password field in a form without `method="post"`, read from the markup, so also
 with `--static`. Write the method even when a script takes the send over: the script may not have loaded.
@@ -103,7 +133,7 @@ desktop, and both themes.
   fails one that links too few, and warns on a pack nothing uses. Names in comments count for nothing, an attribute that
   belongs to one component (`data-today` on `.s4-month`, `data-stack` on `.s4-chart`) counts only with that component, and
   a date field (`<input type="date">` in a text field) needs the inputs pack. On a website it says whether the site
-  bundle holds what the page uses (`sites.md`).
+  bundle holds what the page uses (`sites.md`), and names the scene pack and the character. It exits 1 while a page links too few: that is its answer, not a crash.
 
 ## What it cannot see
 

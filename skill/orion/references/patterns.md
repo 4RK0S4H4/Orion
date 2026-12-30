@@ -1,13 +1,13 @@
 # Orion screen patterns
 
 How the components combine into screens. Each pattern names the components and why; markup details for each
-component are in `components.md`. Live demo app: https://4rk0s4h4.github.io/Orion/demo/
+component are in `markup.md` (the whole story in `components.md`). Live demo app: https://4rk0s4h4.github.io/Orion/demo/
 
 ## Contents
 
 - Layout helpers
 - Dashboard
-- List and detail
+- List and detail · A table beside its detail
 - Settings
 - Dialogs and panels
 - Forms
@@ -16,7 +16,8 @@ component are in `components.md`. Live demo app: https://4rk0s4h4.github.io/Orio
 - Making it the app's own (from the brand trial)
 - Theme controls
 - Selecting several
-- Over a map or a picture (decision 0097)
+- Over a map or a picture (decision 0097) · Pieces an app makes
+- A drawing of your own: things with a color of their own, a ramp from light to dark, a picker over a drawing
 - Saving data
 - Theming API
 - From the product templates
@@ -94,6 +95,44 @@ Use the canonical layout (`references/components.md`, Layout), not a hand-made g
 - Detail header: title, a `.s4-status`, and the item's actions as one filled button + icon buttons with a `more-vert`
   menu for the rest. Fields go in a description list (`.s4-dl`).
 
+## A table beside its detail
+
+The most ordinary tool: rows to look through, and the one that is open beside them. Orion's split and `S4.table`, a row that says `data-split-open`, and one listener:
+
+```html
+<div class="s4-split" id="work" style="--s4-split-list: calc(100% - 22rem)">
+  <section class="s4-split-pane" aria-label="Bills"><div class="s4-table-wrap"><table class="s4-table" id="bills" aria-label="Bills"><thead><tr>
+    <th scope="col" data-field="vendor" data-primary>Vendor</th><th scope="col" data-field="due" data-format="date">Due</th><th scope="col" class="s4-num" data-field="amount" data-format="currency:USD">Amount</th>
+  </tr></thead></table></div></section>
+  <section class="s4-split-pane" data-sticky aria-label="Bill">
+    <div class="s4-row"><button class="s4-button" data-variant="text" type="button" data-split-back><span class="s4-icon" data-icon="back"></span>Bills</button></div>
+    <div class="s4-pane"><h2 class="s4-pane-title" id="bill-vendor"></h2><dl class="s4-dl"><div class="s4-dl-row"><dt>Due</dt><dd id="bill-due"></dd></div><div class="s4-dl-row"><dt>Amount</dt><dd id="bill-amount"></dd></div></dl></div>
+  </section>
+</div>
+<script type="module">
+  const work = document.getElementById('work'), table = document.getElementById('bills');
+  let open;                                                            // the id of the open row
+  const show = (row) => {
+    open = row.id; work.dataset.detailTitle = row.vendor;              // on a phone the top bar says it
+    t.plain(row).forEach((words, i) => { document.getElementById(['bill-vendor', 'bill-due', 'bill-amount'][i]).textContent = words; });   // as the cells read
+  };
+  const t = S4.table(table, { id: 'id', noun: 'bill', nouns: 'bills',
+    row: (tr, row) => { tr.dataset.splitOpen = ''; tr.setAttribute('aria-current', row.id === open); } });   // the open row is marked
+  table.addEventListener('s4-select', (e) => { show(e.detail.data); t.redraw(); });   // fill it, move the mark; Orion opens the detail
+  show(rows[0]); t.setRows(rows);                                      // from 840 wide something is always open
+</script>
+```
+
+- **The open row** is inverted by `aria-current="true"` beside `data-split-open`; never color it by hand. `row:` runs for every row that is drawn, so the mark is still right after a scroll, a sort or a filter.
+- **The size.** The detail is 20 to 25rem and the table takes the rest: `--s4-split-list: calc(100% - 22rem)` (without it the first pane is 360, a list's width). A table keeps its columns
+  while it has 600 for itself; narrower, each row becomes a block. So beside a detail give it five columns at most, the rest in the detail, and look at 900 and 1280 wide. `data-resizable`
+  lets people drag the line, but its first pane stops at 60%.
+- **The phone (under 840):** the table alone, then the detail in its place, with Back in the top bar, its title from `data-detail-title`, and the focus back on the row. All of it by itself.
+- **With a select column** a click with the mouse picks the row; a double-click, Enter or a tap opens it. Say so once, or give the name cell a button (`cell:`) that people can see.
+- **A pane, a page, or in place?** *A pane* when people go through row after row and what they read is short: a dozen fields, one or two actions. *A page* (`data-page-open` in the name
+  cell) when the thing has tabs, a table or a long form of its own, when people send its address to each other, or when the table needs the whole width. *In place* (`detail:` and `th[data-row-expand]`) for three more
+  lines. *A floating panel* (`S4.sheet`) to make or edit one, over either.
+
 ## Settings
 
 - Group settings into `.s4-pane`s, one per topic, each with a `.s4-pane-title` and an optional `.s4-pane-supporting`.
@@ -161,8 +200,9 @@ search.addEventListener('input', function () {
   status; the person taps the field.
 - Actions at the end, end-aligned: Cancel (`data-variant="text"`) then the main action (filled), named by what it does ("Save Bill"). Only a dialog's Cancel is tonal (its answers are equals, decision 0064). The
   screen's one filled action rule applies (below): a form inside a page that already has a filled action uses tonal.
-- In a floating panel the same rules apply; the actions go in `.s4-sheet-actions` with `data-close` values, and the
-  code handles `s4-close`. A form never goes in a dialog (decision 0064; the page checker fails it): a short one opens
+- In a floating panel the same rules apply, and the panel stays open until the form is right: the form is the panel's content,
+  Save is a submit button in `.s4-sheet-actions` with `form="…"` and no `data-close`, and `s4-submit` closes the panel (the whole
+  recipe: `components.md`, Floating Panels). A form never goes in a dialog (decision 0064; the page checker fails it): a short one opens
   in place (`.s4-expand`), a task with no place in the page is a floating panel, a long one is a page.
 - Required fields: mark the optional ones "(Optional)" instead when most fields are required.
 
@@ -221,6 +261,8 @@ page passed the checker, but the first pass looked like Orion in blue. What made
 - **Draw the one element the product is about**, from Orion's parts or rules (decision 0053): the day's doses as a
   `.s4-milestones` road under the next dose, each medicine's own tile on `--s4-category-1…6` named in words. Look for it
   before laying out panes: the thing people would sketch on a napkin.
+- **Then leave the rest alone.** The one element is what people remember because the panes around it are quiet. A tool that is open all day may need none: its
+  own thing is that the right row is on top.
 - **Lead with the hero:** the number or moment the screen exists for as `.s4-stat[data-size="hero"]` with the one filled
   action beside it, then the lists. A screen that starts with a list reads as stock.
 - **The display face is a system stack.** `humanist`, `rounded` and `geometric` resolve to faces the device has
@@ -233,7 +275,7 @@ page passed the checker, but the first pass looked like Orion in blue. What made
 
 ## Theme controls
 
-An app that offers appearance settings uses exactly these, so every app feels the same. They need no script:
+An app that offers appearance settings uses exactly these, so every app feels the same (the options of a button group are always `.s4-button`). They need no script:
 `data-theme-mode`, `data-theme-contrast` and `data-theme-seed` call `S4.theme` themselves and follow the restored theme.
 
 ```html
@@ -276,7 +318,7 @@ An app that offers appearance settings uses exactly these, so every app feels th
 - **Focus never falls to `<body>`.** Before your code hides or removes something that may hold focus (a bar, a button that becomes a progress
   bar, a row), call `S4.util.release(box, to)`: focus moves to `to` (an element, or nothing for main). After an edit commits, a cancel, an Undo or
   a command, the keyboard must still be somewhere: the suite and the checker fail `<body>`.
-- **Undo.** `S4.snackbar({ text, action: 'Undo', onAction })`: several in a row each stay undoable (newest first) and focus goes back to what had it.
+- **Undo.** `S4.snackbar({ text, undo, redo })` (two functions; `redo` serves mod+Shift+Z on a page with `data-undo`): several in a row each stay undoable (newest first) and focus goes back to what had it.
   Removing table rows: `var gone = table.remove(ids)` then `table.restore(gone)` in Undo (the rows return where they were; `rows.concat(gone)` does not).
 - **Numbers.** A table column `data-edit="number"` refuses garbage out loud; add `data-required`, `data-min`, `data-max` and `data-format="integer"` as the data needs.
 - **Pages from an id.** In `s4-open`, if the id is not in your data call `event.preventDefault()`: the page does not open and the URL keeps the view's address.
@@ -373,6 +415,81 @@ cross-fades); a button whose words hold the price ("Pay $27.00") swaps (`S4.tran
 radio or checkbox row: the label's words, then the price at the end in `on-surface-variant` with tabular figures (one
 flex row in the app's stylesheet, `justify-content: space-between`, wrapping).
 
+## A drawing of your own
+
+A floor plan, a week of tides, the bikes on their hooks: SVG in the markup or written by a script, with its colors in the app's stylesheet.
+
+**Which colors.** What stands for a part of the screen takes roles: `surface-container-high` for ground, `outline` for a line, `on-surface` for ink, `primary` for the one thing
+that is picked. Kinds of things take `--s4-category-1…6` (blue, orange, green, amber, pink, deep green), always with a word beside them.
+
+**Things that have a color of their own** (paint, yarn, a product, a team) take neither: a black bike in `on-surface` turns white in dark mode, and there is no red, white
+or silver among the categories. They are the app's data, so the app names them once in its own stylesheet, as `--_` names (its private values: the page
+checker leaves those alone, and fails a color written anywhere else), each for both modes, nearly the same in both, because the thing is the same thing:
+
+```css
+:root {
+  --_ap-red: light-dark(#b3261e, #d9483b);    --_ap-black: light-dark(#1d1d1f, #2b2b2e);
+  --_ap-white: light-dark(#ffffff, #f2f2f0);  --_ap-silver: light-dark(#b4b8bd, #a3a8ad);
+}
+.ap-paint { fill: var(--_ap-paint); stroke: var(--md-sys-color-outline); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.ap-paint[data-paint="red"] { --_ap-paint: var(--_ap-red); }
+.ap-paint[data-paint="white"] { --_ap-paint: var(--_ap-white); }
+```
+
+- **The hairline** in `outline` is for every shape, not only the white one: white on a white card and black on a dark page vanish without it. It is the edge of a drawn thing, not an outline round a control.
+- **Say the color in words too** ("Red"), next to the drawing or in its label. Nobody should have to match it.
+- They are never a button's, a status's or the accent's color, and no words lie on them; a word that must takes a surface of its own.
+
+**A ramp from light to dark** (depth, height, dusk to night). No row of roles runs one way in both modes: `surface` to `on-surface` goes light to dark in the one and dark to
+light in the other. That is right for "less to more" (more ink is more), and it is one line a step:
+`color-mix(in oklab, var(--md-sys-color-on-surface) 36%, var(--md-sys-color-surface))`. Where dark must stay dark (a night sky), name the two ends with `light-dark()` and mix between them:
+
+```css
+.ap-sky {
+  --ap-day: light-dark(var(--md-sys-color-surface), var(--md-sys-color-outline-variant));     /* in dark mode the light end stays low, or it glares */
+  --ap-night: light-dark(var(--md-sys-color-on-surface), var(--md-sys-color-surface-container-lowest));
+}
+.ap-dusk { fill: color-mix(in oklab, var(--ap-night) 50%, var(--ap-day)); }
+```
+
+`light-dark()` follows the mode of the place it is read in, a `data-theme` region too, so one rule serves both. Steps next to each other are told apart from about 12% of the mix; five are
+plenty. What a step means stands in words or in a key.
+
+**A picker over a drawing** (a night in the year, a point on a route). First ask whether an `.s4-slider` under the drawing does it: it brings everything below. When the drawing itself is
+the control, an HTML element round the SVG is the slider, and it owes this:
+
+```html
+<div class="ap-year" role="slider" tabindex="0" aria-label="Night" aria-valuemin="0" aria-valuemax="364" aria-valuenow="312" aria-valuetext="Sunday, November 8, 11 hours dark">
+  <svg viewBox="0 0 365 100" preserveAspectRatio="none" aria-hidden="true">…<line class="ap-at" …/></svg>
+</div>
+```
+```css
+.ap-year { min-block-size: var(--s4-size-touch-target); touch-action: pan-y; cursor: pointer; }   /* sideways is the picker's, up and down still scrolls the page */
+```
+```js
+const box = document.querySelector('.ap-year'), last = 364, value = () => +box.getAttribute('aria-valuenow');
+function set(n) {
+  n = Math.max(0, Math.min(last, Math.round(n))); if (n === value()) return;
+  box.setAttribute('aria-valuenow', n); box.setAttribute('aria-valuetext', words(n));   // what a person would say, never "312"
+  draw(n);                                                                              // the mark goes where the finger is, at once: no transition
+  S4.util.emit(box, 's4-change', { value: n });
+}
+const at = (e) => { const r = box.getBoundingClientRect(), x = (e.clientX - r.left) / r.width; set((S4.util.rtl(box) ? 1 - x : x) * last); };
+box.addEventListener('pointerdown', (e) => { if (e.button) return; box.setPointerCapture(e.pointerId); at(e); });
+box.addEventListener('pointermove', (e) => { if (box.hasPointerCapture(e.pointerId)) at(e); });
+box.addEventListener('keydown', (e) => {
+  const now = value(), way = S4.util.rtl(box) ? -1 : 1;
+  const to = { ArrowRight: now + way, ArrowLeft: now - way, ArrowUp: now + 1, ArrowDown: now - 1, PageUp: now + 30, PageDown: now - 30, Home: 0, End: last }[e.key];
+  if (to !== undefined) { e.preventDefault(); set(to); }
+});
+```
+
+- **The value also stands in words** beside the drawing, large enough to read past the finger, and Previous and Next buttons go one step: 365 nights on a phone are a pixel each.
+- **The focus ring** comes from Orion by itself on the element that has `tabindex`; don't write one. Never put the role on an SVG `<g>`: rings and names are unreliable there.
+- **A drag in a panel** that can be swiped away: `data-s4-noswipe` on the picker.
+- **Picking one of a few shapes** (a table on a floor plan, a seat) is no slider: each is a real `<button>` laid over the drawing by percent, 44 wide or more, `aria-pressed` on
+  the picked one, or the same choice as a list beside it.
+
 ## Saving data
 
 - Small apps: `localStorage` under one key per app (`'<app-name>-data'`), JSON, written after each change. Wrap reads in
@@ -387,10 +504,12 @@ flex row in the app's stylesheet, `justify-content: space-between`, wrapping).
 S4.theme()                                     // → { seed, variant, mode, contrast, … }
 S4.theme({ seed: '#2e7d32' })                  // every accent role from a seed; variant 'auto': fidelity for a muted or deep seed, vibrant for a vivid one
 S4.theme({ seed: '#e4002b', variant: 'fidelity' })   // or name it: 'fidelity' | 'tonal' | 'vibrant' | 'expressive' | 'auto'
-S4.theme.variantFor('#6e2a5e')                 // → 'fidelity': what auto picks for a seed
+S4.theme.variantFor('#6e2a5e')                 // → 'fidelity': what auto picks for a seed; null until the color engine is there (a page with a seed loads it: ask on s4-theme)
 S4.theme({ seed: null })                       // back to monochrome
 S4.theme({ mode: 'system' | 'light' | 'dark' })
 S4.theme({ contrast: 0 | 0.5 | 1 })            // standard, medium, high
+(document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'))
+                                               // the mode on screen now: S4.theme().mode is the choice, which may be 'system'
 S4.theme.restore('app-theme', { mode: 'system' })   // apply the saved theme or defaults, keep saving under the key
 S4.theme.restore('app-theme', { mode: 'system', seed: '#a3482a', display: 'serif' }, { only: ['mode'] })
                                                // a fixed brand: only the visitor's light/dark choice is read and saved
@@ -450,8 +569,6 @@ Lessons from building the templates as real products (decision 0060).
   shell hides the views' `data-fixed` FABs when the rail has one, so the pinned FAB never floats over content.
 - **List and detail on wide screens:** a list with a detail pane splits side by side from 840; below that the detail is a
   page (`.s4-subpage`, decision 0050), never a dialog.
-- **Validating before a sheet closes:** `data-close="save"` closes at once. To validate first, give Save no `data-close`,
-  check the fields, then call `S4.sheet.close(id, 'save')`.
 - **Search plus your own filters:** `data-filter-empty` needs an element of its own ("No bills match “zzz”"); keep the
   first-run empty state in a different element. After re-rendering a filtered list, dispatch `input` on the search field.
 - **Charts in tabs or hidden views:** a canvas in a hidden panel has zero size; redraw on `s4-theme`, on tab change, or

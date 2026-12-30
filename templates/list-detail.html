@@ -14,8 +14,8 @@
      (data-join="extra-large"); below that it opens in place from the ticket. -->
 <script>(function (k) { try { var t = JSON.parse(localStorage.getItem(k) || 'null'); if (t && t.mode && t.mode !== 'system') document.documentElement.dataset.theme = t.mode; } catch (e) {} })('orion-template-theme');</script>
 <link rel="preload" href="../components/assets/inter-app.woff2?v=2c7b6d7" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../components/orion.core.min.css?v=364a94a">
-<link rel="stylesheet" href="../components/orion.commands.min.css?v=ce07c16">
+<link rel="stylesheet" href="../components/orion.core.min.css?v=c3deab0">
+<link rel="stylesheet" href="../components/orion.commands.min.css?v=a0c5dfd">
 <link rel="stylesheet" href="brand/list-detail.css?v=50b1a78">
 <style>
   /* Relay's own layout and elements: tokens only, nothing restyles an Orion component */
@@ -209,15 +209,16 @@
 <!-- a new ticket has no place in the page: a floating panel you save or cancel (decisions 0047 and 0054) -->
 <dialog class="s4-side-sheet" id="rl-new" aria-labelledby="rl-new-h">
   <div class="s4-sheet-header"><h2 class="s4-sheet-title" id="rl-new-h">New Ticket</h2><button class="s4-icon-button" data-close type="button" aria-label="Close"><span class="s4-icon" data-icon="close"></span></button></div>
-  <div class="s4-sheet-content s4-stack">
-    <div class="s4-text-field"><input id="nt-email" type="email" autocomplete="email"><label for="nt-email">Customer Email</label></div>
-    <div class="s4-text-field"><input id="nt-subject" type="text" autocomplete="off"><label for="nt-subject">Subject</label></div>
-    <div class="s4-text-field"><textarea id="nt-body" rows="5"></textarea><label for="nt-body">What They Asked</label></div>
-  </div>
-  <div class="s4-sheet-actions"><button class="s4-button" data-variant="text" data-close="cancel" type="button">Discard</button><button class="s4-button" data-variant="filled" data-close="send" type="button">Create Ticket</button></div>
+  <!-- Create Ticket sends the form it names and has no data-close: the panel stays open until the form is right -->
+  <form class="s4-form s4-sheet-content" id="rl-new-form" method="post">
+    <div class="s4-text-field"><input id="nt-email" name="email" type="email" autocomplete="email" required data-msg-required="Enter the customer’s email." data-msg-type="That doesn’t look like an email address."><label for="nt-email">Customer Email</label></div>
+    <div class="s4-text-field"><input id="nt-subject" name="subject" type="text" autocomplete="off" required data-msg-required="Say in a few words what it is about."><label for="nt-subject">Subject</label></div>
+    <div class="s4-text-field"><textarea id="nt-body" name="body" rows="5"></textarea><label for="nt-body">What They Asked (Optional)</label></div>
+  </form>
+  <div class="s4-sheet-actions"><button class="s4-button" data-variant="text" data-close="cancel" type="button">Discard</button><button class="s4-button" data-variant="filled" type="submit" form="rl-new-form">Create Ticket</button></div>
 </dialog>
 <script src="../components/assets/icons-app.js?v=667bb2a"></script>
-<script src="../components/orion.core.min.js?v=9304b50"></script>
+<script src="../components/orion.core.min.js?v=4a5642c"></script>
 <script src="../components/orion.commands.min.js?v=9549fda"></script>
 <script>
 /* the hub's light or dark choice carries over; Relay's accent and tinted surfaces are its own, never saved over the hub's */
@@ -288,7 +289,8 @@ document.querySelectorAll('.rl-ticket .s4-expand form').forEach(function (f) {
 });
 document.getElementById('do-assign').addEventListener('click', function () { S4.snackbar({ text: 'Handed to Billing', action: 'Undo' }); });
 document.getElementById('do-solve').addEventListener('click', function () { S4.snackbar({ text: 'Ticket solved', action: 'Undo' }); });
-document.getElementById('rl-new').addEventListener('s4-close', function (e) { if (e.detail && e.detail.value === 'send') S4.snackbar({ text: 'Ticket created' }); });
+document.getElementById('rl-new-form').addEventListener('s4-submit', function (e) { e.preventDefault(); S4.sheet.close('rl-new', 'send'); });   /* only once every field is right */
+document.getElementById('rl-new').addEventListener('s4-close', function (e) { document.getElementById('rl-new-form').reset(); if (e.detail && e.detail.value === 'send') S4.snackbar({ text: 'Ticket created' }); });
 /* the customer list: the error state is real; Try Again loads it */
 var cust = document.getElementById('rl-customers');
 cust.addEventListener('s4-retry', function () { S4.states.load(cust, new Promise(function (r) { setTimeout(function () { r([1]); }, 600); })); });

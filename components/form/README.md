@@ -38,6 +38,9 @@ straight onto the field: `field.setAttribute('data-error', 'That code has expire
 `s4-submit`, never the form's own `submit`: the form checks itself on submit, and a `submit` handler of yours may run
 before it.
 
+**In a floating panel** the form is the panel's content and its submit button stands in the panel's actions, with
+`form="its-id"` and no `data-close`; the script closes the panel from `s4-submit` ([Floating Panels](../sheet/), "A form in a panel").
+
 **When to use what**
 - A form you send (sign up, checkout, a new record): a submit button, errors on blur.
 - Settings and anything edited in place: `data-autosave`, no Save button, a quiet "Saved".
@@ -50,3 +53,12 @@ before it.
 **Accessibility:** errors set `aria-invalid` and are tied to the field with `aria-describedby`; the cursor is never
 moved into a field for you (decision 0049); the saved mark is a status region.
 **Tokens:** `--s4-color-success`, label type scale, `--s4-space-*`. **Motion:** State.
+
+<!-- sheet
+<form class="s4-form" method="post">
+  <div class="s4-text-field"><input id="e" name="email" type="email" required data-msg-required="Enter your email." data-msg-type="That doesn’t look like an email address."><label for="e">Email</label></div>
+  <div class="s4-form-actions"><button class="s4-button" type="submit">Create Account</button></div>
+</form>
+~ `.s4-form-row` · `data-autosave` with `.s4-form-status` · messages: `data-msg-required`, `-type`, `-pattern`, `-min`, `-max`, `-length` · in a panel: [sheet](#sheet)
+> S4.form.validate S4.form.values s4-submit s4-invalid s4-save
+-->

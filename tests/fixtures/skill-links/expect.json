@@ -2,6 +2,8 @@
  "SKILL.md:3: links references/missing.md",
  "SKILL.md:5: names examples/installed-web-app",
  "references/ok.md:3: names components/app/README.md",
+ "references/ok.md:5: a backtick without",
+ "references/ok.md:7: names \"A Section Nobody Wrote\" in ok.md",
  "templates/t.html:6: links ../components/orion.extras.min.css",
  "templates/t.html: its first comment says to copy icons-gone.js"
 ]

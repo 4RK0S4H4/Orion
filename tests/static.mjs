@@ -5,6 +5,8 @@
       (a hex color, an invented token, a direct clipboard call, an unknown class and icon read from the markup, a date field
       on the lean core without the inputs pack) fails with each message and exit 1; the known-good ok-lean-reading.html and
       ok-lean-packs.html pass with exit 0.
+      What a page's scripts write is read too where the source leaves no doubt (bad-static-script.html), and a panel that closes before
+      its form is checked is warned about (bad-panel-form.html; both round 159).
    2. With no browser here (no Playwright, or no Chromium it can start) check.mjs without --static prints the same static
       results, then one line naming the browser checks it skipped and what they need (no download is suggested), and exits
       1 on errors or 3 when the static half is clean. With a browser here it runs the browser pass instead (exit 0 or 1, the
@@ -19,12 +21,15 @@
       website records "site", and pages on different bundles "mixed" with each page's bundle; the dry run lists an override
       whose issue is a note ("LOG.md item 14") or missing as not filed yet, never as issue 14, an "Orion issue:" comment with
       no number too, and reads "#12", 12 and Orion's issue URL as issue 12.
+   5. the skill alone: its characters.mjs and brand.mjs run from a copy of the skill with nothing of the repo beside it.
+   6. every script started wrongly (a file that is not there, a word it doesn't know, a value it can't use) says so in one line and exit 2;
+      started through a link to the skill it works.
    Usage: node tests/static.mjs */
 import { spawnSync } from 'node:child_process';
-import { readFileSync, readdirSync, statSync, writeFileSync, mkdirSync, rmSync, copyFileSync } from 'node:fs';
+import { readFileSync, readdirSync, statSync, writeFileSync, mkdirSync, rmSync, copyFileSync, cpSync, symlinkSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { dirname, join } from 'node:path';
-import { passwordAudit } from '../skill/orion/scripts/markup.mjs';
+import { passwordAudit, markupAudit } from '../skill/orion/scripts/markup.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const scripts = join(root, 'skill/orion/scripts'), assets = join(root, 'skill/orion/assets'), fx = join(root, 'tests/fixtures');
@@ -69,6 +74,22 @@ console.log('check.mjs --static: the checks that need no browser');
   }
   const d = check([join(fx, 'bad-lean-date.html'), '--static']);
   expect(d.status === 1 && /lean bundle: the page uses <input type="date">/.test(d.stdout), `bad-lean-date.html: the date field without the inputs pack fails (exit ${d.status})`);
+}
+
+{
+  /* what the page's own scripts write (round 159): every name that is certain, and none that is not */
+  const r = check([join(fx, 'bad-static-script.html'), '--static']), said = [...r.stdout.matchAll(/unknown (?:class \.|icon ")([\w-]+)"?, written by <script> #1, line \d+/g)].map((m) => m[1]).sort();
+  const want = ['bad-dataset', 'bad-helper', 'bad-set', 's4-bad-added', 's4-bad-choice', 's4-bad-joined', 's4-bad-late', 's4-bad-template'];
+  expect(r.status === 1 && said.join() === want.join(), `bad-static-script.html: ${want.length} class and icon names read from the script, none guessed (${said.join(', ')}; exit ${r.status})`);
+  expect(!/maybe/.test(r.stdout), 'a name put together from parts, taken from data, changed afterwards, in a comment, a regular expression or a selector is left alone');
+  /* and what Orion's own pages write from their scripts is clean */
+  const pages = ['templates', 'demo', ...readdirSync(join(root, 'components')).map((d) => 'components/' + d)].filter((d) => statSync(join(root, d)).isDirectory()).flatMap((d) => readdirSync(join(root, d)).filter((f) => f.endsWith('.html')).map((f) => join(d, f)));
+  const wrong = pages.flatMap((f) => markupAudit(join(root, f), readFileSync(join(root, f), 'utf8')).filter((x) => /, written by /.test(x.text)).map((x) => `${f}: ${x.text.slice(0, 90)}`));
+  expect(!wrong.length, `${pages.length} templates and reference pages write no name Orion does not have${wrong.length ? ' (' + wrong.slice(0, 3).join(' | ') + ')' : ''}`);
+}
+{
+  const r = check([join(fx, 'bad-panel-form.html'), '--static']), w = r.stdout.split('\n').filter((l) => /never checked/.test(l));
+  expect(w.length === 2 && /Save Loose/.test(w[0]) && /Save Wrapped/.test(w[1]), `bad-panel-form.html: a panel that closes before its form is checked is warned about, the two right ones are not (${w.length})`);
 }
 
 {
@@ -185,6 +206,80 @@ console.log('upgrade.mjs --init records the seed, the bundle and the overrides')
   copyFileSync(join(assets, 'orion.core.min.css'), join(a2, 'orion.core.min.css')); copyFileSync(join(assets, 'orion.core.min.js'), join(a2, 'orion.core.min.js'));
   rmSync(join(a2, 'orion.json')); up(a2, '--init'); const j3 = JSON.parse(readFileSync(join(a2, 'orion.json'), 'utf8'));
   expect(j3.load.bundle === 'mixed' && j3.load.byPage && j3.load.byPage['index.html'] === 'site' && j3.load.byPage['events.html'] === 'lean', `pages on different bundles are "mixed", each page's named (${JSON.stringify(j3.load)})`);
+}
+
+/* ---------- 4b. what the texts show, run as it stands there (round 159) ---------- */
+console.log('the colors, the ramp and the picker of patterns.md; a character in orion.json');
+{
+  const doc = readFileSync(join(root, 'skill/orion/references/patterns.md'), 'utf8'), part = doc.slice(doc.indexOf('## A drawing of your own'), doc.indexOf('## Saving data'));
+  const css = [...part.matchAll(/```css\n([\s\S]*?)```/g)].map((m) => m[1]).join('\n'), page = (extra) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Own</title><link rel="stylesheet" href="orion.core.min.css"><style>${css}${extra}</style></head><body><main class="s4-content"><h1>Own</h1></main><script src="icons-app.js"></script><script src="orion.core.min.js"></script></body></html>`;
+  const dir = join(out, 'own'); mkdirSync(dir, { recursive: true }); for (const f of ['orion.core.min.css', 'orion.core.min.js', 'icons-app.js']) copyFileSync(join(assets, f), join(dir, f));
+  writeFileSync(join(dir, 'ok.html'), page('')); writeFileSync(join(dir, 'bad.html'), page('.ap-hull { fill: #b3261e; }'));
+  const g = check([join(dir, 'ok.html'), '--static']), b = check([join(dir, 'bad.html'), '--static']);
+  expect(css.length > 600 && g.status === 0 && /✓ no problems found/.test(g.stdout), `a thing's own colors as --_ properties, the hairline and the ramp pass as they are written there (exit ${g.status})`);
+  expect(b.status === 1 && /\.ap-hull → fill: #b3261e/.test(b.stdout), `the same color written on a shape fails (exit ${b.status})`);
+
+  /* a site with a character: --init records it, the upgrade writes a stale file again from its .json, packs.mjs names the files */
+  const app = join(out, 'site-app'); mkdirSync(join(app, 'characters'), { recursive: true });
+  for (const f of ['orion.site.min.css', 'orion.scene.min.css', 'orion.site.min.js', 'orion.scene.min.js', 'icons-site.js']) copyFileSync(join(assets, f), join(app, f));
+  writeFileSync(join(app, 'characters/kiln.json'), JSON.stringify({ name: 'kiln', says: 'Two accents.', corners: 'soft', light: { seed: '#2f6b4f', accent: 'fidelity' }, dark: { seed: '#a3382a', accent: 'fidelity' } }));
+  const made = node([join(scripts, 'characters.mjs'), join(app, 'characters/kiln.json'), '--out', join(app, 'characters')]), css1 = join(app, 'characters/kiln.css'), right = readFileSync(css1, 'utf8');
+  writeFileSync(join(app, 'index.html'), '<!doctype html><html lang="en" data-character="kiln"><head><meta charset="utf-8"><meta name="orion" content="2.3.0"><title>Kiln</title><link rel="stylesheet" href="orion.site.min.css"><link rel="stylesheet" href="orion.scene.min.css"><link rel="stylesheet" href="characters/kiln.css"></head><body class="s4-site"><main id="main"><section class="s4-cover"><div class="s4-cover-words"><div class="s4-cover-head"><h1 class="s4-cover-title">Kiln</h1></div></div></section></main><script src="icons-site.js" defer></script><script src="orion.site.min.js" defer></script><script src="orion.scene.min.js" defer></script></body></html>');
+  const band = (name) => (right.match(new RegExp(`:where\\(:root\\[data-character="kiln"\\]${name}\\)\\{[^}]*--md-sys-color-primary:(#[0-9a-f]{6})`)) || [])[1];
+  expect(made.status === 0 && band(' \\[data-theme="dark"\\]') && band(' \\[data-theme="dark"\\]') === band('\\[data-theme="dark"\\]') && band(' \\[data-theme="light"\\]') === band(''), `a dark band on a light page has the character's own dark accent (${band(' \\[data-theme="dark"\\]')}), a light one its light accent`);
+  const init = node([join(scripts, 'upgrade.mjs'), app, '--init']), rec = JSON.parse(readFileSync(join(app, 'orion.json'), 'utf8')).brand.character || {};
+  expect(init.status === 0 && rec.name === 'kiln' && rec.file === 'characters/kiln.css' && rec.source === 'characters/kiln.json', `orion.json records the character, its file and what it is made from (${JSON.stringify(rec)})`);
+  writeFileSync(css1, right.replace(/#[0-9a-f]{6}/, '#123456')); const up = node([join(scripts, 'upgrade.mjs'), app, '--source', join(root, 'skill/orion'), '--write', '--no-check']);
+  expect(up.status === 0 && readFileSync(css1, 'utf8') === right, `the upgrade writes the character's file again from its .json (exit ${up.status}${up.status ? ': ' + (up.stderr || up.stdout).slice(-200) : ''})`);
+  const pk = node([join(scripts, 'packs.mjs'), join(app, 'index.html')]);
+  expect(pk.status === 0 && /orion\.scene\.min\.css, characters\/kiln\.css/.test(pk.stdout), `packs.mjs names the scene pack and the character (exit ${pk.status})`);
+}
+
+/* ---------- 5. the skill's own scripts, where only the skill is (round 159) ----------
+   characters.mjs read a file the skill did not ship, so the written way to a character failed in every app; the repo has the file, so
+   no test here saw it. The examples in characters.md are what a session copies: each is written from there. */
+console.log('the skill alone: the examples of characters.md are proven and written');
+{
+  const alone = join(out, 'skill-alone'); mkdirSync(alone, { recursive: true });
+  for (const d of ['scripts', 'assets']) cpSync(join(root, 'skill/orion', d), join(alone, d), { recursive: true });
+  const said = [...readFileSync(join(root, 'skill/orion/references/characters.md'), 'utf8').matchAll(/```json\n([\s\S]*?)```/g)].map((m) => JSON.parse(m[1]));
+  expect(said.length === 2, `two examples (${said.length})`);
+  for (const c of said) {
+    const f = join(alone, c.name + '.json'); writeFileSync(f, JSON.stringify(c));
+    const r = node([join(alone, 'scripts/characters.mjs'), f, '--out', alone]), css = r.status === 0 ? readFileSync(join(alone, c.name + '.css'), 'utf8') : '';
+    expect(r.status === 0 && css.includes(`data-character="${c.name}"`), `${c.name} is written (exit ${r.status}${r.status ? ': ' + (r.stderr || r.stdout).trim().split('\n').slice(0, 6).join(' ') : ''})`);
+  }
+  const b = node([join(alone, 'scripts/brand.mjs'), '--seed', '#a33a12', '--out', join(alone, 'brand.css')]);
+  expect(b.status === 0, `brand.mjs writes a brand file (exit ${b.status})`);
+}
+
+/* ---------- 6. a wrong word on the command line is an error in one line (round 159) ----------
+   check.mjs --static on a file that is not there said "no problems found" and exit 0. Each script the skill ships is started here as a person mistypes it:
+   exit 2, one line that names what was wrong, no stack, nothing written. And started through a link to the skill (how it is often installed), where they did
+   nothing at all and said so to nobody. */
+console.log('the skill\'s scripts, started wrongly');
+{
+  const d = join(out, 'wrong'), S = (f) => join(scripts, f); mkdirSync(join(d, 'folder'), { recursive: true });
+  writeFileSync(join(d, 'page.html'), '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>P</title></head><body><p>Hi</p></body></html>'); writeFileSync(join(d, 'broken.json'), '{ "name": '); writeFileSync(join(d, 'half.json'), '{ "name": "half" }'); writeFileSync(join(d, 'odd.json'), '{ "name": "odd", "light": "red", "dark": 7 }');
+  const lone = (f, args, re) => { const before = readdirSync(d).join(), r = node([S(f), ...args], { cwd: d }), said = r.stderr.trim();
+    expect(r.status === 2 && re.test(said) && said.split('\n').length === 1 && !/^\s+at |node:/m.test(said) && readdirSync(d).join() === before, `${f} ${args.join(' ')}: ${said.split('\n')[0].slice(0, 130) || 'says nothing'} (exit ${r.status})`); };
+  for (const [f, page] of [['missing.html', 'there is no file missing.html'], ['folder', 'folder is a folder']]) { const r = node([S('check.mjs'), f, 'page.html', '--static'], { cwd: d }); expect(r.status === 1 && r.stdout.includes(page) && r.stdout.split(/\n(?=page\.html)/)[0].includes('✗') && /1 error\(s\)/.test(r.stdout), `check.mjs ${f} --static: an error, and the other page is still read (exit ${r.status})`); }
+  { const r = node([S('check.mjs'), 'http://127.0.0.1:9/x.html', '--static'], { cwd: d }); expect(r.status === 1 && !/no problems found/.test(r.stdout) && /needs the browser/.test(r.stdout), `check.mjs <address> --static: nothing was read, so it is not clean (exit ${r.status})`); }
+  { writeFileSync(join(d, 'lost.html'), '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>P</title><link rel="stylesheet" href="gone.css"></head><body><p>Hi</p><script src="gone.js"></script></body></html>'); const r = node([S('check.mjs'), 'lost.html', '--static'], { cwd: d }); expect(/gone\.css, which is not there/.test(r.stdout) && /gone\.js, which is not there/.test(r.stdout), 'check.mjs --static: a stylesheet and a script that are not there are named'); }
+  lone('check.mjs', ['page.html', '--statik'], /--statik/); lone('check.mjs', ['page.html', '--out'], /--out/);
+  lone('packs.mjs', [], /^Usage/); lone('packs.mjs', ['missing.html'], /there is no file missing\.html/); lone('packs.mjs', ['folder'], /folder is a folder/); lone('packs.mjs', ['page.html', '--assets', 'nowhere'], /packs\.json/);
+  lone('inline.mjs', ['missing.html'], /there is no file missing\.html/); lone('inline.mjs', ['page.html', 'nowhere/out.html'], /no folder nowhere/); lone('inline.mjs', ['page.html', 'page.html'], /the page itself/);
+  lone('brand.mjs', ['--seed', '#4c7a2a', '--variant', 'wow', '--out', 'b.css'], /--variant .*auto, .*fidelity.*not wow/); lone('brand.mjs', ['--seed', '#4c7a2a', '--surfaces', 'wow', '--out', 'b.css'], /--surfaces .*neutral, tinted.*not wow/);
+  lone('brand.mjs', ['--seed', '#4c7a2a', '--varient', 'tonal', '--out', 'b.css'], /--varient/); lone('brand.mjs', ['--seed', 'leaf', '--out', 'b.css'], /--seed/); lone('brand.mjs', ['--seed', '#4c7a2a', '--out', 'nowhere/b.css'], /no folder nowhere/);
+  lone('characters.mjs', ['missing.json', '--out', '.'], /there is no file missing\.json/); lone('characters.mjs', ['broken.json', '--out', '.'], /broken\.json is not valid JSON/); lone('characters.mjs', ['half.json', '--out', 'nowhere'], /no folder nowhere/);
+  for (const f of ['half', 'odd']) { const r = node([S('characters.mjs'), f + '.json', '--out', '.'], { cwd: d }); expect(r.status === 1 && /not proven/.test(r.stderr) && !/^\s+at /m.test(r.stderr), `characters.mjs ${f}.json: says what it lacks (exit ${r.status}: ${r.stderr.trim().split('\n').slice(0, 2).join(' ').slice(0, 120)})`); }
+  { const { VARIANTS, SURFACES } = await import('../scripts/brand.mjs'), core = readFileSync(join(root, 'components/core/core.js'), 'utf8'), list = (k) => (core.match(new RegExp(`'${k}': \\[([^\\]]+)\\]`)) || [, ''])[1].replace(/['\s]/g, '').split(',').sort().join();
+    expect(list('data-accent-variant') === [...VARIANTS].sort().join() && SURFACES.length === 2, 'brand.mjs takes the variants S4.theme takes, no more and no fewer'); }
+  lone('modules.mjs', ['nowhere'], /no folder nowhere/); lone('modules.mjs', ['folder'], /orion\.min\.js/);
+  lone('wraps.mjs', ['missing.html', '--write'], /there is no file missing\.html/); lone('wraps.mjs', [], /^Usage/);
+  lone('upgrade.mjs', ['folder', '--to'], /--to/); lone('upgrade.mjs', ['folder', '--wirte'], /--wirte/); lone('upgrade.mjs', ['folder', '--source', 'nowhere'], /nowhere/); lone('upgrade.mjs', ['folder', '--migrations', 'nowhere'], /nowhere/); lone('upgrade.mjs', ['missing'], /missing/);
+  const link = join(out, 'linked-skill'); symlinkSync(join(root, 'skill/orion'), link, 'dir');
+  for (const [f, args, re] of [['packs.mjs', ['page.html'], /needs: core/], ['brand.mjs', ['--seed', '#4c7a2a', '--out', 'linked.css'], /Wrote linked\.css/], ['characters.mjs', ['--check'], /every pair reads/], ['wraps.mjs', ['page.html'], null], ['wraps.mjs', [], /^Usage/], ['modules.mjs', [], /Usage/]]) { const r = node([join(link, 'scripts', f), ...args], { cwd: d }); if (re) expect(re.test(r.stdout + r.stderr), `${f} ${args[0] || 'with nothing'}, started through a link to the skill, does its work (${(r.stdout + r.stderr).trim().split('\n')[0].slice(0, 80) || 'says nothing'})`); }
 }
 
 if (fails.length) { console.error(`\n${fails.length} static proof(s) failed:\n  ${fails.join('\n  ')}`); process.exit(1); }

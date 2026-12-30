@@ -40,7 +40,7 @@ without a shadow or a line.
 <section class="s4-cover" data-place="end">
   <picture class="s4-cover-picture"><source media="(width >= 840px)" srcset="wide.webp"><img src="tall.webp" width="900" height="1600" alt="…"></picture>
   <div class="s4-cover-words">
-    <div class="s4-cover-head"><h1 class="s4-cover-title" style="--s4-fit: 2.82">Ashpan</h1><p class="s4-site-lead">…</p></div>
+    <div class="s4-cover-head"><h1 class="s4-cover-title" style="--s4-fit: 3.47">Ashpan</h1><p class="s4-site-lead">…</p></div>
     <div class="s4-cover-foot">…</div>
   </div>
 </section>
@@ -74,7 +74,7 @@ without a shadow or a line.
 |---|---|---|
 | `.s4-site-header` | lies on the cover, then is glass once the page has moved | `data-over` (the bar's name waits for the scroll, because the cover says it), `data-over="name"` (shown from the start); a `data-keep` button waits until the cover's own button has gone |
 | `.s4-cover` | the first screen | `data-layout="screen"` (a screen of an app beside or under the words), `data-layout="beside"` (any picture, the words on the page), or neither (the words on the picture); `data-place="end | start | spread"` (where the words are); `data-shade="low | medium | high"` (one even tone over the picture) |
-| `.s4-cover-title` | a title that fills its column | `--s4-fit`: the width of its longest line in em; the page checker names it when it is wrong. A word is never broken; a second line is a `<br>` |
+| `.s4-cover-title` | a title that fills its column | `--s4-fit`: the width of its longest line in em; the page checker names it when it is wrong. A word is never broken; a second line is a `<br>`. It fills its `.s4-cover-head`, which also works without a `.s4-cover` around it, for a first screen that is a drawing or type alone |
 | `.s4-story` | a picture that holds while the steps pass | `data-long` on the picture: a tall one that travels with the steps; `data-shots` with a `.s4-story-shot` in each step: a closer picture for each on a phone, for anything with small words in it |
 | `.s4-bleed` | a picture from edge to edge | `data-drift` (it settles from slightly larger as it passes); `--s4-bleed-ratio`, `--s4-bleed-ratio-wide`, `--s4-bleed-at` |
 | `.s4-edge-pair` | a picture and a color, side by side from 840; under it the words come first and then their picture, whichever comes first in the markup | |
@@ -107,3 +107,9 @@ without a shadow or a line.
 
 The picture's `alt` says what it shows. The words are ordinary headings and paragraphs in reading order. The bar's waiting
 button can always be reached by key, and shows when it has the focus. With no script the bar has its own ground, its name and its button from the start. `npm run test:scene` holds all of this in three browsers.
+
+<!-- sheet
+<header class="s4-site-header" data-over>…</header>
+<section class="s4-cover"><picture class="s4-cover-picture"><img src="tall.webp" width="900" height="1600" alt="…"></picture><div class="s4-cover-words"><div class="s4-cover-head"><h1 class="s4-cover-title" style="--s4-fit: 3.47">Ashpan</h1></div><div class="s4-cover-foot">…</div></div></section>
+~ cover: `data-layout` screen, beside; `data-place` end, start, spread · `.s4-story` with `.s4-story-picture` and `.s4-story-step` · `.s4-bleed` (`data-drift`) · `.s4-edge-pair` · `data-edge="full"` on a toned section · `data-arrive`
+-->

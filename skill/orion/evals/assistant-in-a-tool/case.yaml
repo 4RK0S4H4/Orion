@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: assistant-in-a-tool
+expected_outcome: |
+  A tool in rentals/ started from the assistant template: the rentals are the page and can be read, filtered and changed without the assistant, which stands beside them (its own pane on a phone). The assistant pack does the thread; answers come from the page's own rows, with steps and sources that show the row; writing to a customer is approved in the thread first, with the whole message and two named answers. The hand-over says that no service is connected and nothing is sent, and where to put one, with the key on a server. The page checker run and its errors fixed.

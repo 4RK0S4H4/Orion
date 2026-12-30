@@ -3,7 +3,7 @@
    Usage: node check.mjs page.html [more.html | http://…] [--out dir] [--static] [--chromium=<path>]
    First, for every page, the checks that read its files and need no browser (the app CSS lint, invented tokens, fonts, the
    lean packs and icon file, direct clipboard calls; round 138, decision 0131). --static stops there, adding unknown s4-
-   classes and icon names read from the markup (markup.mjs); so does a run with no Playwright or no Chromium, which then
+   classes and icon names read from the markup (markup.mjs) and from what the page's scripts write (written.mjs); so does a run with no Playwright or no Chromium, which then
    prints one line naming the browser checks it skipped and what they need (nothing is downloaded: browser.mjs).
    Exit codes: 0 no errors; 1 errors; 2 usage; 3 no errors in the static half, but the browser checks did not run.
    Then it loads each page as a 390px dark phone and a 1280px light desktop with the scrollbars a Windows or Linux desktop draws
@@ -42,7 +42,7 @@
                 the page writes or renders uses (decision 0104), more than one filled button in one area, more than one filled accent action or more than one accent
                 selection fill on the first screen (decisions 0070, 0082), an accent tonal, elevated or text button in
                 the filled main action's row or bar (decision 0085), labels that look sentence case, title="" on Orion
-                controls, a plain form left to the browser's bubbles, a raw progress, meter, date, time or range (decision 0127)
+                controls, a plain form left to the browser's bubbles, a panel whose save button closes it before its form is checked (round 159), a raw progress, meter, date, time or range (decision 0127)
    Saves a full-page screenshot per viewport in --out (default ./s4-check).
    What it checks and where each rule lives, for a building session: references/checker.md. */
 import { readFileSync, mkdirSync, existsSync } from 'node:fs';
@@ -58,6 +58,7 @@ import { sliderAudit } from './slider.mjs';
 import { switchAudit } from './switch.mjs';
 import { floatAudit } from './floating.mjs';
 import { loadPlaywright, launchChromium } from './browser.mjs';
+import { words, quit, noFile } from './cli.mjs';
 import { questionAudit } from './question.mjs';
 import { figureAudit } from './figures.mjs';
 import { chartAudit } from './charts.mjs';
@@ -73,19 +74,18 @@ import { nativeAudit } from './native.mjs';
 import { tokenProblems, privateProblems, fontProblems, declared, splitCss, handAudit, faceAudit } from './lessons.mjs';
 import { quiet, arm } from './quiet.mjs';
 import { sceneAudit } from './scene.mjs';
+import { titleAudit, barAudit } from './titles.mjs';
 import { pictureAudit, widthsAudit, loadAudit, mountAudit } from './sight.mjs';
 import { needsOf, linkedPacks, iconsOf, wordsProblems, script } from './packs.mjs';
-import { markupAudit, passwordAudit } from './markup.mjs';
+import { markupAudit, passwordAudit, panelAudit } from './markup.mjs';
 
 /* what only the browser pass checks: named in the line printed when it cannot run (round 138) */
-const BROWSER_CHECKS = 'contrast as rendered (glass too), sideways scroll, console and script errors, failed requests, unknown classes and icons as rendered (the markup was read: classes and icons a script adds were not), dial values, words split or boxes too narrow, mid-motion frames, where questions and the cursor go, nothing-just-changes, sliders and switches, focus rings, selected rows, nav highlights, charts, sections, Title Case and filled-button warnings, the browser\'s own parts, packs a script renders, and the two screenshots';
+const BROWSER_CHECKS = 'contrast as rendered (glass too), sideways scroll, console and script errors, failed requests, unknown classes and icons as rendered (read from the markup, and from the scripts only where the source leaves no doubt), dial values, words split or boxes too narrow, a control on a title, mid-motion frames, where questions and the cursor go, nothing-just-changes, sliders and switches, focus rings, selected rows, nav highlights, charts, sections, Title Case and filled-button warnings, the browser\'s own parts, packs a script renders, and the two screenshots';
 
-const argv = process.argv.slice(2);
-const outIdx = argv.indexOf('--out');
-const OUT = resolve(outIdx >= 0 ? argv.splice(outIdx, 2)[1] : 's4-check');
-const STATIC = argv.includes('--static');   /* round 138: only the checks that need no browser */
-const pages = argv.filter((a) => !a.startsWith('--'));
-if (!pages.length) { console.error('Usage: node check.mjs page.html [more.html | http://…] [--out dir] [--static] [--chromium=<path>]'); process.exit(2); }
+const usage = 'Usage: node check.mjs page.html [more.html | http://…] [--out dir] [--static] [--chromium=<path>]', cli = words(usage, { flags: ['--static', '--chromium='], values: ['--out'] });
+const OUT = resolve(cli.get('--out') || 's4-check'), STATIC = cli.has('--static');   /* round 138: only the checks that need no browser */
+const pages = cli.rest;
+if (!pages.length) quit(usage);
 /* Exit codes: 0 no errors (every check ran, or --static asked for the static half only); 1 errors found; 2 usage; 3 no errors
    in the static checks, but the browser checks could not run (no Playwright or no Chromium here: see the line it prints) */
 
@@ -472,11 +472,15 @@ function staticPass(page) {
   const label = basename(page).replace(/\.html?$/, '') || 'page';
   const errors = new Set(), warnings = new Set();
   let html = null;
+  /* a page that was not read was called clean (round 159) */
+  const web = /^https?:/.test(page), lost = web ? (STATIC ? 'a page at an address needs the browser: run it without --static, or give the file' : '') : noFile(page);
+  if (lost) errors.add(lost);
   /* static: inline <style> and local app stylesheets (not orion.css) */
   let lean = null;   /* the lean bundle (decision 0069): what the page needs from what it writes, then from what it renders */
-  if (!/^https?:/.test(page) && existsSync(resolve(page))) {
+  if (!web && !lost) {
     html = readFileSync(resolve(page), 'utf8');
     passwordAudit(html).forEach((x) => errors.add(x));
+    panelAudit(html).forEach((x) => warnings.add(x));   /* round 159 */
     const sheets = [], names = new Set(), local = (href) => { const f = resolve(dirname(resolve(page)), href.split('?')[0]); return existsSync(f) ? f : null; };
     let n = 0;
     for (const m of html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/gi)) {
@@ -549,7 +553,7 @@ function staticPass(page) {
     for (const m of html.matchAll(/\sstyle="([^"]*)"/gi)) lintCss(`.x{${m[1]}}`, `style=""`).forEach((e) => errors.add(e.replace(/: \.x → /, " → ")));
   }
 
-  return { page, label, errors, warnings, lean, html };
+  return { page, label, errors, warnings, lean, html, lost };
 }
 
 /* what is said of words that do not fit, at the two close sizes and at every other width */
@@ -630,6 +634,9 @@ async function lookClosely(v, url, label, lean, browser, barsBrowser) {
   const audited = async () => Object.assign(await p.evaluate(audit), await silent(), { sections: await sectionAudit(p) }, { dials: await p.evaluate(() => (window.S4 && S4.theme && S4.theme.audit ? S4.theme.audit() : [])), windows: await p.evaluate(windowAudit), edge: await p.evaluate(edgeAudit), hand: await handAudit(p), face: await faceAudit(p) });
   const pictures = async (where) => { (await pictureAudit(p)).forEach((x) => errors.add(`[${v.name}${where ? ', ' + where : ''}] low contrast ${x}`)); };
   await pictures();
+  /* a control on a title (round 159): as the page and each view stand, and in the bar once Back is in it */
+  const titles = async (where) => (await titleAudit(p)).forEach((x) => errors.add(`[${v.name}${where ? ', ' + where : ''}] ${x} (control on a title)`));
+  await titles();
   (await sceneAudit(p)).forEach((x) => (x.kind === 'error' ? errors : warnings).add(`[${v.name}] ${x.text} (decision 0148)`));
   report(await audited());
   /* a focused table row's ring shows on all four sides, over pinned cells and the scroll-edge cue (issue 113) */
@@ -658,8 +665,10 @@ async function lookClosely(v, url, label, lean, browser, barsBrowser) {
     await pictures(`view "${name}"`);
     report(await audited(), `view "${name}"`);
     await rings(`view "${name}"`);
+    await titles(`view "${name}"`);
     if (edge0) { const e = await edge(); if (e[0] !== edge0[0] || e[1] !== edge0[1]) errors.add(`[${v.name}, view "${name}"] the page shifts sideways when the view changes (main's right edge ${edge0[0]} -> ${e[0]}px, left edge ${edge0[1]} -> ${e[1]}px): a scrollbar came or went. The root keeps its gutter (scrollbar-gutter: stable, base.css); don't set it to auto (decision 0127) (scroll shift)`); }
   }
+  (await barAudit(p)).forEach((x) => errors.add(`[${v.name}] ${x} (control on a title)`));
   /* mid-motion (issue 70): the rail, dialogs, panels, menus, expands, accordions and pages frozen at 25, 50 and 75% */
   (await midMotion(p)).forEach((x) => errors.add(`[${v.name}] ${x}${/\(decision 0145\)/.test(x) ? '' : /\((snap|late|shape|affordance)\)/.test(x) ? ' (round 0067: what moves, moves with its motion)' : /\((text scales|size animated|not Emerge|wrong side)\)/.test(x) ? ' (decision 0091: glass comes out of its cause with Emerge; only its glass layer grows)' : /\(place\)/.test(x) ? ' (issue 193: a select\'s list hangs from its field)' : /\(re-wrap\)/.test(x) ? ' (decision 0072, issue 190: what changes size keeps its words where they are)' : /\(row jump\)/.test(x) ? ' (GitHub #20, decision 0072: a rail\'s rows glide with its edge, never jump)' : /\(switch clip\)/.test(x) ? ' (issue 192: Switch clips its views to the box they switch in)' : /\(leave order\)/.test(x) ? ' (issue 202, decision 0091: leaving, the words go first, then the glass)' : ': nothing may wrap or reflow while it moves (lay it out at its end size and clip or fade it)'}`));
   /* a button group's labels change under the pill, never recolored, their copies on their options mid-slide (decision 0112) */
@@ -773,20 +782,23 @@ else {
 let errorCount = 0, warnCount = 0;
 for (const r of runs) {
   const { page, label, errors, warnings } = r;
-  if (browser) await browserPass(r, browser, barsBrowser);
+  if (browser && !r.lost) await browserPass(r, browser, barsBrowser);
   else if (r.html != null) {
+    /* a stylesheet or script that is not there: the browser pass says it failed to load. A server's own paths (/app.css) and a template's holes are not looked for */
+    for (const [, src] of r.html.replace(/<!--[\s\S]*?-->/g, '').matchAll(/<(?:link\b(?=[^>]*\brel=["']?stylesheet)[^>]*?\shref|script\b[^>]*?\ssrc)=["']?([^"'\s>]+)/gi)) if (!/^([a-z][\w+.-]*:|\/|#)|[{}<>$%]/i.test(src) && !existsSync(resolve(dirname(resolve(page)), decodeURI(src.split(/[?#]/)[0])))) warnings.add(`the page links ${src}, which is not there: what is in it was not read`);
     directionMarkup(r.html).forEach((x) => (x.warn ? warnings : errors).add(x.text));
     markupAudit(resolve(page), r.html).forEach((x) => (x.warn ? warnings : errors).add(x.text));   /* unknown classes and icons, read from the markup (the browser pass reads them as rendered) */
     if (r.lean) for (const pk of r.lean.have) if (pk !== 'core' && !r.lean.need.has(pk)) warnings.add(`lean bundle: orion.${pk}.min.* is linked but nothing the page or its own scripts write uses it (the browser pass also counts what a script renders; decision 0104)`);
   }
 
   console.log(`\n${page}`);
-  if (!errors.size && !warnings.size) console.log('  ✓ no problems found');
+  const unread = r.html == null && !r.lost && !browser;
+  if (!errors.size && !warnings.size && !unread) console.log('  ✓ no problems found');
   for (const e of errors) console.log('  ✗ ' + e);
   for (const w of warnings) console.log('  ! ' + w);
   for (const n of r.notes || []) console.log('  ' + n);
-  if (browser) console.log(`  screenshots: ${join(OUT, label)}-390-dark.png, ${label}-1280-light.png`);
-  else if (r.html == null) console.log('  not read: a page at an address is only checked in the browser');
+  if (browser && !r.lost) console.log(`  screenshots: ${join(OUT, label)}-390-dark.png, ${label}-1280-light.png`);
+  else if (unread) console.log('  not read: a page at an address is only checked in the browser');
   errorCount += errors.size; warnCount += warnings.size;
 }
 if (browser) { await browser.close(); await barsBrowser.close(); }

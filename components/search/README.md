@@ -37,3 +37,13 @@ carries the one focus mark: the focus ring inside its edge from the keyboard, a 
 
 **Tokens:** `--s4-size-text-field` (56), `--s4-shape-search`, `--md-sys-color-surface-container-high`,
 `--md-sys-typescale-body-large-*`, `--s4-layout-list-width` (×2 = 720 max).
+
+<!-- sheet
+<div class="s4-search" role="search" data-filter="#bill-list" data-filter-empty="#no-bills">
+  <span class="s4-icon" data-icon="search"></span>
+  <input class="s4-search-input" type="search" placeholder="Search Bills" aria-label="Search bills">
+  <button class="s4-icon-button s4-search-clear" type="button" aria-label="Clear Search" hidden><span class="s4-icon" data-icon="close"></span></button>
+</div>
+~ `data-filter` filters the rows of a list or table already in the page
+> s4-change
+-->
