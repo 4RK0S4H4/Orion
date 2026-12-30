@@ -13,7 +13,7 @@
      of a pixel shorter than its word, and base.css's overflow-wrap: anywhere then split one-word labels (issue 125) */
   .s4-breadcrumbs li { letter-spacing: 0; display: inline-flex; align-items: center; gap: var(--s4-space-1); min-width: 0; font-family: var(--md-sys-typescale-label-large-font); font-size: var(--md-sys-typescale-label-large-size); line-height: var(--md-sys-typescale-label-large-line-height); font-weight: var(--md-sys-typescale-label-large-weight); color: var(--md-sys-color-on-surface); }
   .s4-breadcrumbs li + li::before { content: "\203A" / ""; color: var(--md-sys-color-on-surface-variant); }
-  .s4-breadcrumb-link, .s4-breadcrumbs li[aria-current] { display: inline-flex; align-items: center; min-height: var(--s4-space-8); padding: 0 var(--s4-space-3); border-radius: var(--s4-shape-chip); }
+  .s4-breadcrumbs li[aria-current], .s4-breadcrumb-link { display: inline-flex; align-items: center; min-height: var(--s4-space-8); padding: 0 var(--s4-space-3); border-radius: var(--s4-shape-chip); }
   /* the current page has no pill, so its chevron sits the same 4px from the previous pill as the others and its text starts
      8px after it (a text edge needs a little more air than a pill edge) (issue 58: the chevron used to sit inside the current page's padding) */
   .s4-breadcrumbs li[aria-current] { padding-inline: 0 var(--s4-space-3); gap: var(--s4-space-2); }

@@ -1,6 +1,6 @@
 # 0152: The skill follows the work (2026-12-30)
 
-**Status:** Accepted (round 159). Refines 0117 (how the skill is laid out) and 0148 (what `sites.md` says first); two small component changes (12, 15).
+**Status:** Accepted (round 159). Refines 0117 (how the skill is laid out) and 0148 (what `sites.md` says first); small component changes (12, 15, 16).
 
 Two capable sessions built from the 2.3.0 skill alone and three reviewers judged the system. The builders came out well where they left the skill's path:
 "Nothing in the skill encouraged them." The list of what they stumbled on, and what became of each, is in
@@ -33,6 +33,7 @@ Two capable sessions built from the 2.3.0 skill alone and three reviewers judged
 13. **An upgrade says what it ships.** `main` runs ahead of its number, and that number decided which steps an app got: none. The files decide now (each release keeps its SHA-1 list). An app on unreleased code says so in `orion.json`, with the steps done, and goes to the release without doing one twice. The number in `package.json` stays the last release until there is a new one.
 14. **A script that touches an app treats it as someone's work:** only its own files, never through a link, never a file it can't read back exactly, all of it or nothing. And a script that could not do its job says so and exits with an error.
 15. **The most ordinary tool has a recipe:** rows to go through, the open one beside them. What it took by hand is in the parts: `tr[data-split-open]`, the mark on the open row, the focus that goes along on a phone. A pane while the detail is short and people go row after row; a page when it has parts of its own; in place for three more lines.
+16. **One way back at a time, and plain HTML is enough.** The pane's own Back steps aside where the top bar shows one for that detail (0093 meant this, and `.s4-row` won over it), and stays where none does. A bare `<div>` in a description list is a row: HTML allows no other group there, so it can mean nothing else.
 
 ## Considered and left
 

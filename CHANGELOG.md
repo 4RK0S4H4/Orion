@@ -30,6 +30,8 @@ After an independent review (no component is new):
 - **A table beside its detail** (`references/patterns.md`): the recipe for the most ordinary tool, with the open row, the widths, the phone, and when it is a pane, a page or in place. `tr[data-split-open]` is new.
 - **Fixed: Back lay on a title with no `.s4-app-bar-title-group`,** which the markup sheet wrote. The sheet has the group, a bare title is safe, and the page checker fails a control on a title.
 - **Fixed: on a phone the focus fell to `<body>`** when a split opened its detail (since 1.0.0). It goes to the detail and comes back to the row.
+- **Fixed: an open detail had two Backs on a phone,** the top bar's arrow and the pane's own button under it (since 1.0.0; the rule against it never won over `.s4-row`). The pane's button steps aside where the top bar shows Back for that detail, and stays where none does. From 840 its row no longer leaves an empty gap above the detail.
+- **A bare `<div>` in an `.s4-dl` is a row,** like one with `.s4-dl-row`: its label stood on one line and its value on the next. The table recipe wrote it that way.
 - **Fixed in tables:** `redraw()` did not draw rows again that were on screen; a focused row on a phone threw its checkbox into the lines and tinted its words, not the row.
 - **`S4.theme.variantFor()`** answers `null` until the color engine has loaded; it said `vibrant`, right or wrong.
 - The sheet's cover example split its title; its scripts threw on a page that links Orion at the end of the body; two references sent the reader to the long file for markup. The build fails a lost backtick and a section that a reference names and nobody wrote.

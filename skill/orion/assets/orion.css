@@ -3818,9 +3818,6 @@
     .s4-split[data-resizable][data-collapsed]:not([data-layout="supporting"]) > .s4-split-pane:first-child,
     .s4-split[data-resizable][data-collapsed][data-layout="supporting"] > .s4-split-pane:last-child { visibility: hidden; overflow: hidden; block-size: 0; }
     .s4-split-grip { display: flex; }
-    /* the back button only makes sense when one pane is shown at a time */
-    .s4-split:not([data-layout="supporting"]) [data-split-back],
-    .s4-split:not([data-layout="supporting"]) :is(div, header, footer, nav, section, p, li):has(> [data-split-back]:only-child) { display: none; }   /* named: a :has() on any element is tried on every element (GitHub #34) */
   }
 }
 /* extra-large (>= 1600): a third pane joins list-detail (issue 56). <section class="s4-split-pane" data-join="extra-large">
@@ -3845,6 +3842,13 @@
     .s4-split:not([data-layout="supporting"]):not([data-open]) > .s4-split-pane ~ .s4-split-pane { display: none; }
     .s4-split:not([data-layout="supporting"])[data-open] > .s4-split-pane:first-child { display: none; }
   }
+  /* one Back at a time: the pane's own button, and the row that holds only it, step aside where both panes stand and where the
+     top app bar shows Back for this detail (data-s4-back, layout.js). In this layer because .s4-row kept the empty row (0152);
+     named: a :has() on any element is tried on every element (GitHub #34) */
+  @container s4-app (width >= 840px) {
+    .s4-split:not([data-layout="supporting"]) :is([data-split-back], :is(div, header, footer, nav, section, p, li):has(> [data-split-back]:only-child)) { display: none; }
+  }
+  [data-s4-back] :is([data-split-back], :is(div, header, footer, nav, section, p, li):has(> [data-split-back]:only-child)) { display: none; }
   @container s4-app (width < 1600px) {
     .s4-split > .s4-split-pane[data-join="extra-large"] { display: none; }
   }
@@ -3892,12 +3896,11 @@
   }
 
   /* one level in: a pushed page is not a destination, so on a phone the bottom navigation steps aside and the
-     view's own pinned button goes with it; the in-pane "back to list" row is replaced by the bar's Back */
+     view's own pinned button goes with it (a split's own Back: layout.css) */
   @container s4-app (max-width: 839.98px) {
     .s4-app[data-sub] > .s4-nav-bar { display: none; }
   }
   .s4-app[data-sub] .s4-view .s4-fab[data-fixed] { display: none; }
-  .s4-app[data-sub] .s4-row:has(> [data-split-back]:only-child) { display: none; }
 }
 
 /* ---- top-app-bar/top-app-bar.css ---- */
@@ -6918,7 +6921,7 @@
      of a pixel shorter than its word, and base.css's overflow-wrap: anywhere then split one-word labels (issue 125) */
   .s4-breadcrumbs li { letter-spacing: 0; display: inline-flex; align-items: center; gap: var(--s4-space-1); min-width: 0; font-family: var(--md-sys-typescale-label-large-font); font-size: var(--md-sys-typescale-label-large-size); line-height: var(--md-sys-typescale-label-large-line-height); font-weight: var(--md-sys-typescale-label-large-weight); color: var(--md-sys-color-on-surface); }
   .s4-breadcrumbs li + li::before { content: "\203A" / ""; color: var(--md-sys-color-on-surface-variant); }
-  .s4-breadcrumb-link, .s4-breadcrumbs li[aria-current] { display: inline-flex; align-items: center; min-height: var(--s4-space-8); padding: 0 var(--s4-space-3); border-radius: var(--s4-shape-chip); }
+  .s4-breadcrumbs li[aria-current], .s4-breadcrumb-link { display: inline-flex; align-items: center; min-height: var(--s4-space-8); padding: 0 var(--s4-space-3); border-radius: var(--s4-shape-chip); }
   /* the current page has no pill, so its chevron sits the same 4px from the previous pill as the others and its text starts
      8px after it (a text edge needs a little more air than a pill edge) (issue 58: the chevron used to sit inside the current page's padding) */
   .s4-breadcrumbs li[aria-current] { padding-inline: 0 var(--s4-space-3); gap: var(--s4-space-2); }
@@ -8889,7 +8892,7 @@
    (long values, narrow panes). Values may hold a status, a link or an icon button. */
 @layer s4.components {
   .s4-dl { margin: 0; display: flex; flex-direction: column; }
-  .s4-dl-row {
+  .s4-dl-row, :where(.s4-dl) > div {   /* an HTML dl takes only div as a group: a bare one is a row too; no weight of its own, so data-wide-only still hides it */
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -8898,7 +8901,7 @@
     min-block-size: var(--s4-size-touch-target);
     padding-block: var(--s4-space-2);
   }
-  .s4-dl-row + .s4-dl-row { border-block-start: var(--s4-size-divider) solid var(--md-sys-color-outline-variant); }
+  .s4-dl > div + div { border-block-start: var(--s4-size-divider) solid var(--md-sys-color-outline-variant); }
   .s4-dl dt {
     color: var(--md-sys-color-on-surface-variant);
     font-family: var(--md-sys-typescale-body-medium-font);
@@ -8922,9 +8925,8 @@
     letter-spacing: var(--md-sys-typescale-body-large-tracking);
     font-variant-numeric: tabular-nums;
   }
-  .s4-dl[data-layout="stacked"] .s4-dl-row { flex-direction: column; align-items: stretch; justify-content: center; }
+  .s4-dl[data-layout="stacked"] > div { flex-direction: column; align-items: stretch; justify-content: center; }
   .s4-dl[data-layout="stacked"] dd { justify-content: flex-start; text-align: start; }
-  @media (forced-colors: active) { .s4-dl-row + .s4-dl-row { border-block-start-color: CanvasText; } }
 }
 
 /* ---- message/message.css ---- */
@@ -9496,7 +9498,7 @@
 
   @container (width >= 600px) {
     .s4-dl[data-adapt] { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--s4-space-8); }
-    .s4-dl[data-adapt] > .s4-dl-row:nth-child(2) { border-block-start: 0; }
+    .s4-dl[data-adapt] > :nth-child(2) { border-block-start: 0; }
   }
 }
 
@@ -14041,7 +14043,7 @@
     font-weight: var(--md-sys-typescale-title-small-weight);
   }
   .s4-rich-tooltip-actions { display: flex; gap: var(--s4-space-2); padding-top: var(--s4-space-2); }
-  @media (forced-colors: active) { .s4-tooltip, .s4-rich-tooltip { border: 1px solid CanvasText; } }
+  @media (forced-colors: active) { .s4-rich-tooltip, .s4-tooltip { border: 1px solid CanvasText; } }
 }
 
 /* ---- words/words.css ---- */

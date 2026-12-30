@@ -356,7 +356,7 @@ Markup, the list of forms and how to add a language: `components/words/README.md
   table folds its low-priority columns. A pane's padding follows the window class (`@container s4-app`).
 - The `fit` pack: `data-wide-only` (extra information only in a wide box, never a control, heading or status: the page
   checker fails one, `tests/fixtures/bad-wide-only.html`), `.s4-card[data-adapt]` (picture above the words when narrow,
-  beside them from 400), `.s4-dl[data-adapt]` (two columns of rows from 600).
+  beside them from 400), `.s4-dl[data-adapt]` (two columns of rows from 600). A row of an `.s4-dl` is a `.s4-dl-row` or a bare `<div>`, the same. [0152]
 - An app's own piece uses an unnamed `@container (…)`; a rule meant for the whole app names `s4-app`. Never a window media
   query for a piece's own layout.
 
@@ -764,6 +764,7 @@ Do, then offer Undo, instead of "Are you sure?".
   its last part (a composer) at the bottom; a plain `data-sticky` pane is as tall as what it holds. A third pane
   (`data-join="extra-large"`) joins from 1600 only. [0133, issue 56]
 - **Where one pane replaces the other, the focus goes with it** [0050, 0152]: to the detail pane, and back to the row that opened it, in an app and in a split on a page of its own; from 840 it stays on the row. Since 1.0.0 it fell to `<body>` when the list was hidden. (`test:regress`)
+- **One Back** [0093, 0152]: under 840 the pane's own `data-split-back` button steps aside, with a row that holds only it, wherever the top app bar shows Back for that detail; where no bar shows one it stays. From 840 it is gone. It leaves no empty row and takes no focus. (`test:regress`)
 - **A table beside its detail** [0152] is a split whose first pane holds the table and takes the width (`--s4-split-list: calc(100% - 22rem)`, so the table keeps 600). Its rows say `data-split-open`, the open one `aria-current="true"`, inverted like every
   open row (0143), with no mark under 840 while the table stands alone (0085). The detail opens on the table's own `s4-select`, so a checkbox, a menu or a click that picks never opens it. The recipe is in `patterns.md`; `test:regress` runs it from there.
 - **Never a split in a split** [0147]: a split keeps no smallest size. Three or more panes people arrange are a `.s4-workspace` (§11). The page checker fails a split's pane under 200 px.

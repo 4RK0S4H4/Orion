@@ -39,10 +39,9 @@
   }
 
   /* one level in: a pushed page is not a destination, so on a phone the bottom navigation steps aside and the
-     view's own pinned button goes with it; the in-pane "back to list" row is replaced by the bar's Back */
+     view's own pinned button goes with it (a split's own Back: layout.css) */
   @container s4-app (max-width: 839.98px) {
     .s4-app[data-sub] > .s4-nav-bar { display: none; }
   }
   .s4-app[data-sub] .s4-view .s4-fab[data-fixed] { display: none; }
-  .s4-app[data-sub] .s4-row:has(> [data-split-back]:only-child) { display: none; }
 }

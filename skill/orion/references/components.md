@@ -391,7 +391,7 @@ context beside it). Works inside an [app shell](#app); window classes are contai
 | `.s4-split` | grid of two `.s4-split-pane`s, 24 apart | — |
 | `data-layout` | `list-detail`, `supporting` | `list-detail` |
 | `data-open` (split) | list-detail under 840: the detail replaces the list | absent (list shown) |
-| `[data-split-open]` / `[data-split-back]` | inside the split: set / clear `data-open`; back buttons hide from 840. The picked `data-split-open` row (`aria-current="true"`, or `aria-selected` in a listbox) is inverted beside its detail (decision 0143) | — |
+| `[data-split-open]` / `[data-split-back]` | inside the split: set / clear `data-open`; back buttons hide from 840, and under it wherever the top app bar shows Back for this detail (`data-s4-back` on the split, set by `layout.js`); a row that holds only the button goes with it. Keep the button: it is the way back where no bar shows one. The picked `data-split-open` row (`aria-current="true"`, or `aria-selected` in a listbox) is inverted beside its detail (decision 0143) | — |
 | `tr[data-split-open]` | a table's row: the detail opens when the table fires `s4-select` (a click, a tap, Enter; a double-click where a click picks), after your own listener on the table has filled it. Its checkbox and its menu don't open it. `aria-current="true"` marks the open one (round 159) | — |
 | `data-sticky` (pane) | from 840 the pane stays in view under the top app bar and scrolls inside itself | — |
 | `data-sticky="fill"` (pane) | the same, and the pane is as tall as the window under the bars, short or not, with its last part (a composer) at the bottom: a conversation of three messages keeps its composer at the foot of the screen, on a phone too (decision 0133) | — |
@@ -2544,7 +2544,7 @@ S4 addition. Labelled values on a detail screen: an order's date, total and stat
 
 | Part / attribute | Values | Default |
 |---|---|---|
-| `.s4-dl-row` | one label and its value, at least 48 tall, a divider between rows | — |
+| `.s4-dl-row`, or a bare `<div>` | one label and its value, at least 48 tall, a divider between rows | — |
 | `dt` | body-medium, on-surface-variant, Title Case | — |
 | `dd` | body-large, end-aligned, tabular figures; may hold a status, link or icon button | — |
 | `data-layout="stacked"` | label above value (long values, narrow panes) | side by side, wraps when tight |
@@ -2557,7 +2557,7 @@ S4 addition. Labelled values on a detail screen: an order's date, total and stat
 - Don't use it for things people compare across many items; that's a [table](#table).
 - Don't make rows clickable; use a [list](#list) for things that open.
 
-**Accessibility:** a real `<dl>`; the `div` wrappers are allowed by HTML. Forced colors draw the dividers.
+**Accessibility:** a real `<dl>`; `div` is the only group HTML allows in it, so a bare one is a row too. Forced colors draw the dividers.
 
 **Tokens:** `--md-sys-color-outline-variant`, `--md-sys-typescale-body-medium-*`, `--md-sys-typescale-body-large-*`,
 `--s4-size-touch-target`, `--s4-size-divider`.

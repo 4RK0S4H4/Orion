@@ -173,9 +173,6 @@
     .s4-split[data-resizable][data-collapsed]:not([data-layout="supporting"]) > .s4-split-pane:first-child,
     .s4-split[data-resizable][data-collapsed][data-layout="supporting"] > .s4-split-pane:last-child { visibility: hidden; overflow: hidden; block-size: 0; }
     .s4-split-grip { display: flex; }
-    /* the back button only makes sense when one pane is shown at a time */
-    .s4-split:not([data-layout="supporting"]) [data-split-back],
-    .s4-split:not([data-layout="supporting"]) :is(div, header, footer, nav, section, p, li):has(> [data-split-back]:only-child) { display: none; }   /* named: a :has() on any element is tried on every element (GitHub #34) */
   }
 }
 /* extra-large (>= 1600): a third pane joins list-detail (issue 56). <section class="s4-split-pane" data-join="extra-large">
@@ -200,6 +197,13 @@
     .s4-split:not([data-layout="supporting"]):not([data-open]) > .s4-split-pane ~ .s4-split-pane { display: none; }
     .s4-split:not([data-layout="supporting"])[data-open] > .s4-split-pane:first-child { display: none; }
   }
+  /* one Back at a time: the pane's own button, and the row that holds only it, step aside where both panes stand and where the
+     top app bar shows Back for this detail (data-s4-back, layout.js). In this layer because .s4-row kept the empty row (0152);
+     named: a :has() on any element is tried on every element (GitHub #34) */
+  @container s4-app (width >= 840px) {
+    .s4-split:not([data-layout="supporting"]) :is([data-split-back], :is(div, header, footer, nav, section, p, li):has(> [data-split-back]:only-child)) { display: none; }
+  }
+  [data-s4-back] :is([data-split-back], :is(div, header, footer, nav, section, p, li):has(> [data-split-back]:only-child)) { display: none; }
   @container s4-app (width < 1600px) {
     .s4-split > .s4-split-pane[data-join="extra-large"] { display: none; }
   }

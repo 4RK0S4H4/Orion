@@ -24,14 +24,18 @@
     var to = small && pane && !pane.contains(at) && (at === document.body || split.contains(at)) && (!on && split._s4from && split._s4from.isConnected ? split._s4from : pane);
     if (on) split._s4from = at === document.body ? 0 : at;
     split.toggleAttribute('data-open', !!on);
-    if (!on) split._s4title = null;
+    if (!on) { split._s4title = null; split.removeAttribute('data-s4-back'); }
     if (small) {
       window.scrollTo({ top: 0, behavior: 'instant' });
       /* a view switch: in from the side you're heading */
       if (pane) S4.transition.enter(pane, on ? 1 : -1);
       if (app && S4.pages) {
         /* inside an app: the same chrome and Back as a pushed page */
-        if (on && !fromHistory) split._s4title = S4.pages.sub(app, { title: split.getAttribute('data-detail-title') || '', close: function () { set(split, false, true); } });
+        if (on && !fromHistory) {
+          split._s4title = S4.pages.sub(app, { title: split.getAttribute('data-detail-title') || '', close: function () { set(split, false, true); } });
+          /* one Back: with the bar's on screen, the pane's own steps aside (round 159) */
+          split.toggleAttribute('data-s4-back', [].some.call(app.querySelectorAll('.s4-app-bar-back'), function (b) { return b.getClientRects().length; }));
+        }
       } else if (!fromHistory) {
         if (on) history.pushState({ s4split: true }, '');
         else if (history.state && history.state.s4split) { history.back(); }

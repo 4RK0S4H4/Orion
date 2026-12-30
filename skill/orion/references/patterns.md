@@ -106,7 +106,7 @@ The most ordinary tool: rows to look through, and the one that is open beside th
   </tr></thead></table></div></section>
   <section class="s4-split-pane" data-sticky aria-label="Bill">
     <div class="s4-row"><button class="s4-button" data-variant="text" type="button" data-split-back><span class="s4-icon" data-icon="back"></span>Bills</button></div>
-    <div class="s4-pane"><h2 class="s4-pane-title" id="bill-vendor"></h2><dl class="s4-dl"><div><dt>Due</dt><dd id="bill-due"></dd></div><div><dt>Amount</dt><dd id="bill-amount"></dd></div></dl></div>
+    <div class="s4-pane"><h2 class="s4-pane-title" id="bill-vendor"></h2><dl class="s4-dl"><div class="s4-dl-row"><dt>Due</dt><dd id="bill-due"></dd></div><div class="s4-dl-row"><dt>Amount</dt><dd id="bill-amount"></dd></div></dl></div>
   </section>
 </div>
 <script type="module">

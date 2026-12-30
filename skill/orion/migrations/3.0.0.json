@@ -595,6 +595,17 @@
      "S4\\.split\\.open\\("
     ]
    }
+  },
+  {
+   "id": "3.0.0-dl-bare-rows",
+   "decision": "0152",
+   "title": "A bare <div> in an .s4-dl is a row",
+   "what": "It gets a row's height, its divider, and its label and value on one line, like one with .s4-dl-row. Drop the app's own rules that laid such rows out, or look at the list once.",
+   "find": {
+    "text": [
+     "s4-dl\"[^>]*>\\s*<div>"
+    ]
+   }
   }
  ],
  "fixed": [],
