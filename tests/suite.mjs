@@ -380,6 +380,7 @@ async function use(page, add, phone) {
     if (view) {
       const nav = (await visible(`.s4-nav-item[data-view="${view}"]`))[0];
       if (!nav) { add(`view "${view}" has no visible navigation item`); continue; }
+      await page.evaluate(() => { if (window.__navlog) return; window.__navlog = []; for (const t of ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click', 'hashchange', 'popstate', 's4-change', 's4-close']) window.addEventListener(t, (e) => { const n = e.target; window.__navlog.push(Math.round(performance.now()) + ' ' + t + ' ' + (n.closest && n.closest('[data-view]') ? n.closest('[data-view]').className.slice(0, 14) + ':' + n.closest('[data-view]').dataset.view : n.id || n.nodeName || 'window') + ' ' + location.hash + (e.isTrusted ? '' : ' by script')); }, true); });
       if (!(await click(nav, `navigation to "${view}"`))) continue;
       /* the page must not get wider than the screen even while the views switch */
       /* every frame of the switch, until the page holds still (not eight looks 30ms apart: a slow runner's switch outlasted them) */
@@ -389,6 +390,7 @@ async function use(page, add, phone) {
       const shown = await until((v) => { const s = document.querySelector(`.s4-view[data-view="${v}"]`); return !s || !s.hidden; }, view);
       await settle();
       if (!shown) add(`view "${view}" did not show after its navigation item was clicked`);
+      if (!shown) console.log('NAVLOG ' + view + ' ' + JSON.stringify(await page.evaluate(() => ({ now: Math.round(performance.now()), hash: location.hash, state: history.state, shown: [...document.querySelectorAll('.s4-view:not([hidden])')].map((x) => x.dataset.view), open: [...document.querySelectorAll('dialog[open], :popover-open')].map((x) => x.id || x.className), log: (window.__navlog || []).slice(-40) }))));
       const ov = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
       if (ov > 1) add(`view "${view}": sideways scroll (${ov}px)`);
     }
