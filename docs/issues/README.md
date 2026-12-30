@@ -48,6 +48,12 @@ here, numbered, with their image in `img/`; a GitHub issue stays on GitHub until
   (`data-expand="off"`), so it presses the middle of the rail, a destination. **Not known:** why the switch's handle changed. Correcting the selector
   alone would hide that, so find it first, in Firefox. A green re-run is not an answer.
 
+- **230.** Open (found 2026-12-30, round 161, CI job 163275712903 on a1c1f7b6): "view "settings" did not show after its navigation item was clicked" on
+  the demo in Firefox at 1280 light, once in 75 page runs. **Not known:** whether the click was lost on its way to the page or the page did nothing
+  with it; the message did not say. Looked for: the demo's whole check 64 more times in Firefox in CI, 32 on round 161's code and 32 on main's, none failed, so it
+  is not shown to come from round 161 and not shown to be older either. **When it comes back:** the message now says the last press the page heard,
+  the address, the view showing and what was open.
+
 ## From the Bank Reconciliation app, and two small items (2026-12-19, round 116, GitHub `from-app` issues #18 to #23 and #33)
 
 The owner's React app (no orion.js, Orion 1.2.0 when filed) logged #18 to #23; #33 is the owner's own small item. Triaged for

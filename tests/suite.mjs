@@ -388,7 +388,7 @@ async function use(page, add, phone) {
       await settle(520);
       const shown = await until((v) => { const s = document.querySelector(`.s4-view[data-view="${v}"]`); return !s || !s.hidden; }, view);
       await settle();
-      if (!shown) add(`view "${view}" did not show after its navigation item was clicked`);
+      if (!shown) add(`view "${view}" did not show after its navigation item was clicked (${await page.evaluate(() => { const x = window.__suitePress; return (x ? `the last press the page heard was on ${x.on}, ${x.up ? 'released' : 'not released'}` : 'the page heard no press') + `; address ${location.hash || 'without #'}; showing ${[...document.querySelectorAll('.s4-view:not([hidden])')].map((v) => v.dataset.view)}; open ${[...document.querySelectorAll('dialog[open], :popover-open')].map((d) => d.id || d.className) || 'nothing'}`; })})`);
       const ov = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
       if (ov > 1) add(`view "${view}": sideways scroll (${ov}px)`);
     }

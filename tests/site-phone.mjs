@@ -191,7 +191,10 @@ let browser;
 try { browser = await pw[BROWSER].launch(BROWSER === 'chromium' ? { args: ['--disable-lcd-text'] } : {}); } catch (e) { console.error(`${BROWSER} is not installed (npx playwright install ${BROWSER})`); process.exit(2); }
 const rows = [], problems = [], media = {};
 const bad = (page, view, what) => problems.push(`${page} [${view}] ${what}`);
-const scrollTo = async (p, y) => { await p.evaluate((y) => window.scrollTo({ top: y, behavior: 'instant' }), y); await Q.quiet(p); };
+/* the page first ends its own scroll (a link chosen in the menu glides to its heading for up to 0.75 s, longer than the menu takes to go:
+   decision 0153): a jump put into it lands somewhere between */
+const still = (p) => p.evaluate(async () => { for (let n = 0, last = scrollY, i = 0; n < 6 && i < 300; i++) { await new Promise((r) => requestAnimationFrame(r)); n = scrollY === last ? n + 1 : 0; last = scrollY; } });
+const scrollTo = async (p, y) => { await still(p); await p.evaluate((y) => window.scrollTo({ top: y, behavior: 'instant' }), y); await Q.quiet(p); };
 
 async function panelFlow(p, sel, label, I, page, view, y) {
   const r = { label, ok: true, notes: [] };
