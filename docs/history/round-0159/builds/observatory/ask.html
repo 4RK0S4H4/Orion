@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en-GB" data-character="moondown" data-energy="calm">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="orion" content="2.3.0">
+<title>Ask for a Night · Moondown</title>
+<meta name="description" content="Tell us which night, how many of you, and what you hope to see. It writes a letter to us that you send yourself.">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e0e0e" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Moondown">
+<meta property="og:title" content="Ask for a Night · Moondown">
+<meta property="og:description" content="Tell us which night, how many of you, and what you hope to see. It writes a letter to us that you send yourself.">
+<script>(function (k) { try { var t = JSON.parse(localStorage.getItem(k) || 'null'); if (t && t.mode && t.mode !== 'system') document.documentElement.dataset.theme = t.mode; } catch (e) {} })('moondown-theme');</script>
+<link rel="preload" href="inter-site.woff2" as="font" type="font/woff2" crossorigin>
+<style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+<link rel="stylesheet" href="orion.site.min.css">
+<link rel="stylesheet" href="orion.scene.min.css">
+<link rel="stylesheet" href="characters/moondown.css">
+<link rel="stylesheet" href="moondown.css">
+</head>
+<body class="s4-site" data-letter>
+<a class="s4-skip-link" href="#main">Skip to Content</a>
+<header class="s4-site-header">
+  <div class="s4-site-bar">
+    <a class="s4-site-logo" href="index.html"><svg class="mo-mark-logo" viewBox="0 0 24 24" aria-hidden="true"><path class="a" d="M2 20a10 10 0 0 1 20 0z"/><path class="b" d="M12.6 21 15.8 8.4l4 3.2z"/><circle class="c" cx="8" cy="17" r="1.6"/></svg>Moondown</a>
+    <nav class="s4-site-nav" aria-label="Main">
+      <ul>
+        <li><a class="s4-button" data-variant="text" href="index.html">The Year</a></li>
+        <li><a class="s4-button" data-variant="text" href="eyepiece.html">What You’ll See</a></li>
+      </ul>
+    </nav>
+    <div class="s4-site-actions">
+      <button class="s4-icon-button s4-site-menu-button" type="button" aria-label="Menu"><span class="s4-icon" data-icon="menu"></span></button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <section class="s4-site-section" data-space="compact" aria-labelledby="top">
+    <div class="mo-head"><h1 class="s4-cover-title mo-title" data-page="ask" id="top">Ask for a Night</h1><p class="s4-site-lead">This page writes us a letter. You read it, change it if you like, and send it yourself. It books nothing and costs nothing.</p></div>
+  </section>
+
+  <section class="s4-site-section" data-space="none" aria-label="Your Letter">
+    <div class="mo-two">
+      <form class="s4-form mo-form" id="ask" method="post" action="#letter" novalidate>
+        <fieldset><legend>Which Night</legend>
+      <div class="mo-pick">
+        <button class="s4-icon-button" type="button" id="mo-prev" aria-label="The Night Before"><span class="s4-icon" data-icon="chevron-left"></span></button>
+        <div><p class="mo-date" id="mo-date">Your Night</p><p id="mo-free">Working out the dark…</p></div>
+        <button class="s4-icon-button" type="button" id="mo-next" aria-label="The Night After"><span class="s4-icon" data-icon="chevron-right"></span></button>
+      </div>
+      <p class="s4-visually-hidden" id="mo-told" role="status"></p>
+        <p class="mo-small"><a href="index.html">Choose on the Year</a> to compare the nights.</p></fieldset>
+        <label class="s4-checkbox"><input type="checkbox" name="near" id="near" checked><span class="s4-checkbox-box"></span>The Night Before or After Would Do</label>
+        <fieldset><legend>How Many of You</legend>
+          <div class="s4-button-group" data-connected data-select="single" aria-label="How Many of You" id="many"><button class="s4-button" type="button" value="1" aria-pressed="false">1</button><button class="s4-button" type="button" value="2" aria-pressed="true">2</button><button class="s4-button" type="button" value="3" aria-pressed="false">3</button><button class="s4-button" type="button" value="4" aria-pressed="false">4</button><button class="s4-button" type="button" value="More" aria-pressed="false">More</button></div></fieldset>
+        <div class="s4-text-field"><textarea id="hope" name="hope" rows="2" maxlength="400"></textarea><label for="hope">What You Hope to See</label><div class="s4-text-field-supporting">A planet, a galaxy, or nothing in particular.</div></div>
+        <div class="s4-text-field"><input id="name" name="name" autocomplete="name" required data-msg-required="Enter a name, so we know who to write back to."><label for="name">Your Name</label></div>
+        <div class="s4-site-actions-row"><button class="s4-button" data-size="m" type="submit">Open in Mail</button><button class="s4-button" data-variant="text" data-color="neutral" data-size="m" type="button" id="copy">Copy the Letter</button></div>
+      </form>
+      <div class="mo-letter-side" id="letter">
+        <article class="mo-letter" aria-labelledby="letter-t">
+          <h2 class="s4-title-large" id="letter-t">Your Letter</h2>
+          <p class="mo-letter-text" id="letter-text"></p>
+        </article>
+        <p class="mo-small" id="no-address" hidden>Sample site: there is no address behind this page yet, so your mail app opens the letter with nobody in it.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="s4-site-section" id="open" aria-labelledby="open-t">
+    <div class="s4-site-section-head"><h2 class="s4-site-title" id="open-t">What We Can’t Tell You Yet</h2><p class="s4-site-lead">We’ll answer these in our reply before you say yes to anything.</p></div>
+    <dl class="mo-open">
+      <div><dt>The First Night</dt><dd>The dome is still being built and we won’t guess a date. If you ask for a night that comes too soon, we’ll say so.</dd></div>
+      <div><dt>The Price</dt><dd>We haven’t set it.</dd></div>
+      <div><dt>The Beds</dt><dd>You can sleep over. How many of you, and in what kind of room, we’ll show here once it stands.</dd></div>
+      <div><dt>What Happens if It’s Cloudy</dt><dd>It will be, some nights. You’ll know what we do about it before you pay.</dd></div>
+    </dl>
+  </section>
+
+  <section class="s4-site-section" data-tone="low" data-edge="full" id="before" aria-labelledby="before-t">
+    <div class="mo-two">
+      <h2 class="s4-site-title" id="before-t">Before You Come</h2>
+      <div class="mo-stack">
+        <p class="s4-site-lead">Dress for standing still outside in winter, also in spring. The dome can’t be heated: warm air makes the stars boil.</p>
+        <p>Your eyes need about half an hour in the dark, and one look at a phone starts it over. Let it stay in your pocket.</p>
+        <p>You don’t need to know anything about the sky. If you wear glasses, bring them. If stairs, the cold or the dark are hard for you, write it in the letter and we’ll tell you honestly how it would be.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="s4-site-footer">
+  <div class="s4-site-footer-top">
+    <div class="s4-site-footer-brand">
+      <a class="s4-site-logo" href="index.html">Moondown</a>
+      <p>A small observatory in the hills. The dome is still being built.</p>
+      <p>Every time here is worked out for one place. <span data-where></span>.</p>
+    </div>
+    <nav class="s4-site-footer-links" data-columns="2" aria-label="Footer">
+      <div><h2>The Sky</h2><ul><li><a href="index.html">The Year</a></li><li><a href="index.html#longest">The Longest Dark</a></li><li><a href="eyepiece.html">What You’ll See</a></li><li><a href="eyepiece.html#never">What You Won’t</a></li></ul></div>
+      <div><h2>Your Night</h2><ul><li><a href="ask.html">Ask for a Night</a></li><li><a href="ask.html#open">What We Can’t Tell You Yet</a></li><li><a href="ask.html#before">Before You Come</a></li></ul></div>
+    </nav>
+  </div>
+  <div class="s4-site-footer-base">
+    <p>There are no photographs on this site. Every picture is drawn or worked out. Icons by 480 Design (CC BY 4.0). Inter, SIL Open Font License.</p>
+    <div class="s4-button-group" data-connected data-select="single" data-theme-mode data-fit="content" aria-label="Theme">
+      <button class="s4-icon-button" data-size="s" type="button" value="light" aria-label="Light"><span class="s4-icon" data-icon="light-mode"></span></button>
+      <button class="s4-icon-button" data-size="s" type="button" value="system" aria-label="System" aria-pressed="true"><span class="s4-icon" data-icon="settings"></span></button>
+      <button class="s4-icon-button" data-size="s" type="button" value="dark" aria-label="Dark"><span class="s4-icon" data-icon="dark-mode"></span></button>
+    </div>
+  </div>
+</footer>
+<script src="icons-site.js" defer></script>
+<script src="orion.site.min.js" defer></script>
+<script src="orion.scene.min.js" defer></script>
+<script src="place.js" defer></script>
+<script src="sky.js" defer></script>
+<script src="moondown.js" defer></script>
+<script>
+addEventListener('DOMContentLoaded', function () {
+  S4.theme.restore('moondown-theme', { mode: 'system', energy: 'calm' }, { only: ['mode'] });
+  var $ = function (id) { return document.getElementById(id); }, many = '2', form = $('ask'), text = '';
+  function write() {
+    var night = Moondown.night(), hope = $('hope').value.trim(), name = $('name').value.trim();
+    text = 'Hello,\n\n' + (many === '1' ? 'I’d like to come on my own' : many === 'More' ? 'More than four of us would like to come' : { 2: 'Two', 3: 'Three', 4: 'Four' }[many] + ' of us would like to come') +
+      ' on the night of ' + Moondown.longDate(night) + ' ' + night.iso.slice(0, 4) + '.' + ($('near').checked ? ' The night before or after would do as well.' : '') +
+      '\n\n' + (hope ? 'What we hope to see: ' + hope + '\n\n' : '') + 'Will the dome be open by then, what would it cost, and where would we sleep? We know it may be cloudy.\n\n' + (name || 'Your name');
+    if (many === '1') text = text.replace('What we hope', 'What I hope').replace('would we sleep? We know', 'would I sleep? I know');
+    $('letter-text').textContent = text;
+  }
+  Moondown.watch(write); Moondown.start();
+  form.addEventListener('input', write); form.addEventListener('change', write);
+  $('many').addEventListener('s4-change', function (e) { many = e.detail.value; write(); });
+  form.addEventListener('s4-submit', function (e) {
+    e.preventDefault(); write();
+    location.href = 'mailto:' + PLACE.email + '?subject=' + encodeURIComponent('A night at Moondown, ' + Moondown.longDate(Moondown.night())) + '&body=' + encodeURIComponent(text.replace(/\n/g, '\r\n'));
+    S4.snackbar({ text: 'Your mail app should open now. If it doesn’t, copy the letter.' });
+  });
+  $('copy').addEventListener('click', function () { S4.util.copy(text, { done: 'Letter copied' }); });
+  $('no-address').hidden = !!PLACE.email;
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,83 @@
+/* Tinker Street Cycles: the shop's own pieces, on Orion's tokens. ts- is the app's prefix. */
+.ts-quiet { color: var(--md-sys-color-on-surface-variant); }
+.ts-any { overflow-wrap: anywhere; }
+
+/* room under the last pane, so the pinned button never covers a slip's own button */
+.ts-floor-view { padding-block-end: calc(var(--s4-size-fab) + var(--s4-space-8)); }
+
+/* the first words: what goes out today, and the next one to finish */
+.ts-lead { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4-space-4); min-block-size: calc(var(--s4-space-12) * 4); align-content: start; }
+.ts-lead-words { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4-space-1); }
+.ts-lead-words > * { margin: 0; }
+@container s4-app (width >= 840px) {
+  .ts-lead { grid-template-columns: minmax(0, 1fr) var(--s4-layout-list-width); align-items: end; min-block-size: calc(var(--s4-space-12) * 2); }
+}
+
+/* the wall: a rail, and today's bikes hanging from it by the front wheel, first one out on the left */
+/* --ts-drop, how far a bike hangs, is set here and not on the drawing: the tag is a container of its own, so a width asked for inside it is the tag's */
+.ts-hooks { --ts-drop: calc(var(--s4-space-12) * 2.5); display: grid; grid-template-columns: repeat(auto-fill, minmax(calc(var(--s4-space-12) * 2), 1fr)); gap: var(--s4-space-4) 0; margin: 0; padding: 0; list-style: none; overflow: clip; }
+.ts-hooks:empty { min-block-size: calc(var(--s4-space-12) * 6); }
+.ts-hooks > li { position: relative; min-inline-size: 0; display: flex; padding-block-start: var(--s4-space-2); }
+.ts-hooks > li::before { content: ""; position: absolute; inset-block-start: 0; inset-inline-start: 0; inline-size: 200cqi; block-size: var(--s4-space-2); border-radius: var(--md-sys-shape-corner-extra-small); background: var(--ts-rail); }
+.ts-hang { flex: 1; align-items: center; gap: var(--s4-space-2); padding: 0 var(--s4-space-1) var(--s4-space-2); border: 0; border-radius: 0 0 var(--md-sys-shape-corner-medium) var(--md-sys-shape-corner-medium); background: none; font: inherit; color: inherit; cursor: pointer; }
+.ts-hung { inline-size: 100%; block-size: var(--ts-drop); }
+.ts-tag { display: flex; flex-direction: column; align-items: center; gap: var(--s4-space-1); inline-size: 100%; text-align: center; }
+.ts-tag > * { max-inline-size: 100%; }
+.ts-tag-who { color: var(--md-sys-color-on-surface-variant); overflow-wrap: anywhere; }
+@container (width >= 600px) {
+  .ts-hooks { --ts-drop: calc(var(--s4-space-12) * 3.5); grid-template-columns: repeat(auto-fill, minmax(calc(var(--s4-space-12) * 3), 1fr)); }
+}
+
+/* the bikes: lines on a grid of 200, the paint a category color that the ticket also names in words */
+.ts-floor-view, .s4-subpage, .ts-intake { --ts-rail: var(--md-sys-color-outline); }
+.ts-bike { display: block; flex: none; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.ts-tyre { stroke: var(--md-sys-color-on-surface-variant); }
+.ts-spoke { stroke: var(--md-sys-color-outline-variant); stroke-width: 1.5; }
+.ts-frame { stroke: var(--ts-paint); stroke-width: 7; }
+.ts-part { stroke: var(--md-sys-color-on-surface-variant); stroke-width: 5; }
+.ts-box { fill: var(--ts-paint); }
+.ts-pack { stroke: var(--md-sys-color-on-surface-variant); stroke-width: 12; }
+.ts-crank { fill: var(--md-sys-color-on-surface-variant); }
+.ts-hook { stroke: var(--ts-rail); stroke-width: 5; }
+.ts-grip { fill: var(--ts-rail); }
+.ts-post { stroke: var(--ts-rail); stroke-width: 7; }
+
+/* a stand: the bike in the clamp, the job beside it */
+.ts-stands, .ts-lists { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4-layout-gap); align-items: start; }
+@container s4-app (width >= 840px) { .ts-stands { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@container s4-app (width >= 1100px) { .ts-lists { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.ts-stand { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4-space-4); align-items: center; }
+.ts-stand:empty { min-block-size: calc(var(--s4-space-12) * 4); }
+.ts-clamped { inline-size: 100%; max-inline-size: calc(var(--s4-space-12) * 4.5); block-size: auto; }
+.ts-stand-words { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4-space-2); }
+.ts-stand-words > p, .ts-stand-words > h3 { margin: 0; overflow-wrap: anywhere; }
+@container (width >= 400px) { .ts-stand { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); } }
+
+/* a job slip: the same small card in every list */
+.ts-slips { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4-space-2); margin: 0; padding: 0; list-style: none; }
+.ts-slips:empty { min-block-size: calc(var(--s4-space-12) * 2); }
+.ts-slip { display: grid; grid-template-columns: calc(var(--s4-space-12) * 1.25) minmax(0, 1fr); gap: var(--s4-space-2) var(--s4-space-3); align-items: center; padding: var(--s4-space-3); border-radius: var(--md-sys-shape-corner-medium); background: var(--md-sys-color-surface-container); }
+.ts-slip .ts-side { inline-size: 100%; block-size: auto; }
+.ts-slip-words { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4-space-1); }
+.ts-slip-words > * { margin: 0; overflow-wrap: anywhere; }
+.ts-slip-acts { grid-column: 2; display: flex; flex-wrap: wrap; align-items: center; gap: var(--s4-space-2); }
+.ts-open { justify-self: start; padding: 0; border: 0; border-radius: var(--md-sys-shape-corner-extra-small); background: none; color: inherit; font: inherit; letter-spacing: inherit; text-align: start; cursor: pointer; overflow-wrap: anywhere; }
+
+/* a page of one thing reads best at one column's width */
+.s4-subpage > .ts-page { inline-size: 100%; max-inline-size: var(--s4-layout-content-reading); margin-inline: auto; }
+
+/* the ticket and the counter: the drawing on a plain tile */
+.ts-tile { display: grid; place-items: center; padding: var(--s4-space-3); border-radius: var(--md-sys-shape-corner-medium); background: var(--md-sys-color-surface-container); min-block-size: calc(var(--s4-space-12) * 2); }
+.ts-tile .ts-side { inline-size: 100%; max-inline-size: calc(var(--s4-space-12) * 4); block-size: auto; }
+.ts-ticket-top, .ts-bike-pick { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4-space-4); align-items: center; }
+.ts-ticket-words, .ts-bike-fields { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4-space-3); }
+.ts-ticket-words > * { margin: 0; }
+.ts-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s4-space-3); }
+@container (width >= 480px) { .ts-ticket-top, .ts-bike-pick { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); } }
+@container (width < 400px) { .ts-bike-pick > .ts-tile { min-block-size: 0; } }
+
+@media (forced-colors: active) {
+  .ts-frame, .ts-tyre, .ts-part, .ts-hook, .ts-grip { fill: var(--ts-rail); }
+.ts-post { stroke: CanvasText; }
+  .ts-slip, .ts-tile { border: 1px solid CanvasText; }
+}

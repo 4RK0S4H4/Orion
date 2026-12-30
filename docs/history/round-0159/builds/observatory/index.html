@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en-GB" data-character="moondown" data-energy="calm">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="orion" content="2.3.0">
+<title>Moondown · An Observatory in the Hills</title>
+<meta name="description" content="Pick a night by how dark it is, look through the big telescope with us, and sleep over. A whole year of nights, worked out.">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e0e0e" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Moondown">
+<meta property="og:title" content="Moondown · An Observatory in the Hills">
+<meta property="og:description" content="Pick a night by how dark it is, look through the big telescope with us, and sleep over. A whole year of nights, worked out.">
+<script>(function (k) { try { var t = JSON.parse(localStorage.getItem(k) || 'null'); if (t && t.mode && t.mode !== 'system') document.documentElement.dataset.theme = t.mode; } catch (e) {} })('moondown-theme');</script>
+<link rel="preload" href="inter-site.woff2" as="font" type="font/woff2" crossorigin>
+<style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+<link rel="stylesheet" href="orion.site.min.css">
+<link rel="stylesheet" href="orion.scene.min.css">
+<link rel="stylesheet" href="characters/moondown.css">
+<link rel="stylesheet" href="moondown.css">
+</head>
+<body class="s4-site">
+<a class="s4-skip-link" href="#main">Skip to Content</a>
+<header class="s4-site-header">
+  <div class="s4-site-bar">
+    <a class="s4-site-logo" href="index.html"><svg class="mo-mark-logo" viewBox="0 0 24 24" aria-hidden="true"><path class="a" d="M2 20a10 10 0 0 1 20 0z"/><path class="b" d="M12.6 21 15.8 8.4l4 3.2z"/><circle class="c" cx="8" cy="17" r="1.6"/></svg>Moondown</a>
+    <nav class="s4-site-nav" aria-label="Main">
+      <ul>
+        <li><a class="s4-button" data-variant="text" href="index.html" aria-current="page">The Year</a></li>
+        <li><a class="s4-button" data-variant="text" href="eyepiece.html">What You’ll See</a></li>
+      </ul>
+    </nav>
+    <div class="s4-site-actions">
+      <a class="s4-button" data-variant="tonal" href="ask.html" data-ask data-keep>Ask for a Night</a>
+      <button class="s4-icon-button s4-site-menu-button" type="button" aria-label="Menu"><span class="s4-icon" data-icon="menu"></span></button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <section class="s4-site-section" data-space="none" aria-labelledby="top">
+    <div class="mo-head">
+      <h1 class="s4-cover-title mo-title" data-page="year" id="top">Come When <br>the Moon Is Down</h1>
+      <p class="s4-site-lead">My sister and I are building a small observatory in the hills. Pick a night, look through the big telescope with us, and sleep over.</p>
+    </div>
+  </section>
+
+  <!-- the year of nights: Moondown's own piece. One column is one night. -->
+  <div class="mo-year" id="mo-year" role="slider" tabindex="0" aria-label="Night" aria-valuemin="0" aria-valuemax="364" aria-valuenow="0" aria-describedby="year-how">
+    <svg viewBox="0 0 365 1000" preserveAspectRatio="none" aria-hidden="true"></svg>
+    <div class="mo-mark" aria-hidden="true"><span></span><span></span></div>
+  </div>
+  <div class="mo-months" id="mo-months" aria-hidden="true"></div>
+
+  <section class="s4-site-section" data-space="none" aria-label="The Night You Picked">
+    <div class="mo-stack">
+      <div class="mo-pick">
+        <button class="s4-icon-button" type="button" id="mo-prev" aria-label="The Night Before"><span class="s4-icon" data-icon="chevron-left"></span></button>
+        <div><h2 class="mo-date" id="mo-date">Your Night</h2><p id="mo-free">Working out the dark…</p></div>
+        <button class="s4-icon-button" type="button" id="mo-next" aria-label="The Night After"><span class="s4-icon" data-icon="chevron-right"></span></button>
+        <a class="s4-button" data-size="m" href="ask.html" data-ask>Ask for This Night</a>
+      </div>
+      <p class="s4-visually-hidden" id="mo-told" role="status"></p>
+      <ul class="mo-key" aria-label="What the Shades Mean"><li><i></i>Fully dark</li><li><i data-is="half"></i><i data-is="full"></i>Half moon, full moon</li><li><i data-is="dusk"></i>Dusk and dawn</li></ul>
+      <p class="mo-small" id="year-how">This is the coming year. Each column is one night, with dusk at the top and dawn at the bottom. Drag across it, or use the arrow keys.</p>
+    </div>
+  </section>
+
+  <section class="s4-site-section" aria-labelledby="that">
+    <div class="mo-two">
+      <div class="mo-stack">
+        <h2 class="s4-site-title" id="that">What the Sky Does That Night</h2>
+        <p class="s4-site-lead mo-say" id="mo-say"></p>
+        <button class="s4-button" data-variant="tonal" data-color="neutral" type="button" id="mo-moonless">Next Night without a Moon</button>
+        <p class="mo-small">The Sun, the Moon and the planets keep their times, so we can promise you those. Nobody can promise you the clouds.</p>
+      </div>
+      <div class="mo-stack">
+        <h3 class="s4-title-large">Highest That Night</h3>
+        <dl class="s4-dl mo-up" id="mo-up"></dl>
+        <p class="mo-small">When each one stands highest in the dark, and how far above the horizon: 90° is straight overhead.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="s4-site-section" aria-labelledby="saturn">
+    <div class="mo-two" data-lean="end">
+      <div class="mo-stack">
+        <h2 class="s4-site-title" id="saturn">Saturn, as Big as It Gets</h2>
+        <p class="s4-site-lead">At 300 times it is as wide as two fingers held at arm’s length. It is small, sharp and gold, and it is not a picture: the light in your eye left the rings more than an hour ago.</p>
+        <p>We would rather tell you now than have you find out in the cold. Some of what is up there will stop you talking. Some of it is a grey smudge that you have to learn to look at.</p>
+        <a class="s4-site-more" href="eyepiece.html">See What You’ll See<span class="s4-icon" data-icon="forward"></span></a>
+      </div>
+      <figure class="mo-eye" data-measure><img src="pictures/saturn.webp" width="900" height="900" alt="A drawing of the view through the eyepiece: a wide black circle with a very small golden Saturn in the middle and one of its moons beside it" loading="lazy"><figcaption class="mo-small">Drawn at its true size in the eyepiece. Not a photograph.</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="s4-site-section" data-tone="low" data-edge="full" aria-labelledby="dome">
+    <div class="mo-two">
+      <svg class="mo-dome" viewBox="0 0 640 520" role="img" aria-labelledby="dome-t">
+          <title id="dome-t">A drawing of an observatory cut down the middle: a round roof with an open slit, a telescope on a pillar looking out through it, a small red lamp on the wall, two people</title>
+          <path class="ground" d="M0 452C120 424 200 440 320 440S540 424 640 448V520H0Z"/>
+          <path class="wall" d="M128 292a192 192 0 0 1 384 0Z"/><path class="room" d="M142 292a178 178 0 0 1 356 0Z"/>
+          <rect class="wall" x="136" y="290" width="368" height="162" rx="4"/><rect class="room" x="150" y="288" width="340" height="150"/>
+          <path class="sky" d="M326 300 392.500 78.700 480 168Z"/><path class="sky" d="M374 90 402 60 506 168 478 184Z"/>
+          <rect class="wall" x="120" y="286" width="22" height="16" rx="4"/><rect class="wall" x="498" y="286" width="22" height="16" rx="4"/>
+          <path class="part" d="M296 520V372a10 10 0 0 1 10-10h28a10 10 0 0 1 10 10V520Z"/>
+          <rect class="room" x="290" y="436" width="6" height="16"/><rect class="room" x="344" y="436" width="6" height="16"/>
+          <g transform="translate(320 344) rotate(39)"><rect class="wall" x="-31" y="-150" width="62" height="208" rx="8"/><rect class="part" x="-36" y="-10" width="72" height="26" rx="6"/><rect class="wall" x="-52" y="-118" width="24" height="18" rx="4"/></g>
+          <g class="part"><circle cx="224" cy="334" r="14"/><rect x="208" y="352" width="32" height="86" rx="16"/><circle cx="442" cy="350" r="12"/><rect x="428" y="366" width="28" height="72" rx="14"/></g>
+          <circle class="lamp" cx="164" cy="372" r="9"/>
+          <g class="tag"><circle cx="470" cy="72" r="15"/><circle cx="92" cy="294" r="15"/><circle cx="386" cy="330" r="15"/><circle cx="320" cy="484" r="15"/><circle cx="184" cy="410" r="15"/></g>
+          <text x="470" y="77.500">1</text><text x="92" y="299.500">2</text><text x="386" y="335.500">3</text><text x="320" y="489.500">4</text><text x="184" y="415.500">5</text>
+        </svg>
+      <div class="mo-stack">
+        <h2 class="s4-site-title" id="dome">No Photos Yet, the Dome Isn’t Finished</h2>
+        <p>So here is how a dome like this works, cut down the middle. It is a drawing of the idea and not of our building.</p>
+        <ol class="mo-parts">
+          <li><span>The slit opens to the sky. While it is open, the room is as cold as the hill outside.</span></li>
+          <li><span>The whole roof turns on a ring, so the slit can follow the stars round.</span></li>
+          <li><span>The telescope collects light. How much it magnifies matters far less.</span></li>
+          <li><span>The pillar stands on its own footing and never touches the floor, so your steps don’t shake the stars.</span></li>
+          <li><span>The lamp is red and dim. White light undoes half an hour of getting used to the dark.</span></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="s4-site-section" id="longest" aria-labelledby="longest-t">
+    <div class="s4-site-section-head"><h2 class="s4-site-title" id="longest-t">The Longest Dark of Each Month</h2><p class="s4-site-lead">The one night in every month with the most hours that are fully dark and have no moon in them. Tap one to ask for it.</p></div>
+    <ol class="mo-best" id="mo-best"></ol>
+  </section>
+</main>
+
+<footer class="s4-site-footer">
+  <div class="s4-site-footer-top">
+    <div class="s4-site-footer-brand">
+      <a class="s4-site-logo" href="index.html">Moondown</a>
+      <p>A small observatory in the hills. The dome is still being built.</p>
+      <p>Every time here is worked out for one place. <span data-where></span>.</p>
+    </div>
+    <nav class="s4-site-footer-links" data-columns="2" aria-label="Footer">
+      <div><h2>The Sky</h2><ul><li><a href="index.html">The Year</a></li><li><a href="index.html#longest">The Longest Dark</a></li><li><a href="eyepiece.html">What You’ll See</a></li><li><a href="eyepiece.html#never">What You Won’t</a></li></ul></div>
+      <div><h2>Your Night</h2><ul><li><a href="ask.html">Ask for a Night</a></li><li><a href="ask.html#open">What We Can’t Tell You Yet</a></li><li><a href="ask.html#before">Before You Come</a></li></ul></div>
+    </nav>
+  </div>
+  <div class="s4-site-footer-base">
+    <p>There are no photographs on this site. Every picture is drawn or worked out. Icons by 480 Design (CC BY 4.0). Inter, SIL Open Font License.</p>
+    <div class="s4-button-group" data-connected data-select="single" data-theme-mode data-fit="content" aria-label="Theme">
+      <button class="s4-icon-button" data-size="s" type="button" value="light" aria-label="Light"><span class="s4-icon" data-icon="light-mode"></span></button>
+      <button class="s4-icon-button" data-size="s" type="button" value="system" aria-label="System" aria-pressed="true"><span class="s4-icon" data-icon="settings"></span></button>
+      <button class="s4-icon-button" data-size="s" type="button" value="dark" aria-label="Dark"><span class="s4-icon" data-icon="dark-mode"></span></button>
+    </div>
+  </div>
+</footer>
+<script src="icons-site.js" defer></script>
+<script src="orion.site.min.js" defer></script>
+<script src="orion.scene.min.js" defer></script>
+<script src="place.js" defer></script>
+<script src="sky.js" defer></script>
+<script src="moondown.js" defer></script>
+<script>
+addEventListener('DOMContentLoaded', function () {
+  S4.theme.restore('moondown-theme', { mode: 'system', energy: 'calm' }, { only: ['mode'] });
+});
+</script>
+</body>
+</html>

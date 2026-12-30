@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en" data-corners="soft" data-headings="tight" data-buttons="tonal" data-energy="calm" data-undo>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="orion" content="2.3.0">
+<meta name="description" content="What is promised today, who has it on the stand and what is waiting for parts.">
+<title>Tinker Street Cycles</title>
+<script>(function (k) { try { var t = JSON.parse(localStorage.getItem(k) || 'null'); if (t && t.mode && t.mode !== 'system') document.documentElement.dataset.theme = t.mode; } catch (e) {} })('bikeshop-theme');</script>
+<link rel="preload" href="inter-app.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="orion.core.min.css">
+<link rel="stylesheet" href="orion.commands.min.css">
+<link rel="stylesheet" href="orion.inputs.min.css">
+<link rel="stylesheet" href="shop.css">
+</head>
+<body>
+<div class="s4-app">
+  <div class="s4-app-body">
+    <header class="s4-top-app-bar">
+      <div class="s4-app-bar-title-group"><h1 class="s4-app-bar-title">Tinker Street Cycles</h1></div>
+      <div class="s4-app-bar-actions">
+        <button class="s4-icon-button" type="button" id="undo" aria-label="Undo" data-tooltip="Undo" disabled><span class="s4-icon" data-icon="undo"></span></button>
+        <button class="s4-icon-button" type="button" id="open-shop" aria-label="Shop Settings" data-tooltip="Shop Settings" data-page-open="shop"><span class="s4-icon" data-icon="settings"></span></button>
+      </div>
+    </header>
+    <main class="s4-content" data-width="wide">
+
+      <section class="s4-view s4-stack ts-floor-view" data-view="floor" data-title="Tinker Street Cycles">
+        <div class="s4-banner" role="status" data-tone="warning" id="not-saving" hidden>
+          <span class="s4-icon" data-icon="warning"></span>
+          <p class="s4-banner-text">This browser is blocking storage, so changes last only until this page closes.</p>
+        </div>
+
+        <header class="ts-lead">
+          <div class="ts-lead-words">
+            <p class="s4-label-large ts-quiet" id="lead-day"></p>
+            <h2 class="s4-display-small" id="lead-title"></h2>
+            <p class="s4-body-large ts-quiet" id="lead-next"></p>
+          </div>
+          <div class="s4-search" role="search" id="find">
+            <span class="s4-icon" data-icon="search"></span>
+            <input class="s4-search-input" type="search" placeholder="Find a Customer" aria-label="Find a customer by name, phone, bike or tag number" autocomplete="off">
+            <button class="s4-icon-button s4-search-clear" type="button" aria-label="Clear Search" hidden><span class="s4-icon" data-icon="close"></span></button>
+          </div>
+        </header>
+
+        <!-- a search takes the floor's place while there is something to look for -->
+        <section class="s4-pane" id="found" aria-labelledby="found-h" hidden>
+          <h2 class="s4-pane-title" id="found-h">Found</h2>
+          <div class="s4-states" data-state="empty" id="found-states" aria-live="off">
+            <ul class="s4-list" data-style="segmented" data-when="ready" id="found-list" hidden></ul>
+            <div class="s4-empty" data-when="empty">
+              <span class="s4-empty-icon"><span class="s4-icon" data-icon="search"></span></span>
+              <h3 class="s4-empty-title">No Customers Match</h3>
+              <p class="s4-empty-text">Try a last name, the end of a phone number or the number on the tag.</p>
+              <button class="s4-button" data-variant="tonal" type="button" id="found-clear">Clear Search</button>
+            </div>
+          </div>
+        </section>
+
+        <div class="s4-states" data-state="ready" id="floor" aria-live="off">
+          <div data-when="ready" class="s4-stack">
+
+            <section class="s4-pane ts-wall" aria-labelledby="lead-title">
+              <div class="s4-states" data-state="ready" id="wall-states" aria-live="off">
+                <ul class="ts-hooks" data-when="ready" id="wall" aria-label="Promised today"></ul>
+                <div class="s4-empty" data-when="empty" hidden>
+                  <span class="s4-empty-icon"><span class="s4-icon" data-icon="check"></span></span>
+                  <h3 class="s4-empty-title">The Hooks Are Empty</h3>
+                  <p class="s4-empty-text">A bike promised for today hangs here, first one out on the left.</p>
+                </div>
+              </div>
+            </section>
+
+            <div class="ts-stands">
+              <section class="s4-pane" aria-labelledby="stand-h-0" data-stand="0">
+                <h2 class="s4-pane-title" id="stand-h-0">Marta’s Stand</h2>
+                <div class="ts-stand" id="stand-0"></div>
+                <div class="s4-expand" id="part-0" data-variant="inset" hidden></div>
+              </section>
+              <section class="s4-pane" aria-labelledby="stand-h-1" data-stand="1">
+                <h2 class="s4-pane-title" id="stand-h-1">Dev’s Stand</h2>
+                <div class="ts-stand" id="stand-1"></div>
+                <div class="s4-expand" id="part-1" data-variant="inset" hidden></div>
+              </section>
+            </div>
+
+            <div class="ts-lists">
+              <section class="s4-pane" aria-labelledby="parts-h">
+                <h2 class="s4-pane-title" id="parts-h">Waiting for Parts</h2>
+                <div class="s4-states" data-state="ready" id="parts-states" aria-live="off">
+                  <ul class="ts-slips" data-when="ready" id="parts"></ul>
+                  <div class="s4-empty" data-when="empty" hidden><h3 class="s4-empty-title">Nothing on Order</h3><p class="s4-empty-text">A bike set aside for a part waits here until the part is in.</p></div>
+                </div>
+              </section>
+              <section class="s4-pane" aria-labelledby="line-h">
+                <h2 class="s4-pane-title" id="line-h">Next in Line</h2>
+                <div class="s4-states" data-state="ready" id="line-states" aria-live="off">
+                  <ul class="ts-slips" data-when="ready" id="line"></ul>
+                  <div class="s4-empty" data-when="empty" hidden><h3 class="s4-empty-title">No One in Line</h3><p class="s4-empty-text">A bike you take in waits here until someone starts it.</p></div>
+                </div>
+              </section>
+              <section class="s4-pane" aria-labelledby="ready-h">
+                <h2 class="s4-pane-title" id="ready-h">Ready to Go Home</h2>
+                <div class="s4-states" data-state="ready" id="ready-states" aria-live="off">
+                  <ul class="ts-slips" data-when="ready" id="ready"></ul>
+                  <div class="s4-empty" data-when="empty" hidden><h3 class="s4-empty-title">Nothing to Hand Over</h3><p class="s4-empty-text">A finished bike waits here, with the number to call.</p></div>
+                </div>
+              </section>
+            </div>
+          </div>
+
+          <div class="s4-empty" data-when="empty" hidden>
+            <span class="s4-empty-icon"><span class="s4-icon" data-icon="tag"></span></span>
+            <h2 class="s4-empty-title">No Bikes in the Shop</h2>
+            <p class="s4-empty-text">The first bike you take in gets a tag and a hook here.</p>
+            <button class="s4-button" data-variant="tonal" type="button" data-sheet="intake">Take In a Bike</button>
+          </div>
+        </div>
+
+        <button class="s4-fab" data-fixed type="button" data-sheet="intake" id="take-in"><span class="s4-icon" data-icon="add"></span><span class="s4-fab-label">Take In a Bike</span></button>
+      </section>
+
+      <!-- one bike's ticket: a page with its own address -->
+      <section class="s4-subpage" data-page="ticket" data-title="Ticket" data-width="reading" hidden>
+        <div class="s4-stack ts-page">
+          <section class="s4-pane" aria-labelledby="t-title">
+            <div class="ts-ticket-top">
+              <div class="ts-tile" id="t-draw"></div>
+              <div class="ts-ticket-words">
+                <h2 class="s4-headline-small ts-any" id="t-title">Ticket</h2>
+                <p class="s4-body-medium ts-quiet" id="t-facts"></p>
+                <div class="s4-row" id="t-status"></div>
+              </div>
+            </div>
+            <div class="s4-row" id="t-acts"></div>
+            <div class="s4-expand" id="part-ticket" data-variant="inset" hidden></div>
+          </section>
+
+          <section class="s4-pane" aria-labelledby="t-edit-h">
+            <h2 class="s4-pane-title" id="t-edit-h">The Job</h2>
+            <form class="s4-form" id="t-form" method="post" data-autosave>
+              <div class="s4-text-field"><textarea id="t-job" name="job" rows="2" required data-msg-required="Write what the bike is in for."></textarea><label for="t-job">What Needs Doing</label></div>
+              <div class="s4-date-time">
+                <div class="s4-text-field"><label for="t-day">Promised For</label><input id="t-day" name="day" type="date" required data-msg-required="Pick a day."></div>
+                <div class="s4-text-field s4-time-field" id="t-time-field" data-step="30"><label for="t-time">Time</label><input id="t-time"><input type="hidden" name="time"></div>
+              </div>
+              <div class="s4-text-field"><select id="t-who" name="who"><option value="">Whoever Is Free</option><option value="0">Marta</option><option value="1">Dev</option></select><label for="t-who">For</label></div>
+              <div class="s4-form-row">
+                <div class="s4-text-field"><input id="t-name" name="name" autocomplete="off" required data-msg-required="Enter the customer’s name."><label for="t-name">Customer</label></div>
+                <div class="s4-text-field"><input id="t-phone" name="phone" type="tel" autocomplete="off"><label for="t-phone">Phone (Optional)</label></div>
+              </div>
+              <div class="s4-text-field"><input id="t-bike" name="bike" autocomplete="off"><label for="t-bike">Bike (Optional)</label></div>
+              <div class="s4-form-row">
+                <div class="s4-text-field"><select id="t-kind" name="kind"></select><label for="t-kind">Kind</label></div>
+                <div class="s4-text-field"><select id="t-paint" name="paint"></select><label for="t-paint">Paint</label></div>
+              </div>
+              <div class="s4-form-actions"><span class="s4-form-status"></span></div>
+            </form>
+          </section>
+
+          <section class="s4-pane" aria-labelledby="t-log-h">
+            <h2 class="s4-pane-title" id="t-log-h">So Far</h2>
+            <ul class="s4-list" data-dividers id="t-log"></ul>
+          </section>
+        </div>
+      </section>
+
+      <!-- the shop's own names -->
+      <section class="s4-subpage" data-page="shop" data-title="Shop Settings" data-width="reading" hidden>
+        <div class="s4-stack ts-page">
+          <section class="s4-pane" aria-labelledby="s-names">
+            <h2 class="s4-pane-title" id="s-names">Names on the Wall</h2>
+            <form class="s4-form" id="shop-form" method="post" data-autosave>
+              <div class="s4-text-field"><input id="s-shop" name="shop" required data-msg-required="Enter the shop’s name." autocomplete="off"><label for="s-shop">Shop</label></div>
+              <div class="s4-form-row">
+                <div class="s4-text-field"><input id="s-m0" name="m0" required maxlength="10" data-msg-required="Enter a name for this stand." autocomplete="off"><label for="s-m0">First Stand</label></div>
+                <div class="s4-text-field"><input id="s-m1" name="m1" required maxlength="10" data-msg-required="Enter a name for this stand." autocomplete="off"><label for="s-m1">Second Stand</label></div>
+              </div>
+              <div class="s4-form-actions"><span class="s4-form-status"></span></div>
+            </form>
+          </section>
+          <section class="s4-pane" aria-labelledby="s-look">
+            <h2 class="s4-pane-title" id="s-look">Appearance</h2>
+            <div class="s4-button-group" data-connected data-select="single" data-theme-mode aria-label="Theme">
+              <button class="s4-button" data-variant="tonal" type="button" value="light"><span class="s4-icon" data-icon="light-mode"></span>Light</button>
+              <button class="s4-button" data-variant="tonal" type="button" value="system">System</button>
+              <button class="s4-button" data-variant="tonal" type="button" value="dark"><span class="s4-icon" data-icon="dark-mode"></span>Dark</button>
+            </div>
+          </section>
+          <section class="s4-pane" aria-labelledby="s-data">
+            <h2 class="s4-pane-title" id="s-data">Bikes on This Device</h2>
+            <p class="s4-pane-supporting" id="s-count"></p>
+            <div class="s4-row"><button class="s4-button" data-variant="tonal" type="button" id="clear-all">Clear Every Bike</button><button class="s4-button" data-variant="text" type="button" id="examples">Bring Back the Examples</button></div>
+          </section>
+          <p class="s4-body-small ts-quiet">Solar icons by 480 Design (CC BY 4.0).</p>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<div class="s4-menu" id="start-menu" data-align="end" aria-label="Start on a stand">
+  <button class="s4-menu-item" type="button" value="0"><span class="s4-menu-item-text">Marta’s Stand<span class="s4-menu-item-supporting"></span></span></button>
+  <button class="s4-menu-item" type="button" value="1"><span class="s4-menu-item-text">Dev’s Stand<span class="s4-menu-item-supporting"></span></span></button>
+</div>
+
+<!-- taking a bike in, with the customer standing there -->
+<dialog class="s4-bottom-sheet" id="intake" aria-labelledby="in-h">
+  <h2 class="s4-sheet-title" id="in-h">Take In a Bike</h2>
+  <form class="s4-form ts-intake" id="in-form" method="post">
+    <div class="s4-sheet-content">
+      <div class="s4-form-row">
+        <div class="s4-text-field s4-combobox" id="in-name-field" data-free data-empty-text="New customer"><label for="in-name">Customer</label><input id="in-name" name="name" required data-msg-required="Enter a name for the tag."></div>
+        <div class="s4-text-field"><input id="in-phone" name="phone" type="tel" autocomplete="off"><label for="in-phone">Phone (Optional)</label></div>
+      </div>
+      <div role="group" aria-labelledby="in-job-h">
+        <h3 class="s4-group-title" id="in-job-h">What’s Wrong</h3>
+        <div class="s4-chip-set" id="in-jobs" aria-label="Common jobs">
+          <button class="s4-chip" data-type="filter" type="button" aria-pressed="false" value="Flat">Flat</button>
+          <button class="s4-chip" data-type="filter" type="button" aria-pressed="false" value="Brakes">Brakes</button>
+          <button class="s4-chip" data-type="filter" type="button" aria-pressed="false" value="Gears">Gears</button>
+          <button class="s4-chip" data-type="filter" type="button" aria-pressed="false" value="Chain">Chain</button>
+          <button class="s4-chip" data-type="filter" type="button" aria-pressed="false" value="Bent wheel">Bent Wheel</button>
+          <button class="s4-chip" data-type="filter" type="button" aria-pressed="false" value="Tune-up">Tune-Up</button>
+          <button class="s4-chip" data-type="filter" type="button" aria-pressed="false" value="Safety check">Safety Check</button>
+        </div>
+      </div>
+      <div class="s4-text-field"><input id="in-more" name="more" autocomplete="off"><label for="in-more">In Their Words</label></div>
+      <div role="group" aria-labelledby="in-due-h">
+        <h3 class="s4-group-title" id="in-due-h">Promise It For</h3>
+        <div class="s4-chip-set" id="in-days" aria-label="Quick days"></div>
+      </div>
+      <div class="s4-date-time">
+        <div class="s4-text-field"><label for="in-day">Day</label><input id="in-day" name="day" type="date" required data-msg-required="Pick a day."></div>
+        <div class="s4-text-field s4-time-field" id="in-time-field" data-step="30"><label for="in-time">Time</label><input id="in-time"><input type="hidden" name="time"></div>
+      </div>
+      <div class="ts-bike-pick">
+        <div class="ts-tile" id="in-draw"></div>
+        <div class="ts-bike-fields">
+          <div class="s4-text-field"><input id="in-bike" name="bike" autocomplete="off"><label for="in-bike">Bike (Optional)</label></div>
+          <div class="ts-pair">
+            <div class="s4-text-field"><select id="in-kind" name="kind"></select><label for="in-kind">Kind</label></div>
+            <div class="s4-text-field"><select id="in-paint" name="paint"></select><label for="in-paint">Paint</label></div>
+          </div>
+        </div>
+      </div>
+      <div class="s4-text-field"><select id="in-who" name="who"><option value="">Whoever Is Free</option><option value="0">Marta</option><option value="1">Dev</option></select><label for="in-who">For</label></div>
+    </div>
+    <div class="s4-sheet-actions"><button class="s4-button" data-variant="text" data-close="cancel" type="button">Cancel</button><button class="s4-button" data-variant="filled" type="submit" id="in-save">Take In Bike</button></div>
+  </form>
+</dialog>
+
+<script src="icons-app.js"></script>
+<script src="orion.core.min.js"></script>
+<script src="orion.commands.min.js"></script>
+<script src="orion.inputs.min.js"></script>
+<script src="bikes.js"></script>
+<script src="shop.js"></script>
+</body>
+</html>
