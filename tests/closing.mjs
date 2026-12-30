@@ -61,7 +61,7 @@ const PROBE = () => {
 };
 /* the pictures: mean color of a cell in the picture at rest, in the last one and in this one. What the styles say is left of the
    surface must be left in the pixels: of the glass between the words, and of each word (its box, wherever it is by now) */
-const PIXELS = async ({ pics, rest, now, left }) => {
+const PIXELS = async ({ pics, rest, now, left, edge }) => {
   const read = async (b64) => { const i = new Image(); i.src = 'data:image/png;base64,' + b64; await i.decode(); const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(i, 0, 0); return x.getImageData(0, 0, c.width, c.height); };
   const [p0, p, pe] = await Promise.all(pics.map(read)), W = p.width, H = p.height;
   const stat = (d, x0, y0, w, h) => { let n = 0, a = 0, b = 0; for (let y = Math.round(y0); y < Math.round(y0) + h; y++) for (let x = Math.round(x0); x < Math.round(x0) + w; x++) { if (x < 0 || y < 0 || x >= W || y >= H) return null; const i = (y * W + x) * 4, v = (d.data[i] + d.data[i + 1] + d.data[i + 2]) / 3; n++; a += v; b += v * v; } a /= n; return { mean: a, dev: Math.sqrt(Math.max(0, b / n - a * a)) }; };
@@ -74,7 +74,7 @@ const PIXELS = async ({ pics, rest, now, left }) => {
     out.cells++; out.glassErr += (b.mean - c.mean) / (a.mean - c.mean) - left;
   }
   rest.words.forEach((w, i) => {
-    const n = now.words[i], ww = Math.floor(w.right - w.left), wh = Math.floor(w.bottom - w.top); if (ww < 8 || wh < 8) return;
+    const n = now.words[i], ww = Math.floor(w.right - w.left), wh = Math.floor(w.bottom - w.top); if (ww < 8 || wh < 8 || n.bottom > edge) return;
     const a = stat(p0, w.left, w.top, ww, wh), b = stat(p, n.left, n.top, ww, wh), c = stat(pe, n.left, n.top, ww, wh); if (!a || !b || !c || a.dev < 12 || c.dev > a.dev / 4) return;
     out.words++; out.wordsLeft += b.dev / a.dev;
   });
@@ -92,9 +92,16 @@ async function page(o) { const ctx = await browser.newContext({ viewport: { widt
 const bring = (pg, id) => pg.evaluate((id) => { const p = document.getElementById(id).closest('.rv-preview'); scrollTo(0, p.getBoundingClientRect().top + scrollY - 140); }, id);
 const lab = await (await browser.newContext()).newPage();   /* reads the pictures */
 
-for (const [where, o] of [['390 light', { colorScheme: 'light' }], ['390 dark', { colorScheme: 'dark' }], ['1280 light', { colorScheme: 'light', viewport: { width: 1280, height: 800 } }]]) {
+/* the pixels are read on one flat color with no dimming, so what is left of the surface is a plain mix of two pictures; the sheets to look
+   at come from the page as it is */
+const FLAT = `body::after { content: ""; position: fixed; inset: 0; background: rgb(196, 64, 64); } dialog::backdrop { background: none !important; }
+  .mo-app { position: relative; z-index: 2; } .mo-app .s4-app { background: rgb(196, 64, 64); } .mo-app .s4-content > * { visibility: hidden; }`;
+const RUNS = [['390 light', { colorScheme: 'light' }], ['390 dark', { colorScheme: 'dark' }], ['1280 light', { colorScheme: 'light', viewport: { width: 1280, height: 800 } }]]
+  .flatMap((r) => [[...r, false], [r[0] + ', flat', r[1], true]]);
+for (const [where, o, flat] of RUNS) {
   const pg = await page(o), wide = where.startsWith('1280');
-  if (shots) await pg.screenshot({ path: join(shots, `${engine}-lab-${where.replace(' ', '-')}.png`), fullPage: true });
+  if (flat) await pg.addStyleTag({ content: FLAT });
+  if (shots && !flat) await pg.screenshot({ path: join(shots, `${engine}-lab-${where.replace(' ', '-')}.png`), fullPage: true });
   for (const [q, kinds] of Object.entries(QS)) for (const [i, kind] of kinds.entries()) {
     const id = `mo-${q}-${'abc'[i]}`, name = `${where}, ${NAMES[q]}, ${'ABC'[i]} (${kind})`;
     await bring(pg, id); await Q.quiet(pg);
@@ -122,12 +129,15 @@ for (const [where, o] of [['390 light', { colorScheme: 'light' }], ['390 dark', 
     if (!(await pg.evaluate((id) => __closing.gone(__closing.surface(id)), id))) fail(`${name}: still there after it closed`);
     /* the pixels: only for what leaves whole */
     let px = '';
-    if (kind !== 'today') {
-      const near = []; for (const k of kept) { const r = await lab.evaluate(PIXELS, { pics: [p0, k.pic, pe], rest, now: k.l, left: k.l.glass }); near.push({ t: k.t, left: k.l.glass, ...r }); }
+    if (flat && kind !== 'today') {
+      /* a word past the edge it leaves through is cut there */
+      const edge = await pg.evaluate((id) => { const a = document.getElementById(id).closest('.s4-app, dialog, .s4-menu'); if (!a.matches('.s4-app')) return innerHeight; return a.getBoundingClientRect().bottom; }, id);
+      const near = []; for (const k of kept) { const r = await lab.evaluate(PIXELS, { pics: [p0, k.pic, pe], rest, now: k.l, left: k.l.glass, edge }); near.push({ t: k.t, left: k.l.glass, ...r }); }
       px = '; in the pictures ' + near.map((r) => `${r.t} ms ${Math.round(r.left * 100)}%: glass ${r.cells ? Math.round((r.left + r.glassErr) * 100) + '%' : '-'}, words ${r.words ? Math.round(r.wordsLeft * 100) + '%' : '-'}`).join(' | ');
+      if (near.filter((r) => r.cells > 5 && r.words).length < 2) fail(`${name}: too little glass and too few words in the pictures to tell`);
       for (const r of near) {
-        if (kind !== 'out' && r.cells > 5 && Math.abs(r.glassErr) > 0.15) fail(`${name}, ${r.t} ms: the picture shows ${Math.round((r.left + r.glassErr) * 100)}% of the glass, its styles say ${Math.round(r.left * 100)}%`);
-        if (r.words && Math.abs(r.wordsLeft - r.left) > 0.25) fail(`${name}, ${r.t} ms: the picture shows ${Math.round(r.wordsLeft * 100)}% of the words, their styles say ${Math.round(r.left * 100)}%`);
+        if (Math.abs(r.glassErr) > 0.05) fail(`${name}, ${r.t} ms: the picture shows ${Math.round((r.left + r.glassErr) * 100)}% of the glass, its styles say ${Math.round(r.left * 100)}%`);
+        if (r.words && Math.abs(r.wordsLeft - r.left) > 0.08) fail(`${name}, ${r.t} ms: the picture shows ${Math.round(r.wordsLeft * 100)}% of the words, their styles say ${Math.round(r.left * 100)}%`);
       }
     }
     console.log(`${name}: opens in ${Math.round(opening)} ms, closes in ${Math.round(end)}, ${frames} frames; words and glass at most ${(apart * 100).toFixed(1)}% apart${apart > 0.02 ? ` (at ${when} ms)` : ''}, words ${outside > 0 ? outside.toFixed(1) + 'px outside' : 'inside'} their glass${px}`);
@@ -140,7 +150,7 @@ for (const [where, o] of [['390 light', { colorScheme: 'light' }], ['390 dark', 
       if (kind === 'out') { const edge = await pg.evaluate(([id, dlg]) => { if (dlg) return { b: innerHeight, r: innerWidth }; const a = document.getElementById(id).closest('.s4-app').getBoundingClientRect(); return { b: a.bottom, r: a.right }; }, [id, q === 'panel']); if (last.box.top < edge.b - 1 && last.box.left < edge.r - 1) fail(`${name}: it ends before the edge (${JSON.stringify(last.box)})`); }
       else if (last.glass > 0.01) fail(`${name}: ${last.glass} of it is left at the end`);
     }
-    if (shots && !wide) strips.push({ where, q, label: `${NAMES[q]}, ${'ABC'[i]} (${kind})`, pics: [{ t: 0, pic: p0 }, ...kept, { t: Math.round(end), pic: pe }] });
+    if (shots && !wide && !flat) strips.push({ where, q, label: `${NAMES[q]}, ${'ABC'[i]} (${kind})`, pics: [{ t: 0, pic: p0 }, ...kept, { t: Math.round(end), pic: pe }] });
   }
   await pg.context().close();
 }

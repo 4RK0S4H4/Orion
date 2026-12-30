@@ -384,6 +384,8 @@ jobs:
       - run: npm run test:closing -- --browser=${{ matrix.browser }} --shots=tests/out/closing
       - run: npm run test:labs -- explore/motion-3.html
         if: ${{ !cancelled() && matrix.browser == 'chromium' }}
+      - run: node skill/orion/scripts/check.mjs explore/motion-3.html --out tests/out/labs
+        if: ${{ !cancelled() && matrix.browser == 'chromium' }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
