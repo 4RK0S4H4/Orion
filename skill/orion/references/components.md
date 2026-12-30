@@ -4003,13 +4003,14 @@ punctuation, currency and arrows) and weights 400 to 900 (Orion writes 400 to 70
 dependency-free subsetter: glyph IDs stay, so kerning and figures keep working; small capitals, tabular figures and
 the optical size axis are kept.
 
-| File, gzipped (font as sent) | App bundle | Site bundle | Budget (`npm run check`) |
+| File | App bundle | Site bundle | Budget, gzipped (`npm run check`) |
 |---|---|---|---|
-| Stylesheet | `orion.min.css` 63 KB | `orion.site.min.css` 41 KB | 44 KB |
-| Runtime | `orion.min.js` 114 KB | `orion.site.min.js` 26 KB | 30 KB |
-| Font | `inter-variable.woff2` 161 KB | `inter-site.woff2` 67 KB | 70 KB |
-| Icons | `icons-solar.js` 37 KB | `icons-site.js` 11 KB (the 37 icons the site templates draw; any other name fetches `icons-solar.js` once) | 12 KB |
-| **Together** | **375 KB** | **147 KB** | **150 KB** |
+| Stylesheet | `orion.min.css` | `orion.site.min.css` | 44 KB |
+| Runtime | `orion.min.js` | `orion.site.min.js` | 30 KB |
+| Font | `inter-variable.woff2` | `inter-site.woff2` | 70 KB |
+| Icons | `icons-solar.js` | `icons-site.js` (the icons the site templates draw; any other name fetches `icons-solar.js` once) | 12 KB |
+
+What each file weighs today: the skill's `setup.md`, "What they weigh", which the build writes. The site bundle is well under half of the app bundle.
 
 `npm run check` fails past a budget, when a site template uses a class the site stylesheet does not have, or a
 component whose script the site runtime leaves out. A site that needs one of those (a dialog, a data table, a chart)

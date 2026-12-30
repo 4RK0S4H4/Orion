@@ -30,7 +30,9 @@
   own. Inter is the only face Orion bundles (decision 0063). An app that ships its own face loads **one** file with
   `@font-face { font-family: "Brand Display"; src: url(brand-display.woff2) format("woff2"); font-weight: 100 900;
   font-display: swap; }` (preload it like Inter), and names it first in a `custom` stack with system fallbacks:
-  `S4.theme({ display: '"Brand Display", Didot, ui-serif, serif' })`. Keep Inter for text unless the brand truly has a
+  `S4.theme({ display: '"Brand Display", Didot, ui-serif, serif' })`. A variable face used at one width
+  (a condensed cut) says that width in its `@font-face` (`font-stretch: 75%`): then every place that draws it has it, and no
+  rule repeats it. Keep Inter for text unless the brand truly has a
   text face. Stacks worth
   knowing for `custom`: Didone `Didot, "Bodoni 72", "Bodoni MT", "Bodoni Moda", ui-serif, serif`; condensed
   `"DIN Condensed", "Avenir Next Condensed", "Roboto Condensed", "Arial Narrow", sans-serif`; classical humanist

@@ -19,9 +19,10 @@
       website records "site", and pages on different bundles "mixed" with each page's bundle; the dry run lists an override
       whose issue is a note ("LOG.md item 14") or missing as not filed yet, never as issue 14, an "Orion issue:" comment with
       no number too, and reads "#12", 12 and Orion's issue URL as issue 12.
+   5. the skill alone: its characters.mjs and brand.mjs run from a copy of the skill with nothing of the repo beside it.
    Usage: node tests/static.mjs */
 import { spawnSync } from 'node:child_process';
-import { readFileSync, readdirSync, statSync, writeFileSync, mkdirSync, rmSync, copyFileSync } from 'node:fs';
+import { readFileSync, readdirSync, statSync, writeFileSync, mkdirSync, rmSync, copyFileSync, cpSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { dirname, join } from 'node:path';
 import { passwordAudit } from '../skill/orion/scripts/markup.mjs';
@@ -185,6 +186,24 @@ console.log('upgrade.mjs --init records the seed, the bundle and the overrides')
   copyFileSync(join(assets, 'orion.core.min.css'), join(a2, 'orion.core.min.css')); copyFileSync(join(assets, 'orion.core.min.js'), join(a2, 'orion.core.min.js'));
   rmSync(join(a2, 'orion.json')); up(a2, '--init'); const j3 = JSON.parse(readFileSync(join(a2, 'orion.json'), 'utf8'));
   expect(j3.load.bundle === 'mixed' && j3.load.byPage && j3.load.byPage['index.html'] === 'site' && j3.load.byPage['events.html'] === 'lean', `pages on different bundles are "mixed", each page's named (${JSON.stringify(j3.load)})`);
+}
+
+/* ---------- 5. the skill's own scripts, where only the skill is (round 159) ----------
+   characters.mjs read a file the skill did not ship, so the written way to a character failed in every app; the repo has the file, so
+   no test here saw it. The examples in characters.md are what a session copies: each is written from there. */
+console.log('the skill alone: the examples of characters.md are proven and written');
+{
+  const alone = join(out, 'skill-alone'); mkdirSync(alone, { recursive: true });
+  for (const d of ['scripts', 'assets']) cpSync(join(root, 'skill/orion', d), join(alone, d), { recursive: true });
+  const said = [...readFileSync(join(root, 'skill/orion/references/characters.md'), 'utf8').matchAll(/```json\n([\s\S]*?)```/g)].map((m) => JSON.parse(m[1]));
+  expect(said.length === 2, `two examples (${said.length})`);
+  for (const c of said) {
+    const f = join(alone, c.name + '.json'); writeFileSync(f, JSON.stringify(c));
+    const r = node([join(alone, 'scripts/characters.mjs'), f, '--out', alone]), css = r.status === 0 ? readFileSync(join(alone, c.name + '.css'), 'utf8') : '';
+    expect(r.status === 0 && css.includes(`data-character="${c.name}"`), `${c.name} is written (exit ${r.status}${r.status ? ': ' + (r.stderr || r.stdout).trim().split('\n').slice(0, 6).join(' ') : ''})`);
+  }
+  const b = node([join(alone, 'scripts/brand.mjs'), '--seed', '#a33a12', '--out', join(alone, 'brand.css')]);
+  expect(b.status === 0, `brand.mjs writes a brand file (exit ${b.status})`);
 }
 
 if (fails.length) { console.error(`\n${fails.length} static proof(s) failed:\n  ${fails.join('\n  ')}`); process.exit(1); }

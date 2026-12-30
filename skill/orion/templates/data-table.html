@@ -1,17 +1,19 @@
 <!doctype html>
-<html lang="en" data-corners="firm" data-type-display="serif" data-energy="calm" data-density="auto" data-buttons="tonal">
+<html lang="en" data-corners="firm" data-energy="calm" data-density="auto" data-buttons="tonal">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="orion" content="2.3.0">
 <title>Linnea · Collections Register</title>
-<!-- Orion template, lean bundle (decision 0069). Copy next to it from the skill's assets/: orion.core.min.css, orion.data.min.css, orion.inputs.min.css, orion.charts.min.css, icons-app.js, orion.core.min.js, orion.data.min.js, orion.inputs.min.js, orion.charts.min.js, inter-app.woff2; and icons-solar.js and m3color.js beside them (fetched on demand); and brand/data-table.css from templates/brand/. The same list for every way of loading Orion: references/setup.md, "Which files to copy". Add a pack only when the page uses it: node scripts/packs.mjs page.html. Data Table, as a product (issue 66). Linnea is the collections register of the Whitlow Museum of Natural
+<!-- Orion template, lean bundle (decision 0069). Copy next to it from the skill's assets/: orion.core.min.css, orion.data.min.css, orion.inputs.min.css, orion.charts.min.css, icons-app.js, orion.core.min.js, orion.data.min.js, orion.inputs.min.js, orion.charts.min.js, inter-app.woff2; and icons-solar.js and m3color.js beside them (fetched on demand). The same list for every way of loading Orion: references/setup.md, "Which files to copy". Add a pack only when the page uses it: node scripts/packs.mjs page.html. Data Table, as a product (issue 66). Linnea is the collections register of the Whitlow Museum of Natural
      History in Norwich. A registrar or curator works in it all day: find specimens among 5,000 records, check a label
      against the drawer, fix a name in place, send a batch to conservation, see what is out on loan, and link a colleague
-     straight to a view ("everything on loan, oldest first"). Brand through the dials: a bottle-glass green accent
-     (fidelity), pure grays, a soft page with white panes, firm corners, a serif display face like a printed specimen
-     label, calm motion, compact rows under a mouse, tonal buttons by default. Its own elements, drawn from Orion's rules:
-     the decade strip (when the collection was gathered), the specimen label on each record's page, the record's history.
+     straight to a view ("everything on loan, oldest first"). The rows come first: one line says how much there is, then the
+     filter bar and the table, which takes the rest of the window. What the register adds up to is a view of its own (Insights).
+     Monochrome, Orion's default, in Inter: thousands of rows are read by their words and figures, so the only color is a
+     status that needs somebody. Firm corners, calm motion, compact rows under a mouse, tonal buttons by default. Its own
+     elements, drawn from Orion's rules: the specimen label on each record's page, set in a serif like the printed card, the
+     record's history, and the decade strip (when the collection was gathered).
      Orion's parts that carry the job: the data table at scale (virtual rows, pinned catalogue number, column grips and
      menus, groups, details in place, inline editing with Undo, the selection bar), filters and saved views with the
      state in the address, the filters tool panel (decision 0054), pages for a record (decision 0050), states, charts. -->
@@ -21,18 +23,15 @@
 <link rel="stylesheet" href="orion.data.min.css">
 <link rel="stylesheet" href="orion.inputs.min.css">
 <link rel="stylesheet" href="orion.charts.min.css">
-<link rel="stylesheet" href="brand/data-table.css?v=3362c5f">
 <style>
   /* Linnea's own layout and elements: tokens only, nothing restyles an Orion component */
-  .ln-head { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4-space-4); align-items: end; }
-  @container s4-app (width >= 1000px) { .ln-head { grid-template-columns: minmax(0, 1fr) minmax(0, 26rem); } }
-  .ln-title { display: flex; flex-direction: column; gap: var(--s4-space-1); min-inline-size: 0; }
-  .ln-title h2 { margin: 0; }
-  .ln-title p { margin: 0; }
-  .ln-facts { display: flex; flex-wrap: wrap; gap: var(--s4-space-2) var(--s4-space-6); margin: var(--s4-space-2) 0 0; }
-  .ln-facts > div { display: flex; flex-direction: column; min-inline-size: 0; }
-  .ln-facts dt { color: var(--md-sys-color-on-surface-variant); font-size: var(--md-sys-typescale-label-medium-size); line-height: var(--md-sys-typescale-label-medium-line-height); }
-  .ln-facts dd { margin: 0; font-family: var(--md-sys-typescale-headline-small-font); font-size: var(--md-sys-typescale-headline-small-size); line-height: var(--md-sys-typescale-headline-small-line-height); font-weight: var(--md-sys-typescale-headline-small-weight); font-variant-numeric: tabular-nums; }
+  /* one line over the table: what this is, and how much of it there is */
+  .ln-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--s4-space-1) var(--s4-space-6); }
+  .ln-head h2 { margin: 0; }
+  .ln-facts { display: flex; flex-wrap: wrap; gap: var(--s4-space-1) var(--s4-space-5); margin: 0; font-size: var(--md-sys-typescale-body-medium-size); line-height: var(--md-sys-typescale-body-medium-line-height); }
+  .ln-facts > div { display: flex; align-items: baseline; gap: var(--s4-space-2); }
+  .ln-facts dt { color: var(--md-sys-color-on-surface-variant); }
+  .ln-facts dd { margin: 0; font-weight: var(--md-sys-typescale-emphasized-body-medium-weight); font-variant-numeric: tabular-nums; }
 
   /* the decade strip: how many specimens were gathered in each decade, oldest at the start. Text beside the picture. */
   .ln-decades { display: flex; flex-direction: column; gap: var(--s4-space-2); padding: var(--s4-space-4); border-radius: var(--md-sys-shape-corner-large); background: var(--md-sys-color-surface-container-low); }
@@ -43,7 +42,7 @@
   .ln-decades-axis { display: flex; justify-content: space-between; color: var(--md-sys-color-on-surface-variant); font-size: var(--md-sys-typescale-label-small-size); line-height: var(--md-sys-typescale-label-small-line-height); font-variant-numeric: tabular-nums; }
 
   .ln-records { display: flex; flex-direction: column; gap: var(--s4-space-3); }
-  .ln-records .s4-table-wrap { --s4-table-max-height: max(24rem, calc(100dvh - 22rem)); }
+  .ln-records .s4-table-wrap { --s4-table-max-height: max(24rem, calc(100dvh - 15rem)); }
   .ln-taxon i { font-style: italic; }
   .ln-common { color: var(--md-sys-color-on-surface-variant); }
   .ln-type { margin-inline-start: var(--s4-space-2); }
@@ -88,7 +87,8 @@
   </nav>
   <div class="s4-app-body">
     <header class="s4-top-app-bar">
-      <div class="s4-app-bar-title-group"><h1 class="s4-app-bar-title">Linnea</h1></div>      <div class="s4-app-bar-actions">
+      <div class="s4-app-bar-title-group"><h1 class="s4-app-bar-title">Linnea</h1><p class="s4-app-bar-subtitle">Whitlow Museum of Natural History</p></div>
+      <div class="s4-app-bar-actions">
         <button class="s4-icon-button" type="button" aria-label="Help" data-tooltip="Help"><span class="s4-icon" data-icon="help"></span></button>
       </div>
     </header>
@@ -97,20 +97,12 @@
       <section class="s4-view" data-view="records" data-title="Records">
         <div class="s4-stack">
           <div class="ln-head">
-            <div class="ln-title">
-              <h2 class="s4-headline-medium">Collections Register</h2>
-              <p class="s4-body-medium s4-on-surface-variant">Whitlow Museum of Natural History, Norwich · natural sciences</p>
-              <dl class="ln-facts">
-                <div><dt>Specimen Records</dt><dd id="ln-f-records">5,000</dd></div>
-                <div><dt>On Loan</dt><dd id="ln-f-loan">0</dd></div>
-                <div><dt>In Conservation</dt><dd id="ln-f-cons">0</dd></div>
-              </dl>
-            </div>
-            <figure class="ln-decades" aria-labelledby="ln-dec-cap" style="margin:0">
-              <figcaption class="ln-decades-head" id="ln-dec-cap"><span>Gathered by decade</span><span id="ln-dec-peak"></span></figcaption>
-              <ul class="ln-decades-bars" id="ln-decades" aria-hidden="true"></ul>
-              <div class="ln-decades-axis" aria-hidden="true"><span>1830s</span><span>1920s</span><span>2020s</span></div>
-            </figure>
+            <h2 class="s4-headline-small">Collections Register</h2>
+            <dl class="ln-facts">
+              <div><dt>Records</dt><dd id="ln-f-records">5,000</dd></div>
+              <div><dt>On Loan</dt><dd id="ln-f-loan">0</dd></div>
+              <div><dt>In Conservation</dt><dd id="ln-f-cons">0</dd></div>
+            </dl>
           </div>
 
           <div class="ln-records">
@@ -185,7 +177,7 @@
       <section class="s4-subpage" data-page="record" data-title="Record" hidden>
         <div class="ln-record">
           <div class="s4-stack">
-            <article class="ln-label" aria-labelledby="r-name">
+            <article class="ln-label" data-type-display="serif" aria-labelledby="r-name">
               <div class="ln-label-top"><span class="ln-cat" id="r-cat"></span><span id="r-type"></span></div>
               <h2 class="ln-label-name" id="r-name">Record</h2>
               <span class="ln-label-rule" aria-hidden="true"></span>
@@ -263,6 +255,11 @@
             <section class="s4-pane" aria-label="Largest families">
               <figure class="s4-chart" id="ln-families" data-type="bar"><figcaption class="s4-chart-title">Largest Families <span class="s4-chart-subtitle">Specimen records</span></figcaption></figure>
             </section>
+            <figure class="ln-decades" aria-labelledby="ln-dec-cap" style="margin:0">
+              <figcaption class="ln-decades-head" id="ln-dec-cap"><span>Gathered by decade</span><span id="ln-dec-peak"></span></figcaption>
+              <ul class="ln-decades-bars" id="ln-decades" aria-hidden="true"></ul>
+              <div class="ln-decades-axis" aria-hidden="true"><span>1830s</span><span>1920s</span><span>2020s</span></div>
+            </figure>
           </div>
         </div>
       </section>
@@ -315,7 +312,7 @@
 <script src="orion.inputs.min.js"></script>
 <script src="orion.charts.min.js"></script>
 <script>
-S4.theme.restore('orion-template-theme', { mode: 'system', seed: '#24573f', variant: 'fidelity' }, { only: ['mode'] });   /* the brand is fixed; only the visitor's light or dark choice is kept (a key the templates share) */
+S4.theme.restore('orion-template-theme', { mode: 'system' }, { only: ['mode'] });   /* only the visitor's light or dark choice is kept (a key the templates share) */
 
 /* ---------- the register: 5,000 records, made up but plausible (a real app loads this from its server) ---------- */
 var FAMILIES = [

@@ -1,6 +1,6 @@
 # The page checker
 
-Hand-written (not generated). Moved here from SKILL.md in round 118. Open it when you run the checker, read what it
+Hand-written (not generated). Open it when you run the checker, read what it
 reports, or wonder whether a rule is checked at all. Every message names the decision behind it; the rule itself is in
 `app-rules.md` (screens), `setup.md` (files and layout), `dials.md`, `sites.md`, `glass.md` or `motion.md`.
 
@@ -21,6 +21,12 @@ what they need: pass `--chromium=<path>` (or set `S4_CHROMIUM`) to a Chrome or C
 is. It downloads nothing. `--static` runs only the static half. Exit codes: 0 clean, 1 errors, 2 usage, 3 the static half
 clean but the browser checks did not run (say so when you hand over: contrast, overflow, motion and the screenshots were
 not checked).
+
+**A page where time passes.** The motion checks compare pictures of the page before, during and after a menu or a view, so a clock or a moving mark reads as
+something the motion dropped, and the number of errors changes from run to run. Let the page start with its clock held when `navigator.webdriver` is true (the checker's browser says so),
+look at the moving page yourself, and write both in the Orion report. Don't call the part a live region to silence it: a screen reader would read every tick.
+
+**It takes a while on a big page** (minutes, with many views, menus and panels) and prints each page when that page is done. While you work, `--static` answers in seconds.
 
 **A password in the address** (decision 0148). It fails a named password field in a form without `method="post"`, read from the markup, so also
 with `--static`. Write the method even when a script takes the send over: the script may not have loaded.

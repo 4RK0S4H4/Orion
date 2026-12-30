@@ -1,62 +1,159 @@
 # Orion websites
 
-Hand-written (not generated). Moved here from SKILL.md in round 118. Open it when the job is a marketing page, product
-home, portfolio, pricing, blog or docs: a **site**, not an app. Component markup for the site kit is in
-`components.md#site`; fluid type and section rhythm in `typography.md` and `spacing.md`.
+Hand-written (not generated). Open it for any website: a tool's own site, a product, a shop, a story, a studio, plans, a blog or
+docs. Component markup is in `components.md#site` and `components.md#scene`; fluid type and section rhythm in `typography.md` and `spacing.md`.
 
-**Plain Orion is the default for every app, dashboard, tool and ordinary site** (decision 0148): Inter, neutral surfaces, one
-seed. A character (a brand's own typeface and colors) is an extra you add only when the person asks for a brand look or the site plainly calls for one, such as a restaurant
-or an event. Never for a tool, and never because a page looks plain: a real screen or a good picture answers that.
+## Contents
 
-A marketing page, product home, portfolio, pricing, blog or docs is a **site**, not an app (decision 0057): start
-from `landing.html`, `site.html`, `pricing.html`, `blog.html` or `docs.html` and read `components.md#site`. A post
-(each page a blog links to) is the site page below, not `article.html`, which is an app's own reading page. `body.s4-site`, no app shell, no nav bar or rail; the window scrolls.
+- Which site is it
+- Art direction, before any markup
+- Pictures: where they come from, honestly
+- What makes a page generic, and what to do instead
+- A tool's own site · A shop · A long story · A place, a thing or a person
+- One big picture (the scene pack) · A dark mode with its own accent
+- The rules of a site page · Files
+- A post · A site page with an app part
 
-- **Order for a product home:** split hero with the real product, logos, how it works (two or three feature rows),
-  bento for the rest, one quote and numbers, FAQ beside its heading, one accent call-to-action band, footer.
-- **Type:** one `h1` (`.s4-hero-title`), section titles `.s4-site-title` (h2), `.s4-site-lead` under them; site type
-  is fluid, app type is not. Start-aligned; center only short blocks (a short hero, the pricing heading, a closing band).
-- **One accent a page:** the featured plan, the call-to-action band, one bento cell or a cover. Toned bands are inset
-  rounded blocks, unless the page uses the scene pack (below), where a band may reach both edges. Bento spans add up to 12 per row; equal grids use `data-columns`.
-- **One accent job per screen (decision 0070):** one filled action and one accent selection (the navigation's) at rest; other selections neutral, other actions `elevated`, `tonal` or `text` (`data-color="neutral"` beside the main action, 0085); no pressed chip at rest; a connected button group's selection is neutral by itself (0082). The checker warns on a second filled action or accent selection, and on an accent tonal, elevated or text button in the filled main action's row or bar. A site header's action does not count (it is the hero's, kept in reach as the page scrolls). A second navigation (a
-  docs sidebar) is quieter. A site header never opens with a nav item selected: the home page marks none; a page that is one of the header's destinations (pricing, the blog, docs) marks its own link `aria-current="page"`, as the templates do.
-- **Pictures:** no network fetches, no gray boxes, no gradients. Show real Orion components in a phone or browser frame
-  (`inert`, `role="img"`, an `aria-label`), covers set in type on a tone, or the media empty state. Real images get
-  `width`, `height`, `loading="lazy"` below the first screen, inside a `.s4-media-box` with a ratio.
-- **Glass** only on the site header (once content scrolls under it) and the phone menu panel. No shadows or outlines.
-- **On a phone (decision 0121):** keep `viewport-fit=cover` (the templates have it): the header, the menu and the docs
-  panel clear the status bar, the home indicator and the notch on their own. Everything you tap is 44 by 44 or more (a link
-  inside a sentence aside); a page's own link list gets `min-block-size: var(--s4-size-touch-target)`. Fields keep 16px
-  text (no compact density on a site's forms), or Safari zooms in when one is focused. The checker fails both.
-- **Files (decision 0066):** link `inter-site.woff2` (preload), `orion.site.min.css`, the brand file, then
-  `icons-site.js` and `orion.site.min.js` (both `defer`; copy `icons-solar.js` beside them for an icon the templates do not use): about 141 KB gzip in all, each file fetched once (`npm run test:network`). It has the site kit and what a site
-  normally shows (buttons, groups, tabs, cards, lists, accordion, static table, stat, ring, meter, prose, code, field
-  basics, chips, slider, menu, snackbar, tooltip, glass). A site that needs an app part (dialog, sheet, data table,
-  filter, chart, board, rich inputs) follows "A site page with an app part" below. Text outside Latin: use
-  `inter-variable.woff2` with its own `@font-face` (same family name) after the stylesheet. Every page has the skip link, landmarks, a meta description, Open Graph tags and `theme-color`
-  for light and dark. `data-density="roomy"` widens margins, gaps and section rhythm for content-heavy sites.
+## Which site is it
 
-## A site with one big picture (the scene pack, decision 0148)
+**Plain Orion is the default** (decision 0148): Inter, neutral surfaces, one seed. A **character** (a brand's own title face and
+colors) is an extra for a site whose person asked for a brand look, or that plainly calls for one, like a restaurant or a festival.
+Never because a page looks plain: a real screen or a good picture answers that.
+
+| The site | Start from | What carries it |
+|---|---|---|
+| a tool or an app with screens worth showing | `product.html` and its three pages | the app's own screens |
+| a product told in short sections, many small facts | `landing.html` | a drawing or a photo of the thing, then proof you really have |
+| plans, documentation, an index of posts | `pricing.html`, `docs.html`, `blog.html` | the words and the figures; no big picture |
+| a studio, a portfolio, a person | `site.html` | the work itself |
+| a place, a thing or a person with a real photograph | `restaurant.html` and its two pages | the photograph |
+| a shop | `site.html` or `product.html` for its frame, then "A shop" below | the products, all shown the same way |
+| a long story, a report, a case study | `blog.html` for its frame, then "A long story" below | the text, with pictures where it turns |
+
+A site is `body.s4-site`: no app shell, no nav bar or rail, and the window scrolls. A page behind the sign-in is an app: start it from an app template.
+
+## Art direction, before any markup
+
+Write these down in a few lines. They take ten minutes and decide more than the CSS does.
+
+1. **What is true here and nowhere else?** The fact, the material, the place, the way they work. "The glaze is green with air and red without." The site is about that.
+2. **What does the first screen show?** One picture or one sentence, not both at full voice. Say what a visitor knows after three seconds.
+3. **What are the pictures** and who makes them (next section)? Choose this before the layout: the layout serves them.
+4. **What is the pace?** List the sections with loud or quiet beside each. At most one cover, one story and two edges on a page, with quiet between: a page where everything is big has nothing big on it.
+5. **What does it sound like?** Write the first headline in their voice. If a competitor could use it unchanged, write another.
+6. **What is left out?** Name the sections you will not have. A site with four true sections beats one with nine filled ones.
+
+Then lay out by that list. A template's order is a good default for its own kind of site, not a form to fill in.
+
+## Pictures: where they come from, honestly
+
+Take the first that is possible:
+
+1. **The person's own photographs.** Ask for them early, and say which ones (the place at work, the thing in a hand, a face that agreed). Two of each cover: a tall one and a wide one, both with a calm part where the words go.
+2. **Real screens**, for anything that is software. Run the app (or a page built from Orion's components with believable data) and take them with a browser at the size they will be read, in light and dark, and a phone-size one for phones. Never a whole desktop screen on a phone: its words are too small to read. A live component inside a `.s4-frame` (`inert`, `role="img"`, an `aria-label`) does the same without a file.
+3. **A drawing of the thing itself** in SVG, filled with color roles (the fixed ones, `primary-fixed` and its family, when it must look the same in light and dark): the product, its section, the map, the curve. A diagram that explains beats a scene that decorates.
+4. **Something you render**, when you have a tool for it: write the script, bake the result to WebP, keep the source beside the site.
+5. **Type alone.** A strong sentence on a quiet page is better than a weak picture. Covers set in type on a tone work for a list of posts or books.
+
+**Never made up:** reviews, ratings, customer names, logos of companies, press quotes, awards, numbers of users, team portraits, a
+photograph of a place that isn't it. Leave the section out, or fill it with something true (how it is made, a price, a policy, a
+drawing). A made-up name on a sample order inside a drawn screen is fine. When a page must show what will stand there, mark it in the
+words ("Sample") and say so when you hand over.
+
+No files from another address, no gray boxes, no stock pictures of people at laptops. Images have `width`, `height` and
+`alt`, and `loading="lazy"` below the first screen, inside a `.s4-media-box` with a ratio or a `figure`. A picture that should melt into the page has
+its own soft edge in the file (alpha in the WebP): the page's CSS has no gradients.
+
+## What makes a page generic, and what to do instead
+
+| You see | It says | Instead |
+|---|---|---|
+| "Streamline Your Workflow", "Built for Modern Teams" | nothing; it fits everybody | the fact from question 1, in plain words |
+| three equal cards, each an icon, two words and a sentence | a list that nobody ranked | the one that matters large, with its picture; the others as a sentence or a list |
+| a row of logos, stars and a round number of users | made up, or the same as next door | one real voice with its name, or none |
+| the same section shape five times (words left, picture right) | a kit | change what carries each section: a figure, a sentence alone, a table, a picture edge to edge |
+| a hero with a badge, a title, a lead, two buttons and a trust line | a template | a title, one sentence, one button; the rest where it is needed |
+| an icon beside every heading | decoration | icons only where they are pressed or tell things apart |
+| tinted bands and big numbers all the way down | shouting | white space, and one band |
+| a brand color on every surface | the brand doesn't trust its content | gray and white, the color once a screen |
+
+**The test:** cover the logo and the name. If the page could belong to another company in the same trade, go back to question 1.
+
+## A tool's own site
+
+What a buyer wants is to see it work. `product.html` does this with no character and the app's own seed: the cover with the real
+screen in the other mode than the page (a dark screen on the light page stands off it without a line or a shadow), a story that walks down one screen and says what
+each part is for, `.s4-edge-pair` for a feature, then the price in words. One screen explained well beats six in a grid.
+
+- Say what it does in the headline, in the user's words ("Know What You Can Spend"), and to whom in the lead.
+- The screens show believable data that agrees with itself on every page: the same customer, the same total.
+- Show the dull good things too: how to get your data in and out, what it costs, who can see it.
+- **Sign In** goes to the app; its form is `method="post"` (`product-sign-in.html`).
+
+## A shop
+
+There is no shop template; the pieces are all in the site bundle. A shop is quiet so that the products aren't.
+
+- **The shelf:** `.s4-grid` of `figure`s or cards, every product shot the same way, on the same ground, at the same size. Name, price (`.s4-num`), and one fact that helps to choose. A tone per product fights the products.
+- **A product page:** the pictures first and large, then name, price, the choices, one filled button, then what people ask before they buy (size, material, delivery, returns) as plain `.s4-dl` rows, not tabs that hide it.
+- **Choices** are values: a connected button group for two to five sizes, radio rows when each has its own price or a sentence. A price that follows them rolls: `S4.transition.roll(el, '$27.00')`. Sold out stays visible, disabled, and says when it is back.
+- **Adding** happens in place: the button's words change, the count in the header follows, and a snackbar offers Undo. Nothing slides over the page. Before you remove a line, `S4.util.release(line)` so the focus isn't lost.
+- **The bag** is a page of its own with quantities and the total with delivery in it. Keep it in `localStorage` (`patterns.md`, "Saving data"). Paying is a task in steps: `checkout.html`, a page of its own on the app's files.
+- Don't invent scarcity ("3 people are looking at this"), reviews or a crossed-out price. If there is no server behind it, say so when you hand over.
+
+## A long story
+
+- **The column** is `.s4-prose` at reading width ("A post" below). The title is the page's `h1`, a kicker above it, the date and the name under it. The text starts on the first screen of a desktop.
+- **Pictures stand where the text turns,** not every three paragraphs. In the column: `figure.s4-figure` with a caption that adds something. For the one or two that deserve it, close the prose, put a `figure.s4-bleed` from edge to edge (scene pack) and open a new prose block. The words that belong to a picture stand right after it.
+- **A change of scene** (night, another place, another voice) is a section with `data-theme="dark"`, `data-tone="low"` and `data-edge="full"`: the whole width goes dark, and every color in it still reads.
+- **A quote** stands alone in the display face at title size, with who said it. One or two in the whole piece.
+- **Notes in the margin** are the story's own piece: beside the paragraph from 1000 in a container query, right under it on a phone, never only on hover.
+- **A held picture** (`.s4-story`) is for one thing explained in steps. If the steps don't refer to the picture, it is just slower reading.
+- A face for the text changes on a region with `data-type-text` (`serif`, or `custom` with `--md-ref-typeface-plain` on the same element): setting the variable alone does nothing, because the type roles are worked out at the attribute.
+
+## A place, a thing or a person
+
+One photograph does the work: `restaurant.html`. The cover with the name on the calm part of the picture, then what people came
+to find out (what there is, when, where, how to book) within one screen of scrolling. A quiet page around a strong picture is the look; the character, if any, is
+in the title and the ground.
+
+## One big picture (the scene pack, decision 0148)
 
 `orion.scene.min.css` and `orion.scene.min.js` beside the site bundle add a cover, pictures and color from edge to edge, a picture that
-holds while the words pass, and a soft change from page to page. Markup: `components.md#scene`. It works on plain Orion.
+holds while the words pass, and a soft change from page to page. Markup: `components.md#scene`. It works on plain Orion with any seed.
 
-| The site | Start from | Use |
-|---|---|---|
-| a tool or an app with screens worth showing | `product.html` and its three pages | the cover with a screen, a story that walks through one screen, `.s4-edge-pair` for each feature. Plain Orion with the app's own seed |
-| many small facts: plans, comparisons, logos, a long feature list | `landing.html`, `pricing.html` | the site kit as it is; no scene |
-| a place, a thing or a person with a real photograph | `restaurant.html` and its two pages | the cover with a photo, a held picture, one or two edges |
-| a brand that must not look like anyone else | the same, plus a character | `components.md#characters`; a new one: `characters.md` |
+- **Bigger titles:** a site's `h1` stops at 57px. On a cover, `.s4-cover-title` fills its column up to 24rem; `--s4-fit` is the width of its longest line in em, and the checker says the number. One a page, and short: a name, or two or three words.
+- **Edge to edge** is `.s4-bleed` for a picture and `data-edge="full"` on a toned section. Never widen something by hand with viewport units: the scrollbar makes the page scroll sideways.
+- **Words on a picture** are measured by the checker at eight widths, icons too. It names the least `data-shade` that passes: one even tone, never a gradient. Two pictures, a tall and a wide, so the subject is never under the words.
+- **What moves follows the scroll and never steers it.** With less motion, or in an older browser, the page is still and whole.
+- **The whole picture changes with the mode** only when the change is the content (day and night, before and after). Then draw it twice, and put the switch beside it with words that say what it does. Otherwise artwork stays the same in light and dark.
+- **Not in English:** set `lang`, link the words as `languages.md` says, and measure `--s4-fit` again. A character's typeface has Latin letters only: for Arabic, Bengali or Japanese stay with plain Orion or bring a face that has the script.
 
-- **Screens as pictures:** take them of the real app at the size they will be read, in light and dark, with a phone-size one for phones. On the cover the screen is in the
-  other mode than the page, so it stands clearly off it. Never a whole desktop screen on a phone: its words are too small.
-- **Photos:** two of each cover, a tall one and a wide one with its subject at the end side, both with a calm part where the words go. The
-  checker measures words and icons on them at eight widths, and names the least `data-shade` that passes.
-- **At most one cover, one story and two edges a page**, with quiet sections between. A page where everything is big has nothing big on it.
-- **Not in English:** set `lang`, link the words pack and the language's file as `languages.md` says, and measure `--s4-fit` again for the new title. A character's typeface has Latin letters only, so
-  for a site in Arabic, Bengali or Japanese stay with plain Orion or bring a typeface that has the script.
-- **What never bends:** proven contrast, one accent job a screen, no shadows and no outlines, glass only on what floats, never sharp, no
-  gradient as a shade, nothing that takes the scroll, and a page that is whole with less motion.
+## A dark mode with its own accent
+
+`brand.mjs` and `S4.theme` take one seed for both modes. When light and dark are two different colors, write a small character file: it takes a color for each mode, needs no
+typeface, and is proven when it is written. Never merge two brand files by hand: the next upgrade would undo it. `characters.md` has the file and an example ("Two accents and nothing else").
+
+## The rules of a site page
+
+- **Type:** one `h1` (`.s4-hero-title`, or `.s4-cover-title` on a cover), section titles `.s4-site-title` (h2), `.s4-site-lead` under them. Site type is fluid, app type is not. Start-aligned; center only something short (a pricing heading, a closing band).
+- **One accent a page:** the featured plan, the call to action, one bento cell or a cover. Toned bands are inset rounded blocks; with the scene pack a band may reach both edges. Bento spans add up to 12 per row; equal grids use `data-columns`.
+- **One accent job per screen (decision 0070):** one filled action and one accent selection at rest; other actions `elevated`, `tonal` or `text` (`data-color="neutral"` beside the main one, 0085); no pressed chip at rest. The header's action doesn't count: it is the hero's, kept in reach. A second navigation (a docs sidebar) is quieter.
+- **The header opens with nothing selected** on the home page. A page that is one of its destinations marks its own link `aria-current="page"`, as the templates do.
+- **Glass** only on the site header (once content scrolls under it) and the phone menu panel. No shadows, no outlines, no sharp corners.
+- **On a phone (decision 0121):** keep `viewport-fit=cover`: the header, the menu and the docs panel clear the notch and the home indicator on their own. Everything you tap is 44 by 44 or
+  more (a link inside a sentence aside); a page's own link list gets `min-block-size: var(--s4-size-touch-target)`. Fields keep 16px text (no compact density on a site's forms), or Safari zooms in. The checker fails both.
+- **Room:** `data-density="roomy"` widens margins, gaps and section rhythm for sites that are mostly words.
+
+## Files
+
+The site bundle (decision 0066; what it weighs: `setup.md`): preload `inter-site.woff2`, link `orion.site.min.css`, then the brand file, then `icons-site.js` and
+`orion.site.min.js` (both `defer`; copy `icons-solar.js` beside them for an icon the templates do not use). It has the site kit and what a site
+normally shows: buttons, groups, tabs, cards, lists, accordion, static table, stat, ring, meter, prose, code, field
+basics, chips, slider, menu, snackbar, tooltip, glass. A site that needs an app part (dialog, sheet, data table,
+filter, chart, board, rich inputs) follows "A site page with an app part" below. Text outside Latin: use
+`inter-variable.woff2` with its own `@font-face` (same family name) after the stylesheet. Every page has the skip link, landmarks, a
+meta description, Open Graph tags and `theme-color` for light and dark. Opened straight from the disk, the browser may say that the preloaded font was refused; that goes away on a server.
 
 ## A post (blog, news, a case study)
 
@@ -99,7 +196,7 @@ accepts both:
 
 - **Full (the default answer):** `orion.min.css` and `orion.min.js` with `icons.js` and `inter-variable.woff2`, in place of
   the site bundle. `node <skill>/scripts/packs.mjs page.html` on a site page names the parts the site bundle lacks and
-  says this. Simplest, and the heaviest (about 200 KB gzip against the site bundle's 141).
+  says this. Simplest, and the heaviest (`setup.md`, "What they weigh").
 - **Lean (lighter):** `orion.core.min.css` and `.js`, the `sitekit` pack (the website kit for a page on core) and the
   part's own pack. On a page that links core, `packs.mjs` prints the exact packs, and the page checker's lean-bundle check
   proves the list. Keep `icons-site.js` (with `icons-solar.js` beside it) and preload `inter-app.woff2`, which core's

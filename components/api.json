@@ -1924,7 +1924,8 @@
   "orion.words.min.js",
   "orion.workspace.min.css",
   "orion.workspace.min.js",
-  "packs.json"
+  "packs.json",
+  "tokens.json"
  ],
  "packs": [
   "assistant",

@@ -221,6 +221,8 @@ page passed the checker, but the first pass looked like Orion in blue. What made
 - **Draw the one element the product is about**, from Orion's parts or rules (decision 0053): the day's doses as a
   `.s4-milestones` road under the next dose, each medicine's own tile on `--s4-category-1…6` named in words. Look for it
   before laying out panes: the thing people would sketch on a napkin.
+- **Then leave the rest alone.** The one element is what people remember because the panes around it are quiet. A tool that is open all day may need none: its
+  own thing is that the right row is on top.
 - **Lead with the hero:** the number or moment the screen exists for as `.s4-stat[data-size="hero"]` with the one filled
   action beside it, then the lists. A screen that starts with a list reads as stock.
 - **The display face is a system stack.** `humanist`, `rounded` and `geometric` resolve to faces the device has
@@ -391,6 +393,8 @@ S4.theme.variantFor('#6e2a5e')                 // → 'fidelity': what auto pick
 S4.theme({ seed: null })                       // back to monochrome
 S4.theme({ mode: 'system' | 'light' | 'dark' })
 S4.theme({ contrast: 0 | 0.5 | 1 })            // standard, medium, high
+(document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'))
+                                               // the mode on screen now: S4.theme().mode is the choice, which may be 'system'
 S4.theme.restore('app-theme', { mode: 'system' })   // apply the saved theme or defaults, keep saving under the key
 S4.theme.restore('app-theme', { mode: 'system', seed: '#a3482a', display: 'serif' }, { only: ['mode'] })
                                                // a fixed brand: only the visitor's light/dark choice is read and saved
