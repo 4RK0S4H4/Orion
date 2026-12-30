@@ -24,3 +24,9 @@ glass is solid (high contrast, reduced transparency, no `backdrop-filter`). Pack
 
 **Accessibility:** a real button, so Enter and Space work; focus never lands on `<body>` when it hides.
 **Tokens:** glass tokens, `--s4-size-glass-large`, `--s4-size-touch-target`, `--s4-z-fab`, `--s4-app-inset-bottom`.
+
+<!-- sheet
+<button class="s4-jump-pill" type="button" data-jump="top" hidden><span class="s4-icon" data-icon="chevron-up"></span>Back to Top</button>
+~ `data-jump-in="#list"` · `data-place="top"`
+> S4.jumpPill
+-->

@@ -54,3 +54,9 @@ are named with the file (“Remove march.pdf”, “Try Again: taxi.pdf”); the
 **Tokens:** `--md-sys-shape-corner-extra-large` (the zone, rounder with the corner dial), `--md-sys-shape-corner-large`
 and `-small` (rows and thumbnails, concentric), `--md-sys-color-secondary-container`, `--s4-color-success`,
 `--md-sys-color-error`. **Motion:** State (the zone), Reveal (rows), the progress bar's Ink.
+
+<!-- sheet
+<div class="s4-upload" data-max-size="10 MB"><span class="s4-upload-label">Receipts</span><input type="file" name="receipts" accept=".pdf,image/*" multiple></div>
+~ `data-max-files` · `data-variant="compact"`
+> S4.upload.progress S4.upload.done S4.upload.fail s4-upload s4-retry
+-->

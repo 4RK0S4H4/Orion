@@ -53,3 +53,12 @@ before it.
 **Accessibility:** errors set `aria-invalid` and are tied to the field with `aria-describedby`; the cursor is never
 moved into a field for you (decision 0049); the saved mark is a status region.
 **Tokens:** `--s4-color-success`, label type scale, `--s4-space-*`. **Motion:** State.
+
+<!-- sheet
+<form class="s4-form" method="post">
+  <div class="s4-text-field"><input id="e" name="email" type="email" required data-msg-required="Enter your email." data-msg-type="That doesn’t look like an email address."><label for="e">Email</label></div>
+  <div class="s4-form-actions"><button class="s4-button" type="submit">Create Account</button></div>
+</form>
+~ `.s4-form-row` · `data-autosave` with `.s4-form-status` · messages: `data-msg-required`, `-type`, `-pattern`, `-min`, `-max`, `-length` · in a panel: [sheet](#sheet)
+> S4.form.validate S4.form.values s4-submit s4-invalid s4-save
+-->

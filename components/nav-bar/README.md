@@ -52,3 +52,11 @@ Highlight and the bar gets a top border.
 **Tokens:** `--s4-size-nav-bar`, `--s4-size-nav-indicator-width/height`, `--s4-shape-nav-indicator`,
 `--md-sys-color-surface-container`, `--s4-color-nav-selected` / `--s4-color-on-nav-selected` (seeded; in Mono `--s4-color-current` / `--s4-color-on-current`, decision 0130), `--md-sys-typescale-label-medium-*`,
 `--md-sys-state-*`, `--md-sys-motion-spring-spatial`, `--md-sys-motion-spring-effects`.
+
+<!-- sheet
+<nav class="s4-nav-bar" aria-label="Main">
+  <a class="s4-nav-item" href="#home" data-view="home" aria-current="page"><span class="s4-nav-indicator"><span class="s4-icon" data-icon="home"></span></span><span class="s4-nav-label">Home</span></a>
+  …
+</nav>
+~ three to five items
+-->

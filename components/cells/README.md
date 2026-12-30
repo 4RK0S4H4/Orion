@@ -78,3 +78,9 @@ rows stack as ever and a tap on a value edits it on its own line.
 
 **Tokens:** `--md-sys-color-on-surface` (the block, over the row's own color), `--md-sys-color-error-container`, `--s4-size-table-row`, `--s4-size-table-header`,
 `--s4-size-touch-target`, `--s4-focus-ring-*`, `--md-sys-shape-corner-small`. **Motion:** none on a move; the ring fades in with State.
+
+<!-- sheet
+<div class="s4-table-wrap" data-sticky><table class="s4-table" id="kiln" data-cells>… the data table's head …</table></div>
+~ cell by cell: arrows, type, paste, fill · `data-edit` with `data-required`, `data-min`, `data-max`
+> S4.cells.parse
+-->

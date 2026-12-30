@@ -31,3 +31,9 @@ when the corners are sharp. To make another: the skill's `references/characters.
 
 The colors are proven when the file is written, not by eye. A character changes no size of a control, no focus ring rule and
 no motion.
+
+<!-- sheet
+<html lang="en" data-character="ember">
+<link rel="stylesheet" href="orion.site.min.css"><link rel="stylesheet" href="orion.scene.min.css"><link rel="stylesheet" href="characters/ember.css">
+~ a website with a brand look of its own; written by `characters.mjs` (`characters.md`)
+-->

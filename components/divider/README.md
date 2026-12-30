@@ -30,3 +30,8 @@ use the list's `data-dividers` instead.
 `aria-hidden="true"`. The line is a real border, so it survives forced-colors mode.
 
 **Tokens:** `--s4-size-divider`, `--md-sys-color-outline-variant`, `--s4-space-2`, `--s4-space-4`, `--s4-space-6`.
+
+<!-- sheet
+<hr class="s4-divider">
+~ `data-inset` start, middle · `data-orientation="vertical"`
+-->

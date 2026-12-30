@@ -43,3 +43,9 @@ focus ring; forced-colors mode draws borders and a Highlight outline on the sele
 
 **Tokens:** `--s4-size-touch-target`, `--md-sys-color-on-surface`, `surface-container-highest`,
 `--md-sys-motion-spring-fast-spatial`, `--md-sys-state-*`.
+
+<!-- sheet
+<div class="s4-swatches" data-theme-seed aria-label="Theme Color"><button class="s4-swatch" type="button" data-seed="#000000" aria-label="Mono"></button><button class="s4-swatch" type="button" data-seed="#00796b" aria-label="Teal"></button></div>
+~ `data-theme-seed` sets the page's accent · `data-size="s"`
+> s4-change
+-->

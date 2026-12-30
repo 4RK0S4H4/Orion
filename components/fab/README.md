@@ -36,3 +36,8 @@ in the accessibility tree; forced-colors mode draws a border.
 **Tokens:** `--s4-size-fab`, `--s4-size-fab-large`, `--s4-shape-fab`, `--s4-shape-fab-large`,
 `--md-sys-shape-corner-large-increased`, `--md-sys-elevation-level3/4`, `--md-sys-typescale-title-medium/title-large/headline-small-*`,
 `--md-sys-motion-spring-spatial` (collapse), `--s4-z-fab`.
+
+<!-- sheet
+<button class="s4-fab" data-fixed type="button"><span class="s4-icon" data-icon="add"></span><span class="s4-fab-label">Add Bill</span></button>
+~ `data-fixed` floats it (written inside its `.s4-view`) · `data-size` m, l · `data-color` primary, secondary-container … · icon alone: `aria-label` and no label
+-->

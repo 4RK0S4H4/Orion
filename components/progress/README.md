@@ -56,3 +56,8 @@ the indicator in CanvasText.
 **Tokens:** `--md-sys-color-primary`, `--md-sys-color-secondary-container`, `--s4-space-1` (thickness and gap),
 `--s4-space-10` (circular size), `--md-sys-shape-corner-full`, `--s4-motion-spring-spatial-calm` (value changes),
 `--md-sys-motion-spring-slow-effects` (indeterminate easing per segment).
+
+<!-- sheet
+<div class="s4-progress" data-value="0.62" aria-label="Budget Used"></div>
+~ no value: it runs · `data-type="circular"`
+-->

@@ -47,3 +47,8 @@ is hidden from assistive tech. Pads for the notch with `env(safe-area-inset-*)`.
 
 **Tokens:** `--s4-size-top-app-bar`, `--s4-z-app-bar`, `--md-sys-color-surface` / `-surface-container`,
 `--md-sys-typescale-title-large-*`, `-headline-medium-*`, `-display-small-*`, `--md-sys-motion-spring-effects`.
+
+<!-- sheet
+<header class="s4-top-app-bar"><h1 class="s4-app-bar-title">Bills</h1><div class="s4-app-bar-actions"><button class="s4-icon-button" type="button" aria-label="Search"><span class="s4-icon" data-icon="search"></span></button></div></header>
+~ `data-size` medium, large · `data-align="center"` · `.s4-app-bar-title-group` with `.s4-app-bar-subtitle`
+-->

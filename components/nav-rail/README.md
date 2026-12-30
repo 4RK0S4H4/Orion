@@ -81,3 +81,11 @@ height from 840 and mirrors the nav bar.
 
 **Tokens:** `--s4-color-nav-selected` / `--s4-color-on-nav-selected` (the current row's highlight, the accent at full strength, and its label in the accent's own very light or very dark tone, 4.5:1 or more, shared with the nav bar, its copies of the rows changing under it; decisions 0113, 0114, 0143), `--s4-size-nav-rail`, `--s4-size-nav-indicator-*`, `--s4-shape-nav-indicator`, `--s4-size-icon-button`,
 `--md-sys-color-surface` / `-surface-container`, `--md-sys-typescale-label-large-*`, `--md-sys-motion-spring-spatial`.
+
+<!-- sheet
+<nav class="s4-nav-rail" aria-label="Main">
+  <div class="s4-nav-rail-header"><button class="s4-icon-button" type="button" data-rail-toggle aria-expanded="false" aria-label="Expand Navigation"><span class="s4-icon" data-icon="menu"></span></button></div>
+  <div class="s4-nav-rail-items">… the nav bar's items …</div>
+</nav>
+~ `data-expand="off"` · `data-resizable` with `data-resize-key` · a folding section: `.s4-nav-rail-group` · a `.s4-fab` in the header
+-->

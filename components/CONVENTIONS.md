@@ -11,7 +11,7 @@ Each component lives in `components/<name>/`:
 | `<name>.css` | All rules inside `@layer s4.components { … }`. |
 | `<name>.js` | Only if it needs behaviour: `S4.register('<name>', '.s4-<name>', function (el) { … })`: the init runs once for each element, whenever it comes. See "Coming and going" below. No globals besides `S4`. |
 | `<name>.html` | The reference page: every variant and state, real content, using `../index.css`, `../_example/example.css`, and the scripts `../assets/icons.js`, `../core/core.js`, the component's own JS, `../button-group/button-group.js`, `../_example/example.js` (in that order). |
-| `README.md` | Markup, attributes table, when to use what, Do / Don't, accessibility, tokens used (see button/README.md). |
+| `README.md` | Markup, attributes table, when to use what, Do / Don't, accessibility, tokens used (see button/README.md). It ends with `<!-- sheet … -->`: the one smallest correct markup, a line `~` with the opt-in attributes, a line `>` with the S4 calls and events by name. The build checks every name in it and writes `references/markup.md` of the skill from it (round 159). |
 
 ## Markup
 - Class per part, prefixed `s4-`: `.s4-card`, `.s4-card-media`, `.s4-card-actions`.

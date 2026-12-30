@@ -57,3 +57,8 @@ on-error-container, which the token build checks at AA. Forced-colors mode draws
 
 A pane's title with an action at its end is a `.s4-section-head` holding the `.s4-pane-title` and one
 `data-variant="text" data-color="neutral"` button (decision 0107; `components/app/README.md`).
+
+<!-- sheet
+<section class="s4-pane" aria-labelledby="autopay"><h2 class="s4-pane-title" id="autopay">Autopay</h2>…</section>
+~ `.s4-pane-supporting` under the title · a list in it: `data-dividers` or `data-style="segmented"`
+-->

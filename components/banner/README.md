@@ -33,3 +33,8 @@ same way and hide it when the motion is done: `S4.transition.reveal(banner, { op
 **Accessibility:** `role="status"` is announced politely; `role="alert"` interrupts. The dismiss button needs an `aria-label`.
 
 **Tokens:** surface-container roles, `on-surface`, `on-surface-variant`, shape `full` and `large`, spacing `--s4-space-*`, spring tokens. No outlines (decision 0023).
+
+<!-- sheet
+<div class="s4-banner" role="status" data-tone="error"><span class="s4-icon" data-icon="warning"></span><p class="s4-banner-text">One payment failed.</p><div class="s4-banner-actions"><button class="s4-button" data-variant="text" type="button">Update Card</button></div></div>
+~ `data-tone` · closable: an icon button with `data-dismiss`
+-->

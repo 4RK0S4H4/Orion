@@ -37,3 +37,10 @@ menu (use a dialog or sheet); don't color items except a destructive one.
 **Accessibility:** native popover (top layer, light dismiss); arrows, Home/End, type-to-jump, Escape returns focus to the
 opener; Tab closes (a submenu and its parents together). Submenu items say `aria-haspopup="menu"` and `aria-expanded`.
 48dp item targets (32 in compact density). Keep submenus one level deep.
+
+<!-- sheet
+<button class="s4-button" data-variant="tonal" type="button" data-menu="more">More</button>
+<div class="s4-menu" id="more" aria-label="More"><button class="s4-menu-item" type="button" value="share"><span class="s4-icon" data-icon="share"></span>Share</button><hr class="s4-menu-divider"><button class="s4-menu-item" type="button" value="delete" data-color="error">Delete</button></div>
+~ one of several: `role="menuitemradio" aria-checked` · `data-align="end"` · `data-submenu`
+> S4.menu.open S4.menu.close s4-select
+-->

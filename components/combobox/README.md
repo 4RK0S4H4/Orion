@@ -60,3 +60,9 @@ Inside `.s4-form` it is validated like any field (on blur, `aria-invalid`, the m
 
 **Tokens:** `--s4-shape-menu`, `--s4-shape-menu-item` (follows the corner dial), `--s4-focus-ring-*`, glass tokens,
 `--md-sys-color-on-surface` (the chosen option). **Motion:** Emerge for the list, Bend for the chevron.
+
+<!-- sheet
+<div class="s4-text-field s4-combobox"><label for="country">Country</label><input id="country"><template><option value="pt">Portugal</option><option value="es">Spain</option></template></div>
+~ `data-free` · `<input type="hidden" name="…">` gets the value · options from a server, or from rows you have: `S4.combobox.source(field, find)`
+> S4.combobox.set S4.combobox.source s4-change
+-->

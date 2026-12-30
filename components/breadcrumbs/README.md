@@ -27,3 +27,7 @@ Where you are in a hierarchy. Links are pills; the current page is plain text.
 **Accessibility:** A `<nav>` with a label, an ordered list and `aria-current="page"` on the last item. The separators are decorative.
 
 **Tokens:** surface-container roles, `on-surface`, `on-surface-variant`, shape `full` and `large`, spacing `--s4-space-*`, spring tokens. No outlines (decision 0023).
+
+<!-- sheet
+<nav class="s4-breadcrumbs" aria-label="Breadcrumb"><ol><li><a class="s4-breadcrumb-link" href="/">Home</a></li><li aria-current="page">Electric Co.</li></ol></nav>
+-->

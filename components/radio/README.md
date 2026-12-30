@@ -32,3 +32,8 @@ forced-colors mode uses system colors.
 
 **Tokens:** `--md-sys-color-primary`, `on-surface-variant`, `on-surface`, `error`, `--s4-space-5`,
 `--md-sys-motion-spring-fast-spatial`, `--md-sys-state-*`.
+
+<!-- sheet
+<fieldset><legend>Pay With</legend><label class="s4-radio"><input type="radio" name="pay" value="card" checked><span class="s4-radio-ring"></span>Card</label></fieldset>
+> s4-change
+-->

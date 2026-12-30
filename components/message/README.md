@@ -41,3 +41,9 @@ they arrive while the person reads. Sender names are text, not only avatars.
 
 **Tokens:** `--md-sys-color-primary`, `--md-sys-color-surface-container-high`, `--md-sys-shape-corner-large`,
 `--md-sys-shape-corner-small`, `--md-sys-shape-corner-extra-large`, `--s4-app-inset-bottom`, `--s4-z-sticky`.
+
+<!-- sheet
+<ol class="s4-thread" aria-label="Conversation with Maya Chen"><li class="s4-message"><p>Can you send the invoice?</p><span class="s4-message-meta">Maya · 9:41</span></li><li class="s4-message" data-from="me"><p>Sent.</p></li></ol>
+<form class="s4-composer s4-glass"><div class="s4-text-field"><textarea rows="1" aria-label="Message" placeholder="Message"></textarea></div><button class="s4-icon-button" data-variant="filled" type="submit" aria-label="Send"><span class="s4-icon" data-icon="send"></span></button></form>
+~ `data-kind` note, card · a day: `<li class="s4-thread-day">`
+-->

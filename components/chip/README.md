@@ -55,3 +55,9 @@ its own button; 48dp touch targets; forced-colors mode draws borders.
 **Tokens:** `--s4-size-chip`, `--s4-shape-chip`, `--md-sys-color-inverse-surface` (selected),
 `surface-container-low`, `--md-sys-typescale-label-large-*`,
 `--md-sys-motion-spring-fast-spatial`, `--md-sys-state-*`.
+
+<!-- sheet
+<div class="s4-chip-set" data-select="single" aria-label="Status"><button class="s4-chip" data-type="filter" type="button" aria-pressed="true">Due</button><button class="s4-chip" data-type="filter" type="button" aria-pressed="false">Paid</button></div>
+~ the set: `data-clearable`, `data-scroll`; no `data-select`: several · `data-type` assist, suggestion, input (with `.s4-chip-remove`)
+> s4-change s4-remove
+-->

@@ -47,3 +47,9 @@ an `aria-label`.
 
 **Tokens:** `--s4-shape-button`, `--s4-shape-button-pressed`, `--s4-size-button*`, `--md-sys-typescale-label-large-*`,
 `--md-sys-motion-spring-fast-spatial` (shape morph), `--md-sys-state-*`.
+
+<!-- sheet
+<button class="s4-button" type="button">Save Bill</button>
+~ `data-variant` filled (none given), tonal, elevated, text · `data-size` xs, s, m, l, xl · `data-color` neutral, error · `data-shape="square"` · a toggle: `data-toggle aria-pressed="false"`, `data-label-on`, `data-icon-on`. An icon goes before the words
+> s4-change
+-->

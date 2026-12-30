@@ -18,3 +18,7 @@ fixed size and emerges only while held. Pack `inputs`.
 **Do:** leave out letters with no section; keep the list's sticky section headers.
 **Don't:** make dragging the only way to reach a section.
 **Tokens:** glass tokens, `--s4-motion-emerge`, `--s4-size-touch-target`.
+
+<!-- sheet
+<div class="s4-index" role="group" aria-label="Jump to Letter"><a class="s4-index-letter" href="#sec-a">A</a><span class="s4-index-bubble" aria-hidden="true"></span></div>
+-->

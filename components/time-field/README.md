@@ -50,3 +50,9 @@ unit); a date and time far apart in a list of events (show them as text).
 stays in the field (`aria-activedescendant`). Errors follow the text field and `.s4-form`.
 
 **Tokens:** the text field's and the combobox list's. **Motion:** Follow (the list).
+
+<!-- sheet
+<div class="s4-text-field s4-time-field" data-step="30"><label for="slot">Delivery Slot</label><input id="slot" value="09:30"></div>
+~ `data-min`, `data-max` · with a date: `.s4-date-time` · a range: `.s4-time-range`, `data-range-start="first-field-id"`
+> S4.timeField.value S4.timeField.set s4-change
+-->

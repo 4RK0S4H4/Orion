@@ -41,3 +41,9 @@ long codes people copy (a plain text field); anything people would want to see w
 
 **Tokens:** `--s4-shape-text-field` (each box), the field's fill and focus tokens, title-large type, `--s4-color-success`.
 **Motion:** State.
+
+<!-- sheet
+<div class="s4-text-field s4-code-field" data-length="6"><label for="otp">Verification Code</label><input id="otp"></div>
+~ `data-group="3"` · `data-type="alphanumeric"` · `data-autosubmit`
+> S4.codeField.clear s4-complete
+-->

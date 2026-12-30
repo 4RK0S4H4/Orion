@@ -48,3 +48,9 @@ it; never `<body>`, decision 0065). One tab stop for the bar.
 
 **Tokens:** `--s4-size-menubar-item`, `--s4-shape-control`, `--md-sys-color-secondary-container` (the open menu's item),
 label-large type.
+
+<!-- sheet
+<div class="s4-menubar" aria-label="Application" data-menus="app"></div>
+~ filled from `S4.commands.menu('app', [{ label: 'File', items: ['file.save'] }])`
+> S4.menubar.focus
+-->

@@ -39,3 +39,8 @@ control's name has to say what's new. Forced-colors mode draws a border.
 
 **Tokens:** `--md-sys-color-error`, `--md-sys-color-on-error`, `--md-sys-typescale-label-small-*`, `--s4-space-1`,
 `--s4-space-3`, `--s4-space-4`, `--md-sys-shape-corner-full`.
+
+<!-- sheet
+<span class="s4-badge-host"><span class="s4-icon" data-icon="notifications"></span><span class="s4-badge" aria-hidden="true">3</span></span>
+~ empty: a dot
+-->

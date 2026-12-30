@@ -68,3 +68,8 @@ and the fills in CanvasText.
 **Tokens:** `--md-sys-color-primary`, `--md-sys-color-surface-container-highest`, `--md-sys-color-outline`,
 `--s4-color-success|warning`, `--md-sys-color-error`, `--s4-category-1…6`, `--s4-shape-chip`, `--s4-space-hairline`,
 `--md-sys-shape-corner-extra-small`, `--md-sys-typescale-label-large|body-medium|title-medium|label-small|body-small-*`.
+
+<!-- sheet
+<div class="s4-meter" data-value="7.2" data-max="12"><div class="s4-meter-head"><span class="s4-meter-label">Runway</span><span class="s4-meter-value"><strong>7.2</strong> months</span></div><div class="s4-meter-track"><i class="s4-meter-fill"></i></div></div>
+~ `data-state` on-track, near, over · a target: `<i class="s4-meter-mark" data-at="6">` · parts of a whole: `data-segmented`, a fill each with `data-value` and `data-category` · `data-steps` · `data-size` s, l, xl
+-->

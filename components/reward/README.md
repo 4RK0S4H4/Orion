@@ -25,3 +25,8 @@ it an `aria-label`. Under reduced motion both show their end state at once.
 **Pack:** `extras` (`orion.extras.min.css` and `.js`, decision 0122; a lean page that uses `.s4-done-mark`, `data-count-to` or `S4.reward` links it after core; the full bundle holds it as before).
 
 **Tokens:** `--s4-color-success-container`, `--s4-color-on-success-container`, `--s4-space-*`.
+
+<!-- sheet
+<span class="s4-done-mark"></span> <span class="s4-num" data-count-to="6240" data-count-format="currency:USD"></span>
+> S4.reward.done S4.reward.count
+-->

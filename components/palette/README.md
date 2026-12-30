@@ -73,3 +73,9 @@ search button (`[data-palette]`, decision 0087), the cursor is in the box, on a 
 a script (`S4.palette.open()`) it is not (decision 0049); the first key pressed goes into the box anyway.
 
 **Motion:** Pop. **Tokens:** the dialog's glass, list and search tokens; `--s4-space-*`.
+
+<!-- sheet
+<button class="s4-icon-button" type="button" data-palette aria-label="Search and Commands"><span class="s4-icon" data-icon="search"></span></button>
+~ mod+K opens it; it lists every `S4.commands` action · one button as a command: `data-command="Archive Message"`
+> S4.palette.open S4.palette.source
+-->

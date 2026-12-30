@@ -185,3 +185,20 @@ below the first screen.
 `surface-container-low|high|highest`, the accent `primary-container` / `on-primary-container`, selection
 `secondary-container`; shapes `corner-extra-large`, `corner-extra-extra-large`, `--s4-shape-control`, `--s4-shape-sheet`;
 motion `--s4-motion-state`, `--s4-motion-bend`, `S4.transition.emerge` (the phone panel comes out of its button).
+
+<!-- sheet
+<body class="s4-site">
+  <a class="s4-skip-link" href="#main">Skip to Content</a>
+  <header class="s4-site-header"><div class="s4-site-bar">
+    <a class="s4-site-logo" href="/">Ledgerly</a>
+    <nav class="s4-site-nav" aria-label="Main"><ul><li><a class="s4-button" data-variant="text" href="/" aria-current="page">Product</a></li></ul></nav>
+    <div class="s4-site-actions"><a class="s4-button" href="/start" data-keep>Start Free</a><button class="s4-icon-button s4-site-menu-button" type="button" aria-label="Menu"><span class="s4-icon" data-icon="menu"></span></button></div>
+  </div></header>
+  <main id="main">
+    <section class="s4-site-section"><div class="s4-hero"><div class="s4-hero-text"><h1 class="s4-hero-title">Every Bill Paid on Time</h1><p class="s4-site-lead">Who it is for.</p></div></div></section>
+    <section class="s4-site-section"><div class="s4-site-section-head"><h2 class="s4-site-title">Three Steps</h2></div>…</section>
+  </main>
+  <footer class="s4-site-footer"><div class="s4-site-footer-base">…</div></footer>
+</body>
+~ hero: `data-layout` split, stack with a `.s4-hero-media` · a section: `data-tone` low, high, accent · parts: `.s4-site-split`, `.s4-feature-rows`, `.s4-bento`, `.s4-site-grid`, `.s4-media`, `.s4-frame`, `.s4-quote`, `.s4-numbers`, `.s4-plans`, `.s4-compare`, `.s4-cta`, `.s4-site-signup`, `.s4-site-index`, `.s4-posts`, `.s4-docs`, `.s4-callout`, `.s4-site-more`
+-->

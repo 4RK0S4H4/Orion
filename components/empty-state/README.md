@@ -27,3 +27,8 @@ What a list, table or search shows when there is nothing to show yet.
 **Accessibility:** The icon is decorative; the title is the heading for the region.
 
 **Tokens:** surface-container roles, `on-surface`, `on-surface-variant`, shape `full` and `large`, spacing `--s4-space-*`, spring tokens. No outlines (decision 0023).
+
+<!-- sheet
+<div class="s4-empty"><span class="s4-empty-icon"><span class="s4-icon" data-icon="search"></span></span><h2 class="s4-empty-title">No Results</h2><p class="s4-empty-text">Try a different word.</p></div>
+~ a button last, when there is something to do
+-->

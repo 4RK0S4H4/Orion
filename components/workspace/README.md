@@ -107,3 +107,12 @@ follow each other. In a very short window (400% zoom) the page scrolls.
 
 **Tokens:** `--md-sys-color-surface-container` (the frame), the sheet's own surfaces (0143), `--md-sys-color-inverse-surface` (the current tab), `--s4-space-*`,
 `--s4-size-doc-tab`, `--s4-size-touch-target`.
+
+<!-- sheet
+<main class="s4-content" data-width="full"><div class="s4-workspace" id="desk" data-arrange='{ "row": ["plan", "log"] }'>
+  <section class="s4-workspace-pane" data-pane="plan" aria-label="Plan" data-priority="1">…</section>
+  <section class="s4-workspace-pane" data-pane="log" aria-label="Log" data-size="320">…</section>
+</div></main>
+~ `data-workspace-key` · on a pane: `data-min="240 160"`, `data-place="bottom"`, `data-closable="false"`, `data-can-split`, `data-tab-icon`
+> S4.workspace
+-->

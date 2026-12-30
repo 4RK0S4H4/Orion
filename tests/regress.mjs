@@ -30,7 +30,8 @@
              it a step from what it lies on, light, dark, Mono, seeded and with solid glass.
      round 152 (decision 0144) a resizable split and a chart hold their place before any script; what failed once in CI: Escape out of a menu gives the focus back to its button with no tooltip flashing
              up; a face that arrives late leaves every sliding label's copy on its own label.
-     round 159 a panel with a form stays open until the form is right (the three templates that have one).
+     round 159 a panel with a form stays open until the form is right (the three templates that have one); every entry of
+             the markup sheet works as it is written.
    Usage: node tests/regress.mjs [--browser=chromium|webkit] [--from=151|152|153 (skips the rounds before it)] [--root=dir (another copy of Orion)] */
 import { readdirSync, readFileSync, existsSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -1266,6 +1267,25 @@ if (!STEADY) {
     say(!then.open && then.said === (file === 'list-detail' ? 'send' : 'save') && !then.left, `${file} at ${width}: a right one closes it from the keyboard, and the fields are empty for the next (${JSON.stringify(then)})`);
     await ctx.close();
   }
+}
+
+{
+  console.log('round 159: every entry of the markup sheet works as it is written there');
+  const sheet = readFileSync(join(root, 'skill/orion/references/markup.md'), 'utf8'), ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } }), bad = []; let n = 0;
+  for (const [, name, code] of sheet.matchAll(/^### ([\w-]+)\n\n```html\n([\s\S]*?)```/gm)) {
+    if (/^<(html|body)/.test(code)) continue;   /* a whole page: the site templates */
+    const page = await ctx.newPage(), said = []; n++;
+    await page.goto(`${ORIGIN}/index.html`);
+    page.on('pageerror', (e) => said.push(e.message)); page.on('console', (m) => { if (/^(error|warning)$/.test(m.type()) && !/Failed to load resource/.test(m.text())) said.push(m.text()); });
+    await page.setContent(`<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${name}</title><link rel="stylesheet" href="${ORIGIN}/components/orion.css"><link rel="stylesheet" href="${ORIGIN}/components/orion.scene.min.css"></head><body><main>${code.replace(/<script>[\s\S]*?<\/script>/g, '')}</main>
+      <script src="${ORIGIN}/components/assets/icons.js"></script><script src="${ORIGIN}/components/orion.js"></script><script>var rows = [{ id: 1, vendor: 'Iron Mountain', due: '2026-11-02', amount: 1240 }], save = function () {};</script>${(code.match(/<script>[\s\S]*?<\/script>/g) || []).join('')}</body></html>`, { waitUntil: 'load' });
+    await Q.ready(page);
+    const nameless = await page.evaluate(() => [...document.querySelectorAll('button, a[href], select, textarea, input:not([type="hidden"])')].filter((e) => e.getClientRects().length && !e.closest('[aria-hidden="true"]') && !(e.textContent.trim() || e.getAttribute('aria-label') || e.getAttribute('aria-labelledby') || (e.labels && e.labels.length))).map((e) => 'no name: ' + e.outerHTML.slice(0, 80)));
+    if (said.length || nameless.length) bad.push(`${name}: ${[...said, ...nameless][0].slice(0, 160)}`);
+    await page.close();
+  }
+  say(n > 80 && !bad.length, `${n} entries: no error, no warning, every control named${bad.length ? ' (' + bad.join(' | ') + ')' : ''}`);
+  await ctx.close();
 }
 
 await browser.close(); server.close();

@@ -72,3 +72,9 @@ the focused row shows the ring; loading folders are `aria-busy`. Forced colors: 
 
 **Tokens:** `--s4-size-tree-row`, `--s4-size-tree-indent`, `--s4-shape-control`, `--md-sys-color-on-surface`,
 `--md-sys-color-outline-variant` (guides), label-large type, `--s4-motion-bend`, Reveal.
+
+<!-- sheet
+<ul class="s4-tree" aria-label="Files"><li class="s4-tree-item" aria-expanded="true"><div class="s4-tree-row"><span class="s4-icon" data-icon="folder"></span><span class="s4-tree-label">Quests</span></div><ul role="group">… more items …</ul></li></ul>
+~ `aria-multiselectable="true"` · `data-lazy` on an item · `data-item-menu` · `data-open-on-click`
+> S4.tree.render S4.tree.load S4.tree.reveal s4-select s4-toggle s4-rename
+-->

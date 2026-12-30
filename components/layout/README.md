@@ -81,3 +81,12 @@ the accessibility tree; Back (browser or button) returns focus to the list's pag
 `--s4-layout-inspector-width`, `--s4-layout-pane-gap`, `--s4-size-top-app-bar`, `--s4-motion-pattern-shared-axis-distance`.
 
 **Rhythm (decision 0106):** blocks in a view are 16 apart: a pane, card or `.s4-stack` has its own gap, and a line of text that is a direct child of a `.s4-view` or `.s4-content` gets 16 before the block under it, so intro text never touches a card. Write the gap with a token (`--s4-space-4`), never `margin: 0` over it; the page checker fails text less than 8px above a filled surface.
+
+<!-- sheet
+<div class="s4-split" id="inbox">
+  <section class="s4-split-pane" aria-label="Messages"><ul class="s4-list"><li><button class="s4-list-item" type="button" data-split-open>…</button></li></ul></section>
+  <section class="s4-split-pane" data-sticky aria-label="Message"><button class="s4-button" data-variant="text" type="button" data-split-back>Inbox</button>…</section>
+</div>
+~ `data-layout="supporting"` · `data-resizable` · `data-detail-title` · on a pane: `data-sticky="fill"`, `data-join="extra-large"` · on `.s4-content` or `.s4-view`: `data-width` reading, wide, full; `data-fill-view`
+> S4.split.open S4.split.collapse s4-toggle
+-->

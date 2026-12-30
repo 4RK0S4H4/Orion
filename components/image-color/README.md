@@ -47,3 +47,8 @@ accent (text on accent fills 4.5:1, the accent on neutral surfaces 3:1, light an
 **Pack:** `imagecolor` (`orion.imagecolor.min.css` and `.js`; a page that calls `S4.theme.fromImage` or uses
 `.s4-image-color` links it). The color engine (`m3color.js`) loads on the first call, as for any seed.
 **Tokens:** `--s4-size-touch-target`, `--md-sys-shape-corner-medium`, `surface-container-highest`, `on-surface-variant`, body small.
+
+<!-- sheet
+const picks = await S4.theme.fromImage(file);   // [{ seed, name, variant }, …]
+> S4.theme.fromImage
+-->

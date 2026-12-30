@@ -26,3 +26,7 @@ Move between pages of a long list or table. Circles, filled; the current page is
 **Accessibility:** A `<nav>` with a label; icon items need `aria-label`; the current page has `aria-current="page"`.
 
 **Tokens:** the current page `inverse-surface` with `inverse-on-surface`, in Mono `--s4-color-current` with `--s4-color-on-current` (decision 0130); surface-container roles, `on-surface`, `on-surface-variant`, shape `full` and `large`, spacing `--s4-space-*`, spring tokens. No outlines (decision 0023).
+
+<!-- sheet
+<nav class="s4-pagination" aria-label="Pagination"><a class="s4-page" href="?page=1" aria-current="page">1</a><a class="s4-page" href="?page=2">2</a><a class="s4-page" href="?page=2" aria-label="Next Page"><span class="s4-icon" data-icon="chevron-right"></span></a></nav>
+-->

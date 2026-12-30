@@ -21,3 +21,8 @@ a column of them in a long table is cheap. A cell that draws one: `cell: { trend
 **Accessibility:** an image named by its label and described in words. It takes no focus. Right-to-left mirrors it.
 **Tokens:** `outline`, `primary`. **Pack:** `spark` (`orion.spark.min.css` and `.js`, under 1.5 KB; it needs no other pack; the full
 bundle holds it).
+
+<!-- sheet
+<span class="s4-spark" data-values="4200,4650,,5120" aria-label="Balance, last four months"></span>
+> S4.spark
+-->

@@ -59,3 +59,9 @@ board before the script runs, and would keep an open rail's width free until the
 
 **Tokens:** `--md-sys-color-surface-container-low|highest`, `--md-sys-color-error-container`, `--md-sys-shape-corner-large|medium`,
 `--s4-shape-chip`, `--md-sys-typescale-title-small|label-medium-*`, `--s4-space-*`.
+
+<!-- sheet
+<div class="s4-board" aria-label="Stories"><section class="s4-lane" aria-labelledby="l1"><header class="s4-lane-head"><h2 class="s4-lane-title" id="l1">Editing</h2><span class="s4-lane-count"></span></header><ul class="s4-lane-items" data-reorder data-reorder-group="stories" aria-label="Editing"><li>…</li></ul></section>…</div>
+~ `data-limit="3"` on a lane · add in place: `.s4-lane-foot` with a `data-lane-add="placeholder"` button
+> direct:s4-reorder s4-lane-add
+-->

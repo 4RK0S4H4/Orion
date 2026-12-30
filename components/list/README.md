@@ -67,3 +67,15 @@ and segmented items.
 `--md-sys-color-surface-container-low`, `--md-sys-color-primary-container`, `--md-sys-color-outline-variant`,
 `--md-sys-typescale-body-large-*`, `-body-medium-*`, `-label-small-*`, `-title-small-*`, `-title-medium-*`,
 `--md-sys-state-*`.
+
+<!-- sheet
+<ul class="s4-list" data-dividers>
+  <li><a class="s4-list-item" href="/bills/10482">
+    <span class="s4-list-leading"><span class="s4-avatar">IM</span></span>
+    <span class="s4-list-content"><span class="s4-list-headline">Iron Mountain</span><span class="s4-list-supporting">Due Oct 28</span></span>
+    <span class="s4-list-trailing"><span class="s4-list-amount">$1,240.00</span></span>
+  </a></li>
+</ul>
+~ the item is a `div` (static), `a`, `button` or `label` (a switch in it) · `data-style="segmented"` · `data-lines` 2, 3 · a group: `<li class="s4-list-subheader">` · to pick: `role="listbox"`, `<li role="none"><div class="s4-list-item" role="option" data-value="…">` · a row that opens and also acts: a `div` with two controls side by side
+> s4-select s4-change
+-->

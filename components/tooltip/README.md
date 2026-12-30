@@ -25,3 +25,9 @@ from `el` with an optional icon before the words, without hover and without desc
 `S4.util.say`), and hides it after `ms` (1.5 s); `S4.tooltip.hide()` hides it now. Above `el`, below where there is no room,
 inside the window; one at a time; reduced motion shows and hides it at once. A table that copies uses it for its "Copied"
 pill. Use it for a word or two that confirms what just happened where it happened; a message with an action is a snackbar.
+
+<!-- sheet
+<button class="s4-icon-button" type="button" aria-label="Share" data-tooltip="Share"><span class="s4-icon" data-icon="share"></span></button>
+~ a longer one: `data-rich-tooltip="id"` and `.s4-rich-tooltip`
+> S4.tooltip.show
+-->

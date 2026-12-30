@@ -31,3 +31,7 @@ are on; milestones say how far along a long road you are.
 - Don't make steps tappable here; the list of the same things is where you act.
 
 **Pack:** `extras` (`orion.extras.min.css` and `.js`, decision 0122; a lean page that uses `.s4-milestones` links it after core; the full bundle and the site bundle hold it as before).
+
+<!-- sheet
+<ol class="s4-milestones" aria-label="2 courses, 1 done"><li data-state="done" data-label="Composition"></li><li data-state="current" data-value="0.45" data-label="Accounting"></li></ol>
+-->

@@ -64,3 +64,14 @@ and the selected label `HighlightText`.
 `emphasized` weights when selected), `--md-sys-color-on-surface` (the indicator's tint and the selected label), `--md-sys-color-on-surface-variant`
 (labels at rest), `--s4-motion-ink` (indicator), `--s4-motion-state` (label color), the Switch pattern
 (`S4.transition.sharedAxis`) for panels.
+
+<!-- sheet
+<div class="s4-tabs" role="tablist" aria-label="Bill">
+  <button class="s4-tab" type="button" role="tab" id="t1" aria-controls="p1" aria-selected="true"><span class="s4-tab-label">Details</span></button>
+  <button class="s4-tab" type="button" role="tab" id="t2" aria-controls="p2" aria-selected="false"><span class="s4-tab-label">Payments</span></button>
+</div>
+<div class="s4-tab-panel" role="tabpanel" id="p1" aria-labelledby="t1">…</div>
+<div class="s4-tab-panel" role="tabpanel" id="p2" aria-labelledby="t2" hidden>…</div>
+~ `data-variant="secondary"` · `data-scrollable`
+> s4-change
+-->

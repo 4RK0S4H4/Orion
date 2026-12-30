@@ -34,3 +34,9 @@ Under 600 wide the calendar is a centered floating panel.
 roving focus in the grid; today and the selected day are announced.
 
 **Tokens:** `--s4-shape-menu`, `--md-sys-color-primary`, `--md-sys-color-secondary-container`, glass tokens.
+
+<!-- sheet
+<div class="s4-text-field"><label for="due">Due Date</label><input id="due" name="due" type="date" min="2026-01-01"></div>
+~ `data-disabled-dates` · a range: `data-range-end="to"` and `<input id="to" type="date" hidden>` · from a script: `input.value = '2026-11-26'`
+> S4.datePicker.open s4-change
+-->

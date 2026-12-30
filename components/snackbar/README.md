@@ -25,3 +25,9 @@ and is announced politely to screen readers.
 
 **Do:** confirm actions that already happened, offer Undo instead of a confirm dialog. **Don't:** use it for errors that need
 a decision (use a dialog) or for messages that must stay (use a banner or inline text).
+
+<!-- sheet
+S4.snackbar({ text: 'Bill archived', undo: () => restore(bill), redo: () => archive(bill) });
+~ `S4.snackbar('Saved')` · another action: `action: 'Retry', onAction: fn` · `closable`, `multiline`, `duration` (0: stays)
+> S4.snackbar
+-->

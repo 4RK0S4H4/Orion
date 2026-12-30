@@ -70,3 +70,8 @@ Forced-colors mode draws a real border.
 **Tokens:** `--s4-shape-card`, `--md-sys-color-surface-container-low` / `-highest`, `--md-sys-color-surface`,
 `--md-sys-color-outline-variant`, `--md-sys-elevation-level0`–`2`, `--md-sys-typescale-title-medium-*`,
 `--md-sys-typescale-body-medium-*`, `--md-sys-state-*`, `--md-sys-motion-spring-fast-effects`.
+
+<!-- sheet
+<article class="s4-card"><div class="s4-card-body"><h3 class="s4-card-title">Iron Mountain</h3><p class="s4-card-supporting">Due Oct 28</p></div></article>
+~ first in it `.s4-card-media`, last `.s4-card-actions`, in the body `.s4-card-subhead` · the whole card opens: write it as an `<a>` or a `<button>` · `data-variant` filled, elevated · it is a container: `@container` rules inside measure the card
+-->

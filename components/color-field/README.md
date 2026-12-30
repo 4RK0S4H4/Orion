@@ -47,3 +47,9 @@ the text equivalent of the color. Errors follow the text field and `.s4-form`.
 
 **Tokens:** `--s4-shape-control` (the swatch), `--s4-shape-menu` (the panel), glass tokens, `--s4-size-touch-target`.
 **Motion:** Follow (the panel), State.
+
+<!-- sheet
+<div class="s4-text-field s4-color-field"><label for="c">Project Color</label><input id="c" value="#00796b"></div>
+~ `data-theme-seed` · your own accents: `.s4-swatch` buttons in a `<template>`
+> S4.colorField.value S4.colorField.set s4-change
+-->

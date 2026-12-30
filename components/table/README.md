@@ -328,3 +328,12 @@ checked rows.
 `--md-sys-color-outline-variant`, `--md-sys-typescale-title-small-*`, `-body-medium-*`, `-title-medium-*`,
 `-label-large-*`, `--md-sys-state-*`, `--md-sys-motion-spring-spatial` (rows slide into their sorted place),
 `--md-sys-motion-spring-fast-spatial` (sort arrow).
+
+<!-- sheet
+<div class="s4-table-wrap" data-sticky><table class="s4-table" id="bills"><caption>Bills</caption><thead><tr>
+  <th scope="col" data-check><label class="s4-checkbox"><input type="checkbox" aria-label="Select All Bills"><span class="s4-checkbox-box"></span></label></th><th scope="col" data-field="vendor" data-primary>Vendor</th><th scope="col" data-field="due" data-format="date">Due</th><th scope="col" class="s4-num" data-field="amount" data-format="currency:USD">Amount</th>
+</tr></thead></table></div>
+<script>S4.table(document.getElementById('bills'), { id: 'id', noun: 'bill', nouns: 'bills' }).setRows(rows);</script>
+~ a few rows: write the `<tbody>` and call nothing · on a `th`: `data-edit` (`"number"`), `data-total="sum"`, `data-priority` 1 to 5, `data-pin`, `data-groupable`, `data-row-actions` with `data-row-menu="#menu"` · on the table: `data-key`, `data-resizable`, `data-column-menu`, `data-selection-bar="#bar"`, `data-dense-rows`, `data-fit-columns`
+> S4.table s4-select s4-change s4-row-action
+-->

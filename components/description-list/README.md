@@ -30,3 +30,8 @@ S4 addition. Labelled values on a detail screen: an order's date, total and stat
 
 **Tokens:** `--md-sys-color-outline-variant`, `--md-sys-typescale-body-medium-*`, `--md-sys-typescale-body-large-*`,
 `--s4-size-touch-target`, `--s4-size-divider`.
+
+<!-- sheet
+<dl class="s4-dl"><div class="s4-dl-row"><dt>Vendor</dt><dd>Iron Mountain</dd></div></dl>
+~ `data-layout="stacked"`
+-->
