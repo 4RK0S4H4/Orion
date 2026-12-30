@@ -1275,10 +1275,10 @@ if (!STEADY) {
   for (const [, name, code] of sheet.matchAll(/^### ([\w-]+)\n\n```html\n([\s\S]*?)```/gm)) {
     if (/^<(html|body)/.test(code)) continue;   /* a whole page: the site templates */
     const page = await ctx.newPage(), said = []; n++;
-    await page.goto(`${ORIGIN}/index.html`);
     page.on('pageerror', (e) => said.push(e.message)); page.on('console', (m) => { if (/^(error|warning)$/.test(m.type()) && !/Failed to load resource/.test(m.text())) said.push(m.text()); });
-    await page.setContent(`<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${name}</title><link rel="stylesheet" href="${ORIGIN}/components/orion.css"><link rel="stylesheet" href="${ORIGIN}/components/orion.scene.min.css"></head><body><main>${code.replace(/<script>[\s\S]*?<\/script>/g, '')}</main>
-      <script src="${ORIGIN}/components/assets/icons.js"></script><script src="${ORIGIN}/components/orion.js"></script><script>var rows = [{ id: 1, vendor: 'Iron Mountain', due: '2026-11-02', amount: 1240 }], save = function () {};</script>${(code.match(/<script>[\s\S]*?<\/script>/g) || []).join('')}</body></html>`, { waitUntil: 'load' });
+    await page.route('**/sheet-entry.html', (r) => r.fulfill({ contentType: 'text/html', body: `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${name}</title><link rel="stylesheet" href="${ORIGIN}/components/orion.css"><link rel="stylesheet" href="${ORIGIN}/components/orion.scene.min.css"></head><body><main>${code.replace(/<script>[\s\S]*?<\/script>/g, '')}</main>
+      <script src="${ORIGIN}/components/assets/icons.js"></script><script src="${ORIGIN}/components/orion.js"></script><script>var rows = [{ id: 1, vendor: 'Iron Mountain', due: '2026-11-02', amount: 1240 }], save = function () {};</script>${(code.match(/<script>[\s\S]*?<\/script>/g) || []).join('')}</body></html>` }));   /* its own address, so no script of another page is there first */
+    await page.goto(`${ORIGIN}/sheet-entry.html`, { waitUntil: 'load' });
     await Q.ready(page);
     const nameless = await page.evaluate(() => [...document.querySelectorAll('button, a[href], select, textarea, input:not([type="hidden"])')].filter((e) => e.getClientRects().length && !e.closest('[aria-hidden="true"]') && !(e.textContent.trim() || e.getAttribute('aria-label') || e.getAttribute('aria-labelledby') || (e.labels && e.labels.length))).map((e) => 'no name: ' + e.outerHTML.slice(0, 80)));
     if (said.length || nameless.length) bad.push(`${name}: ${[...said, ...nameless][0].slice(0, 160)}`);
