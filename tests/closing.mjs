@@ -65,6 +65,17 @@ const PROBE = () => {
     });
     return { glass, box, words: list, dim: s.matches('dialog:modal') && getComputedStyle(s, '::backdrop').backgroundImage + getComputedStyle(s, '::backdrop').backgroundColor !== 'nonergba(0, 0, 0, 0)' ? +getComputedStyle(s, '::backdrop').opacity : null };
   };
+  /* how far a box in the page cuts into it (the edge of the screen is no box, and a layer over the page has none) */
+  P.cut = (id) => {
+    const s = P.surface(id), r = s.getBoundingClientRect(); let far = 0, e = s, pos = getComputedStyle(s).position;
+    if (s.matches('dialog:modal, :popover-open')) return 0;
+    while (pos !== 'fixed' && (e = e.parentElement) && e !== document.body) {
+      const cs = getComputedStyle(e); if (pos === 'absolute' && cs.position === 'static') continue;
+      const b = e.getBoundingClientRect(); if (cs.overflowY !== 'visible') far = Math.max(far, r.bottom - b.bottom, b.top - r.top); if (cs.overflowX !== 'visible') far = Math.max(far, r.right - b.right, b.left - r.left);
+      pos = cs.position;
+    }
+    return far;
+  };
   /* as at rest: there, whole, on its own glass */
   P.whole = (id) => { const s = P.surface(id), cs = getComputedStyle(s); return P.gone(s) ? 'gone' : cs.opacity === '1' && cs.transform === 'none' && !s.hasAttribute('data-s4-emerge') && !s.inert && P.look(id).words.every((w) => w.o === 1) ? 'whole' : `opacity ${cs.opacity}, ${cs.transform}, ${s.inert ? 'inert, ' : ''}${s.hasAttribute('data-s4-emerge') ? 'on its layer' : ''}`; };
 };
@@ -118,10 +129,10 @@ if (part('held')) for (const [where, o, flat] of [['390 dark, pictures', { color
     if (!rest.words.length) { fail(`${name}: nothing open`); continue; }
     const cause = c.from && await pg.evaluate((f) => { const r = document.getElementById(f).getClientRects()[0] || document.getElementById(f).closest('.s4-text-field').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }, c.from);
     const end = await pg.evaluate((id) => __closing.hold(id), id);
-    let apart = 0, when = 0, outside = 0, sized = 0, dim = 0, frames = 0; const kept = [], picks = new Set([0.15, 0.3, 0.45, 0.6].map((f) => Math.round(f * end / (1000 / 60))));
+    let cut = 0, apart = 0, when = 0, outside = 0, sized = 0, dim = 0, frames = 0; const kept = [], picks = new Set([0.15, 0.3, 0.45, 0.6].map((f) => Math.round(f * end / (1000 / 60))));
     for (let n = 0; n * 1000 / 60 <= end; n++) {
       const t = n * 1000 / 60; await pg.evaluate((t) => __closing.at(t), t);
-      const l = await at(); frames++;
+      const l = await at(); frames++; if (l.glass > 0.02) cut = Math.max(cut, await pg.evaluate((id) => __closing.cut(id), id));
       for (const w of l.words) {
         const d = Math.abs(w.o - l.glass); if (d > apart) { apart = d; when = Math.round(t); }
         if (Math.abs(w.size - 1) > 0.001) sized++;
@@ -135,9 +146,9 @@ if (part('held')) for (const [where, o, flat] of [['390 dark, pictures', { color
     if (!(await pg.evaluate((id) => __closing.gone(__closing.surface(id)), id))) fail(`${name}: still there after it closed`);
     await tidy(pg, id); const pe = flat && await shot();
     let px = '';
-    if (flat) {   /* a word past the edge of the app the bar stands in is cut there */
-      const edge = await pg.evaluate((id) => { const a = __closing.el[id] && __closing.el[id].closest('.s4-app'); return a ? a.getBoundingClientRect().bottom : innerHeight; }, id), near = [];
-      for (const k of kept) near.push({ t: k.t, left: k.l.glass, ...await lab.evaluate(PIXELS, { pics: [p0, k.pic, pe], rest, now: k.l, left: k.l.glass, edge }) });
+    if (flat) {
+      const near = [];
+      for (const k of kept) near.push({ t: k.t, left: k.l.glass, ...await lab.evaluate(PIXELS, { pics: [p0, k.pic, pe], rest, now: k.l, left: k.l.glass, edge: 844 }) });
       px = '; drawn ' + near.map((r) => `${r.t} ms ${Math.round(r.left * 100)}%: glass ${r.cells ? Math.round((r.left + r.glassErr) * 100) + '%' : '-'}, words ${r.words ? Math.round(r.wordsLeft * 100) + '%' : '-'}`).join(' | ');
       if (near.filter((r) => (r.cells > 5 || c.tight) && r.words).length < 3) fail(`${name}: too little glass and too few words in the pictures to tell`);
       for (const r of near) {
@@ -149,6 +160,7 @@ if (part('held')) for (const [where, o, flat] of [['390 dark, pictures', { color
     console.log(`${name}: opens in ${Math.round(opening)} ms, closes in ${Math.round(end)}, ${far.toFixed(0)}px ${went}, ${frames} frames; words and glass at most ${(apart * 100).toFixed(1)}% apart${apart > 0.02 ? ` (at ${when} ms)` : ''}${px}`);
     if (apart > 0.02) fail(`${name}: at ${when} ms words and glass are ${(apart * 100).toFixed(0)}% apart`);
     if (outside > 0.5) fail(`${name}: a word stands ${outside.toFixed(1)}px outside its glass`);
+    if (cut > 0.5) fail(`${name}: a box in the page cuts ${cut.toFixed(0)}px off it on its way`);
     if (sized) fail(`${name}: words change size`);
     if (dim > 0.02) fail(`${name}: the page behind is ${(dim * 100).toFixed(0)}% out of step with it`);
     if (end > opening || (end === opening && !c.tight)) fail(   /* a pill of loose words only fades in, as quick as it leaves */ `${name}: closing (${Math.round(end)} ms) is not quicker than opening (${Math.round(opening)} ms)`);
@@ -226,16 +238,24 @@ if (part('live')) {
     const pg = await page({}), cdp = await pg.context().newCDPSession(pg); await cdp.send('Performance.enable');
     await pg.evaluate(() => { S4.util.say = () => {}; });   /* nor is what a screen reader hears */
     await pg.addStyleTag({ content: '.s4-icon *, .s4-arms { transition: none !important; }' });   /* a field's chevron turning is not the list leaving */
-    await pg.evaluate(async () => { for (const id of ['menu', 'panel']) { __closing.open(id); await __closing.nap(400); __closing.close(id); await __closing.nap(300); } });   /* each spring is read once a page */
+    const warm = () => pg.evaluate(async () => { for (const id of ['menu', 'panel']) { __closing.open(id); await __closing.nap(400); __closing.close(id); await __closing.nap(300); } }); await warm();   /* each spring is read once a page, and again when a stylesheet comes */
     const laid = async () => (await cdp.send('Performance.getMetrics')).metrics.find((m) => m.name === 'LayoutCount').value, out = {};
     await pg.evaluate(() => { window.READS = 0; for (const [o, k] of [[window, 'getComputedStyle'], [Element.prototype, 'getBoundingClientRect'], [Element.prototype, 'getClientRects'], [Element.prototype, 'getAnimations']]) { const f = o[k]; o[k] = function () { READS++; return f.apply(this, arguments); }; } });
-    for (const id of await ids(pg)) {
+    /* a bar in an app that scrolls in a box of its own is measured twice as it steps out of that box; without such a box it is not */
+    const list = await ids(pg), free = '.cl-app, .cl-app .s4-app-body { overflow: visible !important; }';
+    for (const [id, boxed] of [...list.map((id) => [id, /bar$/.test(id) && id !== 'snackbar']), ...list.filter((id) => id === 'bar' || id === 'tablebar').map((id) => [id, false])]) {
+      const css = /^(table)?bar$/.test(id) && !boxed ? await pg.addStyleTag({ content: free }) : null; if (css) await warm();
       await bring(pg, id); await pg.evaluate((id) => { __closing.open(id); }, id); await Q.quiet(pg);
-      const reads = await pg.evaluate(async (id) => { const s = __closing.surface(id), l = S4.transition.emerge, n = READS; let c = 0; S4.transition.emerge = function (e, o) { const a = READS, p = l.call(this, e, o); if (o && o.open === false) c += READS - a; return p; }; __closing.close(id); await __closing.frame(); S4.transition.emerge = l; await __closing.frame(); return c; }, id);
+      const reads = await pg.evaluate(async (id) => {
+        const T = S4.transition, was = { emerge: T.emerge, _show: T._show }; let c = 0, deep = 0;
+        for (const k in was) T[k] = function (e, o) { const a = READS, out = k === 'emerge' ? o && o.open === false : !o; deep++; const p = was[k].apply(this, arguments); if (!--deep && out) c += READS - a; return p; };
+        __closing.close(id); await __closing.frame(); Object.assign(T, was); await __closing.frame(); return c;
+      }, id);
       const a = await laid(); await pg.evaluate(async () => { for (let n = 0; n < 3; n++) await __closing.frame(); }); const b = await laid();
-      if (reads || b > a) out[id] = `${reads} reads, ${b - a} layouts`; await Q.quiet(pg); await tidy(pg, id);
+      if (reads !== (boxed ? 2 : 0) || b > a) out[id + (css ? ', not boxed' : '')] = `${reads} reads, ${b - a} layouts`; await Q.quiet(pg); await tidy(pg, id);
+      if (css) await css.evaluate((e) => e.remove());
     }
-    say(!Object.keys(out).length, 'leaving reads no style and no size, and lays nothing out on the way', out); await pg.context().close();
+    say(!Object.keys(out).length, 'leaving reads no style and no size (a boxed bar: its place, twice), and lays nothing out on the way', out); await pg.context().close();
   }
 }
 
