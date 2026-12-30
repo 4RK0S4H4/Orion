@@ -43,6 +43,12 @@ here, numbered, with their image in `img/`; a GitHub issue stays on GitHub until
 
 - **228.** Open (found 2026-12-26, round 157). One seed of `test:navigate` (1516) failed once in Firefox in CI and passed in later runs. No cause found.
 
+- **229.** Open (found 2026-12-30, CI job 163195644174 on 1e09daa0): "expand opening, 0%" on `components/base/themes.html` in Firefox, once in 75 page
+  runs. The handle of the switch beside the rail (153,428, 32x28) changed at once. That commit differs only in two notes from e96272c9, which was
+  green. **Found:** the check presses the wrong thing there. Its "expand" kind looks for `[data-expand]`, which is also the rail's own option
+  (`data-expand="off"`), so it presses the middle of the rail, a destination. **Not known:** why the switch's handle changed. Correcting the selector
+  alone would hide that, so find it first, in Firefox. A green re-run is not an answer.
+
 ## From the Bank Reconciliation app, and two small items (2026-12-19, round 116, GitHub `from-app` issues #18 to #23 and #33)
 
 The owner's React app (no orion.js, Orion 1.2.0 when filed) logged #18 to #23; #33 is the owner's own small item. Triaged for
