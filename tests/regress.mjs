@@ -31,7 +31,7 @@
      round 152 (decision 0144) a resizable split and a chart hold their place before any script; what failed once in CI: Escape out of a menu gives the focus back to its button with no tooltip flashing
              up; a face that arrives late leaves every sliding label's copy on its own label.
      round 159 a panel with a form stays open until the form is right (the three templates that have one); every entry of
-             the markup sheet works as it is written, and in its shell Back never lies on the title.
+             the markup sheet works as it is written, and in its shell Back never lies on the title; on a phone the focus goes with a split's panes; the table beside its detail of patterns.md works as it is written.
    Usage: node tests/regress.mjs [--browser=chromium|webkit] [--from=151|152|153|159 (skips the rounds before it)] [--root=dir (another copy of Orion)] */
 import { readdirSync, readFileSync, existsSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -1276,10 +1276,11 @@ if (!SKILL) {
     if (/^<(html|body)/.test(code)) continue;   /* a whole page: the site templates */
     const page = await ctx.newPage(), said = []; n++;
     page.on('pageerror', (e) => said.push(e.message)); page.on('console', (m) => { if (/^(error|warning)$/.test(m.type()) && !/Failed to load resource/.test(m.text())) said.push(m.text()); });
-    await page.route('**/sheet-entry.html', (r) => r.fulfill({ contentType: 'text/html', body: `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${name}</title><link rel="stylesheet" href="${ORIGIN}/components/orion.css"><link rel="stylesheet" href="${ORIGIN}/components/orion.scene.min.css"></head><body><main>${code.replace(/<script>[\s\S]*?<\/script>/g, '')}</main>
-      <script src="${ORIGIN}/components/assets/icons.js"></script><script src="${ORIGIN}/components/orion.js"></script><script>var rows = [{ id: 1, vendor: 'Iron Mountain', due: '2026-11-02', amount: 1240 }], save = function () {};</script>${(code.match(/<script>[\s\S]*?<\/script>/g) || []).join('')}</body></html>` }));   /* its own address, so no script of another page is there first */
+    await page.route('**/sheet-entry.html', (r) => r.fulfill({ contentType: 'text/html', body: `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${name}</title><link rel="stylesheet" href="${ORIGIN}/components/orion.css"><link rel="stylesheet" href="${ORIGIN}/components/orion.scene.min.css"></head><body><main>${code}</main>
+      <script src="${ORIGIN}/components/assets/icons.js"></script><script src="${ORIGIN}/components/orion.js"></script><script>var rows = [{ id: 1, vendor: 'Iron Mountain', due: '2026-11-02', amount: 1240 }], save = function () {};</script></body></html>` }));   /* its own address, so no script of another page is there first; the entry's own script stands before orion.js, as in a page that links it at the end of the body */
     await page.goto(`${ORIGIN}/sheet-entry.html`, { waitUntil: 'load' });
     await Q.ready(page);
+    for (const width of [390, 1280]) { await page.setViewportSize({ width, height: 800 }); await Q.quiet(page); said.push(...await page.evaluate(() => [...document.querySelectorAll('.s4-cover-title')].filter((e) => e.getClientRects().length && (() => { const r = document.createRange(); r.selectNodeContents(e); return new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size > 1; })()).map((e) => `the title's word "${e.textContent}" is split`))); }
     const nameless = await page.evaluate(() => [...document.querySelectorAll('button, a[href], select, textarea, input:not([type="hidden"])')].filter((e) => e.getClientRects().length && !e.closest('[aria-hidden="true"]') && !(e.textContent.trim() || e.getAttribute('aria-label') || e.getAttribute('aria-labelledby') || (e.labels && e.labels.length))).map((e) => 'no name: ' + e.outerHTML.slice(0, 80)));
     if (said.length || nameless.length) bad.push(`${name}: ${[...said, ...nameless][0].slice(0, 160)}`);
     await page.close();
@@ -1309,6 +1310,56 @@ if (!SKILL) {
     await ctx.close();
   }
   say(!wrong.length, `Back and the title stand beside each other, small, medium, large and with no group around the title${wrong.length ? ' (' + wrong.join(' | ') + ')' : ''}`);
+}
+
+{
+  console.log('round 159: on a phone the focus goes with a split\'s panes, never to <body>');
+  const wrong = [];
+  for (const [shell, list] of [[true, true], [false, true], [true, false], [false, false]]) {   /* in an app, and a split on a page of its own; opened by its attribute, and by a script's click on a table's row */
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 800 } }), page = await ctx.newPage(), at = () => page.evaluate(() => { const a = document.activeElement; return a.id || a.tagName; });
+    const split = `<div class="s4-split" id="sp" data-detail-title="Order 1"><section class="s4-split-pane" id="list" aria-label="Orders">${list ? '<ul class="s4-list"><li><button class="s4-list-item" type="button" id="row" data-split-open>Order 1</button></li></ul>' : '<div class="s4-table-wrap"><table class="s4-table" aria-label="Orders"><tbody><tr id="row" tabindex="0"><td>Order 1</td></tr></tbody></table></div>'}</section><section class="s4-split-pane" id="detail" aria-label="Order"><button class="s4-button" type="button" id="back" data-split-back>Orders</button><p>Lines</p></section></div>`;
+    await page.route('**/split.html', (r) => r.fulfill({ contentType: 'text/html', body: `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Split</title><link rel="stylesheet" href="${ORIGIN}/components/orion.css"></head><body>${shell ? `<div class="s4-app"><div class="s4-app-body"><header class="s4-top-app-bar"><div class="s4-app-bar-title-group"><h1 class="s4-app-bar-title">Orders</h1></div></header><main class="s4-content"><section class="s4-view" data-view="orders" data-title="Orders">${split}</section></main></div></div>` : `<main>${split}</main>`}<script src="${ORIGIN}/components/assets/icons.js"></script><script src="${ORIGIN}/components/orion.js"></script>${list ? '' : '<script>row.onclick = function () { S4.split.open(sp); }; row.onkeydown = function (e) { if (e.key === "Enter") row.click(); };</script>'}</body></html>` }));
+    await page.goto(`${ORIGIN}/split.html`, { waitUntil: 'load' }); await Q.ready(page);
+    for (const by of ['a key', 'a tap']) {
+      if (by === 'a key') { await page.focus('#row'); await page.keyboard.press('Enter'); } else { await page.evaluate(() => document.activeElement.blur()); await page.click('#row'); }
+      await Q.quiet(page); const open = await at();
+      if (shell) await page.evaluate(() => S4.pages.back(document.querySelector('.s4-app'))); else if (by === 'a key') await page.goBack(); else await page.evaluate(() => S4.split.open(document.getElementById('sp'), false));
+      await Q.until(page, () => !document.querySelector('#sp[data-open]'), null, 5000).catch(() => {}); await Q.quiet(page); const back = await at();
+      if (open !== 'detail' || !/^(row|list)$/.test(back) || (by === 'a key' && back !== 'row')) wrong.push(`${list ? 'a list' : 'a table'}${shell ? ' in an app' : ''}, ${by}: ${open}, then ${back}`);
+    }
+    await page.setViewportSize({ width: 1280, height: 800 }); await page.focus('#row'); await page.keyboard.press('Enter'); await Q.quiet(page);
+    if (await at() !== 'row') wrong.push(`from 840 the focus left the row for ${await at()}`);
+    await ctx.close();
+  }
+  say(!wrong.length, `it goes to the detail and back to the row; from 840 it stays on the row${wrong.length ? ' (' + wrong.join(' | ') + ')' : ''}`);
+}
+
+{
+  console.log('round 159: the table beside its detail, as patterns.md writes it');
+  const text = readFileSync(join(root, 'skill/orion/references/patterns.md'), 'utf8'), code = text.match(/## A table beside its detail[\s\S]*?```html\n([\s\S]*?)```/)[1];
+  const rows = Array.from({ length: 400 }, (_, i) => ({ id: i + 1, vendor: ['Iron Mountain', 'Con Edison', 'Staples', 'Verizon', 'Cintas'][i % 5] + ' ' + (i + 1), due: `2026-11-${String(i % 28 + 1).padStart(2, '0')}`, amount: 100 + i }));
+  const pick = '<th scope="col" data-check><label class="s4-checkbox"><input type="checkbox" aria-label="Select All Bills"><span class="s4-checkbox-box"></span></label></th>', wrong = [];
+  for (const picks of [false, true]) for (const [width, scheme] of [[1440, 'light'], [1440, 'dark'], [390, 'light']]) {
+    const ctx = await browser.newContext({ viewport: { width, height: 800 }, colorScheme: scheme }), page = await ctx.newPage(), said = [], at = `${picks ? 'with a select column' : 'plain'} at ${width}, ${scheme}`; page.on('pageerror', (e) => said.push(e.message));
+    const body = picks ? code.replace(/(<thead><tr>\s*)/, `$1${pick}`) .replace('t.plain(row).forEach', 't.plain(row).filter((x) => x !== null).forEach') : code;
+    await page.route('**/work.html', (r) => r.fulfill({ contentType: 'text/html', body: `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Bills</title><link rel="stylesheet" href="${ORIGIN}/components/orion.css"></head><body><script>var rows = ${JSON.stringify(rows)};</script><div class="s4-app"><div class="s4-app-body"><header class="s4-top-app-bar"><div class="s4-app-bar-title-group"><h1 class="s4-app-bar-title">Bills</h1></div></header><main class="s4-content"><section class="s4-view" data-view="bills" data-title="Bills">${body}</section></main></div></div><script src="${ORIGIN}/components/assets/icons.js"></script><script src="${ORIGIN}/components/orion.js"></script></body></html>` }));
+    await page.goto(`${ORIGIN}/work.html`, { waitUntil: 'load' }); await Q.ready(page); await Q.quiet(page);
+    const look = () => page.evaluate(() => { const paint = (c) => { const x = document.createElement('canvas').getContext('2d'); x.fillStyle = c; x.fillRect(0, 0, 1, 1); return [...x.getImageData(0, 0, 1, 1).data]; }, l = (c) => { const v = paint(c).slice(0, 3).map((n) => { n /= 255; return n <= 0.04045 ? n / 12.92 : ((n + 0.055) / 1.055) ** 2.4; }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
+      const on = [...document.querySelectorAll('tr[aria-current="true"]')], tr = on[0], c = tr && getComputedStyle(tr), cell = tr && getComputedStyle(tr.querySelector('[data-label="Due"]') || tr.cells[1]), a = document.activeElement, box = tr && tr.querySelector('[data-check]');
+      const ratio = tr ? (() => { const x = l(cell.color), y = paint(c.backgroundColor)[3] ? l(c.backgroundColor) : l(getComputedStyle(tr.closest('.s4-table-wrap')).backgroundColor); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); })() : 0;
+      return { marks: on.length, row: tr && tr.dataset.id, plain: tr && paint(c.backgroundColor)[3] === 0, ratio: Math.round(ratio * 10) / 10, detail: document.getElementById('bill-vendor').textContent, due: document.getElementById('bill-due').textContent, bar: document.querySelector('.s4-app-bar-title').textContent, shown: document.getElementById('work').hasAttribute('data-open'), focus: a.dataset.id || a.getAttribute('aria-label') || a.tagName, list: Math.round(document.querySelector('.s4-table-wrap').getBoundingClientRect().width), box: box && Math.round(box.getBoundingClientRect().top - tr.getBoundingClientRect().top), picked: document.querySelectorAll('td [type="checkbox"]:checked').length }; });
+    const first = await look(), row = page.locator('#bills tbody tr[data-id="3"]'), miss = (what, got) => wrong.push(`${at}: ${what} (${JSON.stringify(got)})`);
+    if (first.marks !== 1 || first.row !== '1' || first.detail !== 'Iron Mountain 1' || first.shown || (width > 1000 ? first.list < 600 || first.plain : first.focus !== 'BODY')) miss('opened', first);
+    if (picks) { await row.locator('[type="checkbox"]').click(); await Q.quiet(page); const b = await look(); if (b.detail !== first.detail || b.shown || b.picked !== 1) miss('its checkbox opened the row', b); await row.locator('[type="checkbox"]').click(); }
+    if (picks && width > 1000) { await row.click(); await Q.quiet(page); const c = await look(); if (c.detail !== first.detail) miss('a click that picks opened the row', c); await row.dblclick(); } else if (width > 1000) await row.click(); else { await row.focus(); await page.keyboard.press('ArrowDown'); await page.keyboard.press('ArrowUp'); await Q.quiet(page); const k = await page.evaluate(() => { const r = document.activeElement, b = r.querySelector('[data-check]'); return { row: r.dataset.id, box: b && Math.round(b.getBoundingClientRect().top - r.getBoundingClientRect().top) }; }); if (k.row !== '3' || k.box > 16) miss('a focused row moved its checkbox', k); await page.keyboard.press('Enter'); }
+    await Q.quiet(page); await page.mouse.move(0, 0); await Q.quiet(page); const then = await look();
+    if (then.marks !== 1 || then.row !== '3' || then.detail !== 'Staples 3' || !/Nov/.test(then.due) || !then.shown || then.ratio < 4.5 && width > 1000 || then.focus !== (width > 1000 ? '3' : 'Bill') || (width < 1000 && then.bar !== 'Staples 3')) miss('a row opened', then);
+    if (width < 1000) { await page.evaluate(() => S4.pages.back(document.querySelector('.s4-app'))); await Q.until(page, () => !document.querySelector('#work[data-open]'), null, 5000).catch(() => {}); await Q.quiet(page); const back = await look(); if (back.focus !== '3' || back.bar !== 'Bills') miss('back in the table', back); await page.evaluate(() => document.activeElement.blur()); await Q.quiet(page); const rest = await look(); if (!rest.plain) miss('the row is marked with nothing open beside it', rest); }
+    else { await page.evaluate(() => { const w = document.querySelector('.s4-table-wrap'); w.scrollTop = 9000; }); await Q.quiet(page); await page.evaluate(() => { document.querySelector('.s4-table-wrap').scrollTop = 0; }); await Q.quiet(page); const s = await look(); if (s.marks !== 1 || s.row !== '3') miss('scrolled away and back, the mark is lost', s); }
+    if (said.length) miss('threw', said);
+    await ctx.close();
+  }
+  say(!wrong.length, `one row is marked and it is the one shown, its checkbox does not open it, the table keeps its columns, and a phone goes there and back${wrong.length ? ' (' + wrong.join(' | ') + ')' : ''}`);
 }
 
 await browser.close(); server.close();

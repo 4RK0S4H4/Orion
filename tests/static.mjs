@@ -22,9 +22,11 @@
       whose issue is a note ("LOG.md item 14") or missing as not filed yet, never as issue 14, an "Orion issue:" comment with
       no number too, and reads "#12", 12 and Orion's issue URL as issue 12.
    5. the skill alone: its characters.mjs and brand.mjs run from a copy of the skill with nothing of the repo beside it.
+   6. every script started wrongly (a file that is not there, a word it doesn't know, a value it can't use) says so in one line and exit 2;
+      started through a link to the skill it works.
    Usage: node tests/static.mjs */
 import { spawnSync } from 'node:child_process';
-import { readFileSync, readdirSync, statSync, writeFileSync, mkdirSync, rmSync, copyFileSync, cpSync } from 'node:fs';
+import { readFileSync, readdirSync, statSync, writeFileSync, mkdirSync, rmSync, copyFileSync, cpSync, symlinkSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { dirname, join } from 'node:path';
 import { passwordAudit, markupAudit } from '../skill/orion/scripts/markup.mjs';
@@ -249,6 +251,35 @@ console.log('the skill alone: the examples of characters.md are proven and writt
   }
   const b = node([join(alone, 'scripts/brand.mjs'), '--seed', '#a33a12', '--out', join(alone, 'brand.css')]);
   expect(b.status === 0, `brand.mjs writes a brand file (exit ${b.status})`);
+}
+
+/* ---------- 6. a wrong word on the command line is an error in one line (round 159) ----------
+   check.mjs --static on a file that is not there said "no problems found" and exit 0. Each script the skill ships is started here as a person mistypes it:
+   exit 2, one line that names what was wrong, no stack, nothing written. And started through a link to the skill (how it is often installed), where they did
+   nothing at all and said so to nobody. */
+console.log('the skill\'s scripts, started wrongly');
+{
+  const d = join(out, 'wrong'), S = (f) => join(scripts, f); mkdirSync(join(d, 'folder'), { recursive: true });
+  writeFileSync(join(d, 'page.html'), '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>P</title></head><body><p>Hi</p></body></html>'); writeFileSync(join(d, 'broken.json'), '{ "name": '); writeFileSync(join(d, 'half.json'), '{ "name": "half" }'); writeFileSync(join(d, 'odd.json'), '{ "name": "odd", "light": "red", "dark": 7 }');
+  const lone = (f, args, re) => { const before = readdirSync(d).join(), r = node([S(f), ...args], { cwd: d }), said = r.stderr.trim();
+    expect(r.status === 2 && re.test(said) && said.split('\n').length === 1 && !/^\s+at |node:/m.test(said) && readdirSync(d).join() === before, `${f} ${args.join(' ')}: ${said.split('\n')[0].slice(0, 130) || 'says nothing'} (exit ${r.status})`); };
+  for (const [f, page] of [['missing.html', 'there is no file missing.html'], ['folder', 'folder is a folder']]) { const r = node([S('check.mjs'), f, 'page.html', '--static'], { cwd: d }); expect(r.status === 1 && r.stdout.includes(page) && r.stdout.split(/\n(?=page\.html)/)[0].includes('✗') && /1 error\(s\)/.test(r.stdout), `check.mjs ${f} --static: an error, and the other page is still read (exit ${r.status})`); }
+  { const r = node([S('check.mjs'), 'http://127.0.0.1:9/x.html', '--static'], { cwd: d }); expect(r.status === 1 && !/no problems found/.test(r.stdout) && /needs the browser/.test(r.stdout), `check.mjs <address> --static: nothing was read, so it is not clean (exit ${r.status})`); }
+  { writeFileSync(join(d, 'lost.html'), '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>P</title><link rel="stylesheet" href="gone.css"></head><body><p>Hi</p><script src="gone.js"></script></body></html>'); const r = node([S('check.mjs'), 'lost.html', '--static'], { cwd: d }); expect(/gone\.css, which is not there/.test(r.stdout) && /gone\.js, which is not there/.test(r.stdout), 'check.mjs --static: a stylesheet and a script that are not there are named'); }
+  lone('check.mjs', ['page.html', '--statik'], /--statik/); lone('check.mjs', ['page.html', '--out'], /--out/);
+  lone('packs.mjs', [], /^Usage/); lone('packs.mjs', ['missing.html'], /there is no file missing\.html/); lone('packs.mjs', ['folder'], /folder is a folder/); lone('packs.mjs', ['page.html', '--assets', 'nowhere'], /packs\.json/);
+  lone('inline.mjs', ['missing.html'], /there is no file missing\.html/); lone('inline.mjs', ['page.html', 'nowhere/out.html'], /no folder nowhere/); lone('inline.mjs', ['page.html', 'page.html'], /the page itself/);
+  lone('brand.mjs', ['--seed', '#4c7a2a', '--variant', 'wow', '--out', 'b.css'], /--variant .*auto, .*fidelity.*not wow/); lone('brand.mjs', ['--seed', '#4c7a2a', '--surfaces', 'wow', '--out', 'b.css'], /--surfaces .*neutral, tinted.*not wow/);
+  lone('brand.mjs', ['--seed', '#4c7a2a', '--varient', 'tonal', '--out', 'b.css'], /--varient/); lone('brand.mjs', ['--seed', 'leaf', '--out', 'b.css'], /--seed/); lone('brand.mjs', ['--seed', '#4c7a2a', '--out', 'nowhere/b.css'], /no folder nowhere/);
+  lone('characters.mjs', ['missing.json', '--out', '.'], /there is no file missing\.json/); lone('characters.mjs', ['broken.json', '--out', '.'], /broken\.json is not valid JSON/); lone('characters.mjs', ['half.json', '--out', 'nowhere'], /no folder nowhere/);
+  for (const f of ['half', 'odd']) { const r = node([S('characters.mjs'), f + '.json', '--out', '.'], { cwd: d }); expect(r.status === 1 && /not proven/.test(r.stderr) && !/^\s+at /m.test(r.stderr), `characters.mjs ${f}.json: says what it lacks (exit ${r.status}: ${r.stderr.trim().split('\n').slice(0, 2).join(' ').slice(0, 120)})`); }
+  { const { VARIANTS, SURFACES } = await import('../scripts/brand.mjs'), core = readFileSync(join(root, 'components/core/core.js'), 'utf8'), list = (k) => (core.match(new RegExp(`'${k}': \\[([^\\]]+)\\]`)) || [, ''])[1].replace(/['\s]/g, '').split(',').sort().join();
+    expect(list('data-accent-variant') === [...VARIANTS].sort().join() && SURFACES.length === 2, 'brand.mjs takes the variants S4.theme takes, no more and no fewer'); }
+  lone('modules.mjs', ['nowhere'], /no folder nowhere/); lone('modules.mjs', ['folder'], /orion\.min\.js/);
+  lone('wraps.mjs', ['missing.html', '--write'], /there is no file missing\.html/); lone('wraps.mjs', [], /^Usage/);
+  lone('upgrade.mjs', ['folder', '--to'], /--to/); lone('upgrade.mjs', ['folder', '--wirte'], /--wirte/); lone('upgrade.mjs', ['folder', '--source', 'nowhere'], /nowhere/); lone('upgrade.mjs', ['folder', '--migrations', 'nowhere'], /nowhere/); lone('upgrade.mjs', ['missing'], /missing/);
+  const link = join(out, 'linked-skill'); symlinkSync(join(root, 'skill/orion'), link, 'dir');
+  for (const [f, args, re] of [['packs.mjs', ['page.html'], /needs: core/], ['brand.mjs', ['--seed', '#4c7a2a', '--out', 'linked.css'], /Wrote linked\.css/], ['characters.mjs', ['--check'], /every pair reads/], ['wraps.mjs', ['page.html'], null], ['wraps.mjs', [], /^Usage/], ['modules.mjs', [], /Usage/]]) { const r = node([join(link, 'scripts', f), ...args], { cwd: d }); if (re) expect(re.test(r.stdout + r.stderr), `${f} ${args[0] || 'with nothing'}, started through a link to the skill, does its work (${(r.stdout + r.stderr).trim().split('\n')[0].slice(0, 80) || 'says nothing'})`); }
 }
 
 if (fails.length) { console.error(`\n${fails.length} static proof(s) failed:\n  ${fails.join('\n  ')}`); process.exit(1); }

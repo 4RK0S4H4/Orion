@@ -194,7 +194,7 @@ A copied row has the columns folded to fit too, in every table; a copied block o
 | `expand(id, open)` | a row's details; without `open` it flips |
 | `update(id, patch)` | changes a row in the data and on screen |
 | `remove(ids)`, `restore(rows)` | takes rows out and returns them; `restore` puts those back where they were, for Undo |
-| `redraw()` | draws again when the app changed what `cell` or `detail` would write |
+| `redraw()` | draws the rows on screen again, when the app changed what `cell`, `row` or `detail` would write; the focus stays where it is |
 | `reveal(n)` | scrolls the nth line shown into view (from 0; a group's line counts) |
 | `selection()`, `selectedRows()` | the picked ids (the shown ones in the table's order, then any the filter hides), or their rows |
 | `select(ids, { add })`, `clear()` | picks rows (`'all'` is every row the filter shows), or none |
@@ -333,7 +333,7 @@ checked rows.
 <div class="s4-table-wrap" data-sticky><table class="s4-table" id="bills"><caption>Bills</caption><thead><tr>
   <th scope="col" data-check><label class="s4-checkbox"><input type="checkbox" aria-label="Select All Bills"><span class="s4-checkbox-box"></span></label></th><th scope="col" data-field="vendor" data-primary>Vendor</th><th scope="col" data-field="due" data-format="date">Due</th><th scope="col" class="s4-num" data-field="amount" data-format="currency:USD">Amount</th>
 </tr></thead></table></div>
-<script>S4.table(document.getElementById('bills'), { id: 'id', noun: 'bill', nouns: 'bills' }).setRows(rows);</script>
-~ a few rows: write the `<tbody>` and call nothing · on a `th`: `data-edit` (`"number"`), `data-total="sum"`, `data-priority` 1 to 5, `data-pin`, `data-groupable`, `data-row-actions` with `data-row-menu="#menu"` · on the table: `data-key`, `data-resizable`, `data-column-menu`, `data-selection-bar="#bar"`, `data-dense-rows`, `data-fit-columns`
+<script type="module">S4.table(document.getElementById('bills'), { id: 'id', noun: 'bill', nouns: 'bills' }).setRows(rows);</script>
+~ a row that opens beside the table: `patterns.md`, "A table beside its detail" · a few rows: write the `<tbody>` and call nothing · on a `th`: `data-edit` (`"number"`), `data-total="sum"`, `data-priority` 1 to 5, `data-pin`, `data-groupable`, `data-row-actions` with `data-row-menu="#menu"` · on the table: `data-key`, `data-resizable`, `data-column-menu`, `data-selection-bar="#bar"`, `data-dense-rows`, `data-fit-columns`
 > S4.table s4-select s4-change s4-row-action
 -->

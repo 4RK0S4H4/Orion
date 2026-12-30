@@ -7,9 +7,12 @@
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { resolve, dirname, join, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { words, quit, read, room } from './cli.mjs';
 
-const [src, dest] = process.argv.slice(2);
-if (!src) { console.error('Usage: node inline.mjs page.html [out.html]'); process.exit(2); }
+const usage = 'Usage: node inline.mjs page.html [out.html]', [src, dest, more] = words(usage).rest;
+if (!src || more) quit(usage);
+let html = read(src);
+if (dest && room(dest) === resolve(src)) quit(`${dest} is the page itself, which the result would replace: name another file`);
 const pageDir = dirname(resolve(src));
 const assets = join(dirname(fileURLToPath(import.meta.url)), '..', 'assets');
 const find = (ref) => {
@@ -18,7 +21,6 @@ const find = (ref) => {
   return null;
 };
 const isRemote = (u) => /^(https?:)?\/\/|^data:/.test(u);
-let html = readFileSync(resolve(src), 'utf8');
 const page = html;   /* the page's own markup and scripts, before anything is inlined */
 let hasBrand = false;
 const missing = [];

@@ -1,13 +1,13 @@
 # Orion screen patterns
 
 How the components combine into screens. Each pattern names the components and why; markup details for each
-component are in `components.md`. Live demo app: https://4rk0s4h4.github.io/Orion/demo/
+component are in `markup.md` (the whole story in `components.md`). Live demo app: https://4rk0s4h4.github.io/Orion/demo/
 
 ## Contents
 
 - Layout helpers
 - Dashboard
-- List and detail
+- List and detail · A table beside its detail
 - Settings
 - Dialogs and panels
 - Forms
@@ -94,6 +94,44 @@ Use the canonical layout (`references/components.md`, Layout), not a hand-made g
   on its `s4-change`. Use plain links when each row navigates to its own page.
 - Detail header: title, a `.s4-status`, and the item's actions as one filled button + icon buttons with a `more-vert`
   menu for the rest. Fields go in a description list (`.s4-dl`).
+
+## A table beside its detail
+
+The most ordinary tool: rows to look through, and the one that is open beside them. Orion's split and `S4.table`, a row that says `data-split-open`, and one listener:
+
+```html
+<div class="s4-split" id="work" style="--s4-split-list: calc(100% - 22rem)">
+  <section class="s4-split-pane" aria-label="Bills"><div class="s4-table-wrap"><table class="s4-table" id="bills" aria-label="Bills"><thead><tr>
+    <th scope="col" data-field="vendor" data-primary>Vendor</th><th scope="col" data-field="due" data-format="date">Due</th><th scope="col" class="s4-num" data-field="amount" data-format="currency:USD">Amount</th>
+  </tr></thead></table></div></section>
+  <section class="s4-split-pane" data-sticky aria-label="Bill">
+    <div class="s4-row"><button class="s4-button" data-variant="text" type="button" data-split-back><span class="s4-icon" data-icon="back"></span>Bills</button></div>
+    <div class="s4-pane"><h2 class="s4-pane-title" id="bill-vendor"></h2><dl class="s4-dl"><div><dt>Due</dt><dd id="bill-due"></dd></div><div><dt>Amount</dt><dd id="bill-amount"></dd></div></dl></div>
+  </section>
+</div>
+<script type="module">
+  const work = document.getElementById('work'), table = document.getElementById('bills');
+  let open;                                                            // the id of the open row
+  const show = (row) => {
+    open = row.id; work.dataset.detailTitle = row.vendor;              // on a phone the top bar says it
+    t.plain(row).forEach((words, i) => { document.getElementById(['bill-vendor', 'bill-due', 'bill-amount'][i]).textContent = words; });   // as the cells read
+  };
+  const t = S4.table(table, { id: 'id', noun: 'bill', nouns: 'bills',
+    row: (tr, row) => { tr.dataset.splitOpen = ''; tr.setAttribute('aria-current', row.id === open); } });   // the open row is marked
+  table.addEventListener('s4-select', (e) => { show(e.detail.data); t.redraw(); });   // fill it, move the mark; Orion opens the detail
+  show(rows[0]); t.setRows(rows);                                      // from 840 wide something is always open
+</script>
+```
+
+- **The open row** is inverted by `aria-current="true"` beside `data-split-open`; never color it by hand. `row:` runs for every row that is drawn, so the mark is still right after a scroll, a sort or a filter.
+- **The size.** The detail is 20 to 25rem and the table takes the rest: `--s4-split-list: calc(100% - 22rem)` (without it the first pane is 360, a list's width). A table keeps its columns
+  while it has 600 for itself; narrower, each row becomes a block. So beside a detail give it five columns at most, the rest in the detail, and look at 900 and 1280 wide. `data-resizable`
+  lets people drag the line, but its first pane stops at 60%.
+- **The phone (under 840):** the table alone, then the detail in its place, with Back in the top bar, its title from `data-detail-title`, and the focus back on the row. All of it by itself.
+- **With a select column** a click with the mouse picks the row; a double-click, Enter or a tap opens it. Say so once, or give the name cell a button (`cell:`) that people can see.
+- **A pane, a page, or in place?** *A pane* when people go through row after row and what they read is short: a dozen fields, one or two actions. *A page* (`data-page-open` in the name
+  cell) when the thing has tabs, a table or a long form of its own, when people send its address to each other, or when the table needs the whole width. *In place* (`detail:` and `th[data-row-expand]`) for three more
+  lines. *A floating panel* (`S4.sheet`) to make or edit one, over either.
 
 ## Settings
 
@@ -466,7 +504,7 @@ box.addEventListener('keydown', (e) => {
 S4.theme()                                     // → { seed, variant, mode, contrast, … }
 S4.theme({ seed: '#2e7d32' })                  // every accent role from a seed; variant 'auto': fidelity for a muted or deep seed, vibrant for a vivid one
 S4.theme({ seed: '#e4002b', variant: 'fidelity' })   // or name it: 'fidelity' | 'tonal' | 'vibrant' | 'expressive' | 'auto'
-S4.theme.variantFor('#6e2a5e')                 // → 'fidelity': what auto picks for a seed
+S4.theme.variantFor('#6e2a5e')                 // → 'fidelity': what auto picks for a seed; null until the color engine is there (a page with a seed loads it: ask on s4-theme)
 S4.theme({ seed: null })                       // back to monochrome
 S4.theme({ mode: 'system' | 'light' | 'dark' })
 S4.theme({ contrast: 0 | 0.5 | 1 })            // standard, medium, high

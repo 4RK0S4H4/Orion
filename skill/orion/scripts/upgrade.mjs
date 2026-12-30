@@ -39,14 +39,12 @@ import { isUtf8 } from 'node:buffer';
 import { wraps } from './wraps.mjs';
 import { elements, moveListeners, oldListeners } from './listeners.mjs';
 import { linkIn, writeAll } from './files.mjs';
+import { words, quit, folder } from './cli.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const argv = process.argv.slice(2);
-const flag = (k) => argv.includes(k);
-const opt = (k) => { const i = argv.indexOf(k); return i >= 0 ? argv[i + 1] : null; };
-const opts = (k) => argv.flatMap((a, i) => (a === k ? [argv[i + 1]] : []));
-const appArg = argv.find((a, i) => !a.startsWith('--') && !['--to', '--source', '--migrations', '--report'].includes(argv[i - 1]));
-if (!appArg) { console.error('Usage: node upgrade.mjs <app-dir> [--to <version>] [--write] [--init] [--source <orion-dir>] [--no-check] [--json]'); process.exit(2); }
+const usage = 'Usage: node upgrade.mjs <app-dir> [--to <version>] [--write] [--init] [--source <orion-dir>] [--migrations <dir>] [--report <file>] [--no-check] [--json]';
+const cli = words(usage, { flags: ['--write', '--init', '--no-check', '--json'], values: ['--to', '--source', '--migrations', '--report'] }), flag = cli.has, opt = cli.get, opts = cli.all, appArg = cli.rest[0];
+if (cli.rest.length !== 1) quit(usage);
 const stop = (why) => { console.error(`upgrade: ${why}`); process.exit(2); };
 const APP = existsSync(appArg) ? realpathSync(resolve(appArg)) : resolve(appArg), WRITE = flag('--write'), INIT = flag('--init');
 if (!existsSync(APP) || !statSync(APP).isDirectory()) stop(`${APP} is not a folder`);
@@ -59,7 +57,7 @@ const PAGES_BASE = 'https://4rk0s4h4.github.io/Orion/';
 const EARLIEST = '1.0.0';
 
 /* ---------- where the new Orion is: a repo checkout, an unpacked skill, or a test fixture with the same folders ---------- */
-const SRC = resolve(opt('--source') || join(here, '..'));
+const SRC = opt('--source') ? folder(opt('--source')) : join(here, '..');
 const pick = (...ps) => ps.map((p) => join(SRC, p)).find((p) => existsSync(p)) || null;
 const src = {
   assets: pick('skill/orion/assets', 'assets'),
@@ -93,7 +91,7 @@ if (!VER.test(TO)) { console.error(`upgrade: --to ${TO} is not a version (x.y.z)
 
 /* ---------- migrations ---------- */
 const migrations = {};
-for (const d of [src.migrations, ...opts('--migrations').map((p) => resolve(p))].filter(Boolean)) {
+for (const d of [src.migrations, ...opts('--migrations').map(folder)].filter(Boolean)) {
   for (const f of readdirSync(d).filter((f) => /^\d+\.\d+\.\d+\.json$/.test(f))) migrations[f.slice(0, -5)] = readJson(join(d, f));
 }
 /* every step of a migration has a name of its own, so an app that took unreleased code can say which it has had: the migration grows until
@@ -427,7 +425,7 @@ if (brandFiles.length && src.brand) ({ brandCss } = await import(pathToFileURL(s
 for (const rel of brandFiles) {
   const m = read(rel).match(/^\/\* (?:S4 )?Orion brand: (#[0-9a-fA-F]{6}), variant (\w[\w-]*), (\w+) surfaces/);
   if (!m || !brandCss) { report.judgment.push({ id: 'brand-file', decision: '0063', title: `Regenerate ${rel}`, what: `Run node <skill>/scripts/brand.mjs with the app's seed, variant and surfaces and --out ${rel}.`, where: [] }); continue; }
-  const css = brandCss({ seed: m[1], variant: m[2], surfaces: m[3] });
+  let css; try { css = brandCss({ seed: m[1], variant: m[2], surfaces: m[3] }); } catch (e) { report.judgment.push({ id: 'brand-file', decision: '0063', title: `Write ${rel} again`, what: `It could not be regenerated (${e.message}). Run node <skill>/scripts/brand.mjs with the seed the app means and --out ${rel}.`, where: [] }); continue; }
   if (css !== read(rel)) { edits[rel] = css; (report.files[rel] ||= new Set()).add(`brand file regenerated (${m[1]}, ${m[2]}, ${m[3]})`); }
 }
 

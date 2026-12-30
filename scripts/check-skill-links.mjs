@@ -10,6 +10,8 @@
      assets/, scripts/, migrations/, or the repo's examples/, components/, docs/, tests/). Fenced code is markup to copy, not
      a pointer, so it is skipped. A file only the repo has is written as a link to it on GitHub (scripts/build.mjs does that
      for the generated references), which this check leaves alone.
+   - *.md: a paragraph whose backticks don't pair up, and a section named after its file (`patterns.md`, "Settings") that the file
+     doesn't have (round 159).
    The proof that it fires is tests/fixtures/skill-links/ (a small skill with one broken pointer of each kind): it runs
    first, and the check fails if that fixture does not fail.
    Usage: node scripts/check-skill-links.mjs [skill-dir]   (default skill/orion; part of npm run check; exit 1 on a problem) */
@@ -30,6 +32,8 @@ function walk(dir, top, out = []) {
   return out;
 }
 
+const plain = (t) => t.replace(/[`*]/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
+const headings = (p) => [...readFileSync(p, 'utf8').matchAll(/^#+ (.+)$|\*\*([^*]+)\*\*/gm)].map((m) => plain(m[1] || m[2]));
 export function problems(skill) {
   skill = resolve(skill);
   const inside = (p) => { const r = resolve(p); return (r === skill || r.startsWith(skill + sep)) && existsSync(r); };
@@ -51,10 +55,23 @@ export function problems(skill) {
       for (const n of new Set([...head.matchAll(/\b((?:(?:brand|characters)\/)?[\w-]+(?:\.[\w-]+)*\.(?:css|js|woff2))\b/g)].map((m) => m[1]))) if (!ok(n)) out.push(`${rel}: its first comment says to copy ${n}, which the skill does not ship`);
     } else if (rel.endsWith('.md')) {
       const t = readFileSync(f, 'utf8').split('\n');
-      let fence = false;
+      let fence = false, para = '', from = 0;
+      /* a paragraph with a lost backtick turns the words after it into code; a section named after its file (`patterns.md`, "Settings") is there (round 159) */
+      const close = () => {
+        if ((para.match(/`+/g) || []).length % 2) out.push(`${rel}:${from}: a backtick without its other one`);
+        for (const m of para.matchAll(/`((?:references\/)?[\w-]+\.md)`,\s+"([^"]+?),?"/g)) {
+          const p = [join(dirname(f), m[1]), join(skill, 'references', m[1].replace('references/', ''))].find(inside);
+          if (p && !headings(p).some((h) => h.startsWith(plain(m[2])))) out.push(`${rel}:${from}: names "${m[2].replace(/\s+/g, ' ')}" in ${m[1]}, which has no such heading or bold lead`);
+        }
+        para = '';
+      };
       t.forEach((line, i) => {
-        if (/^\s*(```|~~~)/.test(line)) { fence = !fence; return; }
+        if (/^\s*(```|~~~)/.test(line)) { close(); fence = !fence; return; }
         if (fence) return;
+        if (!line.trim() || /^\s*([-*|#]|\d+\.)/.test(line)) close();
+        if (!line.trim()) return;
+        if (!para) from = i + 1;
+        para += line + '\n';
         const where = `${rel}:${i + 1}`;
         for (const m of line.matchAll(/\]\(([^)\s]+)\)/g)) {
           const u = m[1].split(/[?#]/)[0];
@@ -68,6 +85,7 @@ export function problems(skill) {
           if (!inside(join(skill, u)) && !inside(join(dirname(f), u))) out.push(`${where}: names ${u}, which is not in the skill (point to the skill's own file, or link the repo's on GitHub)`);
         }
       });
+      close();
     }
   }
   return out;

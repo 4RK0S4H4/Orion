@@ -9,7 +9,7 @@
      a pinned one is covered with its part of the ring, and the pinned cells draw theirs. Stacked rows (a phone) keep the
      row's own outline. While a row holds the focus the scroll-edge cue steps aside so the ring shows in full. */
   .s4-table tbody tr:focus-visible { outline: none; }
-  .s4-table tbody tr:focus-visible > :is(td, th):not([data-pin]) { position: relative; }
+  :where(.s4-table tbody tr:focus-visible > :is(td, th):not([data-pin])) { position: relative; }   /* weaker than the place a cell has of its own: a stacked row's checkbox jumped into the lines (round 159) */
   .s4-table tbody tr:focus-visible > :is(td, th)::after {
     content: "";
     position: absolute;

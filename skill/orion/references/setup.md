@@ -154,7 +154,7 @@ last destination. Keep one shell (`.s4-app`) per page. The shell writes its own 
 - **Behaviour of the app's own:** `S4.register('my-thing', '.my-thing', function (el) { … })` runs once for each element,
   whenever it comes; what reaches outside `el` goes in `S4.util.live(el, function (signal) { … })` and ends when it leaves.
   An app that keeps an element it took out calls `S4.destroy(el)`, and `S4.init(el)` to have it back.
-- **Page width:** `data-width="reading" (720) on `.s4-content` or a view for text, forms, settings and sign-in;
+- **Page width:** `data-width="reading"` (720) on `.s4-content` or a view for text, forms, settings and sign-in;
   `data-width="wide"` (1600) for tables, boards and editors; the default (1200) for dashboards.
 - **Two panes:** `.s4-split` (list-detail, the default) or `.s4-split[data-layout="supporting"]`, side by side from 840.
   Under 840 a list-detail split shows one pane at a time (opening an item adds a history entry, so Back returns to the

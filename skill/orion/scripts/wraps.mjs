@@ -6,8 +6,8 @@
    - a .s4-slider[data-value="heading"]'s label, output, number field   <div class="s4-slider-head"><label>… <output>…</div><input type="range">
    - a .s4-tag-input's input                                            <div class="s4-tag-input-row"><input></div>
    HTML text in, HTML text out: only what is missing is added, the rest stays byte for byte. Markup inside a script is not read. */
-import { readFileSync, writeFileSync } from 'node:fs';
-import { pathToFileURL } from 'node:url';
+import { writeFileSync } from 'node:fs';
+import { started, words, quit, read } from './cli.mjs';
 
 const VOID = new Set('area base br col embed hr img input link meta source track wbr'.split(' '));
 /* a small tree with the place of every tag in the text; a tag left open ends where its parent does */
@@ -69,10 +69,11 @@ export function wraps(t) {
   return { text, added: added.map(({ line, what }) => ({ line, what })) };
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const write = process.argv.includes('--write'); let n = 0;
-  for (const f of process.argv.slice(2).filter((a) => !a.startsWith('--'))) {
-    const r = wraps(readFileSync(f, 'utf8')); n += r.added.length;
+if (started(import.meta.url)) {
+  const usage = 'Usage: node wraps.mjs page.html [more.html] [--write]', { has, rest } = words(usage, { flags: ['--write'] }), write = has('--write'); let n = 0;
+  if (!rest.length) quit(usage);
+  for (const [f, t] of rest.map((f) => [f, read(f)])) {
+    const r = wraps(t); n += r.added.length;
     r.added.forEach((a) => console.log(`${f}:${a.line}  ${write ? 'wrote' : 'needs'} ${a.what}`));
     if (write && r.added.length) writeFileSync(f, r.text);
   }

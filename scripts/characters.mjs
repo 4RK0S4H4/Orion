@@ -11,7 +11,8 @@
 import { readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, resolve, basename } from 'node:path';
-import { colorEngine } from './brand.mjs';
+import { colorEngine, VARIANTS } from './brand.mjs';
+import { started, words, quit, read, folder } from './cli.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const first = (...c) => c.map((p) => join(here, p)).find((p) => existsSync(p));
@@ -65,10 +66,14 @@ const schemeOf = (m, mode, hc) => (!m ? {} : m.ground ? flat(m, mode, hc) : m.se
 const PAIRS = ['primary', 'secondary', 'tertiary', 'error', 'primary-container', 'secondary-container', 'tertiary-container', 'error-container'].map((k) => ['on-' + k, k, 4.5])
   .concat([['inverse-on-surface', 'inverse-surface', 4.5], ['--s4-color-on-success-container', '--s4-color-success-container', 4.5], ['--s4-color-on-warning-container', '--s4-color-warning-container', 4.5], ['--s4-color-on-info-container', '--s4-color-info-container', 4.5]]);
 export function prove(spec) {
-  const bad = [], need = (r, n, what) => { if (r + 0.005 < n) bad.push(`${what} is ${r.toFixed(2)}:1, needs ${n}`); worst = Math.min(worst, r / n); };
+  const bad = [], need = (r, n, what) => { if (!(r + 0.005 >= n)) bad.push(`${what} is ${r.toFixed(2)}:1, needs ${n}`); worst = Math.min(worst, r / n); };
   let worst = Infinity;
   if (!/^[a-z][a-z0-9-]*$/.test(spec.name || '')) bad.push('name: small letters, digits and hyphens');
   for (const mode of ['light', 'dark']) if (!spec[mode]) bad.push(`no ${mode} scheme: a character is a whole set, light and dark ("${mode}": {} keeps Orion's own black and white)`);
+  /* a scheme that is no scheme proves nothing: a word for a color gave no number, and no number is not under any (round 159) */
+  const color = (c) => /^#[0-9a-f]{6}$/i.test(c || ''), wrong = (at, m) => { if (!m || typeof m !== 'object' || Array.isArray(m)) bad.push(`${at}: an object, { "seed": "#2f6b4f" } or { "ground": "#…", "ink": "#…", "accent": "#…" }`); else { for (const k of ['seed', 'ground', 'ink', 'accent']) if (m[k] != null && !(k === 'accent' && !m.ground ? VARIANTS.includes(m[k]) : color(m[k]))) bad.push(`${at}.${k}: ${k === 'accent' && !m.ground ? `one of ${VARIANTS.join(', ')}` : 'a color as #rrggbb'}, not ${m[k]}`); if (m.ground && !m.ink) bad.push(`${at}.ink: the color of the words on that ground`); } };
+  for (const mode of ['light', 'dark']) { if (spec[mode]) wrong(mode, spec[mode]); for (const [n, g] of Object.entries(spec.grounds || {})) if (g?.[mode]) wrong(`grounds.${n}.${mode}`, g[mode]); }
+  if (bad.length) return { bad, worst };
   if (spec.light?.seed && spec.dark && !spec.dark.seed && !spec.dark.ground) bad.push('dark has no color of its own: name a seed or a ground for it');
   if (!['round', 'soft', 'firm'].includes(spec.corners || 'round')) bad.push(`corners: round, soft or firm, not ${spec.corners} (nothing is ever sharp)`);
   if (spec.typeface && !(spec.typeface.file && spec.typeface.license && spec.typeface.family)) bad.push('typeface: family, file and license (the license text sits beside the file)');
@@ -159,11 +164,13 @@ ${out.filter((x) => x.startsWith('@font-face')).join('\n')}
 }
 export const readCharacters = (dir) => readdirSync(dir).filter((n) => n.endsWith('.json')).sort().map((n) => JSON.parse(readFileSync(join(dir, n), 'utf8')));
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const args = process.argv.slice(2), check = args.includes('--check'), out = args.includes('--out') ? args[args.indexOf('--out') + 1] : null;
-  const src = args.find((a, i) => a.endsWith('.json') && args[i - 1] !== '--out');
-  const specs = src ? [JSON.parse(readFileSync(resolve(src), 'utf8'))] : readCharacters(first('../components/characters', '../assets/characters'));
-  if (!check && (!out || !src)) { console.error('Usage: node characters.mjs my-brand.json --out dir   |   node characters.mjs [my-brand.json] --check'); process.exit(2); }
+if (started(import.meta.url)) {
+  const usage = 'Usage: node characters.mjs my-brand.json --out dir   |   node characters.mjs [my-brand.json] --check', { has, get, rest } = words(usage, { flags: ['--check'], values: ['--out'] });
+  const check = has('--check'), out = get('--out'), src = rest[0];
+  if (rest.length > 1 || (!check && (!out || !src))) quit(usage);
+  if (out) folder(out);
+  const parsed = (t) => { let j; try { j = JSON.parse(t); } catch (e) { quit(`${src} is not valid JSON (${String(e.message).split('\n')[0]})`); } if (!j || typeof j !== 'object' || Array.isArray(j)) quit(`${src} does not hold an object (references/characters.md)`); return j; };
+  const specs = src ? [parsed(read(src))] : readCharacters(first('../components/characters', '../assets/characters'));
   let failed = 0;
   for (const s of specs) {
     const { bad, worst } = prove(s);

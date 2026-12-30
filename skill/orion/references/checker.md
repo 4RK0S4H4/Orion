@@ -21,7 +21,7 @@ from the markup and from what your scripts write: `class="…"` and `data-icon="
 together (`'s4-' + kind`) or comes from data is yours to check against `markup.md` and `icons.md`. With no Playwright or no Chromium it prints those, then one line naming the browser checks it skipped and
 what they need: pass `--chromium=<path>` (or set `S4_CHROMIUM`) to a Chrome or Chromium installed there, or run it where one
 is. It downloads nothing. `--static` runs only the static half. Exit codes: 0 clean, 1 errors, 2 usage, 3 the static half
-clean but the browser checks did not run (say so when you hand over: contrast, overflow, motion and the screenshots were
+clean but the browser checks did not run. A file that is not there is an error, never a clean page. (After 3, say so when you hand over: contrast, overflow, motion and the screenshots were
 not checked).
 
 **Looking with no browser.** The checks above say nothing about how the page looks. Find out by reading and computing, in this order, at 390 by 844 and at 1280 by 800:

@@ -352,6 +352,7 @@ outputs['components/assets/m3color.js'] = readFileSync(join(comp, 'core/m3color.
 for (const f of ['skill/orion/assets/m3color.js', 'demo/m3color.js']) outputs[f] = outputs['components/assets/m3color.js'];
 const { brandCss, useM3 } = await import('./brand.mjs');
 useM3(outputs['components/assets/m3color.js']);
+outputs['skill/orion/scripts/cli.mjs'] = readFileSync(join(root, 'scripts/cli.mjs'), 'utf8');
 outputs['skill/orion/scripts/brand.mjs'] = readFileSync(join(root, 'scripts/brand.mjs'), 'utf8');
 const { characterCss, readCharacters } = await import('./characters.mjs');
 outputs['skill/orion/scripts/characters.mjs'] = readFileSync(join(root, 'scripts/characters.mjs'), 'utf8');
@@ -595,7 +596,8 @@ const SHEET = /\n*<!-- sheet\n([\s\S]*?)\n-->\n*$/, SHEET_KB = 45;
     '- Text is a class, `s4-<role>`: `s4-headline-small`, `s4-title-medium`, `s4-body-medium`, `s4-label-large` (more in `typography.md`), stronger with `s4-emphasized`. Figures that are compared take `s4-num`.',
     '- Layout: `s4-row` (side by side, wraps), `s4-stack` (one under the other), `s4-grid` with `--s4-min` (as many columns as fit), gaps by `--s4-gap`. Words only a screen reader hears: `s4-visually-hidden`.',
     '- Events arrive on the element, and bubble: `el.addEventListener(\'s4-change\', (e) => e.detail.value)`. What is in `{ }` below is in `e.detail`.',
-    '- `Pack:` says what a page on the lean core links beside it (`node <skill>/scripts/packs.mjs page.html` prints the tags); the full bundle has them all.', ''];
+    '- `Pack:` says what a page on the lean core links beside it (`node <skill>/scripts/packs.mjs page.html` prints the tags); the full bundle has them all.',
+    '- A `<script type="module">` below runs when the page is there, so it finds `S4` wherever the page links Orion. A plain `<script>` finds it only after `orion.js`. `rows` and `save` are yours.', ''];
   const t = [...head, ...out].join('\n').replace(/\n{3,}/g, '\n\n').trim() + '\n';
   if (Buffer.byteLength(t) > SHEET_KB * 1024) problems.push(`references/markup.md is ${(Buffer.byteLength(t) / 1024).toFixed(1)} KB, over ${SHEET_KB}: a sheet's entry is the smallest markup, not the whole README`);
   refs['markup.md'] = t;

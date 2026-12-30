@@ -58,6 +58,7 @@ import { sliderAudit } from './slider.mjs';
 import { switchAudit } from './switch.mjs';
 import { floatAudit } from './floating.mjs';
 import { loadPlaywright, launchChromium } from './browser.mjs';
+import { words, quit, noFile } from './cli.mjs';
 import { questionAudit } from './question.mjs';
 import { figureAudit } from './figures.mjs';
 import { chartAudit } from './charts.mjs';
@@ -81,12 +82,10 @@ import { markupAudit, passwordAudit, panelAudit } from './markup.mjs';
 /* what only the browser pass checks: named in the line printed when it cannot run (round 138) */
 const BROWSER_CHECKS = 'contrast as rendered (glass too), sideways scroll, console and script errors, failed requests, unknown classes and icons as rendered (read from the markup, and from the scripts only where the source leaves no doubt), dial values, words split or boxes too narrow, a control on a title, mid-motion frames, where questions and the cursor go, nothing-just-changes, sliders and switches, focus rings, selected rows, nav highlights, charts, sections, Title Case and filled-button warnings, the browser\'s own parts, packs a script renders, and the two screenshots';
 
-const argv = process.argv.slice(2);
-const outIdx = argv.indexOf('--out');
-const OUT = resolve(outIdx >= 0 ? argv.splice(outIdx, 2)[1] : 's4-check');
-const STATIC = argv.includes('--static');   /* round 138: only the checks that need no browser */
-const pages = argv.filter((a) => !a.startsWith('--'));
-if (!pages.length) { console.error('Usage: node check.mjs page.html [more.html | http://…] [--out dir] [--static] [--chromium=<path>]'); process.exit(2); }
+const usage = 'Usage: node check.mjs page.html [more.html | http://…] [--out dir] [--static] [--chromium=<path>]', cli = words(usage, { flags: ['--static', '--chromium='], values: ['--out'] });
+const OUT = resolve(cli.get('--out') || 's4-check'), STATIC = cli.has('--static');   /* round 138: only the checks that need no browser */
+const pages = cli.rest;
+if (!pages.length) quit(usage);
 /* Exit codes: 0 no errors (every check ran, or --static asked for the static half only); 1 errors found; 2 usage; 3 no errors
    in the static checks, but the browser checks could not run (no Playwright or no Chromium here: see the line it prints) */
 
@@ -473,9 +472,12 @@ function staticPass(page) {
   const label = basename(page).replace(/\.html?$/, '') || 'page';
   const errors = new Set(), warnings = new Set();
   let html = null;
+  /* a page that was not read was called clean (round 159) */
+  const web = /^https?:/.test(page), lost = web ? (STATIC ? 'a page at an address needs the browser: run it without --static, or give the file' : '') : noFile(page);
+  if (lost) errors.add(lost);
   /* static: inline <style> and local app stylesheets (not orion.css) */
   let lean = null;   /* the lean bundle (decision 0069): what the page needs from what it writes, then from what it renders */
-  if (!/^https?:/.test(page) && existsSync(resolve(page))) {
+  if (!web && !lost) {
     html = readFileSync(resolve(page), 'utf8');
     passwordAudit(html).forEach((x) => errors.add(x));
     panelAudit(html).forEach((x) => warnings.add(x));   /* round 159 */
@@ -551,7 +553,7 @@ function staticPass(page) {
     for (const m of html.matchAll(/\sstyle="([^"]*)"/gi)) lintCss(`.x{${m[1]}}`, `style=""`).forEach((e) => errors.add(e.replace(/: \.x → /, " → ")));
   }
 
-  return { page, label, errors, warnings, lean, html };
+  return { page, label, errors, warnings, lean, html, lost };
 }
 
 /* what is said of words that do not fit, at the two close sizes and at every other width */
@@ -780,20 +782,23 @@ else {
 let errorCount = 0, warnCount = 0;
 for (const r of runs) {
   const { page, label, errors, warnings } = r;
-  if (browser) await browserPass(r, browser, barsBrowser);
+  if (browser && !r.lost) await browserPass(r, browser, barsBrowser);
   else if (r.html != null) {
+    /* a stylesheet or script that is not there: the browser pass says it failed to load. A server's own paths (/app.css) and a template's holes are not looked for */
+    for (const [, src] of r.html.replace(/<!--[\s\S]*?-->/g, '').matchAll(/<(?:link\b(?=[^>]*\brel=["']?stylesheet)[^>]*?\shref|script\b[^>]*?\ssrc)=["']?([^"'\s>]+)/gi)) if (!/^([a-z][\w+.-]*:|\/|#)|[{}<>$%]/i.test(src) && !existsSync(resolve(dirname(resolve(page)), decodeURI(src.split(/[?#]/)[0])))) warnings.add(`the page links ${src}, which is not there: what is in it was not read`);
     directionMarkup(r.html).forEach((x) => (x.warn ? warnings : errors).add(x.text));
     markupAudit(resolve(page), r.html).forEach((x) => (x.warn ? warnings : errors).add(x.text));   /* unknown classes and icons, read from the markup (the browser pass reads them as rendered) */
     if (r.lean) for (const pk of r.lean.have) if (pk !== 'core' && !r.lean.need.has(pk)) warnings.add(`lean bundle: orion.${pk}.min.* is linked but nothing the page or its own scripts write uses it (the browser pass also counts what a script renders; decision 0104)`);
   }
 
   console.log(`\n${page}`);
-  if (!errors.size && !warnings.size) console.log('  ✓ no problems found');
+  const unread = r.html == null && !r.lost && !browser;
+  if (!errors.size && !warnings.size && !unread) console.log('  ✓ no problems found');
   for (const e of errors) console.log('  ✗ ' + e);
   for (const w of warnings) console.log('  ! ' + w);
   for (const n of r.notes || []) console.log('  ' + n);
-  if (browser) console.log(`  screenshots: ${join(OUT, label)}-390-dark.png, ${label}-1280-light.png`);
-  else if (r.html == null) console.log('  not read: a page at an address is only checked in the browser');
+  if (browser && !r.lost) console.log(`  screenshots: ${join(OUT, label)}-390-dark.png, ${label}-1280-light.png`);
+  else if (unread) console.log('  not read: a page at an address is only checked in the browser');
   errorCount += errors.size; warnCount += warnings.size;
 }
 if (browser) { await browser.close(); await barsBrowser.close(); }

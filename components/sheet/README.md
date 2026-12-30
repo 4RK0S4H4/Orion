@@ -84,7 +84,7 @@ panel; open a panel for something that fits in place (`.s4-expand`) or for a lon
   <form class="s4-form s4-sheet-content" id="add-form" method="post">… fields …</form>
   <div class="s4-sheet-actions"><button class="s4-button" data-variant="text" data-close="cancel" type="button">Cancel</button><button class="s4-button" type="submit" form="add-form">Save Bill</button></div>
 </dialog>
-<script>const f = document.getElementById('add-form'); f.addEventListener('s4-submit', (e) => { e.preventDefault(); save(e.detail.values); S4.sheet.close('add', 'save'); });</script>
+<script type="module">const f = document.getElementById('add-form'); f.addEventListener('s4-submit', (e) => { e.preventDefault(); save(e.detail.values); S4.sheet.close('add', 'save'); });</script>
 ~ `.s4-side-sheet` · a tool beside the page: `data-modeless` · `data-placement="center"` · `data-persistent` · no form: `.s4-sheet-content` is a `div`, its buttons have `data-close="value"`
 > S4.sheet.open S4.sheet.close dialog:s4-open dialog:s4-close
 -->

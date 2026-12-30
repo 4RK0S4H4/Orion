@@ -40,7 +40,7 @@ without a shadow or a line.
 <section class="s4-cover" data-place="end">
   <picture class="s4-cover-picture"><source media="(width >= 840px)" srcset="wide.webp"><img src="tall.webp" width="900" height="1600" alt="…"></picture>
   <div class="s4-cover-words">
-    <div class="s4-cover-head"><h1 class="s4-cover-title" style="--s4-fit: 2.82">Ashpan</h1><p class="s4-site-lead">…</p></div>
+    <div class="s4-cover-head"><h1 class="s4-cover-title" style="--s4-fit: 3.47">Ashpan</h1><p class="s4-site-lead">…</p></div>
     <div class="s4-cover-foot">…</div>
   </div>
 </section>
@@ -110,6 +110,6 @@ button can always be reached by key, and shows when it has the focus. With no sc
 
 <!-- sheet
 <header class="s4-site-header" data-over>…</header>
-<section class="s4-cover"><picture class="s4-cover-picture"><img src="tall.webp" width="900" height="1600" alt="…"></picture><div class="s4-cover-words"><div class="s4-cover-head"><h1 class="s4-cover-title" style="--s4-fit: 2.82">Ashpan</h1></div><div class="s4-cover-foot">…</div></div></section>
+<section class="s4-cover"><picture class="s4-cover-picture"><img src="tall.webp" width="900" height="1600" alt="…"></picture><div class="s4-cover-words"><div class="s4-cover-head"><h1 class="s4-cover-title" style="--s4-fit: 3.47">Ashpan</h1></div><div class="s4-cover-foot">…</div></div></section>
 ~ cover: `data-layout` screen, beside; `data-place` end, start, spread · `.s4-story` with `.s4-story-picture` and `.s4-story-step` · `.s4-bleed` (`data-drift`) · `.s4-edge-pair` · `data-edge="full"` on a toned section · `data-arrive`
 -->

@@ -154,6 +154,10 @@
       --md-sys-color-surface-container-low: var(--_pick);
       --md-sys-color-surface-container-high: var(--_step);
       --md-sys-color-surface-container-highest: var(--_step);
+      --_row-bg: var(--_pick);   /* and a table's row (round 159), its pinned cells with it */
+      background: var(--_row-bg);
+      color: var(--_pick-on);
+      --s4-focus-ring-color: var(--_pick-on);
     }
     /* resizable (decision 0051): layout.js puts a grip between the panes; it takes the place of the gap */
     .s4-split[data-resizable] { gap: 0; }

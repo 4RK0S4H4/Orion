@@ -34,7 +34,8 @@ context beside it). Works inside an [app shell](../app/); window classes are con
 | `.s4-split` | grid of two `.s4-split-pane`s, 24 apart | — |
 | `data-layout` | `list-detail`, `supporting` | `list-detail` |
 | `data-open` (split) | list-detail under 840: the detail replaces the list | absent (list shown) |
-| `[data-split-open]` / `[data-split-back]` | inside the split: set / clear `data-open`; back buttons hide from 840. The picked `data-split-open` row is inverted beside its detail (decision 0143) | — |
+| `[data-split-open]` / `[data-split-back]` | inside the split: set / clear `data-open`; back buttons hide from 840. The picked `data-split-open` row (`aria-current="true"`, or `aria-selected` in a listbox) is inverted beside its detail (decision 0143) | — |
+| `tr[data-split-open]` | a table's row: the detail opens when the table fires `s4-select` (a click, a tap, Enter; a double-click where a click picks), after your own listener on the table has filled it. Its checkbox and its menu don't open it. `aria-current="true"` marks the open one (round 159) | — |
 | `data-sticky` (pane) | from 840 the pane stays in view under the top app bar and scrolls inside itself | — |
 | `data-sticky="fill"` (pane) | the same, and the pane is as tall as the window under the bars, short or not, with its last part (a composer) at the bottom: a conversation of three messages keeps its composer at the foot of the screen, on a phone too (decision 0133) | — |
 | `data-detail-title` (split) | under 840 the top app bar names the open item with it; it is read again whenever it changes while the detail is open, so set it when you fill the detail (decision 0133) | — |
@@ -59,7 +60,8 @@ double-click or Enter collapses the side pane and brings it back. `S4.split.resi
 
 **Behaviour (`layout.js`):** clicks on `[data-split-open]` / `[data-split-back]` toggle `data-open`, run the shared
 axis (spatial movement, effects fade) when one pane replaces the other, and fire `s4-toggle { open }` on the split.
-`S4.split.open(split, true|false)` does it from code, e.g. on a listbox's `s4-change`.
+`S4.split.open(split, true|false)` does it from code, e.g. on a listbox's `s4-change`. Where one pane replaces the other the focus goes with it: to the
+detail, and back to the row that opened it; from 840 it stays on the row (round 159: it fell to `<body>` when the list was hidden).
 
 **When to use what:** list-detail when people pick one item from many and act on it; supporting pane when one main
 thing needs context (a form with a summary, an article with related links); plain views when screens are siblings.
@@ -85,8 +87,8 @@ the accessibility tree; Back (browser or button) returns focus to the list's pag
 <!-- sheet
 <div class="s4-split" id="inbox">
   <section class="s4-split-pane" aria-label="Messages"><ul class="s4-list"><li><button class="s4-list-item" type="button" data-split-open>…</button></li></ul></section>
-  <section class="s4-split-pane" data-sticky aria-label="Message"><button class="s4-button" data-variant="text" type="button" data-split-back>Inbox</button>…</section>
+  <section class="s4-split-pane" data-sticky aria-label="Message"><div class="s4-row"><button class="s4-button" data-variant="text" type="button" data-split-back>Inbox</button></div>…</section>
 </div>
-~ `data-layout="supporting"` · `data-resizable` · `data-detail-title` · on a pane: `data-sticky="fill"`, `data-join="extra-large"` · on `.s4-content`, a view or a page: `data-width` reading, wide (full: the content only); `data-fill-view`
+~ the open row: `aria-current="true"` · a table in the first pane: `patterns.md`, "A table beside its detail" · `--s4-split-list` the first pane's width · `data-layout="supporting"` · `data-resizable` · `data-detail-title` · on a pane: `data-sticky="fill"`, `data-join="extra-large"` · on `.s4-content`, a view or a page: `data-width` reading, wide (full: the content only); `data-fill-view`
 > S4.split.open S4.split.collapse s4-toggle
 -->

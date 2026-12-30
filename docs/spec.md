@@ -763,6 +763,9 @@ Do, then offer Undo, instead of "Are you sure?".
   detail is open (the title cross-fades). `data-sticky="fill"` makes a sticky pane as tall as the window under the bars, with
   its last part (a composer) at the bottom; a plain `data-sticky` pane is as tall as what it holds. A third pane
   (`data-join="extra-large"`) joins from 1600 only. [0133, issue 56]
+- **Where one pane replaces the other, the focus goes with it** [0050, 0152]: to the detail pane, and back to the row that opened it, in an app and in a split on a page of its own; from 840 it stays on the row. Since 1.0.0 it fell to `<body>` when the list was hidden. (`test:regress`)
+- **A table beside its detail** [0152] is a split whose first pane holds the table and takes the width (`--s4-split-list: calc(100% - 22rem)`, so the table keeps 600). Its rows say `data-split-open`, the open one `aria-current="true"`, inverted like every
+  open row (0143), with no mark under 840 while the table stands alone (0085). The detail opens on the table's own `s4-select`, so a checkbox, a menu or a click that picks never opens it. The recipe is in `patterns.md`; `test:regress` runs it from there.
 - **Never a split in a split** [0147]: a split keeps no smallest size. Three or more panes people arrange are a `.s4-workspace` (§11). The page checker fails a split's pane under 200 px.
 - **A view that fills the window** [0146]: `data-fill-view` on the `.s4-view` and on each part in it that takes the rest and scrolls (a table's wrap, a list, a
   `.s4-split`, whose panes scroll each on their own). The page does not scroll. Under 600 wide or 480 high it scrolls as ever. Never `:has()` rules on the shell for it. More in it
@@ -975,6 +978,7 @@ Do, then offer Undo, instead of "Are you sure?".
   page checker and suite fail a selection bar docked in a top bar (`tests/fixtures/bad-selection-docked.html`).
 
 ### Data at scale [0061, 0065, 0067, 0083, 0146]
+- `redraw()` draws the rows on screen again (what `cell`, `row` or `detail` would write has changed), the focus where it was. A stacked row carries its hover, focus and press layer whole, and its checkbox stays in its corner when the row has the focus. [0152]
 - More than about 50 rows, or rows from data: `S4.table(el, opts).setRows(rows)` (virtual rows, a real `<table>`, the
   identifying column `data-pin`ned; `data-resizable`, `data-key`, `data-column-menu` for daily tools; `data-edit` only for
   short values, with Undo).
@@ -1262,6 +1266,8 @@ purpose. Everything below lives in `base.css` (core, site and tokens bundles) un
 - **`upgrade.mjs` knows what code it ships** [0152, 0075]: files that are not those of the release they name (its SHA-1 list) are unreleased code. An app that keeps Orion's files gets that code and
   the migrations past the number, keeps the number, and `orion.json` says `unreleased` (`toward`, `code`, `steps`); each step has a name and is done once, also on the way to the release, which clears the
   record. An older release never replaces newer code; an app on addresses stays on releases. `--init` records it too. (`tests/upgrade-safe.mjs`)
+- **A script the skill ships never fails in silence** [0152] (`cli.mjs`): a file that is not there, a word it doesn't know, a missing or wrong value is one line and exit 2, never a stack, never "no problems found". Started through a link to the skill it works.
+  `check.mjs` reports a page it can't read as an error and goes on with the others; `brand.mjs` takes the variants `S4.theme` takes. (`test:static`)
 - **`upgrade.mjs` writes all of it or nothing** [0152] (`files.mjs`): whole files moved into place, `orion.json` last, put back when a move fails; a run with nothing to do writes nothing. It never follows a link or
   leaves the app's folder, does not touch a file that is not UTF-8 (both are named), stops in one line at an `orion.json` it can't read, and says before it writes when the app's git has uncommitted work.
 - **`upgrade.mjs --init` records** (round 138): the seed as written (a hex color or a named accent such as `mono`), from

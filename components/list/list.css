@@ -284,17 +284,14 @@
     --s4-surface-here: transparent;   /* a raised button in the row steps from the row's fill, not twice */
     --s4-focus-ring-color: var(--_pick-on);   /* its ring is drawn on the fill, in the words' color (the accent ring was 2.8:1 there) */
   }
-  .s4-list-item:is([aria-selected="true"], [aria-current]:not([aria-current="false"])) .s4-list-headline,
-  .s4-list > li:is([aria-selected="true"], [aria-current]:not([aria-current="false"])) > .s4-list-item .s4-list-headline { font-weight: var(--md-sys-typescale-emphasized-body-large-weight); }
+  :is(.s4-list-item:is([aria-selected="true"], [aria-current]:not([aria-current="false"])), .s4-list > li:is([aria-selected="true"], [aria-current]:not([aria-current="false"])) > .s4-list-item) .s4-list-headline { font-weight: var(--md-sys-typescale-emphasized-body-large-weight); }
   /* the open item of a list beside its detail (data-split-open) is inverted from 840 wide (decision 0143, layout.css) */
 
   /* with one pane at a time (under 840 the list or its detail, never both) the open item has no resting mark while the
      list is the pane shown: nothing beside it is open (decision 0085) */
   @container s4-app (width < 840px) {
-    .s4-split:not([data-open]) .s4-list-item[data-split-open]:is([aria-selected="true"], [aria-current]:not([aria-current="false"])),
-    .s4-split:not([data-open]) .s4-list > li:is([aria-selected="true"], [aria-current]:not([aria-current="false"])) > .s4-list-item[data-split-open] { --_bg: transparent; }
-    .s4-split:not([data-open]) .s4-list-item[data-split-open]:is([aria-selected="true"], [aria-current]:not([aria-current="false"])) .s4-list-headline,
-    .s4-split:not([data-open]) .s4-list > li:is([aria-selected="true"], [aria-current]:not([aria-current="false"])) > .s4-list-item[data-split-open] .s4-list-headline { font-weight: inherit; }
+    .s4-split:not([data-open]) :is(.s4-list-item[data-split-open]:is([aria-selected="true"], [aria-current]:not([aria-current="false"])), .s4-list > li:is([aria-selected="true"], [aria-current]:not([aria-current="false"])) > .s4-list-item[data-split-open]) { --_bg: transparent; }
+    .s4-split:not([data-open]) :is(.s4-list-item[data-split-open]:is([aria-selected="true"], [aria-current]:not([aria-current="false"])), .s4-list > li:is([aria-selected="true"], [aria-current]:not([aria-current="false"])) > .s4-list-item[data-split-open]) .s4-list-headline { font-weight: inherit; }
   }
 
   /* ---------- disabled ---------- */
@@ -306,8 +303,7 @@
   }
   /* a disabled pick keeps the pick's word color, dimmed: on glass's solid inverted pick that is inverse-on-surface (decision
      0127, GitHub #40; the dimmed on-surface words were dark on dark there); off glass --_pick-on is unset and nothing changes */
-  .s4-list-item:is([aria-selected="true"], [aria-current]:not([aria-current="false"])):is(:disabled, [aria-disabled="true"], :has(input:disabled)),
-  .s4-list > li:is([aria-selected="true"], [aria-current]:not([aria-current="false"])) > .s4-list-item:is(:disabled, [aria-disabled="true"], :has(input:disabled)) {
+  :is(.s4-list-item:is([aria-selected="true"], [aria-current]:not([aria-current="false"])), .s4-list > li:is([aria-selected="true"], [aria-current]:not([aria-current="false"])) > .s4-list-item):is(:disabled, [aria-disabled="true"], :has(input:disabled)) {
     --_fg: color-mix(in srgb, var(--_pick-on) calc(var(--md-sys-state-disabled-content-opacity) * 100%), transparent);
   }
   .s4-list-item :is(.s4-avatar, .s4-list-leading > img) { opacity: var(--_dim, 1); }

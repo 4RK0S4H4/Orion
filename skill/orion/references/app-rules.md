@@ -2,7 +2,8 @@
 
 Hand-written (not generated). The full decision rules behind SKILL.md's ten.
 Open it when you choose between components (list or table, tabs or a button group, a dialog or a panel), or wonder how
-Orion does a behaviour (states, forms, selection, undo, motion, glass, words). Markup is in `components.md`, screen
+Orion does a behaviour (states, forms, selection, undo, motion, glass, words). Markup is in `markup.md`, all about
+a part in `components.md`, screen
 layouts in `patterns.md`, the reasoning behind each foundation in `color.md`, `typography.md`, `motion.md`, `glass.md`.
 
 ## Using Orion in an app (decisions 0104, 0107)
@@ -88,7 +89,7 @@ Orion is a language, not a kit of parts: design the app from what it does, then 
   (`.s4-thread`, `.s4-message[data-from="me"]`) with a glass `.s4-composer`.
 - Charts: `.s4-chart` and the charts pack (`orion.charts.min.*`; decisions 0118, 0140): what is missing is `null`, never 0 (a gap, No Data); dates are ISO (`2026-11-02`), placed at their true distance and written in the page's language; past six series Orion folds or says so; series in the seed's colors, proven 3:1 and color-blind safe, a table, a description and the arrow keys for every chart; `data-stack` stacks. Never draw a chart by hand in fixed colors (the checker fails it); a shape it lacks only from role colors, with a table.
 
-## Data at scale (decision 0061; markup in `components.md`)
+## Data at scale (decision 0061; markup in `markup.md`, with a detail beside it `patterns.md`)
 
 - Keyboard: a data table is two Tab stops (header, body); never add `tabindex` to cells or header controls yourself.
 - More than about 50 rows, or rows from data: `S4.table(table, { cell, detail }).setRows(rows)` inside `.s4-states`, `data-sticky` on the wrap and a height (`--s4-table-max-height`). Pin the identifying column (`th[data-pin]`); `data-resizable` and `data-key` for tools used daily; `data-column-menu` past six columns; `data-edit` only for short values (Undo follows); `th[data-priority="1…5"]` on columns that may fold away at narrower widths (never the one a person scans, 0083). A record opens as a page, never a dialog. Phones stack rows; `data-layout="scroll"` only for numbers compared across a row.
@@ -135,7 +136,7 @@ changed without it. Never add one because tools have them; if the owner did not 
 
 **Three kinds of place** (decision 0050): a **view** (`.s4-view`, a destination in the navigation); a **page** (`<section class="s4-subpage" data-page="order" hidden>`, opened with `data-page-open="order" data-page-id="42"`: going *into* one thing, with Back in the bar, its own title and URL `#view/page/id`; fill it in its `s4-open { id }` event); and acting **in place** (the ladder below). Reading or working on one item is a page, never a dialog.
 
-## App behaviours that are part of the language (decision 0051; markup in `components.md`)
+## App behaviours that are part of the language (decision 0051; markup in `markup.md`)
 
 - **States:** every list, table and pane sits in `.s4-states` with `data-when` parts for loading (skeleton rows), empty, error (Try Again) and offline. Never a blank box or a lone spinner. `S4.states.load(el, promise)`.
 - **Forms:** `<form class="s4-form">`: errors appear on leaving a field, never while typing; settings use `data-autosave` and a `.s4-form-status` ("Saved"), no Save button; reversible actions just happen and offer Undo.

@@ -9,6 +9,7 @@ section of the same name in [components.md](components.md). Every S4 name with i
 - Layout: `s4-row` (side by side, wraps), `s4-stack` (one under the other), `s4-grid` with `--s4-min` (as many columns as fit), gaps by `--s4-gap`. Words only a screen reader hears: `s4-visually-hidden`.
 - Events arrive on the element, and bubble: `el.addEventListener('s4-change', (e) => e.detail.value)`. What is in `{ }` below is in `e.detail`.
 - `Pack:` says what a page on the lean core links beside it (`node <skill>/scripts/packs.mjs page.html` prints the tags); the full bundle has them all.
+- A `<script type="module">` below runs when the page is there, so it finds `S4` wherever the page links Orion. A plain `<script>` finds it only after `orion.js`. `rows` and `save` are yours.
 
 ## Actions
 
@@ -72,10 +73,10 @@ rail and bar are both optional, and a tool with one screen has neither · in a v
 ```html
 <div class="s4-split" id="inbox">
   <section class="s4-split-pane" aria-label="Messages"><ul class="s4-list"><li><button class="s4-list-item" type="button" data-split-open>…</button></li></ul></section>
-  <section class="s4-split-pane" data-sticky aria-label="Message"><button class="s4-button" data-variant="text" type="button" data-split-back>Inbox</button>…</section>
+  <section class="s4-split-pane" data-sticky aria-label="Message"><div class="s4-row"><button class="s4-button" data-variant="text" type="button" data-split-back>Inbox</button></div>…</section>
 </div>
 ```
-`data-layout="supporting"` · `data-resizable` · `data-detail-title` · on a pane: `data-sticky="fill"`, `data-join="extra-large"` · on `.s4-content`, a view or a page: `data-width` reading, wide (full: the content only); `data-fill-view`
+the open row: `aria-current="true"` · a table in the first pane: `patterns.md`, "A table beside its detail" · `--s4-split-list` the first pane's width · `data-layout="supporting"` · `data-resizable` · `data-detail-title` · on a pane: `data-sticky="fill"`, `data-join="extra-large"` · on `.s4-content`, a view or a page: `data-width` reading, wide (full: the content only); `data-fill-view`
 
 `S4.split.open(split, open?)`, `S4.split.collapse(split, collapsed?)`; sends `s4-toggle` { open }
 
@@ -292,9 +293,9 @@ sends `s4-select` { item, value, selected }, `s4-change` { value, added, removed
 <div class="s4-table-wrap" data-sticky><table class="s4-table" id="bills"><caption>Bills</caption><thead><tr>
   <th scope="col" data-check><label class="s4-checkbox"><input type="checkbox" aria-label="Select All Bills"><span class="s4-checkbox-box"></span></label></th><th scope="col" data-field="vendor" data-primary>Vendor</th><th scope="col" data-field="due" data-format="date">Due</th><th scope="col" class="s4-num" data-field="amount" data-format="currency:USD">Amount</th>
 </tr></thead></table></div>
-<script>S4.table(document.getElementById('bills'), { id: 'id', noun: 'bill', nouns: 'bills' }).setRows(rows);</script>
+<script type="module">S4.table(document.getElementById('bills'), { id: 'id', noun: 'bill', nouns: 'bills' }).setRows(rows);</script>
 ```
-a few rows: write the `<tbody>` and call nothing · on a `th`: `data-edit` (`"number"`), `data-total="sum"`, `data-priority` 1 to 5, `data-pin`, `data-groupable`, `data-row-actions` with `data-row-menu="#menu"` · on the table: `data-key`, `data-resizable`, `data-column-menu`, `data-selection-bar="#bar"`, `data-dense-rows`, `data-fit-columns`
+a row that opens beside the table: `patterns.md`, "A table beside its detail" · a few rows: write the `<tbody>` and call nothing · on a `th`: `data-edit` (`"number"`), `data-total="sum"`, `data-priority` 1 to 5, `data-pin`, `data-groupable`, `data-row-actions` with `data-row-menu="#menu"` · on the table: `data-key`, `data-resizable`, `data-column-menu`, `data-selection-bar="#bar"`, `data-dense-rows`, `data-fit-columns`
 
 `S4.table(table, options?)`; sends `s4-select` { row, data }, `s4-change`, `s4-row-action` { action, row, id }
 
@@ -580,7 +581,7 @@ hero: `data-layout` split, stack with a `.s4-hero-media` · a section: `data-ton
 
 ```html
 <header class="s4-site-header" data-over>…</header>
-<section class="s4-cover"><picture class="s4-cover-picture"><img src="tall.webp" width="900" height="1600" alt="…"></picture><div class="s4-cover-words"><div class="s4-cover-head"><h1 class="s4-cover-title" style="--s4-fit: 2.82">Ashpan</h1></div><div class="s4-cover-foot">…</div></div></section>
+<section class="s4-cover"><picture class="s4-cover-picture"><img src="tall.webp" width="900" height="1600" alt="…"></picture><div class="s4-cover-words"><div class="s4-cover-head"><h1 class="s4-cover-title" style="--s4-fit: 3.47">Ashpan</h1></div><div class="s4-cover-foot">…</div></div></section>
 ```
 cover: `data-layout` screen, beside; `data-place` end, start, spread · `.s4-story` with `.s4-story-picture` and `.s4-story-step` · `.s4-bleed` (`data-drift`) · `.s4-edge-pair` · `data-edge="full"` on a toned section · `data-arrive`
 
@@ -928,7 +929,7 @@ a question, never a form
   <form class="s4-form s4-sheet-content" id="add-form" method="post">… fields …</form>
   <div class="s4-sheet-actions"><button class="s4-button" data-variant="text" data-close="cancel" type="button">Cancel</button><button class="s4-button" type="submit" form="add-form">Save Bill</button></div>
 </dialog>
-<script>const f = document.getElementById('add-form'); f.addEventListener('s4-submit', (e) => { e.preventDefault(); save(e.detail.values); S4.sheet.close('add', 'save'); });</script>
+<script type="module">const f = document.getElementById('add-form'); f.addEventListener('s4-submit', (e) => { e.preventDefault(); save(e.detail.values); S4.sheet.close('add', 'save'); });</script>
 ```
 `.s4-side-sheet` · a tool beside the page: `data-modeless` · `data-placement="center"` · `data-persistent` · no form: `.s4-sheet-content` is a `div`, its buttons have `data-close="value"`
 

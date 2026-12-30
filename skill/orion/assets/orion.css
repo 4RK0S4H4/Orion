@@ -3799,6 +3799,10 @@
       --md-sys-color-surface-container-low: var(--_pick);
       --md-sys-color-surface-container-high: var(--_step);
       --md-sys-color-surface-container-highest: var(--_step);
+      --_row-bg: var(--_pick);   /* and a table's row (round 159), its pinned cells with it */
+      background: var(--_row-bg);
+      color: var(--_pick-on);
+      --s4-focus-ring-color: var(--_pick-on);
     }
     /* resizable (decision 0051): layout.js puts a grip between the panes; it takes the place of the gap */
     .s4-split[data-resizable] { gap: 0; }
@@ -6432,17 +6436,14 @@
     --s4-surface-here: transparent;   /* a raised button in the row steps from the row's fill, not twice */
     --s4-focus-ring-color: var(--_pick-on);   /* its ring is drawn on the fill, in the words' color (the accent ring was 2.8:1 there) */
   }
-  .s4-list-item:is([aria-selected="true"], [aria-current]:not([aria-current="false"])) .s4-list-headline,
-  .s4-list > li:is([aria-selected="true"], [aria-current]:not([aria-current="false"])) > .s4-list-item .s4-list-headline { font-weight: var(--md-sys-typescale-emphasized-body-large-weight); }
+  :is(.s4-list-item:is([aria-selected="true"], [aria-current]:not([aria-current="false"])), .s4-list > li:is([aria-selected="true"], [aria-current]:not([aria-current="false"])) > .s4-list-item) .s4-list-headline { font-weight: var(--md-sys-typescale-emphasized-body-large-weight); }
   /* the open item of a list beside its detail (data-split-open) is inverted from 840 wide (decision 0143, layout.css) */
 
   /* with one pane at a time (under 840 the list or its detail, never both) the open item has no resting mark while the
      list is the pane shown: nothing beside it is open (decision 0085) */
   @container s4-app (width < 840px) {
-    .s4-split:not([data-open]) .s4-list-item[data-split-open]:is([aria-selected="true"], [aria-current]:not([aria-current="false"])),
-    .s4-split:not([data-open]) .s4-list > li:is([aria-selected="true"], [aria-current]:not([aria-current="false"])) > .s4-list-item[data-split-open] { --_bg: transparent; }
-    .s4-split:not([data-open]) .s4-list-item[data-split-open]:is([aria-selected="true"], [aria-current]:not([aria-current="false"])) .s4-list-headline,
-    .s4-split:not([data-open]) .s4-list > li:is([aria-selected="true"], [aria-current]:not([aria-current="false"])) > .s4-list-item[data-split-open] .s4-list-headline { font-weight: inherit; }
+    .s4-split:not([data-open]) :is(.s4-list-item[data-split-open]:is([aria-selected="true"], [aria-current]:not([aria-current="false"])), .s4-list > li:is([aria-selected="true"], [aria-current]:not([aria-current="false"])) > .s4-list-item[data-split-open]) { --_bg: transparent; }
+    .s4-split:not([data-open]) :is(.s4-list-item[data-split-open]:is([aria-selected="true"], [aria-current]:not([aria-current="false"])), .s4-list > li:is([aria-selected="true"], [aria-current]:not([aria-current="false"])) > .s4-list-item[data-split-open]) .s4-list-headline { font-weight: inherit; }
   }
 
   /* ---------- disabled ---------- */
@@ -6454,8 +6455,7 @@
   }
   /* a disabled pick keeps the pick's word color, dimmed: on glass's solid inverted pick that is inverse-on-surface (decision
      0127, GitHub #40; the dimmed on-surface words were dark on dark there); off glass --_pick-on is unset and nothing changes */
-  .s4-list-item:is([aria-selected="true"], [aria-current]:not([aria-current="false"])):is(:disabled, [aria-disabled="true"], :has(input:disabled)),
-  .s4-list > li:is([aria-selected="true"], [aria-current]:not([aria-current="false"])) > .s4-list-item:is(:disabled, [aria-disabled="true"], :has(input:disabled)) {
+  :is(.s4-list-item:is([aria-selected="true"], [aria-current]:not([aria-current="false"])), .s4-list > li:is([aria-selected="true"], [aria-current]:not([aria-current="false"])) > .s4-list-item):is(:disabled, [aria-disabled="true"], :has(input:disabled)) {
     --_fg: color-mix(in srgb, var(--_pick-on) calc(var(--md-sys-state-disabled-content-opacity) * 100%), transparent);
   }
   .s4-list-item :is(.s4-avatar, .s4-list-leading > img) { opacity: var(--_dim, 1); }
@@ -7174,16 +7174,14 @@
   }
 
   /* ---------- clickable rows: tr[tabindex] ----------
-     base.css gives these rows the shared ::before state layer, but an absolutely positioned box inside a table row
-     gets an anonymous cell of its own in Chromium, pushing every cell one column over. So while the table is a real
-     table, the layer is drawn on the cells instead (same color and opacities); stacked rows use base's ::before. */
+     The shared ::before state layer would get an anonymous cell of its own in Chromium, pushing every cell one column over.
+     So while the table is a real table, the layer is drawn on the cells (same color and opacities), and on the row itself once rows are stacked. */
   .s4-table tr[tabindex] { --_state: 0; cursor: pointer; }
-  .s4-table tr[tabindex]::before { display: none; }
   @media (hover: hover) { .s4-table tr[tabindex]:hover { --_state: var(--md-sys-state-hover-state-layer-opacity); } }
   .s4-table tr[tabindex]:focus-visible { --_state: var(--md-sys-state-focus-state-layer-opacity); outline-offset: calc(var(--s4-focus-ring-width) * -1); }
   .s4-table tr[tabindex]:active { --_state: var(--md-sys-state-pressed-state-layer-opacity); }
   .s4-table tr[tabindex] > :is(td, th) {
-    background-color: color-mix(in srgb, currentColor calc(var(--_state) * 100%), transparent);
+    background-color: color-mix(in srgb, currentColor calc(var(--_state) * 100%), var(--_cell-bg, transparent));   /* into the cell's own color, so a pinned (opaque) cell shows it too */
     transition: background-color var(--s4-motion-state);
   }
 
@@ -7210,7 +7208,7 @@
     .s4-table,
     .s4-table caption,
     .s4-table :is(tbody, tfoot, tr, td) { display: block; }
-    .s4-table tr[tabindex]::before { display: block; }
+    .s4-table tr[tabindex] { background: color-mix(in srgb, currentColor calc(var(--_state) * 100%), transparent); }
     .s4-table tr[tabindex] > :is(td, th) { background-color: transparent; }
     .s4-table tbody tr + tr > :is(td, th),
     .s4-table tbody + tbody tr:first-child > :is(td, th),
@@ -7307,8 +7305,7 @@
 
   @media (forced-colors: active) {
     .s4-table-wrap { border: 1px solid CanvasText; }
-    .s4-table tr[tabindex]::before { display: none; }
-    .s4-table tbody tr:has(> [data-check] input:checked), .s4-table tbody tr[data-picked] { outline: var(--s4-focus-ring-width) solid Highlight; outline-offset: calc(var(--s4-focus-ring-width) * -1); }
+    .s4-table tbody tr:is(:has(> [data-check] input:checked), [data-picked], [data-split-open][aria-current="true"]) { outline: var(--s4-focus-ring-width) solid Highlight; outline-offset: calc(var(--s4-focus-ring-width) * -1); }
   }
 }
 
@@ -7319,8 +7316,6 @@
 @layer s4.components {
   .s4-table-wrap { --_table-bg: var(--md-sys-color-surface-container-low); overflow-anchor: none; }
   .s4-table tbody tr { --_row-bg: var(--_table-bg, var(--md-sys-color-surface-container-low)); }
-  /* the state layer is mixed into the cell's own color, so a pinned (opaque) cell shows it too */
-  .s4-table tr[tabindex] > :is(td, th) { background-color: color-mix(in srgb, currentColor calc(var(--_state) * 100%), var(--_cell-bg, transparent)); }
 
   /* a data table or a sideways-scrolling one: a wrap with a height scrolls in both directions */
   .s4-table-wrap[data-virtual] {
@@ -7600,7 +7595,7 @@
      a pinned one is covered with its part of the ring, and the pinned cells draw theirs. Stacked rows (a phone) keep the
      row's own outline. While a row holds the focus the scroll-edge cue steps aside so the ring shows in full. */
   .s4-table tbody tr:focus-visible { outline: none; }
-  .s4-table tbody tr:focus-visible > :is(td, th):not([data-pin]) { position: relative; }
+  :where(.s4-table tbody tr:focus-visible > :is(td, th):not([data-pin])) { position: relative; }   /* weaker than the place a cell has of its own: a stacked row's checkbox jumped into the lines (round 159) */
   .s4-table tbody tr:focus-visible > :is(td, th)::after {
     content: "";
     position: absolute;

@@ -18,6 +18,7 @@
 import { readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
+import { started, words, quit, read } from './cli.mjs';
 
 /* soft needs: a component whose script lends a hand to another's (it checks first, so nothing breaks without it, but a
    feature is lost): doc tabs reorder with the direct-manipulation script. */
@@ -141,15 +142,16 @@ export function siteGaps(src, dir) {
   return { classes, names: names.map((n) => 'S4.' + n) };
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url) && process.argv[2]) {
-  const here = dirname(fileURLToPath(import.meta.url));
-  const ai = process.argv.indexOf('--assets');
-  const dir = ai > 0 ? process.argv[ai + 1] : [join(here, '../assets'), join(here, '../components')].find((d) => existsSync(join(d, 'packs.json')));
+if (started(import.meta.url)) {
+  const here = dirname(fileURLToPath(import.meta.url)), usage = 'Usage: node packs.mjs page.html [--assets <folder with packs.json>]', { get, rest } = words(usage, { values: ['--assets'] }), at = rest[0];
+  if (rest.length !== 1) quit(usage);
+  const dir = get('--assets') || [join(here, '../assets'), join(here, '../components')].find((d) => existsSync(join(d, 'packs.json')));
+  if (!dir || !existsSync(join(dir, 'packs.json'))) quit(`there is no packs.json in ${dir || 'the skill'}: --assets names the folder that has Orion's files`);
   const index = JSON.parse(readFileSync(join(dir, 'packs.json'), 'utf8'));
-  const page = readFileSync(process.argv[2], 'utf8');
+  const page = read(at);
   /* the page's own local scripts count too: classes and calls the app's script writes (round 125, GitHub #26) */
   const own = [...uncomment(page).matchAll(/<script[^>]+src="([^"?#:]+\.m?js)/g)].map((m) => m[1]).filter((f) => !/^(orion|icons|m3color)/.test(f.split('/').pop()))
-    .map((f) => join(dirname(process.argv[2]), f)).filter((f) => existsSync(f));
+    .map((f) => join(dirname(at), f)).filter((f) => existsSync(f));
   const src = [page, ...own.map((f) => script(readFileSync(f, 'utf8')))].join('\n');
   const site = /<body[^>]*class="[^"]*\bs4-site\b/.test(page), lean = /orion\.core\.min\.(css|js)/.test(uncomment(page));
   for (const w of wordsProblems(src)) { console.error(`WORDS: the page ${w}`); process.exitCode = 1; }

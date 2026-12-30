@@ -22,6 +22,18 @@ Two more sessions built with only this skill (a bike shop's tool, an observatory
 - **`orion.json` records a site's character,** and the upgrade proves and writes its file again. `packs.mjs` names the scene pack and the character on a website.
 - **Fixed:** `data-width` on a `.s4-subpage` moved the bar and left the page at full width. A `.s4-cover-title` with no box to fill fails the page checker. With the system set to more contrast, a dark or light part of a page with a character kept its standard colors.
 
+After an independent review (no component is new):
+
+- **An upgrade knows which code it ships.** `main` is past 2.3.0 and its files still say so: an app that took them got none of the steps for 3.0. Now the steps written so far are done, `orion.json` says `unreleased`, each step is done once, and 3.0.0 clears it.
+- **An upgrade keeps to the app.** It never follows a link, leaves a file that is not UTF-8 alone, stops in one line at an `orion.json` it can't read, warns about uncommitted work, and moves whole files into place, so a full disk leaves no half file. Run again it writes nothing.
+- **Scripts that failed in silence:** `check.mjs --static` called a missing page clean. Every script of the skill says in one line what was wrong with how it was started, and works when the skill is linked, where five did nothing. `brand.mjs` refuses a variant `S4.theme` doesn't have.
+- **A table beside its detail** (`references/patterns.md`): the recipe for the most ordinary tool, with the open row, the widths, the phone, and when it is a pane, a page or in place. `tr[data-split-open]` is new.
+- **Fixed: Back lay on a title with no `.s4-app-bar-title-group`,** which the markup sheet wrote. The sheet has the group, a bare title is safe, and the page checker fails a control on a title.
+- **Fixed: on a phone the focus fell to `<body>`** when a split opened its detail (since 1.0.0). It goes to the detail and comes back to the row.
+- **Fixed in tables:** `redraw()` did not draw rows again that were on screen; a focused row on a phone threw its checkbox into the lines and tinted its words, not the row.
+- **`S4.theme.variantFor()`** answers `null` until the color engine has loaded; it said `vibrant`, right or wrong.
+- The sheet's cover example split its title; its scripts threw on a page that links Orion at the end of the body; two references sent the reader to the long file for markup. The build fails a lost backtick and a section that a reference names and nobody wrote.
+
 - **The skill follows the way a session works:** what is being made, what to read for it, the closest template, making it its own, build, look, check, hand over. Tools come first. `SKILL.md` is 180 lines (it was 230).
 - **Seven questions before the markup** (the idea, what comes first, one memorable thing, accent and type, density, pictures, what stays quiet), and a look at the page before the checks.
 - **Art direction for websites:** where pictures come from when there are none, what must never be made up, what makes a page generic and what to do instead, and how to build a tool's site, a shop, a long story and a place (`references/sites.md`).

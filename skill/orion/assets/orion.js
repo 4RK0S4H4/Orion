@@ -838,9 +838,9 @@
     if (only) { var o = read(key) || {}; only.forEach(function (n) { o[n] = t[n]; }); t = o; }   /* other keys in a shared save stay as they were */
     try { localStorage.setItem(key, JSON.stringify(t)); } catch (e) {}
   }
-  /* the variant a seed gets when none is named (see AUTO_VARIANT); needs m3color.js, so it answers 'vibrant' until that has loaded */
+  /* the variant a seed gets when none is named (see AUTO_VARIANT); needs m3color.js, so it answers null until that has loaded (it said 'vibrant', right or wrong, until round 159) */
   S4.theme.variantFor = function (seed) {
-    return window.M3Color && seed ? K().page().variantFor(seed) : 'vibrant';
+    return window.M3Color && seed ? K().page().variantFor(seed) : null;
   };
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', metaThemeColor);
   /* One event for every control (decision 0151): s4-change, whose detail.value is what the control holds now. The browser's own
@@ -2820,11 +2820,14 @@ S4.register('fab', '.s4-fab-label', function (label) {
     var app = split.closest('.s4-app');
     /* inside an app, closing on a phone is "Back": the page stack closes it (and keeps the browser history in step) */
     if (!on && !fromHistory && narrow(split) && app && S4.pages && S4.pages.depth(app)) { S4.pages.back(app); return; }
+    var at = document.activeElement, small = narrow(split), pane = split.querySelector(on ? '.s4-split-pane ~ .s4-split-pane' : '.s4-split-pane');
+    /* the focus goes where the person goes: on what opens or closes it, it fell to <body> with the pane that hides (round 159) */
+    var to = small && pane && !pane.contains(at) && (at === document.body || split.contains(at)) && (!on && split._s4from && split._s4from.isConnected ? split._s4from : pane);
+    if (on) split._s4from = at === document.body ? 0 : at;
     split.toggleAttribute('data-open', !!on);
     if (!on) split._s4title = null;
-    if (narrow(split)) {
+    if (small) {
       window.scrollTo({ top: 0, behavior: 'instant' });
-      var pane = split.querySelector(on ? '.s4-split-pane ~ .s4-split-pane' : '.s4-split-pane');
       /* a view switch: in from the side you're heading */
       if (pane) S4.transition.enter(pane, on ? 1 : -1);
       if (app && S4.pages) {
@@ -2834,6 +2837,7 @@ S4.register('fab', '.s4-fab-label', function (label) {
         if (on) history.pushState({ s4split: true }, '');
         else if (history.state && history.state.s4split) { history.back(); }
       }
+      if (to) { to.tabIndex = to.tabIndex; to.focus({ preventScroll: true }); }
     }
     S4.util.emit(split, 's4-toggle', { open: !!on });
   }
@@ -2909,9 +2913,11 @@ S4.register('fab', '.s4-fab-label', function (label) {
     new MutationObserver(function () { if (split._s4title) split._s4title(split.getAttribute('data-detail-title')); }).observe(split, { attributes: true, attributeFilter: ['data-detail-title'] });
     split.addEventListener('click', function (e) {
       var t = e.target.closest('[data-split-open], [data-split-back]');
-      if (!t || t.closest('.s4-split') !== split) return;
+      if (!t || t.closest('.s4-split') !== split || t.matches('tr')) return;
       set(split, t.hasAttribute('data-split-open'));
     });
+    /* a table's row opens when the table says so (a click, a double-click where a click picks, a tap, Enter), after the app has filled the detail */
+    split.addEventListener('s4-select', function (e) { if (e.target.matches('tr[data-split-open]')) set(split, true); });   /* the row may be drawn again by then: it is not asked where it is */
   });
 })();
 
@@ -6877,18 +6883,20 @@ S4.register('accordion', '.s4-accordion', function (acc) {
       var self = this, tr = this.rendered.get('r' + id), btn = tr && tr.querySelector('.s4-table-expand');
       if (btn) btn.setAttribute('aria-expanded', open);
       if (open) {
-        this.expanded.add(id); this.redraw();
+        this.expanded.add(id); this.redraw(1);
         var d = this.rendered.get('d' + id), body = d && d.querySelector('.s4-table-detail-body');
         if (body) S4.transition.reveal(body, { open: true }).then(function () { S4.transition.restore(body); body.style.overflow = ''; delete self.known['d' + id]; self.schedule(); });
       } else {
         var dd = this.rendered.get('d' + id), b2 = dd && dd.querySelector('.s4-table-detail-body');
-        var done = function () { self.expanded.delete(id); self.redraw(); };
+        var done = function () { self.expanded.delete(id); self.redraw(1); };
         if (b2) S4.transition.reveal(b2, { open: false }).then(done); else done();
       }
       S4.util.emit(this.table, 's4-toggle', { id: id, open: open, row: this.rows[this.index[id]] });
     },
     /* recompute the items but keep every drawn row (no flash, nothing re-inserted that did not move) */
-    redraw: function () {
+    redraw: function (kept) {
+      /* asked for by the app, the rows on screen are made afresh (what cell or row would write has changed); the table's own calls keep them (round 159) */
+      if (!kept) slice(this.body.querySelectorAll('tr[data-id]')).forEach(function (tr) { this.afresh(tr, tr.dataset.id); }, this);
       var keep = this.curKey();
       var old = this.heights, oldItems = this.items, oldKeys = {}, self = this;
       oldItems.forEach(function (it, i) { oldKeys[self.keyOf(it)] = old[i]; });
@@ -6905,16 +6913,20 @@ S4.register('accordion', '.s4-accordion', function (acc) {
     update: function (id, patch, silent) {
       var i = this.index[String(id)]; if (i == null) return;
       var row = this.rows[i]; for (var k in patch) row[k] = patch[k];
-      var tr = this.rendered.get('r' + id);
-      if (tr) {
-        /* the row is drawn again: whatever in it had focus (or is about to: a Tab that is leaving an edited cell) keeps it, on the same cell */
-        var fa = document.activeElement, spot = this.focusSpot(fa === document.body || !fa ? this.nextFocus : fa, tr); this.nextFocus = null;
-        var fresh = this.make({ t: 'r', i: i }, +tr.dataset.n); tr.replaceWith(fresh); this.rendered.set('r' + id, fresh); this.roving();
-        delete this.known['r' + id]; this.schedule();
-        if (spot) this.focusBack(fresh, spot);
-      }
+      this.afresh(this.rendered.get('r' + id), id);
       this.totals();
       if (!silent) S4.util.emit(this.table, 's4-change', { type: 'update', id: String(id), row: row, patch: patch });
+    },
+    /* one drawn row, or its details, made again (details that hold the focus stay as they are) */
+    afresh: function (tr, id) {
+      var d = tr && tr.matches('.s4-table-detail') ? 'd' : 'r', i = this.index[String(id)];
+      if (tr && (d === 'r' || !tr.contains(document.activeElement))) {
+        /* the row is drawn again: whatever in it had focus (or is about to: a Tab that is leaving an edited cell) keeps it, on the same cell */
+        var fa = document.activeElement, spot = this.focusSpot(fa === document.body || !fa ? this.nextFocus : fa, tr); this.nextFocus = null;
+        var fresh = this.make({ t: d, i: i }, +tr.dataset.n); tr.replaceWith(fresh); this.rendered.set(d + id, fresh); this.roving();
+        delete this.known[d + id]; this.schedule();
+        if (spot) this.focusBack(fresh, spot);
+      }
     },
     /* where focus is inside a row, as something that survives the row being drawn again: { row } or { cell, k } (k-th control in the cell) */
     focusSpot: function (el, tr) {
@@ -7003,7 +7015,7 @@ S4.register('accordion', '.s4-accordion', function (acc) {
         }
         var tr = e.target.closest('tbody tr'); if (!tr || !self.body.contains(tr)) return;
         var n = +tr.dataset.n, it = self.items[n]; if (!it) return;
-        if (it.t === 'g') { var k = it.key; if (self.collapsed.has(k)) self.collapsed.delete(k); else self.collapsed.add(k); self.current = n; self.redraw(); var g = self.row(n); if (g) g.focus({ preventScroll: true }); return; }
+        if (it.t === 'g') { var k = it.key; if (self.collapsed.has(k)) self.collapsed.delete(k); else self.collapsed.add(k); self.current = n; self.redraw(1); var g = self.row(n); if (g) g.focus({ preventScroll: true }); return; }
         if (it.t !== 'r') return;
         self.current = n; self.roving();
         var id = self.id(self.rows[it.i], it.i);
@@ -7086,7 +7098,7 @@ S4.register('accordion', '.s4-accordion', function (acc) {
       if (it.t === 'g') {
         if (k === 'Enter' || k === ' ' || (k === 'ArrowRight') === (dir > 0) && (k === 'ArrowRight' || k === 'ArrowLeft')) {
           var key = it.key, open = !this.collapsed.has(key), want = k === 'Enter' || k === ' ' ? !open : (k === 'ArrowRight') === (dir > 0);
-          e.preventDefault(); if (want !== open) { if (want) this.collapsed.delete(key); else this.collapsed.add(key); this.redraw(); var g = this.row(n); if (g) g.focus({ preventScroll: true }); }
+          e.preventDefault(); if (want !== open) { if (want) this.collapsed.delete(key); else this.collapsed.add(key); this.redraw(1); var g = this.row(n); if (g) g.focus({ preventScroll: true }); }
         }
         return;
       }

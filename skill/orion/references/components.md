@@ -391,7 +391,8 @@ context beside it). Works inside an [app shell](#app); window classes are contai
 | `.s4-split` | grid of two `.s4-split-pane`s, 24 apart | — |
 | `data-layout` | `list-detail`, `supporting` | `list-detail` |
 | `data-open` (split) | list-detail under 840: the detail replaces the list | absent (list shown) |
-| `[data-split-open]` / `[data-split-back]` | inside the split: set / clear `data-open`; back buttons hide from 840. The picked `data-split-open` row is inverted beside its detail (decision 0143) | — |
+| `[data-split-open]` / `[data-split-back]` | inside the split: set / clear `data-open`; back buttons hide from 840. The picked `data-split-open` row (`aria-current="true"`, or `aria-selected` in a listbox) is inverted beside its detail (decision 0143) | — |
+| `tr[data-split-open]` | a table's row: the detail opens when the table fires `s4-select` (a click, a tap, Enter; a double-click where a click picks), after your own listener on the table has filled it. Its checkbox and its menu don't open it. `aria-current="true"` marks the open one (round 159) | — |
 | `data-sticky` (pane) | from 840 the pane stays in view under the top app bar and scrolls inside itself | — |
 | `data-sticky="fill"` (pane) | the same, and the pane is as tall as the window under the bars, short or not, with its last part (a composer) at the bottom: a conversation of three messages keeps its composer at the foot of the screen, on a phone too (decision 0133) | — |
 | `data-detail-title` (split) | under 840 the top app bar names the open item with it; it is read again whenever it changes while the detail is open, so set it when you fill the detail (decision 0133) | — |
@@ -416,7 +417,8 @@ double-click or Enter collapses the side pane and brings it back. `S4.split.resi
 
 **Behaviour (`layout.js`):** clicks on `[data-split-open]` / `[data-split-back]` toggle `data-open`, run the shared
 axis (spatial movement, effects fade) when one pane replaces the other, and fire `s4-toggle { open }` on the split.
-`S4.split.open(split, true|false)` does it from code, e.g. on a listbox's `s4-change`.
+`S4.split.open(split, true|false)` does it from code, e.g. on a listbox's `s4-change`. Where one pane replaces the other the focus goes with it: to the
+detail, and back to the row that opened it; from 840 it stays on the row (round 159: it fell to `<body>` when the list was hidden).
 
 **When to use what:** list-detail when people pick one item from many and act on it; supporting pane when one main
 thing needs context (a form with a summary, an article with related links); plain views when screens are siblings.
@@ -2054,7 +2056,7 @@ A copied row has the columns folded to fit too, in every table; a copied block o
 | `expand(id, open)` | a row's details; without `open` it flips |
 | `update(id, patch)` | changes a row in the data and on screen |
 | `remove(ids)`, `restore(rows)` | takes rows out and returns them; `restore` puts those back where they were, for Undo |
-| `redraw()` | draws again when the app changed what `cell` or `detail` would write |
+| `redraw()` | draws the rows on screen again, when the app changed what `cell`, `row` or `detail` would write; the focus stays where it is |
 | `reveal(n)` | scrolls the nth line shown into view (from 0; a group's line counts) |
 | `selection()`, `selectedRows()` | the picked ids (the shown ones in the table's order, then any the filter hides), or their rows |
 | `select(ids, { add })`, `clear()` | picks rows (`'all'` is every row the filter shows), or none |
@@ -4097,7 +4099,7 @@ without a shadow or a line.
 <section class="s4-cover" data-place="end">
   <picture class="s4-cover-picture"><source media="(width >= 840px)" srcset="wide.webp"><img src="tall.webp" width="900" height="1600" alt="…"></picture>
   <div class="s4-cover-words">
-    <div class="s4-cover-head"><h1 class="s4-cover-title" style="--s4-fit: 2.82">Ashpan</h1><p class="s4-site-lead">…</p></div>
+    <div class="s4-cover-head"><h1 class="s4-cover-title" style="--s4-fit: 3.47">Ashpan</h1><p class="s4-site-lead">…</p></div>
     <div class="s4-cover-foot">…</div>
   </div>
 </section>

@@ -1,6 +1,6 @@
 # 0152: The skill follows the work (2026-12-30)
 
-**Status:** Accepted (round 159). Refines 0117 (how the skill is laid out) and 0148 (what `sites.md` says first); no component changes.
+**Status:** Accepted (round 159). Refines 0117 (how the skill is laid out) and 0148 (what `sites.md` says first); two small component changes (12, 15).
 
 Two capable sessions built from the 2.3.0 skill alone and three reviewers judged the system. The builders came out well where they left the skill's path:
 "Nothing in the skill encouraged them." The list of what they stumbled on, and what became of each, is in
@@ -27,8 +27,17 @@ Two capable sessions built from the 2.3.0 skill alone and three reviewers judged
 10. **No browser is a way of working, not an exception.** The two sessions that tried this skill had none. The static half reads what is certain and stays silent on the rest; the look is done by reading and computing, and the hand-over says that nobody has seen the page.
 11. **The template is the rule.** Three templates closed a panel before its form was checked and one said "Booked" with nothing behind it; both sessions copied or had to undo that. What a template does, the text must be able to say.
 
+## After an independent review
+
+12. **The smallest markup survives being used.** The sheet left out the title's group, and Back lay on the title at every width. Now the sheet's shell is opened with a page and a detail in it at 390 and 700, the component is safe without the group, and the page checker fails a control on a title. An example is tested as people will use it, not as it stands.
+13. **An upgrade says what it ships.** `main` runs ahead of its number, and that number decided which steps an app got: none. The files decide now (each release keeps its SHA-1 list). An app on unreleased code says so in `orion.json`, with the steps done, and goes to the release without doing one twice. The number in `package.json` stays the last release until there is a new one.
+14. **A script that touches an app treats it as someone's work:** only its own files, never through a link, never a file it can't read back exactly, all of it or nothing. And a script that could not do its job says so and exits with an error.
+15. **The most ordinary tool has a recipe:** rows to go through, the open one beside them. What it took by hand is in the parts: `tr[data-split-open]`, the mark on the open row, the focus that goes along on a phone. A pane while the detail is short and people go row after row; a page when it has parts of its own; in place for three more lines.
+
 ## Considered and left
 
+- **Reading other encodings.** The script could guess Latin-1 and write it back. A wrong guess destroys words in silence; a file named in the report doesn't.
+- **A split that opens the first row by itself.** Only the app knows which row matters.
 - **A panel that checks its form by itself** (`data-close` on a submit button). It would change what the attribute does in markup that has it, for one line less in an app.
 - **A search of its own in the combobox for data the page has.** Its `<template>` does that already, also when a script writes the field.
 - **Red, black and silver as categories.** Categories tell kinds apart and are proven beside each other; a thing's own color is data. Orion says how to write it, not which.

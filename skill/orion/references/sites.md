@@ -1,7 +1,7 @@
 # Orion websites
 
 Hand-written (not generated). Open it for any website: a tool's own site, a product, a shop, a story, a studio, plans, a blog or
-docs. Component markup is in `components.md#site` and `components.md#scene`; fluid type and section rhythm in `typography.md` and `spacing.md`.
+docs. Component markup is in `markup.md` (site, scene), the whole story in `components.md#site` and `components.md#scene`; fluid type and section rhythm in `typography.md` and `spacing.md`.
 
 ## Contents
 
