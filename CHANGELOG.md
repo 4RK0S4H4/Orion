@@ -8,6 +8,11 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 
 ## [Unreleased]
 
+### How things close: a lab (round 161, issue 226)
+
+- `explore/motion-3.html` asks how menus, panels, questions and the bar for picked rows close. In every new option words and glass leave together. Nothing in Orion has changed yet.
+- `npm run test:closing` holds each option frame by frame, in Chromium and WebKit.
+
 ### For frameworks (round 158, decision 0151)
 
 - **Orion works under a strict Content-Security-Policy**, with no `unsafe-inline` and no `unsafe-eval`; before, a theme did nothing there and said nothing. It needs `img-src data:` for its check marks (and `blob:` where people pick pictures). What it fetches carries the nonce of the page's scripts.

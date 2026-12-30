@@ -15,7 +15,7 @@ fixed, and whatever would make Orion the best base for any app, any desktop app 
 or pushed into something unique. The session leading it decides; the owner gives opinions.
 
 The plan, its promises and the state of every round: [`plans/3.0.md`](plans/3.0.md). Now: 159 (the skill,
-on `round159/skill`, waits for an independent review) and 161 (how menus close, issue 226: the lab on `round161/motion-lab`
+on `round159/skill`, waits for an independent review) and 161 (how menus close, issue 226: the lab `explore/motion-3.html`
 waits for the owner's picks). Then 160: the two gates and the release. Sites (0148), languages (0150), frameworks (0151),
 the assistant (0149), the workspace (0147), content first (0145) and the working table (0146) are done.
 
