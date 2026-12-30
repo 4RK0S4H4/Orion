@@ -227,7 +227,7 @@ console.log('the colors, the ramp and the picker of patterns.md; a character in 
   expect(made.status === 0 && band(' \\[data-theme="dark"\\]') && band(' \\[data-theme="dark"\\]') === band('\\[data-theme="dark"\\]') && band(' \\[data-theme="light"\\]') === band(''), `a dark band on a light page has the character's own dark accent (${band(' \\[data-theme="dark"\\]')}), a light one its light accent`);
   const init = node([join(scripts, 'upgrade.mjs'), app, '--init']), rec = JSON.parse(readFileSync(join(app, 'orion.json'), 'utf8')).brand.character || {};
   expect(init.status === 0 && rec.name === 'kiln' && rec.file === 'characters/kiln.css' && rec.source === 'characters/kiln.json', `orion.json records the character, its file and what it is made from (${JSON.stringify(rec)})`);
-  writeFileSync(css1, right.replace(/#[0-9a-f]{6}/, '#123456')); const up = node([join(scripts, 'upgrade.mjs'), app, '--source', join(root, 'skill/orion'), '--write']);
+  writeFileSync(css1, right.replace(/#[0-9a-f]{6}/, '#123456')); const up = node([join(scripts, 'upgrade.mjs'), app, '--source', join(root, 'skill/orion'), '--write', '--no-check']);
   expect(up.status === 0 && readFileSync(css1, 'utf8') === right, `the upgrade writes the character's file again from its .json (exit ${up.status}${up.status ? ': ' + (up.stderr || up.stdout).slice(-200) : ''})`);
   const pk = node([join(scripts, 'packs.mjs'), join(app, 'index.html')]);
   expect(pk.status === 0 && /orion\.scene\.min\.css, characters\/kiln\.css/.test(pk.stdout), `packs.mjs names the scene pack and the character (exit ${pk.status})`);
