@@ -103,7 +103,7 @@
     "check:skill-links": "node scripts/check-skill-links.mjs",
     "check:docs": "node scripts/check-docs.mjs",
     "release": "node scripts/release.mjs",
-    "test:upgrade": "node tests/upgrade.mjs",
+    "test:upgrade": "node tests/upgrade.mjs && node tests/upgrade-safe.mjs",
     "test:copy": "node tests/copy.mjs",
     "test:table": "node tests/working-table.mjs",
     "test:workspace": "node tests/workspace.mjs",

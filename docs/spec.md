@@ -1259,6 +1259,11 @@ purpose. Everything below lives in `base.css` (core, site and tokens bundles) un
   when the page uses a part the site bundle lacks (it names them, and exits 1 if the page links the site bundle anyway).
   [0131]
 - **`upgrade.mjs` keeps a character** [0152]: `orion.json` has `brand.character` (name, file, the `.json` it is made from); an upgrade proves and writes the file again, and lists it when the `.json` is gone.
+- **`upgrade.mjs` knows what code it ships** [0152, 0075]: files that are not those of the release they name (its SHA-1 list) are unreleased code. An app that keeps Orion's files gets that code and
+  the migrations past the number, keeps the number, and `orion.json` says `unreleased` (`toward`, `code`, `steps`); each step has a name and is done once, also on the way to the release, which clears the
+  record. An older release never replaces newer code; an app on addresses stays on releases. `--init` records it too. (`tests/upgrade-safe.mjs`)
+- **`upgrade.mjs` writes all of it or nothing** [0152] (`files.mjs`): whole files moved into place, `orion.json` last, put back when a move fails; a run with nothing to do writes nothing. It never follows a link or
+  leaves the app's folder, does not touch a file that is not UTF-8 (both are named), stops in one line at an `orion.json` it can't read, and says before it writes when the app's git has uncommitted work.
 - **`upgrade.mjs --init` records** (round 138): the seed as written (a hex color or a named accent such as `mono`), from
   `S4.theme`/`restore` in a page or the app's own scripts it loads, else from the brand file's header; `load.bundle` per
   page kind (`lean`, `site`, `full`, or `mixed` with `load.byPage`). A workaround is `/* Orion issue #123: … */` (filed) or

@@ -9,6 +9,7 @@
    What it does, in order:
    1. Finds the app's Orion version: orion.json, then <meta name="orion">, the banners of vendored Orion files and pinned
       release URLs; the oldest wins, so no migration is skipped. An app with none counts as 1.0.0 and is reported.
+      And which code this copy ships: files that are not the release's they name are unreleased, and bring the next version's steps.
    2. Replaces vendored Orion files (orion*.css/js, icons, m3color, fonts, packs.json) with the new version's, and
       regenerates brand files from the seed in their header. URLs to Orion move to an exact release,
       https://4rk0s4h4.github.io/Orion/releases/<version>/<file>, never to a moving address; a version with no release is
@@ -26,14 +27,18 @@
       a workaround.
    5. Updates every page's <meta name="orion"> and orion.json, writes orion-upgrade.md, and runs the page checker on
       the app's pages when Playwright is installed.
-   No dependencies. */
-import { readFileSync, writeFileSync, existsSync, readdirSync, statSync, mkdirSync, copyFileSync, unlinkSync } from 'node:fs';
+   What it will not do (round 159): follow a link or write outside the app, touch a file that is not UTF-8, go on with an orion.json it
+   can't read, leave a file half written (files.mjs), or call unreleased code a release. No dependencies. */
+import { readFileSync, existsSync, readdirSync, statSync, lstatSync, realpathSync } from 'node:fs';
 import { join, dirname, relative, resolve, basename, extname, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
+import { createHash } from 'node:crypto';
+import { isUtf8 } from 'node:buffer';
 import { wraps } from './wraps.mjs';
 import { elements, moveListeners, oldListeners } from './listeners.mjs';
+import { linkIn, writeAll } from './files.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const argv = process.argv.slice(2);
@@ -42,8 +47,9 @@ const opt = (k) => { const i = argv.indexOf(k); return i >= 0 ? argv[i + 1] : nu
 const opts = (k) => argv.flatMap((a, i) => (a === k ? [argv[i + 1]] : []));
 const appArg = argv.find((a, i) => !a.startsWith('--') && !['--to', '--source', '--migrations', '--report'].includes(argv[i - 1]));
 if (!appArg) { console.error('Usage: node upgrade.mjs <app-dir> [--to <version>] [--write] [--init] [--source <orion-dir>] [--no-check] [--json]'); process.exit(2); }
-const APP = resolve(appArg), WRITE = flag('--write'), INIT = flag('--init');
-if (!existsSync(APP) || !statSync(APP).isDirectory()) { console.error(`upgrade: ${APP} is not a folder`); process.exit(2); }
+const stop = (why) => { console.error(`upgrade: ${why}`); process.exit(2); };
+const APP = existsSync(appArg) ? realpathSync(resolve(appArg)) : resolve(appArg), WRITE = flag('--write'), INIT = flag('--init');
+if (!existsSync(APP) || !statSync(APP).isDirectory()) stop(`${APP} is not a folder`);
 
 /* ---------- versions ---------- */
 const VER = /^\d+\.\d+\.\d+$/;
@@ -71,34 +77,76 @@ if (!src.assets) { console.error(`upgrade: no Orion assets in ${SRC} (expected s
 const versionOfText = (t) => ((t || '').match(BANNER) || [])[1] || null;
 const srcVersion = ['orion.js', 'orion.core.min.js', 'orion.min.js', 'orion.css'].map((f) => join(src.assets, f)).filter(existsSync).map((f) => versionOfText(readFileSync(f, 'utf8').slice(0, 200))).find(Boolean);
 if (!srcVersion) { console.error(`upgrade: cannot read the version of ${src.assets}`); process.exit(2); }
+/* what code this is, not only its number (round 159): between two releases the files say the last release's number and hold more. Each
+   release keeps the SHA-1 of its files, so files that are not that release's are unreleased code, and the migrations past the number
+   are the ones it needs. An app that takes it keeps the number (it is what the files say), and orion.json says the rest */
+const sha1 = (b) => createHash('sha1').update(b).digest('hex'), CODE = /^orion\..*min\.(css|js)$/;
+const relIndex = src.releasesIndex ? readJson(src.releasesIndex) : { versions: {} }, releases = { ...relIndex, versions: relIndex.versions || {} };
+function readJson(f) { try { return JSON.parse(readFileSync(f, 'utf8')); } catch (e) { return stop(`${f} cannot be read as JSON (${String(e.message).split('\n')[0]})`); } }
+/* a file that is not the release's: another text, not only other line ends (a checkout may turn those) */
+const differs = (v, name, buf) => { const s = releases.versions[v] && releases.versions[v].files[name]; return !!s && /^[0-9a-f]{40}$/.test(s) && sha1(buf) !== s && sha1(Buffer.from(buf.toString('latin1').replace(/\r\n/g, '\n'), 'latin1')) !== s; };
+const codeFiles = readdirSync(src.assets).filter((f) => CODE.test(f)).sort();
+const srcUnreleased = codeFiles.some((f) => differs(srcVersion, f, readFileSync(join(src.assets, f))));
+const srcCode = srcUnreleased ? sha1(codeFiles.map((f) => sha1(readFileSync(join(src.assets, f)))).join()).slice(0, 10) : null;
 const TO = opt('--to') || srcVersion;
 if (!VER.test(TO)) { console.error(`upgrade: --to ${TO} is not a version (x.y.z); "latest" is the default`); process.exit(2); }
-const releases = src.releasesIndex ? JSON.parse(readFileSync(src.releasesIndex, 'utf8')) : { versions: {} };
-
-/* the files of the target version: the source's assets when it is that version, else its pinned release folder */
-const targetDir = TO === srcVersion ? src.assets : (src.releasesDir && existsSync(join(src.releasesDir, TO)) ? join(src.releasesDir, TO) : null);
-const targetFiles = new Set(targetDir ? readdirSync(targetDir) : []);   /* checked once the app's vendored files are known */
 
 /* ---------- migrations ---------- */
 const migrations = {};
 for (const d of [src.migrations, ...opts('--migrations').map((p) => resolve(p))].filter(Boolean)) {
-  for (const f of readdirSync(d).filter((f) => /^\d+\.\d+\.\d+\.json$/.test(f))) migrations[f.slice(0, -5)] = JSON.parse(readFileSync(join(d, f), 'utf8'));
+  for (const f of readdirSync(d).filter((f) => /^\d+\.\d+\.\d+\.json$/.test(f))) migrations[f.slice(0, -5)] = readJson(join(d, f));
 }
+/* every step of a migration has a name of its own, so an app that took unreleased code can say which it has had: the migration grows until
+   its release, and a step is never applied twice */
+const short = (...x) => sha1(JSON.stringify(x)).slice(0, 8);
+const STEP = {
+  renames: (r) => `${r.kind} ${r.from} to ${r.to}`,
+  rewrites: (r) => `rewrite ${r.class} ${short(r.has, r.set, r.drop)}`,
+  events: (r) => `event ${r.from} to ${r.to} ${short(r.detail, r.keeps, r.on)}`,
+  removals: (r) => `removed ${r.kind} ${r.name}`,
+  judgment: (r) => r.id,
+};
+const stepsOf = (m) => Object.entries(STEP).flatMap(([k, name]) => (m[k] || []).map(name)).concat(m.wraps ? ['wraps'] : []);
+const without = (m, had) => ({ ...m, ...Object.fromEntries(Object.entries(STEP).map(([k, name]) => [k, (m[k] || []).filter((x) => !had.has(name(x)))])), wraps: !!m.wraps && !had.has('wraps') });
 
 /* ---------- the app's files ---------- */
 const TEXT_EXT = new Set(['.html', '.htm', '.css', '.scss', '.less', '.js', '.mjs', '.cjs', '.ts', '.tsx', '.jsx', '.vue', '.svelte', '.astro', '.md']);
 const MARKUP_EXT = new Set(['.html', '.htm', '.vue', '.svelte', '.astro']);
 const CSS_EXT = new Set(['.css', '.scss', '.less']);
 const SKIP = new Set(['node_modules', 'bower_components', 'vendor-cache']);
-let orionJson = existsSync(join(APP, 'orion.json')) ? JSON.parse(readFileSync(join(APP, 'orion.json'), 'utf8')) : null;
+const skipped = [];   /* what was left alone and why: { path, why }, named in the report */
+const orionJson = readRecord();
+function readRecord() {
+  const f = join(APP, 'orion.json'), st = lstatSync(f, { throwIfNoEntry: false }), fix = 'Mend it, or delete it and run --init for a new one. Nothing was written.';
+  if (!st) return null;
+  if (!st.isFile()) return stop(`orion.json is ${st.isSymbolicLink() ? 'a link' : 'not a file'}: the upgrade reads and writes only the app's own files. Put the file itself there. Nothing was written.`);
+  const b = readFileSync(f); let j;
+  if (!isUtf8(b)) return stop(`orion.json is not UTF-8. ${fix}`);
+  try { j = JSON.parse(b.toString('utf8').replace(/^\uFEFF/, '')); } catch (e) { return stop(`orion.json is not valid JSON (${String(e.message).split('\n')[0]}). ${fix}`); }
+  const obj = (x) => !!x && typeof x === 'object' && !Array.isArray(x), strings = (x) => Array.isArray(x) && x.every((y) => typeof y === 'string');
+  if (!obj(j)) return stop(`orion.json does not hold an object. ${fix}`);
+  const bad = [['orion', (x) => typeof x === 'string' && VER.test(x), 'a version such as "2.3.0"'], ['ignore', strings, 'a list of paths'], ['overrides', (x) => Array.isArray(x) && x.every(obj), 'a list of { what, where, issue }'], ['brand', obj, 'an object'],
+    ['unreleased', (x) => obj(x) && strings(x.steps), 'what the upgrade wrote there, with its list "steps"']].filter(([k, ok]) => j[k] != null && !ok(j[k]));
+  if (bad.length) return stop(`orion.json: ${bad.map(([k, , want]) => `"${k}" must be ${want}`).join('; ')}. ${fix}`);
+  return j;
+}
 const ignore = (orionJson && orionJson.ignore) || [];
+/* the app's own files only: a link is never followed, to read or to write (round 159), and a file that is not UTF-8 is not touched, since writing it back would lose its letters */
 function walk(dir, out = []) {
-  for (const name of readdirSync(dir)) {
+  let names = []; try { names = readdirSync(dir); } catch { skipped.push({ path: relative(APP, dir).split(sep).join('/'), why: 'cannot be read' }); }
+  for (const name of names) {
     const p = join(dir, name), rel = relative(APP, p).split(sep).join('/');
     if (name.startsWith('.') || SKIP.has(name) || ignore.some((g) => rel === g || rel.startsWith(g.replace(/\/?$/, '/')))) continue;
-    const st = statSync(p);
-    if (st.isDirectory()) { if (!existsSync(join(p, 'SKILL.md'))) walk(p, out); }   /* a copy of a skill is not the app */
-    else if (st.size < 4e6) out.push(rel);
+    const st = lstatSync(p, { throwIfNoEntry: false }); if (!st) continue;
+    if (st.isSymbolicLink()) { skipped.push({ path: rel, why: 'a link' }); continue; }
+    if (st.isDirectory()) { if (!existsSync(join(p, 'SKILL.md'))) walk(p, out); continue; }   /* a copy of a skill is not the app */
+    if (!st.isFile()) continue;
+    if (TEXT_EXT.has(extname(name).toLowerCase())) {
+      if (st.size >= 4e6) { skipped.push({ path: rel, why: 'over 4 MB' }); continue; }
+      let b; try { b = readFileSync(p); } catch { skipped.push({ path: rel, why: 'cannot be read' }); continue; }
+      if (!isUtf8(b) || b.includes(0)) { skipped.push({ path: rel, why: 'not UTF-8', uses: /orion|\bs4-|\bS4\./.test(b.toString('latin1').replace(/\0/g, '')) }); continue; }
+    }
+    if (st.size < 4e6) out.push(rel);
   }
   return out;
 }
@@ -106,7 +154,7 @@ const all = walk(APP);
 const read = (rel) => readFileSync(join(APP, rel), 'utf8');
 const edits = {};   /* rel -> new text, written only with --write */
 const textOf = (rel) => (rel in edits ? edits[rel] : read(rel));
-const writesBin = [], deletes = [];   /* [to, from] copies of the new version's files; files renamed away */
+const deletes = [], writesBin = [], put = (to, from) => { const why = linkIn(APP, to); if (why) report.blocked.push(`${to} was not written (${why}): copy ${basename(to)} there yourself`); else writesBin.push([to, from]); return !why; };   /* [to, from] copies of the new version's files; files renamed away */
 const ORION_NAMES = /^(orion(\.[a-z]+)?(\.min)?\.(css|js)|orion\.words\.[\w-]+\.min\.js|icons(-[a-z-]+)?\.js|m3color\.js|inter-(variable|site|app)\.woff2|packs\.json)$/;
 const isOrionText = (t) => BANNER.test(t) || /^\/\* (?:S4 )?Orion icons/.test(t) || /^window\.S4_ICONS\s*=/.test(t) || /^\{\s*"needs"\s*:/.test(t);
 /* vendored Orion files: an Orion name and an Orion banner (fonts and m3color.js: an Orion name beside an Orion file) */
@@ -119,7 +167,6 @@ for (const rel of all) {
 }
 const vendorDirs = new Set(vendored.map((r) => dirname(r)));
 for (const rel of all) { const b = basename(rel); if ((/\.woff2$/.test(b) || b === 'm3color.js') && ORION_NAMES.test(b) && vendorDirs.has(dirname(rel))) vendored.push(rel); }
-if (vendored.length && !targetDir) { console.error(`upgrade: the app vendors Orion files, and ${SRC} is Orion ${srcVersion} with no releases/${TO}/ to copy from; get Orion ${TO} first (references/upgrading.md)`); process.exit(2); }
 const brandFiles = all.filter((r) => r.endsWith('.css') && /^\/\* (?:S4 )?Orion brand: /.test(read(r).slice(0, 40)));
 /* character files (decision 0148; recorded and written again since round 159): each names itself, and its .json stands beside it or anywhere in the app */
 const characterFiles = all.filter((r) => r.endsWith('.css') && /^\/\* Orion character: /.test(read(r).slice(0, 40))).map((file) => {
@@ -135,6 +182,19 @@ const htmlFiles = textFiles.filter((r) => MARKUP_EXT.has(extname(r).toLowerCase(
 const URL_RE = /https?:\/\/(?:4rk0s4h4\.github\.io\/(?:Orion|s4-orion)\/|github\.com\/4RK0S4H4\/(?:Orion|s4-orion)\/raw\/[^/\s"'`]+\/|raw\.githubusercontent\.com\/4RK0S4H4\/(?:Orion|s4-orion)\/[^/\s"'`]+\/|cdn\.jsdelivr\.net\/gh\/4RK0S4H4\/(?:Orion|s4-orion)@[^/\s"'`]+\/)(?:components\/(?:assets\/)?|skill\/(?:s4-)?orion\/assets\/|releases\/(\d+\.\d+\.\d+)\/)([\w.-]+)/gi;
 const pages = htmlFiles.filter((r) => { const t = read(r); return vendored.some((v) => t.includes(basename(v))) || new RegExp(URL_RE.source, 'i').test(t) || /<meta name="orion"/.test(t); });
 
+/* ---------- what the app gets: this code, or a release ---------- */
+const fromUrl = textFiles.some((r) => ctxOf(r) !== 'md' && new RegExp(URL_RE.source, 'i').test(read(r)));
+/* unreleased code is for an app that keeps Orion's files: an address names a release, and its pages get that release's files */
+const TAKES = srcUnreleased && !opt('--to') && !fromUrl;
+const pending = srcUnreleased ? Object.keys(migrations).filter((v) => cmp(v, srcVersion) > 0).sort(cmp) : [], toward = pending[pending.length - 1] || null;
+const full = { ...migrations };   /* the migrations as written; further on, migrations is without the steps the app has had */
+const codeName = (v, t) => `${v} with unreleased ${t ? t + ' ' : ''}code`, GOAL = TAKES ? codeName(TO, toward) : TO;
+const targetDir = TAKES || (TO === srcVersion && !srcUnreleased) ? src.assets : (src.releasesDir && existsSync(join(src.releasesDir, TO)) ? join(src.releasesDir, TO) : null);
+const targetFiles = new Set(targetDir ? readdirSync(targetDir) : []);
+if (vendored.length && !targetDir && !INIT) stop(srcUnreleased && TO === srcVersion
+  ? `${SRC} is Orion ${codeName(srcVersion, toward)}, and has no copy of the released ${TO}. ${opt('--to') ? 'Leave --to out to take this code' : 'The app has Orion\'s files and also loads Orion from an address, which can only name a release: load every page from files to take this code'}, or use a checkout of the Orion repo as the source, with --to ${TO}.`
+  : `the app vendors Orion files, and ${SRC} is Orion ${srcVersion} with no releases/${TO}/ to copy from; get Orion ${TO} first (references/upgrading.md)`);
+
 /* ---------- 1. the app's version ---------- */
 const found = [];
 if (orionJson && VER.test(orionJson.orion || '')) found.push([orionJson.orion, 'orion.json']);
@@ -142,19 +202,35 @@ for (const r of pages) { const m = read(r).match(/<meta name="orion" content="(\
 for (const r of vendored) { const v = /\.(css|js)$/.test(r) ? versionOfText(read(r).slice(0, 200)) : null; if (v) found.push([v, `${r} (banner)`]); }
 for (const r of textFiles) for (const m of read(r).matchAll(URL_RE)) if (m[1]) found.push([m[1], `${r} (release URL)`]);
 const FROM = found.length ? found.map((f) => f[0]).sort(cmp)[0] : EARLIEST;
-const report = { app: APP, from: FROM, to: TO, write: WRITE, versionsFound: found, assumed: !found.length, files: {}, replaced: [], urls: [], blocked: [], removals: [], judgment: [], packs: [], overrides: [], stamps: [], check: null };
+const report = { app: APP, from: FROM, to: TO, write: WRITE, unreleased: TAKES ? { toward, code: srcCode } : null, versionsFound: found, assumed: !found.length, skipped, notes: [], files: {}, replaced: [], urls: [], blocked: [], removals: [], judgment: [], packs: [], overrides: [], stamps: [], check: null };
 
 if (INIT) {
   const data = buildOrionJson(found.length ? FROM : srcVersion, (b) => b);   /* nothing is renamed by --init (round 125: newName is not set yet here) */
-  writeFileSync(join(APP, 'orion.json'), JSON.stringify(data, null, 2) + '\n');
-  console.log(`wrote orion.json (Orion ${data.orion}, ${data.load.files.length} vendored files, ${data.load.urls.length} URLs, ${data.pages.length} pages${found.length ? '' : '; no version found in the app, so it says the version of this skill'})`);
+  /* an app made from this very code holds it: each Orion file is this copy's, or the app names no version and is written with this skill */
+  const own = vendored.filter((v) => CODE.test(basename(v)) || /^orion\.(css|js)$/.test(basename(v)));
+  if (TAKES && !data.unreleased && (own.length ? own.every((v) => existsSync(join(src.assets, basename(v))) && readFileSync(join(APP, v)).equals(readFileSync(join(src.assets, basename(v))))) : !found.length)) Object.assign(data, recordOf([]), { orion: srcVersion });
+  save([{ rel: 'orion.json', data: JSON.stringify(ordered(data), null, 2) + '\n' }]);
+  for (const x of skipped.filter((y) => y.uses)) console.error(`upgrade: ${x.path} was not read (${x.why}).`);
+  console.log(`wrote orion.json (Orion ${data.unreleased ? codeName(data.orion, data.unreleased.toward) : data.orion}, ${data.load.files.length} vendored files, ${data.load.urls.length} URLs, ${data.pages.length} pages${found.length ? '' : '; no version found in the app, so it says the version of this skill'})`);
   process.exit(0);
 }
-if (cmp(FROM, TO) > 0) { console.error(`upgrade: the app is already on Orion ${FROM}, newer than ${TO}`); process.exit(2); }
+if (cmp(FROM, TO) > 0) stop(`the app is already on Orion ${FROM}, newer than ${TO}`);
+/* the app's own record of unreleased code: the steps it has had stay done, on newer unreleased code and on the release */
+const had = orionJson && orionJson.unreleased ? orionJson.unreleased : null, hadSteps = new Set(had ? had.steps : []);
+if (had && !TAKES && cmp(TO, FROM) <= 0) stop(`the app holds unreleased ${had.toward ? had.toward + ' ' : ''}code (orion.json), which is newer than Orion ${TO}. Wait for ${had.toward || 'the next release'}, or use the copy of Orion it came from. Nothing was written.`);
+if (!had && vendored.some((v) => { const w = versionOfText(read(v).slice(0, 200)); return w && differs(w, basename(v), readFileSync(join(APP, v))); })) report.notes.push(`The app's Orion files are not the released ones of the version they name, and orion.json does not say what they are (unreleased code taken by hand, or files a build changed). Every step was looked at again; one that was done already finds nothing.`);
+if (srcUnreleased && !TAKES && fromUrl && !opt('--to')) report.notes.push(`This copy of Orion is ${codeName(srcVersion, toward)}. The app loads Orion from an address, which names a release, so it gets the released ${TO}; it can move to ${toward || 'the next version'} once that is released.`);
 
-const steps = Object.keys(migrations).filter((v) => cmp(v, FROM) > 0 && cmp(v, TO) <= 0).sort(cmp);
+const reached = Object.keys(migrations).filter((v) => cmp(v, FROM) > 0 && (cmp(v, TO) <= 0 || (TAKES && pending.includes(v)))).sort(cmp);
+if (had) for (const v of reached) migrations[v] = without(full[v], hadSteps);
+const steps = reached.filter((v) => !had || !stepsOf(full[v]).length || stepsOf(migrations[v]).length);
+if (had && reached.length) { const kept = reached.flatMap((v) => stepsOf(full[v])).filter((x) => hadSteps.has(x)).length; if (kept) report.notes.push(`${kept} step${kept > 1 ? 's' : ''} of ${reached.join(', ')} ${kept > 1 ? 'are' : 'is'} done already: the app took them with unreleased code (orion.json). ${steps.length ? 'Below is what has come since.' : 'Nothing has come since.'}`); }
+{ const known = new Set(Object.values(full).flatMap(stepsOf)), gone = [...hadSteps].filter((x) => !known.has(x)); if (gone.length) report.notes.push(`The app has had ${gone.length} step${gone.length > 1 ? 's' : ''} that this copy of Orion does not have: ${gone.slice(0, 8).join('; ')}${gone.length > 8 ? ' …' : ''}. Either this copy is older than the one before, or Orion took them back before the release: look at those places by hand.`); }
+/* what orion.json says of unreleased code: which release it is on the way to, which code exactly, and every step the app has had */
+function recordOf(list) { return { unreleased: { about: 'These files are newer than the version they name. "steps" is what the upgrade has done of the next one; leave it.', toward, code: srcCode, steps: [...new Set([...list, ...pending.flatMap((v) => stepsOf(full[v]))])] } }; }
+function ordered({ about, orion, unreleased, ...rest }) { return { about, orion, ...(unreleased ? { unreleased } : {}), ...rest }; }
 const gaps = [];
-{ let at = FROM; for (const v of steps) { if (migrations[v].from && cmp(migrations[v].from, at) > 0) gaps.push(`${at} to ${migrations[v].from}`); at = v; } }
+{ let at = FROM; for (const v of reached) { if (migrations[v].from && cmp(migrations[v].from, at) > 0) gaps.push(`${at} to ${migrations[v].from}`); at = v; } }
 if (gaps.length) report.blocked.push(`no migration file covers ${gaps.join(', ')}; the upgrade may miss renames there`);
 
 /* ---------- text editing by context ---------- */
@@ -307,7 +383,8 @@ for (const v of steps) for (const r of migrations[v].rewrites || []) for (const 
 }
 /* events that got one shape (decision 0151): the listeners the app's own words are sure of (listeners.mjs); the rest are named by a judgment item */
 const eventMoves = steps.flatMap((v) => (migrations[v].events || []).map((ev) => ({ ...ev, version: v }))), scripts = textFiles.filter((rel) => ['markup', 'js'].includes(ctxOf(rel)));
-const world = eventMoves.length ? elements(scripts.map(textOf)) : null, appWords = eventMoves.length ? scripts.map(textOf) : [];
+const hears = steps.some((v) => (migrations[v].judgment || []).some((j) => j.find && j.find.listeners));
+const world = eventMoves.length || hears ? elements(scripts.map(textOf)) : null, appWords = eventMoves.length ? scripts.map(textOf) : [];
 for (const ev of eventMoves) for (const rel of scripts) setText(rel, applyAll(rel, textOf(rel), (t, ctx) => (ctx === 'js' ? moveListeners(t, ev, world, appWords) : t)), `${ev.note} (${ev.version}${ev.decision ? ', decision ' + ev.decision : ''})`);
 const fileRenames = renames.filter((r) => r.kind === 'file');
 const newName = (b) => fileRenames.reduce((n, r) => (n === r.from ? r.to : n), b);
@@ -335,7 +412,7 @@ for (const rel of vendored) {
   if (!from) { report.removals.push({ kind: 'file', name: rel, what: `Orion ${TO} no longer ships ${nb}; remove it and its <link>/<script>, or see the migration notes`, where: [] }); continue; }
   const to = join(dirname(rel), nb).split(sep).join('/');
   const same = existsSync(join(APP, to)) && readFileSync(from).equals(readFileSync(join(APP, rel)));
-  if (!same || nb !== b) { writesBin.push([to, from]); report.replaced.push(nb !== b ? `${rel} → ${to} (Orion ${TO})` : `${rel} (Orion ${TO})`); }
+  if (!same || nb !== b) if (put(to, from)) report.replaced.push(nb !== b ? `${rel} → ${to} (Orion ${TO})` : `${rel} (Orion ${GOAL})`);
   if (nb !== b) deletes.push(rel);
 }
 /* 3.0: the elements Orion added around a page's own markup are written in the markup (wraps.mjs) */
@@ -381,7 +458,7 @@ for (const v of steps) for (const r of migrations[v].removals || []) {
    name still finds the calls the renames above just moved (a rename keeps its line) */
 for (const v of steps) for (const j of migrations[v].judgment || []) {
   const res = [].concat((j.find && j.find.classes || []).map((c) => new RegExp(`(?<![\\w-])${esc(c)}(?![\\w-])`)), (j.find && j.find.attrs || []).map((a) => new RegExp(`(?<![\\w-])${esc(a)}(?=[\\s=\\]"'>])`)), (j.find && j.find.text || []).map((t) => new RegExp(t)));
-  const after = [].concat(j.find && j.find.after || []), heard = j.find && j.find.listeners ? migrations[v].events || [] : [];
+  const after = [].concat(j.find && j.find.after || []), heard = j.find && j.find.listeners ? full[v].events || [] : [];
   const where = res.length || after.length || heard.length ? textFiles.filter((rel) => ctxOf(rel) !== 'md' && !/\.min\.\w+$/.test(rel)).flatMap((rel) => { const ls = [...new Set([textOf(rel), read(rel)].flatMap((t) => res.flatMap((re) => linesWith(t, re)).concat(after.flatMap((a) => linesAfter(t, a)))).concat(heard.length ? linesHeard(textOf(rel), ctxOf(rel), heard) : []))].sort((a, b) => a - b); const most = heard.length ? ls.length : 6; return ls.length ? [`${rel}:${ls.slice(0, most).join(',')}${ls.length > most ? ` (+${ls.length - most})` : ''}`] : []; }) : [];
   report.judgment.push({ ...j, version: v, major: !!migrations[v].major, where });
 }
@@ -424,16 +501,18 @@ if (src.packs && targetFiles.has('packs.json')) {
       /* a script that names Orion's files one by one (a service worker's cache list) is not edited; it is named */
       for (const f of textFiles) if (ctxOf(f) === 'js' && /orion\.core\.min\.js/.test(textOf(f)) && !textOf(f).includes(`orion.${p}.min.`)) report.packs.push(`${f}: lists Orion's files (a cache list?); add orion.${p}.min.css and orion.${p}.min.js to it`);
       const dirRel = (css[1].startsWith('http') ? null : join(dirname(rel), css[1]).split(sep).join('/'));
-      if (dirRel != null) for (const ext of ['css', 'js']) { const f = `orion.${p}.min.${ext}`; if (targetFiles.has(f)) writesBin.push([join(dirRel, f).split(sep).join('/'), join(targetDir, f)]); }
+      if (dirRel != null) for (const ext of ['css', 'js']) { const f = `orion.${p}.min.${ext}`; if (targetFiles.has(f)) put(join(dirRel, f).split(sep).join('/'), join(targetDir, f)); }
     }
     for (const p of have) if (p !== 'core' && !need.has(p)) report.packs.push(`${rel}: links the ${p} pack but uses nothing from it now; remove its two tags`);
     setText(rel, t, 'packs linked (decision 0069)');
   }
 }
 
+if (!targetFiles.has('packs.json') && pages.some((rel) => /orion\.core\.min\.css/.test(textOf(rel)))) report.notes.push(`The packs of the lean pages were not looked at: this copy has no released ${TO} to read them from. Run packs.mjs of a checkout of the Orion repo on them.`);
+
 /* the app's own workarounds: listed, never edited */
 const fixedIn = {};
-for (const v of steps) for (const n of (migrations[v].fixed || []).concat(migrations[v].fixed_github || [])) fixedIn[n] = v;   /* an app's "Orion issue #N" names a GitHub issue since 1.3.0 (fixed_github) */
+for (const v of reached) for (const n of (migrations[v].fixed || []).concat(migrations[v].fixed_github || [])) fixedIn[n] = v;   /* an app's "Orion issue #N" names a GitHub issue since 1.3.0 (fixed_github) */
 const overrideNotes = [];
 /* an override's issue (round 138): a number, "#123", "issue 123" or Orion's issue URL; anything else (no issue, null, a note such
    as "LOG.md item 14") is a workaround not filed yet: it is listed, never matched to an issue by a number inside the note */
@@ -490,6 +569,7 @@ function buildOrionJson(version, rename = newName) {
   return {
     about: 'Orion app record (decision 0075). Kept by node <skill>/scripts/upgrade.mjs; edit "overrides" and "ignore" by hand.',
     orion: version,
+    ...(INIT ? (prev.unreleased ? { unreleased: prev.unreleased } : {}) : TAKES ? recordOf([...hadSteps]) : {}),
     load: { files, urls, bundle, ...(bundle === 'mixed' ? { byPage } : {}) },
     packs: [...linked].filter((p) => p !== 'core').sort(),
     pages: pages.slice().sort(),
@@ -502,7 +582,7 @@ function buildOrionJson(version, rename = newName) {
 /* ---------- 5. write, check, report ---------- */
 const nextJson = buildOrionJson(TO);
 const jsonText = JSON.stringify(nextJson, null, 2) + '\n';
-if (!orionJson || JSON.stringify(orionJson) !== JSON.stringify(nextJson)) (report.files['orion.json'] ||= new Set()).add(orionJson ? `orion: ${orionJson.orion} → ${TO}` : 'created');
+if (!orionJson || JSON.stringify(orionJson) !== JSON.stringify(nextJson)) (report.files['orion.json'] ||= new Set()).add(orionJson ? (orionJson.orion === TO ? 'brought up to date' : `orion: ${orionJson.orion} → ${TO}`) + (TAKES ? `, unreleased ${toward || ''} code` : '') : 'created');
 
 function decisionLink(d) {
   if (!/^\d{4}$/.test(String(d))) return String(d);
@@ -512,15 +592,18 @@ function decisionLink(d) {
 }
 function markdown() {
   const L = [];
-  L.push(`# Orion upgrade: ${FROM} to ${TO}`, '');
-  L.push(`App: \`${basename(APP)}\`. ${WRITE ? 'Applied' : 'Dry run (nothing changed; run again with --write)'} on ${new Date().toISOString().slice(0, 10)} by \`scripts/upgrade.mjs\` from ${relative(process.cwd(), SRC) || '.'} (Orion ${srcVersion}).`, '');
+  L.push(`# Orion upgrade: ${had ? codeName(FROM, had.toward) : FROM} to ${GOAL}`, '');
+  L.push(`App: \`${basename(APP)}\`. ${WRITE ? 'Applied' : 'Dry run (nothing changed; run again with --write)'} on ${new Date().toISOString().slice(0, 10)} by \`scripts/upgrade.mjs\` from ${relative(process.cwd(), SRC) || '.'} (Orion ${srcUnreleased ? codeName(srcVersion, toward) : srcVersion}).`, '');
+  if (TAKES) L.push(`**This is not a release.** The files say ${TO}, because that is the last released number, and hold what is written of ${toward || 'the next version'} so far. \`orion.json\` says so under "unreleased", with every step the app has had, and the upgrade to the released ${toward || 'version'} goes on from there. For released files only, use a checkout of the Orion repo with \`--to ${TO}\`.`, '');
+  for (const n of report.notes) L.push(n, '');
   if (report.assumed) L.push(`**No Orion version found** in the app (no orion.json, no <meta name="orion">, no banner or release URL): treated as ${EARLIEST}, the earliest, so every migration was applied. Check the result closely.`, '');
   else L.push(`Versions found: ${found.map(([v, w]) => `${v} (${w})`).join('; ')}. The oldest, ${FROM}, was used.`, '');
   const major = steps.filter((v) => migrations[v].major);
   if (major.length) L.push(`**Major version${major.length > 1 ? 's' : ''} ${major.join(', ')}: how things should look changed.** Redraw each screen in the new rules and keep every screen and element the app has (decision 0053, the app is the app): never drop one or swap it for the nearest stock component.`, '');
   L.push('## Steps', '');
-  for (const v of steps) L.push(`- **${v}**${migrations[v].major ? ' (major)' : ''}: ${migrations[v].summary}`);
+  for (const v of steps) L.push(`- **${v}**${migrations[v].major ? ' (major' + (pending.includes(v) ? ', not released yet)' : ')') : pending.includes(v) ? ' (not released yet)' : ''}: ${migrations[v].summary}`);
   if (!steps.length) L.push('- Nothing between these versions.');
+  if (skipped.length) { L.push('', '## Left alone', ''); for (const x of skipped.slice().sort((a, b) => !!b.uses - !!a.uses).slice(0, 40)) L.push(`- \`${x.path}\`: ${x.why}${x.uses ? '. **It names Orion parts and was not upgraded:** save it as UTF-8 and run this again' : ''}`); if (skipped.length > 40) L.push(`- and ${skipped.length - 40} more`); }
   if (report.blocked.length) { L.push('', '## Blocked: needs a decision', ''); for (const b of report.blocked) L.push(`- ${b}`); }
   L.push('', '## Changed files', '');
   const fs_ = Object.entries(report.files);
@@ -548,15 +631,23 @@ function markdown() {
   for (const o of report.overrides) L.push(`- ${o.where}: ${o.what}${o.fixed ? ` **Issue ${o.issue} is fixed in ${o.fixed}: this workaround may now be unnecessary. Try the page without it; remove it only if the page checker and the screens agree.**` : o.issue ? ` (issue ${o.issue}: not marked fixed between ${FROM} and ${TO}; keep it)` : ` (not filed yet${o.ref ? `: "${String(o.ref).slice(0, 60)}"` : ''}; keep it, and once it is filed, write its number: "Orion issue #N", or "issue" in orion.json)`}`);
   L.push('', '## Page checker', '');
   L.push(report.check ? report.check : WRITE ? 'Not run.' : 'Runs after --write.');
-  L.push('', '## Then', '', '1. Work through every review item above.', '2. Run the page checker on every page and look at its screenshots (390 dark, 1280 light).', '3. Commit with a message naming the versions, e.g. "Update to Orion ' + TO + '".', '4. Anything broken in Orion itself: log it (SKILL.md, "Found a problem in Orion?"), and put the workaround in the app\'s own stylesheet with an "Orion issue #N" comment.');
+  L.push('', '## Then', '', '1. Work through every review item above.', '2. Run the page checker on every page and look at its screenshots (390 dark, 1280 light).', '3. Commit with a message naming the versions, e.g. "Update to Orion ' + GOAL + '".', '4. Anything broken in Orion itself: log it (SKILL.md, "Found a problem in Orion?"), and put the workaround in the app\'s own stylesheet with an "Orion issue #N" comment.');
   return L.join('\n') + '\n';
 }
 
-if (WRITE) {
-  for (const [rel, t] of Object.entries(edits)) writeFileSync(join(APP, rel), t);
-  for (const [to, from] of writesBin) { mkdirSync(dirname(join(APP, to)), { recursive: true }); copyFileSync(from, join(APP, to)); }
-  for (const rel of deletes) if (existsSync(join(APP, rel))) unlinkSync(join(APP, rel));
-  writeFileSync(join(APP, 'orion.json'), jsonText);
+/* work that is not committed yet, in the app's own git: said before anything is written (round 159) */
+function uncommitted() {
+  const r = spawnSync('git', ['-C', APP, 'status', '--porcelain', '-z', '--', '.'], { encoding: 'utf8', timeout: 20000, maxBuffer: 1 << 26 });
+  const l = r.status === 0 ? r.stdout.split('\0').filter((x) => /^.. \S/.test(x)).map((x) => x.slice(3)) : [];
+  return l.length ? `${l.length} file${l.length > 1 ? 's' : ''} in the app ${l.length > 1 ? 'have' : 'has'} changes that are not committed (${l.slice(0, 4).join(', ')}${l.length > 4 ? ' …' : ''}). Commit them before you write, so that the upgrade can be told apart from them and undone.` : '';
+}
+function save(list) { try { writeAll(APP, list); } catch (e) { stop(e.message); } }
+const CHANGES = Object.keys(report.files).length + report.replaced.length + writesBin.length + deletes.length > 0;
+if (CHANGES) { const w = uncommitted(); if (w) { report.notes.unshift(w); if (WRITE) console.error(`upgrade: ${w}`); } }
+
+if (WRITE && !CHANGES) { report.nothing = true; }
+if (WRITE && CHANGES) {
+  save([...Object.entries(edits).map(([rel, data]) => ({ rel, data })), ...writesBin.map(([rel, from]) => ({ rel, from })), ...deletes.map((rel) => ({ rel, remove: true })), { rel: 'orion.json', data: jsonText }]);   /* orion.json last: until it says so, the app has not had the steps */
   /* the page checker, when Playwright is there */
   if (!flag('--no-check') && src.checker && pages.length) {
     const out = join(tmpdir(), `orion-upgrade-check-${process.pid}`);
@@ -570,11 +661,14 @@ if (WRITE) {
       report.checkStatus = r.status;
     }
   }
+}
+if (WRITE && (CHANGES || opt('--report'))) {   /* a run that finds nothing to do leaves the last report, with its ticks, as it is */
   const reportFile = opt('--report') ? resolve(opt('--report')) : join(APP, 'orion-upgrade.md');
-  writeFileSync(reportFile, markdown());
-  report.reportFile = reportFile;
+  try { writeAll(dirname(reportFile), [{ rel: basename(reportFile), data: markdown() }]); report.reportFile = reportFile; } catch (e) { report.reportWhy = `the report: ${e.message.replace(' Nothing was changed.', '')}`; }
 }
 const md = markdown();
 if (flag('--json')) console.log(JSON.stringify({ ...report, files: Object.fromEntries(Object.entries(report.files).map(([k, v]) => [k, [...v]])) }, null, 1));
-else { console.log(md); if (WRITE) console.log(`Report written to ${report.reportFile}.`); }
+else if (report.nothing) console.log(`Nothing to do: the app is on Orion ${GOAL} already. Nothing was written.${report.notes.length ? '\n' + report.notes.join('\n') : ''}${skipped.some((x) => x.uses) ? `\nNot read: ${skipped.filter((x) => x.uses).map((x) => `${x.path} (${x.why})`).join(', ')}` : ''}`);
+else { console.log(md); if (report.reportFile) console.log(`Report written to ${report.reportFile}.`); }
+if (report.reportWhy) console.error(`upgrade: ${report.reportWhy}`);
 process.exit(WRITE && report.checkStatus === 1 ? 1 : 0);

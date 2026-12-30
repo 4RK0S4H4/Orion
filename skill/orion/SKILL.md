@@ -144,7 +144,7 @@ When the user says **"update to latest Orion"** (or "upgrade Orion"), follow `re
 1. **Get the latest Orion first**, even if this skill is older: the attached repo `4RK0S4H4/Orion` (pull it), else unzip `https://github.com/4RK0S4H4/Orion/raw/main/skill/dist/orion.skill`. That folder is `<source>`.
 2. Read the app's `orion.json`, then the plan: `node <source>/scripts/upgrade.mjs <app-dir> --source <source>`.
 3. Apply it with `--write`, work through every judgment item in `orion-upgrade.md`, and try to delete each workaround whose problem it says is fixed.
-4. Check and look at every page as in step 5; commit ("Update to Orion x.y.z").
+4. Check and look at every page as in step 5; commit with the version the report names. The latest Orion can be past its last release: the script knows, does the steps written so far, and records it in `orion.json` ("unreleased").
 
 A **major** version changes how things look: redraw each screen in the new rules, and keep every screen and element the app has.
 
