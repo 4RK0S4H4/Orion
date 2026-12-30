@@ -43,7 +43,6 @@
     hideTimer = setTimeout(function () {
       if (owner) { describe(owner, false); owner = null; }
       if (!tip || tip.hidden) return;
-      if (flag && S4.motion.reduced()) { tip.hidden = true; return; }
       S4.transition.emerge(tip, { open: false }).then(function (done) { if (done && !owner) tip.hidden = true; });
     }, now ? 0 : 100);
   }
@@ -71,8 +70,8 @@
     if (!rt.hasAttribute('popover')) rt.setAttribute('popover', '');
     anchor.setAttribute('aria-expanded', 'false'); anchor.setAttribute('aria-controls', rt.id);
     var pinned = false, t = null;
-    function open() { if (rt.matches(':popover-open')) return; rt.showPopover(); S4.position(rt, anchor, { gap: 4 }); anchor.setAttribute('aria-expanded', 'true'); S4.transition.emerge(rt, { from: anchor }); }
-    function close() { if (!rt.matches(':popover-open')) return; rt.hidePopover(); anchor.setAttribute('aria-expanded', 'false'); pinned = false; }
+    function open() { var on = rt.matches(':popover-open'); if (on && !rt._s4going) return; if (!on) rt.showPopover(); S4.position(rt, anchor, { gap: 4 }); anchor.setAttribute('aria-expanded', 'true'); S4.transition.emerge(rt, { from: anchor }); }
+    function close() { if (!rt.matches(':popover-open')) return; anchor.setAttribute('aria-expanded', 'false'); pinned = false; S4.transition.emerge(rt, { open: false }).then(function (done) { if (done) rt.hidePopover(); }); }
     S4.util.live(anchor, function (signal) {   /* the tooltip can outlive its button, or serve the next one */
       var on = { signal: signal };
       rt.addEventListener('pointerenter', function () { clearTimeout(t); }, on);

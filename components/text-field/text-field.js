@@ -59,7 +59,7 @@
         build();   /* the picker always shows the select as it is now */
         var d = devicePixelRatio || 1;   /* at least the field's width, to a whole device pixel (its edge stays crisp, round 141); core's S4.position hangs it from the field */
         menu.style.minWidth = Math.ceil(f.getBoundingClientRect().width * d - 0.01) / d + 'px';
-        menu.hasAttribute('data-open') || menu.matches(':popover-open') ? S4.menu.close(menu) : S4.menu.open(menu, trigger);
+        trigger.getAttribute('aria-expanded') === 'true' ? S4.menu.close(menu) : S4.menu.open(menu, trigger);
       });
       /* the select-only combobox keys (decision 0076): Down, Up and Alt+Down open the list on the chosen option; Home, End and a letter
          open it and hand the key to the list, which moves to the first, last or matching option */

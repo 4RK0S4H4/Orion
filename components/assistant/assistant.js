@@ -394,8 +394,7 @@
     toEnd: function () { var f = this; f.on = f.took = true; f.down = false; f.look(); }
   };
   function pill(el, show) {
-    if (show) { el.hidden = false; S4.transition.emerge(el, { from: 'bottom' }); }
-    else S4.transition.emerge(el, { open: false }).then(function (done) { if (done) { el.hidden = true; S4.transition.restore(el); } });
+    S4.transition._show(el, show);
   }
 
   /* ---------- the conversation ---------- */

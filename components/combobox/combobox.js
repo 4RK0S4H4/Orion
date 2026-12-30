@@ -51,7 +51,7 @@
     var note = S4.util.el('div', 's4-combobox-note'); note.hidden = true;
     pop.appendChild(list); pop.appendChild(note);
     S4.util.stand(field, pop, function () { (field.closest('dialog, [popover]') || document.body).appendChild(pop); });
-    S4.util.live(field, function () { return function () { api.close(); closing = false; }; });
+    S4.util.live(field, function () { return function () { api.close(); }; });
     var live = S4.util.own(S4.util.el('div', 's4-visually-hidden')); live.setAttribute('role', 'status');
     field.appendChild(live);
     input.setAttribute('role', 'combobox');

@@ -1,6 +1,8 @@
 /* Dialogs and sheets share the opening machinery here.
    - [data-dialog="id"] opens <dialog class="s4-dialog" id> modally; it emerges out of its opener and goes back into it
      (decision 0091). [data-close="value"] or Escape closes it.
+   - Leaving (decision 0153): it sinks and fades as one, and the button that asked a question lights up for a moment. A press beside
+     it while it leaves reaches the page; opened again meanwhile, it finishes leaving at once and opens.
    - S4.dialog.open(id | el, { from: element, anchor: element }) / S4.dialog.close(id | el, value). The dialog fires s4-open
      and s4-close { value } (value is "" for Escape or a click outside).
    - Questions hang from what asked them (decision 0090): a question (.s4-dialog) a button asked is anchored to that button
@@ -60,7 +62,9 @@
   window.addEventListener('resize', function () { document.querySelectorAll('dialog.s4-dialog[open]').forEach(function (d) { if (!d._s4closing) place(d); }); });
   function modeless(d) { return d.hasAttribute('data-modeless') && !d.classList.contains('s4-dialog') && !narrow(); }
   function open(id, opts) {
-    var d = el(id); if (!d) console.warn('S4: no dialog with id "' + id + '"'); if (!d || d.open) return;
+    var d = el(id); if (!d) console.warn('S4: no dialog with id "' + id + '"'); if (!d) return;
+    if (d._s4closing) d._s4end();
+    if (d.open) return;
     opts = opts || {};
     /* the button that asked: given, or the one whose click is opening it (decision 0090: a question never floats free of
        it); a menu item's question hangs from the menu's own button (the item is going away) */
@@ -79,13 +83,9 @@
     (opts.focus || initialFocus(d)).focus({ preventScroll: true });   /* opts.focus: the palette's own box, when the person asked for it (palette.js): one move of the focus, not two */
     d._s4scrim = !d._s4modeless && !hung;
     if (d._s4scrim) S4.transition.scrim(d, true);
-    var p = motion(d, true);
+    var p = S4.transition.emerge(d, { from: cause(d) });   /* out of what opened it (0091) */
     S4.util.emit(d, 's4-open', { from: from });
     return p;
-  }
-  /* decision 0091: dialogs and panels emerge out of what opened them and go back into it */
-  function motion(d, open, pulled) {
-    return S4.transition.emerge(d, { open: open, from: open ? cause(d) : null, pulled: pulled });   /* pulled: how far a finger dragged it down (swipe) */
   }
 
   /* swipe down to put it away (phones, decision 0064). Starts only where nothing else wants the finger: not on a field,
@@ -138,10 +138,12 @@
     var d = el(id); if (!d || !d.open || d._s4closing) return Promise.resolve();
     d._s4closing = true;
     var from = d._s4from;
+    if (question(d)) S4.transition._lit(d._s4anchor);
     var drag = parseFloat(d.style.getPropertyValue('--s4-sheet-drag')) || 0;
     if (d._s4scrim) S4.transition.scrim(d, false, drag ? { from: 1 - drag } : undefined);   /* from where the finger left it */
-    var p = motion(d, false, opts && opts.pulled);
-    return p.then(function () {
+    return new Promise(function (ok) { d._s4end = function end() {
+      if (d._s4end !== end) return;   /* over already: opened again, a press beside it, taken out of the page */
+      d._s4end = 0;
       d.close(value || '');
       S4.transition.restore(d);
       d.getAnimations({ subtree: true }).forEach(function (a) { a.cancel(); });
@@ -151,12 +153,13 @@
       d._s4closing = false;
       /* focus goes back to the opener; with none (opened by a shortcut with nothing focused) to what had focus; with neither
          to the main landmark, never <body> (decisions 0065 and 0069) */
-      if (!d.isConnected) return;   /* taken out meanwhile (below) */
       var back = [from, d._s4prev].filter(function (x) { return x && x.isConnected && x.getClientRects().length && !x.closest('[hidden]'); })[0];
       d._s4prev = null;
       if (back) back.focus({ preventScroll: true }); else { var a = document.activeElement; if (!a || a === document.body || d.contains(a)) S4.util.land(); }   /* a closed dialog can still hold focus for a moment */
       S4.util.emit(d, 's4-close', { value: value || '' });
-    });
+      ok();
+    };
+    S4.transition.emerge(d, { open: false, pulled: opts && opts.pulled }).then(d._s4end); });   /* pulled: how far a finger dragged it down (swipe) */
   }
   /* Back puts the open layer away (issue 145; decisions 0050, 0064, 0065): with a dialog, the palette or a panel open, the browser's Back,
      a phone's Back gesture or a mouse's back button closes the topmost one as Cancel (focus goes back as on Escape) and
@@ -207,7 +210,7 @@
     opener.addEventListener('click', function (e) {
       e.preventDefault();
       var id = opener.dataset.dialog || opener.dataset.sheet, d = el(id);
-      if (d && d.open && d._s4modeless) close(d, ''); else open(id, { from: opener });   /* a tool panel's button also puts it away */
+      if (d && d.open && d._s4modeless && !d._s4closing) close(d, ''); else open(id, { from: opener });   /* a tool panel's button also puts it away */
     });
   });
   S4.register('dialog', 'dialog.s4-dialog, dialog.s4-bottom-sheet, dialog.s4-side-sheet', function (d) {
@@ -216,20 +219,24 @@
        closing it would have sent it */
     S4.util.live(d, function () { return function () {
       if (!d.open) return;
-      d.close(); d._s4closing = false; S4.transition.restore(d); d.removeAttribute('data-s4-anchored'); d.style.cssText = '';
+      if (d._s4closing) { d._s4end(); return S4.util.modal(); }
+      d.close(); S4.transition.restore(d); d.removeAttribute('data-s4-anchored'); d.style.cssText = '';
       S4.util.modal(); S4.util.back([d._s4from, d._s4prev]); d._s4prev = null;
       S4.util.emit(d, 's4-close', { value: '' });
     }; });
     d.addEventListener('cancel', function (e) { e.preventDefault(); close(d, ''); });   /* Escape: animate out */
     d.addEventListener('keydown', function (e) { if (e.key === 'Escape' && d._s4modeless && d.open && !e.defaultPrevented) { e.preventDefault(); close(d, ''); } });
+    var at = [];
     d.addEventListener('click', function (e) {
-      var c = e.target.closest('[data-close]');
+      var c = e.target.closest('[data-close]'), r, x = e.clientX, y = e.clientY;
+      if (!d._s4closing) at = [x, y];
       if (c && d.contains(c)) { e.preventDefault(); close(d, c.getAttribute('data-close')); return; }
-      if (e.target === d) {   /* a click on the scrim (outside the box) dismisses, unless the dialog asks not to */
-        var r = d.getBoundingClientRect();
-        var outside = e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
-        if (outside && !d.hasAttribute('data-persistent')) close(d, '');
-      }
+      if (e.target !== d) return;
+      r = d.getBoundingClientRect();
+      if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) return;
+      /* on its way out the page is still inert: the press is meant for what is under it, unless it is the second tap where the first one closed it */
+      if (d._s4closing) { if (!(Math.hypot(x - at[0], y - at[1]) < 24)) { d._s4end(); if (c = document.elementFromPoint(x, y)) { if (S4.util.typable(c)) c.focus(); c.click(); } } }
+      else if (!d.hasAttribute('data-persistent')) close(d, '');   /* a click on the scrim dismisses, unless the dialog asks not to */
     });
   });
 })();

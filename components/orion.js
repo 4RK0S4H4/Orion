@@ -1133,7 +1133,8 @@
    Reveal   S4.transition.reveal(el, { open })               content opens in place and pushes what is below; what is inside follows
      Emerge   S4.transition.emerge(el, { open, from })         glass comes out of its cause: menus, pickers, tooltips, snackbars,
                                                                questions, panels. from: the element that caused it, or the edge
-                                                               it lives at ('bottom', 'top', 'start', 'end')
+                                                               it lives at ('bottom', 'top', 'start', 'end'). open: false: it goes back,
+                                                               words and glass as one (0153)
               S4.transition.scrim(dialog, open, { from })      the dimmed page behind a modal fades with it (from: its opacity now)
      Switch   S4.transition.sharedAxis(outView, inView, dir)   sibling views (tabs, destinations, steps)
               S4.transition.enter(view, dir)                   one view arriving on its own (a pane, a month)
@@ -1198,10 +1199,11 @@
       l > 0 ? setTimeout(c, l + 16, r) : r(!l && (keep || anims.forEach(function (a) { a.cancel(); }), true));
     });
   }
+  /* one animation on el from where it is to where it goes */
+  function play(el, from, to, name, keep) { return settle(el, [track(el, M.animate(el, [from, to], name))], keep); }
   /* ---------- emerge (decision 0091): glass comes out of what caused it ----------
      The glass layer grows by transform from the edge touching its cause (14% of its size, 4 to 44px; the far edge leads on
-     the Emerge spring); the content never scales and fades in just behind. Leaving: the content first, then the layer
-     shrinks back on the calm spring and fades (docs/foundations/motion.md). */
+     the Emerge spring); the content never scales and fades in just behind. Leaving is leave(), below. */
   var KEEP = ['background-color', 'box-shadow', 'backdrop-filter', '-webkit-backdrop-filter', 'overflow', 'position'], ON = 'data-s4-emerge';
   /* which edge of el faces its cause, and the point the layer grows from (el's own px) */
   function cause(el, from) {
@@ -1240,64 +1242,69 @@
     el.setAttribute(ON, '');
     return true;
   }
+  /* leaving (decision 0153): the surface itself fades and moves a little way back to where it came from, words and glass on one
+     animation, so there is nothing between them to part and no glass layer that moves by itself (issue 202). What hangs from its
+     button slips 8px (120ms); a dialog, a panel and the bar for picked rows sink 40px (180ms). From rest it asks the browser for no
+     style and no size, so closing never lays the page out.
+     pulled: a finger dragged it down and let go (decision 0064): it leaves from there, down, as it was going */
+  function leave(el, pulled) {
+    if (el._s4going) return el._s4going;
+    /* closed while it was still arriving: its glass is its own again, and all of it goes from as much as its words had come */
+    var word = el.hasAttribute(ON) && (el._s4parts || [])[0], o = word ? getComputedStyle(word).opacity : 1, now = begin(el) || { opacity: 1, transform: 'none' }, s = (el._s4cause || {}).side, d = travel(el, 8), name = 'effects', p;
+    hand(el, false);
+    if (M.reduced()) return Promise.resolve(true);
+    now.opacity *= o;
+    /* app only */
+    if (pulled) { now.transform = 'translateY(' + pulled + 'px)'; d += pulled; s = 0; name = 'fast-effects'; }
+    else if (el.matches('dialog, .s4-selection-bar')) { d = travel(el, 40); name = 'slow-effects'; }
+    /* end of app only */
+    p = el._s4going = play(el, now, { opacity: 0, transform: 'translate' + (/t$/.test(s) ? 'X(' : 'Y(') + (s === 'top' || s === 'left' ? -d : d) + 'px)' }, name, true).then(function (done) { if (el._s4going === p) el._s4going = 0; return done; });
+    return p;
+  }
   function emerge(el, opts) {
     opts = opts || {};
-    var open = opts.open !== false, list = el._s4parts || [], anims = [];
+    if (opts.open === false) return leave(el, opts.pulled);
+    var list = el._s4parts || [], anims = [], going = el._s4going, c;
     var running = (el._s4anims || []).some(function (a) { return a.playState === 'running'; });
-    /* where its glass layer stands; with no layer (its content was leaving on its own glass, issue 202) it reads whole */
-    var ls = running && getComputedStyle(el, '::after'), seen = list.map(function (p) { return running ? getComputedStyle(p).opacity : null; });
-    begin(el);
-    list.forEach(function (p) { p.getAnimations().forEach(function (a) { a.cancel(); }); });
+    /* opened again while it was still arriving: where its glass layer and its words stand */
+    var ls = running && !going && getComputedStyle(el, '::after'), seen = list.map(function (p) { return ls ? getComputedStyle(p).opacity : null; }), now = begin(el);
+    el._s4going = 0;
     if (!ls) hand(el, false);
-    /* a finger dragged the surface down and let go (decision 0064): it leaves from there, down and fading, as it was going */
-    if (!open && opts.pulled) {
-      hand(el, false);
-      var y = 'translateY(' + opts.pulled + 'px)';
-      return settle(el, [track(el, M.animate(el, [{ transform: y, opacity: 1 }, { transform: 'translateY(' + (opts.pulled + travel(el, 8)) + 'px)', opacity: 0 }], 'fast-effects'))], true);
-    }
-    /* what fades in behind the glass: a menu's items in turn, else the surface's children; a surface that holds loose text fades whole (nothing is wrapped: decision 0138) */
+    c = el._s4cause = cause(el, opts.from);
+    /* opened again on its way out: it turns round from where it is */
+    if (going && now) return play(el, now, { opacity: 1, transform: 'none' }, 'effects');
+    /* what fades in with the glass: a menu's items in turn, else the surface's children; a surface that holds loose text fades whole (nothing is wrapped: decision 0138) */
     list = el.querySelectorAll(':scope > :is(.s4-menu-item, .s4-menu-label, .s4-menu-divider, hr)');
     var step = list.length ? 6 : 0;
     if (!step) {
-      if ([].some.call(el.childNodes, function (n) { return n.nodeType === 3 && n.nodeValue.trim(); })) { el._s4parts = null; hand(el, false); return fade(el, open); }
+      if ([].some.call(el.childNodes, function (n) { return n.nodeType === 3 && n.nodeValue.trim(); })) { el._s4parts = null; hand(el, false); return fade(el); }
       list = el.children;
     }
     list = el._s4parts = [].slice.call(list);
-    var wait = parseFloat(M.token('--s4-motion-emerge-delay', el)) || 0, glass, both = open || ls;
-    /* opening, the layer grows and its words are there with it; leaving, the surface keeps its own glass, standing still,
-       until its words have faded, then hands it to the layer (issue 202: in WebKit a moving backdrop-filter layer stopped
-       drawing and left the words on the page) */
-    function layer() {
-      var c = el._s4cause = open || !el._s4cause ? cause(el, opts.from) : el._s4cause;
+    /* the layer grows and its words are there with it */
+    var wait = parseFloat(M.token('--s4-motion-emerge-delay', el)) || 0, glass = hand(el, true);
+    if (glass) {
       var lay = function (frames, name, delay, pe) { anims.push(track(el, el.animate(frames, timing(el, name, { pseudoElement: pe || '::after', delay: delay })))); };
-      glass = hand(el, true);
-      if (glass) {
-        el.style.setProperty('--_emerge-origin', c.origin);
-        if (!M.reduced()) lay([{ transform: ls ? ls.transform : open ? c.small : 'none' }, { transform: open ? 'none' : c.small }], open ? 'emerge' : 'emerge-calm', 0);
-        var f = [{ opacity: ls ? ls.opacity : +!open }, { opacity: +open }], d = open ? 2 * Math.min(wait, 0) : both ? 0 : 80;   /* the glass is there before its words */
-        lay(f, 'state', d);
-        if (el._s4grab) lay(f, 'state', d, '::before');
-      }
-      return anims;
+      el.style.setProperty('--_emerge-origin', c.origin);
+      if (!M.reduced()) lay([{ transform: ls ? ls.transform : c.small }, { transform: 'none' }], 'emerge', 0);
+      var f = [{ opacity: ls ? ls.opacity : 0 }, { opacity: 1 }], d = 2 * Math.min(wait, 0);   /* the glass is there before its words */
+      lay(f, 'state', d);
+      /* app only */
+      if (el._s4grab) lay(f, 'state', d, '::before');
+      /* end of app only */
     }
-    if (both) layer();
     list.forEach(function (p, i) {
-      var o = seen[i] != null ? seen[i] : +!open;
-      anims.push(track(el, p.animate([{ opacity: o, transform: open && seen[i] == null ? 'translateY(' + travel(el, 4) + 'px)' : 'none' }, { opacity: +open, transform: 'none' }],
-        timing(el, open ? 'emerge-content' : 'state', { delay: open ? (glass && !ls ? wait : 0) + Math.min(i, 4) * step : 0 }))));
+      anims.push(track(el, p.animate([{ opacity: seen[i] || 0, transform: seen[i] == null ? 'translateY(' + travel(el, 4) + 'px)' : 'none' }, { opacity: 1, transform: 'none' }],
+        timing(el, 'emerge-content', { delay: (glass && !ls ? wait : 0) + Math.min(i, 4) * step }))));
     });
-    return settle(el, anims, !both || !open).then(function (done) {
-      if (done && !both) { anims = []; return settle(el, layer(), true); }
-      if (done && open) hand(el, false);
-      return done;
-    });
+    return settle(el, anims).then(function (done) { if (done) hand(el, false); return done; });
   }
 
   /* ---------- fade ---------- */
   function fade(el, open) {
     open = open !== false;
     var now = begin(el);
-    return settle(el, [track(el, M.animate(el, [{ opacity: now ? now.opacity : +!open }, { opacity: +open }], open ? 'effects' : 'fast-effects'))], !open);
+    return play(el, { opacity: now ? now.opacity : +!open }, { opacity: +open }, open ? 'effects' : 'fast-effects', !open);
   }
 
   /* ---------- reveal: content opens in place (accordion, inline expand, disclosure, a chip leaving its set) ----------
@@ -1409,7 +1416,6 @@
   /* after a surface is hidden: drop any held end state so the next open starts clean */
   function restore(surface, source) {
     begin(surface);
-    (surface._s4parts || []).forEach(function (p) { p.getAnimations().forEach(function (a) { a.cancel(); }); });
     hand(surface, false);
     surface.style.visibility = surface.style.overflow = '';
     if (source) source.style.visibility = '';
@@ -1419,7 +1425,7 @@
      The caller has already set the element's own transform to `to`; this plays the way there from `from`. */
   function shift(el, from, to) {
     begin(el);
-    return settle(el, [track(el, M.animate(el, [{ transform: from }, { transform: to }], 'settle'))]);
+    return play(el, { transform: from }, { transform: to }, 'settle');
   }
 
   /* ---------- nothing just changes (decision 0093) ----------
@@ -1514,11 +1520,21 @@
   /* ---------- scrim: the page behind a modal dims with it ---------- */
   S4.transition.scrim = function (dialog, open, opts) {
     open = open !== false;
-    var s = M.spring(open ? 'effects' : 'fast-effects');
+    var s = M.spring(open ? 'effects' : opts ? 'fast-effects' : 'slow-effects');   /* the page comes back in step with what covered it (0153) */
     var from = opts && typeof opts.from === 'number' ? opts.from : +!open;   /* the scrim of a dragged panel leaves from where the finger left it */
     var a = dialog.animate([{ opacity: from }, { opacity: +open }], { duration: s.duration, easing: s.easing, pseudoElement: '::backdrop', fill: open ? 'none' : 'forwards' });
     a.id = 's4-scrim';
     return a;
+  };
+  /* the button that asked, as its question goes (decision 0153): its own state layer lights up for a moment, nothing moves */
+  S4.transition._lit = function (b) {
+    if (b && !M.reduced()) b.animate({ opacity: 0.24, offset: 0.5 }, { duration: duration(), delay: duration('slow-effects') / 2, pseudoElement: '::before' });
+  };
+  /* a surface that stands in the page, hidden (a pill, the bar for picked rows): it comes out of its edge, and is hidden once it has left */
+  S4.transition._show = function (el, on, from) {
+    el.inert = !on;
+    if (on) { el.hidden = false; return emerge(el, { from: from || 'bottom' }); }
+    return leave(el).then(function (done) { if (done && el.inert) { el.hidden = true; el.inert = false; restore(el); } return done; });
   };
   /* what changes with a view outside its box (the bar's title and Back, a nav bar) never just changes: called before the change, it
      gives what to do after it. What comes fades in, what goes fades out where it stood, over what takes its room, and what has a new place
@@ -5776,11 +5792,10 @@ S4.register('accordion', '.s4-accordion', function (acc) {
     el.toggleAttribute('data-selecting', n > 0);
     sItems(el).forEach(function (x) { if (el.hasAttribute('data-selecting')) x.setAttribute('aria-checked', x.hasAttribute('data-picked')); else x.removeAttribute('aria-checked'); });
     if (b) {
-      var c = b.querySelector('[data-selection-count]'); if (c) S4.transition.roll(c, W(el)('{n} Selected', { n: n }));
-      var was = !b.hidden;
+      var c = b.querySelector('[data-selection-count]'), was = !b.hidden && !b.inert;
+      if (c && n) S4.transition.roll(c, W(el)('{n} Selected', { n: n }));   /* it leaves with the count it had (0153) */
       if (!n && was) S4.util.release(b, (function (a) { return a && (a.querySelector('button, a[href], [tabindex]') || a); })(el._s4anchor && el._s4anchor.isConnected ? el._s4anchor : sItems(el)[0]));   /* its action had focus (decision 0076) */
-      b.hidden = !n;
-      if (n && !was) S4.transition.emerge(b, { from: 'bottom' });
+      if (!n === was) S4.transition._show(b, n);
     }
     S4.util.emit(el, 's4-selection', { items: items, count: n });
   }
@@ -6842,11 +6857,10 @@ S4.register('accordion', '.s4-accordion', function (acc) {
       if (a) { a.checked = n > 0 && n === this.view.length; a.indeterminate = n > 0 && n < this.view.length; }
       var count = this.selected.size, hidden = count - n;
       if (this.bar) {
-        var c = this.bar.querySelector('[data-selection-count]'); if (c) S4.transition.roll(c, this.W(hidden ? '{n} Selected, {m} Not Shown' : '{n} Selected', { n: count, m: hidden }));
-        var was = !this.bar.hidden;
+        var c = this.bar.querySelector('[data-selection-count]'), was = !this.bar.hidden && !this.bar.inert;
+        if (c && count) S4.transition.roll(c, this.W(hidden ? '{n} Selected, {m} Not Shown' : '{n} Selected', { n: count, m: hidden }));
         if (!count && was) S4.util.release(this.bar, this.tabRow && this.tabRow.isConnected ? this.tabRow : this.row(Math.max(0, Math.min(this.current, this.items.length - 1))));   /* its Delete or Clear had focus */
-        this.bar.hidden = !count;
-        if (count && !was) S4.transition.emerge(this.bar, { from: 'bottom' });
+        if (!count === was) S4.transition._show(this.bar, count);
       }
       /* a filter that hides selected rows says so once (they are still selected: the bar's actions include them) */
       if (hidden !== (this.saidHidden || 0)) { if (hidden && this.loaded) S4.util.say(this.W('{n} of {total} selected not shown by the filter', { n: hidden, total: count })); this.saidHidden = hidden; }
@@ -9561,7 +9575,7 @@ S4.register('table', 'table.s4-table', function (table) {
     if (!el.id) el.id = 's4-panel-' + Math.random().toString(36).slice(2, 8);
     button.setAttribute('aria-controls', el.id);
     button.setAttribute('aria-expanded', 'false');
-    function isOpen() { return el.hasAttribute('data-open'); }
+    function isOpen() { return button.getAttribute('aria-expanded') === 'true'; }
     function open() {
       if (isOpen()) return;
       /* under the header and under its button, whichever is lower (site.css reads --_below; issue #32) */
@@ -9583,7 +9597,7 @@ S4.register('table', 'table.s4-table', function (table) {
       document.removeEventListener('keydown', key);
       if (returnFocus) button.focus({ preventScroll: true });
       S4.transition.emerge(el, { open: false }).then(function (done) {
-        if (done && button.getAttribute('aria-expanded') === 'false') el.removeAttribute('data-open');
+        if (done && !isOpen()) el.removeAttribute('data-open');
       });
     }
     function outside(e) { if (!el.contains(e.target) && !button.contains(e.target)) close(false); }
@@ -9594,7 +9608,7 @@ S4.register('table', 'table.s4-table', function (table) {
       if (e.relatedTarget && !el.contains(e.relatedTarget) && e.relatedTarget !== button) close(false);
     });
     /* the button is gone (or the window grew past it): the panel closes at once */
-    function shut() { if (!isOpen()) return; el.removeAttribute('data-open'); button.setAttribute('aria-expanded', 'false'); document.removeEventListener('pointerdown', outside, true); document.removeEventListener('keydown', key); }
+    function shut() { el.removeAttribute('data-open'); button.setAttribute('aria-expanded', 'false'); document.removeEventListener('pointerdown', outside, true); document.removeEventListener('keydown', key); }
     S4.util.live(button, function (signal) { wide.addEventListener('change', function () { if (wide.matches) shut(); }, { signal: signal }); return shut; });
   }
 
@@ -9772,7 +9786,7 @@ S4.register('table', 'table.s4-table', function (table) {
         build();   /* the picker always shows the select as it is now */
         var d = devicePixelRatio || 1;   /* at least the field's width, to a whole device pixel (its edge stays crisp, round 141); core's S4.position hangs it from the field */
         menu.style.minWidth = Math.ceil(f.getBoundingClientRect().width * d - 0.01) / d + 'px';
-        menu.hasAttribute('data-open') || menu.matches(':popover-open') ? S4.menu.close(menu) : S4.menu.open(menu, trigger);
+        trigger.getAttribute('aria-expanded') === 'true' ? S4.menu.close(menu) : S4.menu.open(menu, trigger);
       });
       /* the select-only combobox keys (decision 0076): Down, Up and Alt+Down open the list on the chosen option; Home, End and a letter
          open it and hand the key to the list, which moves to the first, last or matching option */
@@ -9902,7 +9916,7 @@ S4.register('table', 'table.s4-table', function (table) {
     var note = S4.util.el('div', 's4-combobox-note'); note.hidden = true;
     pop.appendChild(list); pop.appendChild(note);
     S4.util.stand(field, pop, function () { (field.closest('dialog, [popover]') || document.body).appendChild(pop); });
-    S4.util.live(field, function () { return function () { api.close(); closing = false; }; });
+    S4.util.live(field, function () { return function () { api.close(); }; });
     var live = S4.util.own(S4.util.el('div', 's4-visually-hidden')); live.setAttribute('role', 'status');
     field.appendChild(live);
     input.setAttribute('role', 'combobox');
@@ -11522,7 +11536,7 @@ S4.register('table', 'table.s4-table', function (table) {
       W.to(popup, 'aria-label', range ? 'Choose dates' : 'Choose date');
       names();
       S4.util.stand(input, popup);
-      S4.util.live(input, function () { return function () { close(false); p.closing = false; }; });
+      S4.util.live(input, function () { return function () { close(false); }; });
 
       /* ----- pointer ----- */
       title.addEventListener('click', function () { setMode(mode === 'days' ? 'months' : 'days', true); });
@@ -12250,7 +12264,8 @@ S4.register('slider', '.s4-slider', function (s) {
     function place() { sw._s4field = f; S4.position(panel, sw, { gap: 8 }); }
     function open() {
       if (openPanel && openPanel !== close) openPanel();
-      try { panel.showPopover(); } catch (e) { return; }
+      if (!closing) try { panel.showPopover(); } catch (e) { return; }
+      closing = false;   /* or it turns round on its way out */
       place();
       sw.setAttribute('aria-expanded', 'true');
       S4.transition.emerge(panel, { from: sw });
@@ -12262,7 +12277,7 @@ S4.register('slider', '.s4-slider', function (s) {
       if (!panel.matches(':popover-open') || closing) return;
       closing = true; sw.setAttribute('aria-expanded', 'false');
       if (openPanel === close) openPanel = null;
-      S4.transition.emerge(panel, { open: false }).then(function () { closing = false; try { panel.hidePopover(); } catch (e) {} S4.transition.restore(panel); });
+      S4.transition.emerge(panel, { open: false }).then(function () { if (!closing) return; closing = false; try { panel.hidePopover(); } catch (e) {} S4.transition.restore(panel); });
       if (back !== false) sw.focus({ preventScroll: true });
     }
     sw.addEventListener('click', function () { if (input.disabled) return; panel.matches(':popover-open') && !closing ? close() : open(); });
@@ -12597,6 +12612,11 @@ S4.register('banner', '.s4-banner [data-dismiss]', function (btn) {
     if (first) first.focus({ preventScroll: true });
     S4.util.emit(menu, 's4-open', {});
   }
+  function gone(menu) {
+    menu._s4closing = false;
+    try { menu.hidePopover(); } catch (e) {} menu.removeAttribute('data-open');
+    S4.transition.restore(menu);
+  }
   function close(menu, restoreFocus) {
     var anchor = menu._s4anchor;
     if (anchor) anchor.setAttribute('aria-expanded', 'false');
@@ -12604,10 +12624,7 @@ S4.register('banner', '.s4-banner [data-dismiss]', function (btn) {
     openChildren(menu).forEach(function (c) { close(c, false); });
     menu._s4closing = true;
     S4.transition.emerge(menu, { open: false }).then(function () {
-      if (!menu._s4closing) return;   /* reopened meanwhile */
-      menu._s4closing = false;
-      try { menu.hidePopover(); } catch (e) {} menu.removeAttribute('data-open');
-      menu.getAnimations().forEach(function (a) { a.cancel(); });
+      if (menu._s4closing) gone(menu);   /* or opened again meanwhile */
     });
     if (restoreFocus !== false && anchor) anchor.focus({ preventScroll: true });
     S4.util.emit(menu, 's4-close', {});
@@ -12651,7 +12668,7 @@ S4.register('banner', '.s4-banner [data-dismiss]', function (btn) {
     ready(menu);
     /* an open menu taken out of the page: its button says so, and what had the focus gives it back */
     S4.util.live(menu, function () { return function () {
-      var a = menu._s4anchor, was = isOpen(menu); menu._s4closing = false; menu.removeAttribute('data-open');
+      var a = menu._s4anchor, was = isOpen(menu); gone(menu);
       if (a) a.setAttribute('aria-expanded', 'false');
       if (was) S4.util.back([a]);
     }; });
@@ -12706,6 +12723,8 @@ S4.register('banner', '.s4-banner [data-dismiss]', function (btn) {
 /* Dialogs and sheets share the opening machinery here.
    - [data-dialog="id"] opens <dialog class="s4-dialog" id> modally; it emerges out of its opener and goes back into it
      (decision 0091). [data-close="value"] or Escape closes it.
+   - Leaving (decision 0153): it sinks and fades as one, and the button that asked a question lights up for a moment. A press beside
+     it while it leaves reaches the page; opened again meanwhile, it finishes leaving at once and opens.
    - S4.dialog.open(id | el, { from: element, anchor: element }) / S4.dialog.close(id | el, value). The dialog fires s4-open
      and s4-close { value } (value is "" for Escape or a click outside).
    - Questions hang from what asked them (decision 0090): a question (.s4-dialog) a button asked is anchored to that button
@@ -12765,7 +12784,9 @@ S4.register('banner', '.s4-banner [data-dismiss]', function (btn) {
   window.addEventListener('resize', function () { document.querySelectorAll('dialog.s4-dialog[open]').forEach(function (d) { if (!d._s4closing) place(d); }); });
   function modeless(d) { return d.hasAttribute('data-modeless') && !d.classList.contains('s4-dialog') && !narrow(); }
   function open(id, opts) {
-    var d = el(id); if (!d) console.warn('S4: no dialog with id "' + id + '"'); if (!d || d.open) return;
+    var d = el(id); if (!d) console.warn('S4: no dialog with id "' + id + '"'); if (!d) return;
+    if (d._s4closing) d._s4end();
+    if (d.open) return;
     opts = opts || {};
     /* the button that asked: given, or the one whose click is opening it (decision 0090: a question never floats free of
        it); a menu item's question hangs from the menu's own button (the item is going away) */
@@ -12784,13 +12805,9 @@ S4.register('banner', '.s4-banner [data-dismiss]', function (btn) {
     (opts.focus || initialFocus(d)).focus({ preventScroll: true });   /* opts.focus: the palette's own box, when the person asked for it (palette.js): one move of the focus, not two */
     d._s4scrim = !d._s4modeless && !hung;
     if (d._s4scrim) S4.transition.scrim(d, true);
-    var p = motion(d, true);
+    var p = S4.transition.emerge(d, { from: cause(d) });   /* out of what opened it (0091) */
     S4.util.emit(d, 's4-open', { from: from });
     return p;
-  }
-  /* decision 0091: dialogs and panels emerge out of what opened them and go back into it */
-  function motion(d, open, pulled) {
-    return S4.transition.emerge(d, { open: open, from: open ? cause(d) : null, pulled: pulled });   /* pulled: how far a finger dragged it down (swipe) */
   }
 
   /* swipe down to put it away (phones, decision 0064). Starts only where nothing else wants the finger: not on a field,
@@ -12843,10 +12860,12 @@ S4.register('banner', '.s4-banner [data-dismiss]', function (btn) {
     var d = el(id); if (!d || !d.open || d._s4closing) return Promise.resolve();
     d._s4closing = true;
     var from = d._s4from;
+    if (question(d)) S4.transition._lit(d._s4anchor);
     var drag = parseFloat(d.style.getPropertyValue('--s4-sheet-drag')) || 0;
     if (d._s4scrim) S4.transition.scrim(d, false, drag ? { from: 1 - drag } : undefined);   /* from where the finger left it */
-    var p = motion(d, false, opts && opts.pulled);
-    return p.then(function () {
+    return new Promise(function (ok) { d._s4end = function end() {
+      if (d._s4end !== end) return;   /* over already: opened again, a press beside it, taken out of the page */
+      d._s4end = 0;
       d.close(value || '');
       S4.transition.restore(d);
       d.getAnimations({ subtree: true }).forEach(function (a) { a.cancel(); });
@@ -12856,12 +12875,13 @@ S4.register('banner', '.s4-banner [data-dismiss]', function (btn) {
       d._s4closing = false;
       /* focus goes back to the opener; with none (opened by a shortcut with nothing focused) to what had focus; with neither
          to the main landmark, never <body> (decisions 0065 and 0069) */
-      if (!d.isConnected) return;   /* taken out meanwhile (below) */
       var back = [from, d._s4prev].filter(function (x) { return x && x.isConnected && x.getClientRects().length && !x.closest('[hidden]'); })[0];
       d._s4prev = null;
       if (back) back.focus({ preventScroll: true }); else { var a = document.activeElement; if (!a || a === document.body || d.contains(a)) S4.util.land(); }   /* a closed dialog can still hold focus for a moment */
       S4.util.emit(d, 's4-close', { value: value || '' });
-    });
+      ok();
+    };
+    S4.transition.emerge(d, { open: false, pulled: opts && opts.pulled }).then(d._s4end); });   /* pulled: how far a finger dragged it down (swipe) */
   }
   /* Back puts the open layer away (issue 145; decisions 0050, 0064, 0065): with a dialog, the palette or a panel open, the browser's Back,
      a phone's Back gesture or a mouse's back button closes the topmost one as Cancel (focus goes back as on Escape) and
@@ -12912,7 +12932,7 @@ S4.register('banner', '.s4-banner [data-dismiss]', function (btn) {
     opener.addEventListener('click', function (e) {
       e.preventDefault();
       var id = opener.dataset.dialog || opener.dataset.sheet, d = el(id);
-      if (d && d.open && d._s4modeless) close(d, ''); else open(id, { from: opener });   /* a tool panel's button also puts it away */
+      if (d && d.open && d._s4modeless && !d._s4closing) close(d, ''); else open(id, { from: opener });   /* a tool panel's button also puts it away */
     });
   });
   S4.register('dialog', 'dialog.s4-dialog, dialog.s4-bottom-sheet, dialog.s4-side-sheet', function (d) {
@@ -12921,20 +12941,24 @@ S4.register('banner', '.s4-banner [data-dismiss]', function (btn) {
        closing it would have sent it */
     S4.util.live(d, function () { return function () {
       if (!d.open) return;
-      d.close(); d._s4closing = false; S4.transition.restore(d); d.removeAttribute('data-s4-anchored'); d.style.cssText = '';
+      if (d._s4closing) { d._s4end(); return S4.util.modal(); }
+      d.close(); S4.transition.restore(d); d.removeAttribute('data-s4-anchored'); d.style.cssText = '';
       S4.util.modal(); S4.util.back([d._s4from, d._s4prev]); d._s4prev = null;
       S4.util.emit(d, 's4-close', { value: '' });
     }; });
     d.addEventListener('cancel', function (e) { e.preventDefault(); close(d, ''); });   /* Escape: animate out */
     d.addEventListener('keydown', function (e) { if (e.key === 'Escape' && d._s4modeless && d.open && !e.defaultPrevented) { e.preventDefault(); close(d, ''); } });
+    var at = [];
     d.addEventListener('click', function (e) {
-      var c = e.target.closest('[data-close]');
+      var c = e.target.closest('[data-close]'), r, x = e.clientX, y = e.clientY;
+      if (!d._s4closing) at = [x, y];
       if (c && d.contains(c)) { e.preventDefault(); close(d, c.getAttribute('data-close')); return; }
-      if (e.target === d) {   /* a click on the scrim (outside the box) dismisses, unless the dialog asks not to */
-        var r = d.getBoundingClientRect();
-        var outside = e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
-        if (outside && !d.hasAttribute('data-persistent')) close(d, '');
-      }
+      if (e.target !== d) return;
+      r = d.getBoundingClientRect();
+      if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) return;
+      /* on its way out the page is still inert: the press is meant for what is under it, unless it is the second tap where the first one closed it */
+      if (d._s4closing) { if (!(Math.hypot(x - at[0], y - at[1]) < 24)) { d._s4end(); if (c = document.elementFromPoint(x, y)) { if (S4.util.typable(c)) c.focus(); c.click(); } } }
+      else if (!d.hasAttribute('data-persistent')) close(d, '');   /* a click on the scrim dismisses, unless the dialog asks not to */
     });
   });
 })();
@@ -13087,13 +13111,14 @@ S4.register('banner', '.s4-banner [data-dismiss]', function (btn) {
   function move(d) { if (shown[0]) mark((active + d + shown.length) % shown.length); }
   function run(c) {
     if (c.stay) return ask();
+    if (dlg._s4closing) return;   /* Enter pressed twice runs it once */
     close().then(function () {
       if (!c.registered) S4.util.emit(document, 's4-command', { command: c });   /* registered commands announce themselves */
       if (c.registered) S4.commands.run(c.id, { source: 'palette' }); else if (c.run) c.run(); else if (c.el) c.el.click();
     });
   }
   function open(opts) {
-    build(); if (dlg.open) return;
+    build(); if (dlg.open && !dlg._s4closing) return;
     ask();
     /* you opened it by typing, or by pressing its search button: the cursor goes into the box. Still in the click's own
        turn, so a phone brings its keyboard up (it only does for a focus inside the person's gesture) */
@@ -13110,7 +13135,7 @@ S4.register('banner', '.s4-banner [data-dismiss]', function (btn) {
   document.addEventListener('keydown', function (e) {
     if ((e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'k' && S4.palette.shortcut !== false) {
       e.preventDefault();
-      if (dlg && dlg.open) close(); else open({ keyboard: true });
+      if (dlg && dlg.open && !dlg._s4closing) close(); else open({ keyboard: true });
     }
   });
   document.addEventListener('click', function (e) {
@@ -13217,9 +13242,9 @@ S4.register('sheet', function () {});
 /* Jump pill (0097): data-jump, S4.jumpPill(el, show). See README. */
 S4.jumpPill = function (el, show) {
   show = show !== false;
-  if (show === !el.hidden) return;
-  if (show) { el.hidden = false; S4.transition.emerge(el, { from: el.getAttribute('data-place') === 'top' ? 'top' : 'bottom' }); }
-  else { S4.util.release(el); S4.transition.emerge(el, { open: false }).then(function () { el.hidden = true; }); }
+  if (show === !(el.hidden || el.inert)) return;
+  if (!show) S4.util.release(el);
+  S4.transition._show(el, show, el.getAttribute('data-place'));
 };
 S4.register('jump-pill', '.s4-jump-pill[data-jump]', function (el) {
   var box = document.querySelector(el.getAttribute('data-jump-in')), sc = box || window, y = function () { return box ? box.scrollTop : scrollY; };
@@ -13626,8 +13651,7 @@ S4.register('jump-pill', '.s4-jump-pill[data-jump]', function (el) {
     toEnd: function () { var f = this; f.on = f.took = true; f.down = false; f.look(); }
   };
   function pill(el, show) {
-    if (show) { el.hidden = false; S4.transition.emerge(el, { from: 'bottom' }); }
-    else S4.transition.emerge(el, { open: false }).then(function (done) { if (done) { el.hidden = true; S4.transition.restore(el); } });
+    S4.transition._show(el, show);
   }
 
   /* ---------- the conversation ---------- */
@@ -13879,7 +13903,6 @@ S4.register('fast-index', '.s4-index', function (rail) {
     hideTimer = setTimeout(function () {
       if (owner) { describe(owner, false); owner = null; }
       if (!tip || tip.hidden) return;
-      if (flag && S4.motion.reduced()) { tip.hidden = true; return; }
       S4.transition.emerge(tip, { open: false }).then(function (done) { if (done && !owner) tip.hidden = true; });
     }, now ? 0 : 100);
   }
@@ -13907,8 +13930,8 @@ S4.register('fast-index', '.s4-index', function (rail) {
     if (!rt.hasAttribute('popover')) rt.setAttribute('popover', '');
     anchor.setAttribute('aria-expanded', 'false'); anchor.setAttribute('aria-controls', rt.id);
     var pinned = false, t = null;
-    function open() { if (rt.matches(':popover-open')) return; rt.showPopover(); S4.position(rt, anchor, { gap: 4 }); anchor.setAttribute('aria-expanded', 'true'); S4.transition.emerge(rt, { from: anchor }); }
-    function close() { if (!rt.matches(':popover-open')) return; rt.hidePopover(); anchor.setAttribute('aria-expanded', 'false'); pinned = false; }
+    function open() { var on = rt.matches(':popover-open'); if (on && !rt._s4going) return; if (!on) rt.showPopover(); S4.position(rt, anchor, { gap: 4 }); anchor.setAttribute('aria-expanded', 'true'); S4.transition.emerge(rt, { from: anchor }); }
+    function close() { if (!rt.matches(':popover-open')) return; anchor.setAttribute('aria-expanded', 'false'); pinned = false; S4.transition.emerge(rt, { open: false }).then(function (done) { if (done) rt.hidePopover(); }); }
     S4.util.live(anchor, function (signal) {   /* the tooltip can outlive its button, or serve the next one */
       var on = { signal: signal };
       rt.addEventListener('pointerenter', function () { clearTimeout(t); }, on);

@@ -41,6 +41,11 @@
     if (first) first.focus({ preventScroll: true });
     S4.util.emit(menu, 's4-open', {});
   }
+  function gone(menu) {
+    menu._s4closing = false;
+    try { menu.hidePopover(); } catch (e) {} menu.removeAttribute('data-open');
+    S4.transition.restore(menu);
+  }
   function close(menu, restoreFocus) {
     var anchor = menu._s4anchor;
     if (anchor) anchor.setAttribute('aria-expanded', 'false');
@@ -48,10 +53,7 @@
     openChildren(menu).forEach(function (c) { close(c, false); });
     menu._s4closing = true;
     S4.transition.emerge(menu, { open: false }).then(function () {
-      if (!menu._s4closing) return;   /* reopened meanwhile */
-      menu._s4closing = false;
-      try { menu.hidePopover(); } catch (e) {} menu.removeAttribute('data-open');
-      menu.getAnimations().forEach(function (a) { a.cancel(); });
+      if (menu._s4closing) gone(menu);   /* or opened again meanwhile */
     });
     if (restoreFocus !== false && anchor) anchor.focus({ preventScroll: true });
     S4.util.emit(menu, 's4-close', {});
@@ -95,7 +97,7 @@
     ready(menu);
     /* an open menu taken out of the page: its button says so, and what had the focus gives it back */
     S4.util.live(menu, function () { return function () {
-      var a = menu._s4anchor, was = isOpen(menu); menu._s4closing = false; menu.removeAttribute('data-open');
+      var a = menu._s4anchor, was = isOpen(menu); gone(menu);
       if (a) a.setAttribute('aria-expanded', 'false');
       if (was) S4.util.back([a]);
     }; });

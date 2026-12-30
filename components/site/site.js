@@ -39,7 +39,7 @@
     if (!el.id) el.id = 's4-panel-' + Math.random().toString(36).slice(2, 8);
     button.setAttribute('aria-controls', el.id);
     button.setAttribute('aria-expanded', 'false');
-    function isOpen() { return el.hasAttribute('data-open'); }
+    function isOpen() { return button.getAttribute('aria-expanded') === 'true'; }
     function open() {
       if (isOpen()) return;
       /* under the header and under its button, whichever is lower (site.css reads --_below; issue #32) */
@@ -61,7 +61,7 @@
       document.removeEventListener('keydown', key);
       if (returnFocus) button.focus({ preventScroll: true });
       S4.transition.emerge(el, { open: false }).then(function (done) {
-        if (done && button.getAttribute('aria-expanded') === 'false') el.removeAttribute('data-open');
+        if (done && !isOpen()) el.removeAttribute('data-open');
       });
     }
     function outside(e) { if (!el.contains(e.target) && !button.contains(e.target)) close(false); }
@@ -72,7 +72,7 @@
       if (e.relatedTarget && !el.contains(e.relatedTarget) && e.relatedTarget !== button) close(false);
     });
     /* the button is gone (or the window grew past it): the panel closes at once */
-    function shut() { if (!isOpen()) return; el.removeAttribute('data-open'); button.setAttribute('aria-expanded', 'false'); document.removeEventListener('pointerdown', outside, true); document.removeEventListener('keydown', key); }
+    function shut() { el.removeAttribute('data-open'); button.setAttribute('aria-expanded', 'false'); document.removeEventListener('pointerdown', outside, true); document.removeEventListener('keydown', key); }
     S4.util.live(button, function (signal) { wide.addEventListener('change', function () { if (wide.matches) shut(); }, { signal: signal }); return shut; });
   }
 

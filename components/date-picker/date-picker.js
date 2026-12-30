@@ -186,7 +186,7 @@
       W.to(popup, 'aria-label', range ? 'Choose dates' : 'Choose date');
       names();
       S4.util.stand(input, popup);
-      S4.util.live(input, function () { return function () { close(false); p.closing = false; }; });
+      S4.util.live(input, function () { return function () { close(false); }; });
 
       /* ----- pointer ----- */
       title.addEventListener('click', function () { setMode(mode === 'days' ? 'months' : 'days', true); });
