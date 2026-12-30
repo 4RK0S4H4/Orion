@@ -38,6 +38,9 @@ straight onto the field: `field.setAttribute('data-error', 'That code has expire
 `s4-submit`, never the form's own `submit`: the form checks itself on submit, and a `submit` handler of yours may run
 before it.
 
+**In a floating panel** the form is the panel's content and its submit button stands in the panel's actions, with
+`form="its-id"` and no `data-close`; the script closes the panel from `s4-submit` ([Floating Panels](../sheet/), "A form in a panel").
+
 **When to use what**
 - A form you send (sign up, checkout, a new record): a submit button, errors on blur.
 - Settings and anything edited in place: `data-autosave`, no Save button, a quiet "Saved".

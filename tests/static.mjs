@@ -5,6 +5,8 @@
       (a hex color, an invented token, a direct clipboard call, an unknown class and icon read from the markup, a date field
       on the lean core without the inputs pack) fails with each message and exit 1; the known-good ok-lean-reading.html and
       ok-lean-packs.html pass with exit 0.
+      What a page's scripts write is read too where the source leaves no doubt (bad-static-script.html), and a panel that closes before
+      its form is checked is warned about (bad-panel-form.html; both round 159).
    2. With no browser here (no Playwright, or no Chromium it can start) check.mjs without --static prints the same static
       results, then one line naming the browser checks it skipped and what they need (no download is suggested), and exits
       1 on errors or 3 when the static half is clean. With a browser here it runs the browser pass instead (exit 0 or 1, the
@@ -25,7 +27,7 @@ import { spawnSync } from 'node:child_process';
 import { readFileSync, readdirSync, statSync, writeFileSync, mkdirSync, rmSync, copyFileSync, cpSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { dirname, join } from 'node:path';
-import { passwordAudit } from '../skill/orion/scripts/markup.mjs';
+import { passwordAudit, markupAudit } from '../skill/orion/scripts/markup.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const scripts = join(root, 'skill/orion/scripts'), assets = join(root, 'skill/orion/assets'), fx = join(root, 'tests/fixtures');
@@ -70,6 +72,22 @@ console.log('check.mjs --static: the checks that need no browser');
   }
   const d = check([join(fx, 'bad-lean-date.html'), '--static']);
   expect(d.status === 1 && /lean bundle: the page uses <input type="date">/.test(d.stdout), `bad-lean-date.html: the date field without the inputs pack fails (exit ${d.status})`);
+}
+
+{
+  /* what the page's own scripts write (round 159): every name that is certain, and none that is not */
+  const r = check([join(fx, 'bad-static-script.html'), '--static']), said = [...r.stdout.matchAll(/unknown (?:class \.|icon ")([\w-]+)"?, written by <script> #1, line \d+/g)].map((m) => m[1]).sort();
+  const want = ['bad-dataset', 'bad-helper', 'bad-set', 's4-bad-added', 's4-bad-choice', 's4-bad-joined', 's4-bad-late', 's4-bad-template'];
+  expect(r.status === 1 && said.join() === want.join(), `bad-static-script.html: ${want.length} class and icon names read from the script, none guessed (${said.join(', ')}; exit ${r.status})`);
+  expect(!/maybe/.test(r.stdout), 'a name put together from parts, taken from data, changed afterwards, in a comment, a regular expression or a selector is left alone');
+  /* and what Orion's own pages write from their scripts is clean */
+  const pages = ['templates', 'demo', ...readdirSync(join(root, 'components')).map((d) => 'components/' + d)].filter((d) => statSync(join(root, d)).isDirectory()).flatMap((d) => readdirSync(join(root, d)).filter((f) => f.endsWith('.html')).map((f) => join(d, f)));
+  const wrong = pages.flatMap((f) => markupAudit(join(root, f), readFileSync(join(root, f), 'utf8')).filter((x) => /, written by /.test(x.text)).map((x) => `${f}: ${x.text.slice(0, 90)}`));
+  expect(!wrong.length, `${pages.length} templates and reference pages write no name Orion does not have${wrong.length ? ' (' + wrong.slice(0, 3).join(' | ') + ')' : ''}`);
+}
+{
+  const r = check([join(fx, 'bad-panel-form.html'), '--static']), w = r.stdout.split('\n').filter((l) => /never checked/.test(l));
+  expect(w.length === 2 && /Save Loose/.test(w[0]) && /Save Wrapped/.test(w[1]), `bad-panel-form.html: a panel that closes before its form is checked is warned about, the two right ones are not (${w.length})`);
 }
 
 {

@@ -5,7 +5,7 @@ Glass (decision 0042): a notification is a raised object. Text and the action ar
 emphasized weight), which the glass guarantee keeps at AA. Leaves on the calm spring, words first.
 
 ```js
-S4.snackbar({ text: 'Bill archived', action: 'Undo', onAction: restore });
+S4.snackbar({ text: 'Bill archived', undo: () => restore(bill), redo: () => archive(bill) });   // the Undo button, and mod+Z and mod+Shift+Z where the page has data-undo
 S4.snackbar('Staples marked as paid');
 S4.snackbar({ text: 'Couldn’t sync 3 bills. Check your connection.', action: 'Retry', multiline: true, closable: true });
 ```
@@ -13,7 +13,9 @@ S4.snackbar({ text: 'Couldn’t sync 3 bills. Check your connection.', action: '
 | Option | Default |
 |---|---|
 | `text` | required; sentence case, past tense for confirmations ("Bill archived") |
-| `action`, `onAction` | one short action, usually Undo or Retry |
+| `undo`, `redo` | two functions. `undo` writes the Undo button in the page's language and takes the change back; on a page that keeps a history (`<html data-undo>`) the same step answers mod+Z, and `redo` puts it back on mod+Shift+Z (without `redo` that key has nothing to do) |
+| `action`, `onAction` | one short action of another kind: Retry, Open, View. `action: 'Undo'` still works and has no redo |
+| `el` | the element whose language the Undo button is written in, on a page in several |
 | `closable` | adds a close icon button |
 | `multiline` | text on its own line, action below |
 | `duration` | 4000ms, or 6000ms with an action; `0` keeps it until dismissed |

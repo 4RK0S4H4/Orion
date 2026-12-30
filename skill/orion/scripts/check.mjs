@@ -3,7 +3,7 @@
    Usage: node check.mjs page.html [more.html | http://…] [--out dir] [--static] [--chromium=<path>]
    First, for every page, the checks that read its files and need no browser (the app CSS lint, invented tokens, fonts, the
    lean packs and icon file, direct clipboard calls; round 138, decision 0131). --static stops there, adding unknown s4-
-   classes and icon names read from the markup (markup.mjs); so does a run with no Playwright or no Chromium, which then
+   classes and icon names read from the markup (markup.mjs) and from what the page's scripts write (written.mjs); so does a run with no Playwright or no Chromium, which then
    prints one line naming the browser checks it skipped and what they need (nothing is downloaded: browser.mjs).
    Exit codes: 0 no errors; 1 errors; 2 usage; 3 no errors in the static half, but the browser checks did not run.
    Then it loads each page as a 390px dark phone and a 1280px light desktop with the scrollbars a Windows or Linux desktop draws
@@ -42,7 +42,7 @@
                 the page writes or renders uses (decision 0104), more than one filled button in one area, more than one filled accent action or more than one accent
                 selection fill on the first screen (decisions 0070, 0082), an accent tonal, elevated or text button in
                 the filled main action's row or bar (decision 0085), labels that look sentence case, title="" on Orion
-                controls, a plain form left to the browser's bubbles, a raw progress, meter, date, time or range (decision 0127)
+                controls, a plain form left to the browser's bubbles, a panel whose save button closes it before its form is checked (round 159), a raw progress, meter, date, time or range (decision 0127)
    Saves a full-page screenshot per viewport in --out (default ./s4-check).
    What it checks and where each rule lives, for a building session: references/checker.md. */
 import { readFileSync, mkdirSync, existsSync } from 'node:fs';
@@ -75,10 +75,10 @@ import { quiet, arm } from './quiet.mjs';
 import { sceneAudit } from './scene.mjs';
 import { pictureAudit, widthsAudit, loadAudit, mountAudit } from './sight.mjs';
 import { needsOf, linkedPacks, iconsOf, wordsProblems, script } from './packs.mjs';
-import { markupAudit, passwordAudit } from './markup.mjs';
+import { markupAudit, passwordAudit, panelAudit } from './markup.mjs';
 
 /* what only the browser pass checks: named in the line printed when it cannot run (round 138) */
-const BROWSER_CHECKS = 'contrast as rendered (glass too), sideways scroll, console and script errors, failed requests, unknown classes and icons as rendered (the markup was read: classes and icons a script adds were not), dial values, words split or boxes too narrow, mid-motion frames, where questions and the cursor go, nothing-just-changes, sliders and switches, focus rings, selected rows, nav highlights, charts, sections, Title Case and filled-button warnings, the browser\'s own parts, packs a script renders, and the two screenshots';
+const BROWSER_CHECKS = 'contrast as rendered (glass too), sideways scroll, console and script errors, failed requests, unknown classes and icons as rendered (read from the markup, and from the scripts only where the source leaves no doubt), dial values, words split or boxes too narrow, mid-motion frames, where questions and the cursor go, nothing-just-changes, sliders and switches, focus rings, selected rows, nav highlights, charts, sections, Title Case and filled-button warnings, the browser\'s own parts, packs a script renders, and the two screenshots';
 
 const argv = process.argv.slice(2);
 const outIdx = argv.indexOf('--out');
@@ -477,6 +477,7 @@ function staticPass(page) {
   if (!/^https?:/.test(page) && existsSync(resolve(page))) {
     html = readFileSync(resolve(page), 'utf8');
     passwordAudit(html).forEach((x) => errors.add(x));
+    panelAudit(html).forEach((x) => warnings.add(x));   /* round 159 */
     const sheets = [], names = new Set(), local = (href) => { const f = resolve(dirname(resolve(page)), href.split('?')[0]); return existsSync(f) ? f : null; };
     let n = 0;
     for (const m of html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/gi)) {

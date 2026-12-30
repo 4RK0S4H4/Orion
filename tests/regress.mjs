@@ -30,6 +30,7 @@
              it a step from what it lies on, light, dark, Mono, seeded and with solid glass.
      round 152 (decision 0144) a resizable split and a chart hold their place before any script; what failed once in CI: Escape out of a menu gives the focus back to its button with no tooltip flashing
              up; a face that arrives late leaves every sliding label's copy on its own label.
+     round 159 a panel with a form stays open until the form is right (the three templates that have one).
    Usage: node tests/regress.mjs [--browser=chromium|webkit] [--from=151|152|153 (skips the rounds before it)] [--root=dir (another copy of Orion)] */
 import { readdirSync, readFileSync, existsSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -1247,6 +1248,22 @@ if (!STEADY) {
     const look = () => page.evaluate(() => ['w1', 'p1'].map((id) => Math.round(document.getElementById(id).getBoundingClientRect().height)));
     const before = await look(); let_go(); await page.waitForLoadState('load'); await Q.ready(page); const after = await look();
     say(before.every((h, i) => h > 100 && Math.abs(h - after[i]) <= 24), `month at ${width}: the week strip ${before[0]}, then ${after[0]} tall; the month ${before[1]}, then ${after[1]}`);
+    await ctx.close();
+  }
+}
+
+{
+  console.log('round 159: a panel with a form stays open until the form is right');
+  for (const [file, panel, fields] of [['dashboard', 'tl-new', { 'tl-client': 'Contoso', 'tl-amount': '1200' }], ['list-detail', 'rl-new', { 'nt-email': 'ada@example.com', 'nt-subject': 'Late order' }], ['data-table', 'ln-new', { 'nw-taxon': 'Bellis perennis' }]]) for (const width of [390, 1280]) {
+    const ctx = await browser.newContext({ viewport: { width, height: 844 } }), page = await ctx.newPage();
+    await page.goto(`${ORIGIN}/templates/${file}.html`, { waitUntil: 'load' }); await Q.ready(page);
+    await page.evaluate((id) => { window.__said = []; document.getElementById(id).addEventListener('s4-close', (e) => __said.push(e.detail.value)); S4.sheet.open(id); }, panel); await Q.quiet(page);
+    const look = () => page.evaluate((id) => { const d = document.getElementById(id), f = d.querySelector('form'), b = d.querySelector('.s4-sheet-actions').getBoundingClientRect(), r = d.getBoundingClientRect(); return { open: d.open, wrong: d.querySelectorAll('.s4-text-field[data-error]').length, said: __said.join(), foot: Math.round(r.bottom - b.bottom), left: [...f.querySelectorAll('[required]')].map((x) => x.value).join('') }; }, panel);
+    await page.click(`#${panel} [type="submit"]`); await Q.quiet(page); const first = await look();
+    for (const [id, v] of Object.entries(fields)) await page.fill('#' + id, v);
+    await page.press('#' + Object.keys(fields)[0], 'Enter'); await Q.until(page, (id) => !document.getElementById(id).open, panel, 5000).catch(() => {}); await Q.quiet(page); const then = await look();
+    say(first.open && first.wrong === Object.keys(fields).length && !first.said && first.foot <= 40, `${file} at ${width}: an empty form shows its ${first.wrong} messages and the panel stays, its actions at its foot (${JSON.stringify(first)})`);
+    say(!then.open && then.said === (file === 'list-detail' ? 'send' : 'save') && !then.left, `${file} at ${width}: a right one closes it from the keyboard, and the fields are empty for the next (${JSON.stringify(then)})`);
     await ctx.close();
   }
 }

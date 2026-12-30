@@ -298,12 +298,13 @@
 <!-- accessioning a specimen is a short task you save or cancel: a modal floating panel (decisions 0047 and 0054) -->
 <dialog class="s4-bottom-sheet" id="ln-new" aria-labelledby="ln-new-h">
   <h2 class="s4-sheet-title" id="ln-new-h">Accession a Specimen</h2>
-  <div class="s4-sheet-content s4-stack">
-    <div class="s4-text-field"><input id="nw-taxon" type="text" autocomplete="off"><label for="nw-taxon">Taxon</label></div>
-    <div class="s4-text-field"><input id="nw-loc" type="text" autocomplete="off"><label for="nw-loc">Locality</label></div>
-    <div class="s4-text-field s4-number-field"><label for="nw-count">Specimens</label><input id="nw-count" value="1" data-min="1" data-max="500"></div>
-  </div>
-  <div class="s4-sheet-actions"><button class="s4-button" data-variant="text" data-close="cancel" type="button">Cancel</button><button class="s4-button" data-variant="filled" data-close="save" type="button">Accession</button></div>
+  <!-- Accession sends the form it names and has no data-close: the panel stays open until the form is right -->
+  <form class="s4-form s4-sheet-content" id="ln-new-form" method="post">
+    <div class="s4-text-field"><input id="nw-taxon" name="taxon" type="text" autocomplete="off" required data-msg-required="Enter a taxon, or Unidentified."><label for="nw-taxon">Taxon</label></div>
+    <div class="s4-text-field"><input id="nw-loc" name="locality" type="text" autocomplete="off"><label for="nw-loc">Locality (Optional)</label></div>
+    <div class="s4-text-field s4-number-field"><label for="nw-count">Specimens</label><input id="nw-count" name="count" value="1" data-min="1" data-max="500"></div>
+  </form>
+  <div class="s4-sheet-actions"><button class="s4-button" data-variant="text" data-close="cancel" type="button">Cancel</button><button class="s4-button" data-variant="filled" type="submit" form="ln-new-form">Accession</button></div>
 </dialog>
 
 <script src="../components/assets/icons-app.js?v=667bb2a"></script>
@@ -426,13 +427,18 @@ tableEl.addEventListener('s4-row-action', function (e) {
 document.getElementById('ln-conserve').addEventListener('click', function () { var sel = table.selectedRows(); table.clear(); conserve(sel); });
 document.getElementById('ln-delete').addEventListener('click', function () { var ids = table.selectedRows().map(function (r) { return r.id; }); remove(ids); });
 document.getElementById('ln-export').addEventListener('click', function () { S4.snackbar(table.selected.size.toLocaleString() + ' records ready as a spreadsheet in Downloads'); });
-document.getElementById('ln-new').addEventListener('s4-close', function (e) {
-  if (e.detail && e.detail.value !== 'save') return;
-  var taxon = document.getElementById('nw-taxon').value.trim() || 'Unidentified', n = table.rows.length + 1, id = 'NHM-' + String(n).padStart(5, '0');
-  var r = { id: id, catalogue: id, taxon: taxon, common: '', family: '—', group: 'Unsorted', collector: 'H. Whitlow', year: 2026, locality: document.getElementById('nw-loc').value.trim() || 'Norfolk', drawer: 'Intake', status: 'In Store', count: +document.getElementById('nw-count').value || 1, type: '' };
-  table.setRows([r].concat(table.rows)); rows = table.rows; facts();
-  S4.snackbar({ text: id + ' accessioned', action: 'Undo', onAction: function () { table.remove([id]); rows = table.rows; facts(); } });
+/* s4-submit comes only once every field is right: then the panel closes, and s4-close puts the form back as it was for the next one */
+document.getElementById('ln-new').addEventListener('s4-close', function () { document.getElementById('ln-new-form').reset(); });
+document.getElementById('ln-new-form').addEventListener('s4-submit', function (e) {
+  e.preventDefault();
+  var v = e.detail.values; S4.sheet.close('ln-new', 'save').then(function () { accession(v); });
 });
+function accession(v) {
+  var n = table.rows.length + 1, id = 'NHM-' + String(n).padStart(5, '0');
+  var r = { id: id, catalogue: id, taxon: v.taxon.trim(), common: '', family: '—', group: 'Unsorted', collector: 'H. Whitlow', year: 2026, locality: v.locality.trim() || 'Norfolk', drawer: 'Intake', status: 'In Store', count: +v.count || 1, type: '' };
+  table.setRows([r].concat(table.rows)); rows = table.rows; facts();
+  S4.snackbar({ text: id + ' accessioned', undo: function () { table.remove([id]); rows = table.rows; facts(); }, redo: function () { table.setRows([r].concat(table.rows)); rows = table.rows; facts(); } });
+}
 
 /* ---------- a record's page: filled from its id, so a link or a reload shows the same record ---------- */
 var recordPage = document.querySelector('.s4-subpage[data-page="record"]'), currentId = null;

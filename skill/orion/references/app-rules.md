@@ -250,15 +250,16 @@ Request: "Add a screen to my expenses app listing this month's bills, with a way
 </section>
 <dialog class="s4-bottom-sheet" id="add-bill" aria-labelledby="add-bill-h">
   <h2 class="s4-sheet-title" id="add-bill-h">Add Bill</h2>
-  <div class="s4-sheet-content">
-    <div class="s4-text-field"><input id="vendor"><label for="vendor">Vendor</label></div>
-    <div class="s4-text-field"><span class="s4-text-field-affix" data-prefix>$</span><input id="amount" inputmode="decimal"><label for="amount">Amount</label></div>
-  </div>
-  <div class="s4-sheet-actions"><button class="s4-button" data-variant="text" data-close="cancel" type="button">Cancel</button><button class="s4-button" data-close="save" type="button">Save Bill</button></div>
+  <form class="s4-form s4-sheet-content" id="add-bill-form" method="post">
+    <div class="s4-text-field"><input id="vendor" name="vendor" required data-msg-required="Enter who the bill is from."><label for="vendor">Vendor</label></div>
+    <div class="s4-text-field"><span class="s4-text-field-affix" data-prefix>$</span><input id="amount" name="amount" inputmode="decimal" required data-msg-required="Enter the amount."><label for="amount">Amount</label></div>
+  </form>
+  <div class="s4-sheet-actions"><button class="s4-button" data-variant="text" data-close="cancel" type="button">Cancel</button><button class="s4-button" type="submit" form="add-bill-form">Save Bill</button></div>
 </dialog>
 ```
 
 Why it looks like this: a list (scan and open), grouped with a subtotal; a status word, not a red row; one FAB for the one
 dominant action, inside its view so it floats above the nav bar and leaves with the screen, and it opens the sheet; Title Case labels,
-sentence-case nothing here; amounts in tabular figures; no colors, sizes or motion written by hand. Handle
-`s4-close` on the sheet (`e.detail.value === 'save'`) and confirm with `S4.snackbar({ text: 'Bill added', action: 'Undo' })`.
+sentence-case nothing here; amounts in tabular figures; no colors, sizes or motion written by hand. Save has
+no `data-close`: the form answers `s4-submit` once it is right, and your script saves, calls `e.preventDefault()` and
+`S4.sheet.close('add-bill', 'save')`, and confirms with `S4.snackbar({ text: 'Bill added', undo, redo })`.

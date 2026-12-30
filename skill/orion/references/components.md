@@ -4235,6 +4235,9 @@ straight onto the field: `field.setAttribute('data-error', 'That code has expire
 `s4-submit`, never the form's own `submit`: the form checks itself on submit, and a `submit` handler of yours may run
 before it.
 
+**In a floating panel** the form is the panel's content and its submit button stands in the panel's actions, with
+`form="its-id"` and no `data-close`; the script closes the panel from `s4-submit` ([Floating Panels](#sheet), "A form in a panel").
+
 **When to use what**
 - A form you send (sign up, checkout, a new record): a submit button, errors on blur.
 - Settings and anything edited in place: `data-autosave`, no Save button, a quiet "Saved".
@@ -4741,6 +4744,10 @@ comes back.
 | `data-range-end="id"` | Selects a range: the first choice is the start, the second the end (swapped if earlier); the end goes into the input with that id. |
 
 Choosing a date sets the input's value, fires `input` and `change` on it and `s4-change { value }` on the field.
+**From your script:** set the input as you would any other, `input.value = '2026-11-26'` (or `''`), and the words in the field
+follow by themselves, as they do after a form's reset; like the browser, that fires no `change`. `S4.datePicker.open(input)` and `S4.datePicker.close(input)` show and hide
+the calendar. `S4.datePicker.refresh(input)` writes the field again; only code from before Orion followed the input needs it.
+
 The header's month button switches to a month and year chooser; Clear empties the field, Today jumps to today.
 Under 600 wide the calendar is a centered floating panel.
 
@@ -5551,7 +5558,7 @@ Glass (decision 0042): a notification is a raised object. Text and the action ar
 emphasized weight), which the glass guarantee keeps at AA. Leaves on the calm spring, words first.
 
 ```js
-S4.snackbar({ text: 'Bill archived', action: 'Undo', onAction: restore });
+S4.snackbar({ text: 'Bill archived', undo: () => restore(bill), redo: () => archive(bill) });   // the Undo button, and mod+Z and mod+Shift+Z where the page has data-undo
 S4.snackbar('Staples marked as paid');
 S4.snackbar({ text: 'Couldn’t sync 3 bills. Check your connection.', action: 'Retry', multiline: true, closable: true });
 ```
@@ -5559,7 +5566,9 @@ S4.snackbar({ text: 'Couldn’t sync 3 bills. Check your connection.', action: '
 | Option | Default |
 |---|---|
 | `text` | required; sentence case, past tense for confirmations ("Bill archived") |
-| `action`, `onAction` | one short action, usually Undo or Retry |
+| `undo`, `redo` | two functions. `undo` writes the Undo button in the page's language and takes the change back; on a page that keeps a history (`<html data-undo>`) the same step answers mod+Z, and `redo` puts it back on mod+Shift+Z (without `redo` that key has nothing to do) |
+| `action`, `onAction` | one short action of another kind: Retry, Open, View. `action: 'Undo'` still works and has no redo |
+| `el` | the element whose language the Undo button is written in, on a page in several |
 | `closable` | adds a close icon button |
 | `multiline` | text on its own line, action below |
 | `duration` | 4000ms, or 6000ms with an action; `0` keeps it until dismissed |
@@ -5841,7 +5850,7 @@ light scrim; a tool panel keeps the float tint.
 <button class="s4-button" data-sheet="add-expense">Add Expense</button>
 <dialog class="s4-bottom-sheet" id="add-expense" aria-labelledby="ae-h">
   <h2 class="s4-sheet-title" id="ae-h">Add Expense</h2>
-  <div class="s4-sheet-content">…fields…</div>
+  <div class="s4-sheet-content">…what it holds; a form: below…</div>
   <div class="s4-sheet-actions"><button class="s4-button" data-variant="text" data-close="cancel">Cancel</button><button class="s4-button" data-close="save">Save</button></div>
 </dialog>
 <dialog class="s4-side-sheet" id="filters">
@@ -5863,6 +5872,31 @@ are the same functions). Opening never focuses a text field (decision 0049); `da
 `.s4-sheet-handle` in older markup draws nothing. On a phone a swipe down puts a panel away (it follows the finger, and
 leaves past a quarter of its height or after a flick); it never starts on a field, a slider or scrolled content, and it is
 never the only way out.
+
+**A form in a panel** closes when it is right, never before. `data-close` closes at once, so the button that saves has
+none: it submits the form it names, the form shows what is wrong, and `s4-submit` comes only when nothing is.
+
+```html
+<dialog class="s4-bottom-sheet" id="add-bill" aria-labelledby="ab-h">
+  <h2 class="s4-sheet-title" id="ab-h">Add Bill</h2>
+  <form class="s4-form s4-sheet-content" id="add-bill-form" method="post">
+    <div class="s4-text-field"><input id="ab-vendor" name="vendor" required data-msg-required="Enter who the bill is from."><label for="ab-vendor">Vendor</label></div>
+  </form>
+  <div class="s4-sheet-actions"><button class="s4-button" data-variant="text" data-close="cancel" type="button">Cancel</button><button class="s4-button" type="submit" form="add-bill-form">Save Bill</button></div>
+</dialog>
+```
+```js
+const form = document.getElementById('add-bill-form'), panel = document.getElementById('add-bill');
+form.addEventListener('s4-submit', (e) => {
+  e.preventDefault();                       // the browser sends nothing
+  save(e.detail.values);                    // by the fields' names: { vendor: '…' }
+  S4.sheet.close(panel, 'save');
+});
+panel.addEventListener('s4-close', () => form.reset());   // empty, and with no messages, for the next one
+```
+
+A server that may refuse: wait for its answer before closing, and put a refusal on its field
+(`field.setAttribute('data-error', '…')`). The page checker warns about a panel that closes before its form is checked.
 
 **Modal or tool panel?** A panel that is a short task you finish or cancel (Add Expense) is modal: the default. A
 panel that is a tool for the page behind it (filters, an inspector, formatting) is `data-modeless`: its controls act at

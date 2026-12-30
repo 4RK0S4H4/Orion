@@ -161,8 +161,9 @@ search.addEventListener('input', function () {
   status; the person taps the field.
 - Actions at the end, end-aligned: Cancel (`data-variant="text"`) then the main action (filled), named by what it does ("Save Bill"). Only a dialog's Cancel is tonal (its answers are equals, decision 0064). The
   screen's one filled action rule applies (below): a form inside a page that already has a filled action uses tonal.
-- In a floating panel the same rules apply; the actions go in `.s4-sheet-actions` with `data-close` values, and the
-  code handles `s4-close`. A form never goes in a dialog (decision 0064; the page checker fails it): a short one opens
+- In a floating panel the same rules apply, and the panel stays open until the form is right: the form is the panel's content,
+  Save is a submit button in `.s4-sheet-actions` with `form="…"` and no `data-close`, and `s4-submit` closes the panel (the whole
+  recipe: `components.md`, Floating Panels). A form never goes in a dialog (decision 0064; the page checker fails it): a short one opens
   in place (`.s4-expand`), a task with no place in the page is a floating panel, a long one is a page.
 - Required fields: mark the optional ones "(Optional)" instead when most fields are required.
 
@@ -278,7 +279,7 @@ An app that offers appearance settings uses exactly these, so every app feels th
 - **Focus never falls to `<body>`.** Before your code hides or removes something that may hold focus (a bar, a button that becomes a progress
   bar, a row), call `S4.util.release(box, to)`: focus moves to `to` (an element, or nothing for main). After an edit commits, a cancel, an Undo or
   a command, the keyboard must still be somewhere: the suite and the checker fail `<body>`.
-- **Undo.** `S4.snackbar({ text, action: 'Undo', onAction })`: several in a row each stay undoable (newest first) and focus goes back to what had it.
+- **Undo.** `S4.snackbar({ text, undo, redo })` (two functions; `redo` serves mod+Shift+Z on a page with `data-undo`): several in a row each stay undoable (newest first) and focus goes back to what had it.
   Removing table rows: `var gone = table.remove(ids)` then `table.restore(gone)` in Undo (the rows return where they were; `rows.concat(gone)` does not).
 - **Numbers.** A table column `data-edit="number"` refuses garbage out loud; add `data-required`, `data-min`, `data-max` and `data-format="integer"` as the data needs.
 - **Pages from an id.** In `s4-open`, if the id is not in your data call `event.preventDefault()`: the page does not open and the URL keeps the view's address.
@@ -454,8 +455,6 @@ Lessons from building the templates as real products (decision 0060).
   shell hides the views' `data-fixed` FABs when the rail has one, so the pinned FAB never floats over content.
 - **List and detail on wide screens:** a list with a detail pane splits side by side from 840; below that the detail is a
   page (`.s4-subpage`, decision 0050), never a dialog.
-- **Validating before a sheet closes:** `data-close="save"` closes at once. To validate first, give Save no `data-close`,
-  check the fields, then call `S4.sheet.close(id, 'save')`.
 - **Search plus your own filters:** `data-filter-empty` needs an element of its own ("No bills match “zzz”"); keep the
   first-run empty state in a different element. After re-rendering a filtered list, dispatch `input` on the search field.
 - **Charts in tabs or hidden views:** a canvas in a hidden panel has zero size; redraw on `s4-theme`, on tab change, or
