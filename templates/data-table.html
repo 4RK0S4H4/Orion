@@ -26,7 +26,7 @@
 <style>
   /* Linnea's own layout and elements: tokens only, nothing restyles an Orion component */
   /* one line over the table: what this is, and how much of it there is */
-  .ln-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--s4-space-1) var(--s4-space-6); }
+  .ln-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--s4-space-1) var(--s4-space-6); padding-block-start: var(--s4-space-2); }   /* the counts are a dash until the records are in: never a 0 that isn't true */
   .ln-head h2 { margin: 0; }
   .ln-facts { display: flex; flex-wrap: wrap; gap: var(--s4-space-1) var(--s4-space-5); margin: 0; font-size: var(--md-sys-typescale-body-medium-size); line-height: var(--md-sys-typescale-body-medium-line-height); }
   .ln-facts > div { display: flex; align-items: baseline; gap: var(--s4-space-2); }
@@ -87,7 +87,7 @@
   </nav>
   <div class="s4-app-body">
     <header class="s4-top-app-bar">
-      <div class="s4-app-bar-title-group"><h1 class="s4-app-bar-title">Linnea</h1><p class="s4-app-bar-subtitle">Whitlow Museum of Natural History</p></div>
+      <div class="s4-app-bar-title-group"><h1 class="s4-app-bar-title">Linnea</h1></div>
       <div class="s4-app-bar-actions">
         <button class="s4-icon-button" type="button" aria-label="Help" data-tooltip="Help"><span class="s4-icon" data-icon="help"></span></button>
       </div>
@@ -99,9 +99,9 @@
           <div class="ln-head">
             <h2 class="s4-headline-small">Collections Register</h2>
             <dl class="ln-facts">
-              <div><dt>Records</dt><dd id="ln-f-records">5,000</dd></div>
-              <div><dt>On Loan</dt><dd id="ln-f-loan">0</dd></div>
-              <div><dt>In Conservation</dt><dd id="ln-f-cons">0</dd></div>
+              <div><dt>Records</dt><dd id="ln-f-records">–</dd></div>
+              <div><dt>On Loan</dt><dd id="ln-f-loan">–</dd></div>
+              <div><dt>In Conservation</dt><dd id="ln-f-cons">–</dd></div>
             </dl>
           </div>
 
