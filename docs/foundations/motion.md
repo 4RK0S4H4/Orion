@@ -33,7 +33,7 @@ rejects it. Live, with the scrubber: [motion page](https://4rk0s4h4.github.io/Or
 | | **Morph** | A control changes its own shape or size: press to square, a segment widening, the FAB's label, the rail's edge | Corner, padding, width. 220ms, a small overshoot | `--s4-motion-morph`; `--s4-motion-morph-calm` when it must land exactly (the rail, rows after a sort: `S4.transition.move(el, dx, dy)`) |
 | | **Bend** | An icon turns into its next state: chevrons, sort arrows | A chevron is two arms hinged at their joint: each swings in the plane about it (the joint lifts as they swing), the arms pass through a straight line halfway and land exactly on the opposite chevron, strokes the same width throughout; set `--s4-bend: 1` on the icon or its row. Another two-stroke icon turns in the plane. Never `rotateX`, `rotateY`, a perspective or an upside-down scale (`check:motion` fails them, issue 191). On the ink spring | `--s4-motion-bend` |
 | **Appear** | **Reveal** | Content opens in the page, where you asked for it: accordion, inline expand, a composer under a message, a row's details | The box grows on a calm 300ms spring and pushes what is below; what is inside fades in just behind, rising 4px | `S4.transition.reveal(el, { open })` (the script sizes the box); `--s4-motion-reveal-content` for the fade without script |
-| | **Emerge** | Glass that appears out of its cause: menus, selects, the date picker, tooltips and rich tooltips, snackbars, questions (0090), floating panels (from a button or the FAB), the palette | The glass layer (its tint, blur and line) grows by transform from the edge that touches its cause: the far edge leads on the ink spring with ink's own small overshoot, the near edge holds. How far it grows scales with its size (14%, 4 to 44px), so every surface lands in the same 250ms. Its content never scales: it fades in with the glass, which is two frames ahead of it, rising 4px, a menu's items in turn, 24 ms from first to last. Leaving: the content goes first, then the glass shrinks back toward its cause on the calm spring (200ms) and fades. A modal's page dims with `S4.transition.scrim(dialog, open)` | `S4.transition.emerge(el, { open, from })`: `from` is the element that caused it, or the edge it lives at (`'bottom'`, `'top'`, `'start'`, `'end'`). Tokens: `--s4-motion-emerge` (growing), `--s4-motion-emerge-calm` (leaving), `--s4-motion-emerge-content` (the content's fade) |
+| | **Emerge** | Glass that appears out of its cause: menus, selects, the date picker, tooltips and rich tooltips, snackbars, questions (0090), floating panels (from a button or the FAB), the palette | The glass layer (its tint, blur and line) grows by transform from the edge that touches its cause: the far edge leads on the ink spring with ink's own small overshoot, the near edge holds. How far it grows scales with its size (14%, 4 to 44px), so every surface lands in the same 250ms. Its content never scales: it fades in with the glass, which is two frames ahead of it, rising 4px, a menu's items in turn, 24 ms from first to last. Leaving, all of it goes as one, words and glass, quicker than it came (0153): what hangs from its button slips 8px back in 120ms; a panel, a question, the palette and the bar for picked rows sink 40px in 180ms. A modal's page dims with `S4.transition.scrim(dialog, open)` | `S4.transition.emerge(el, { open, from })`: `from` is the element that caused it, or the edge it lives at (`'bottom'`, `'top'`, `'start'`, `'end'`). Tokens: `--s4-motion-emerge` (growing), `--s4-motion-emerge-calm` (leaving, 120ms), `--s4-motion-emerge-content` (the content's fade) |
 | **Change view** | **Switch** | Sibling views: tabs, destinations, steps, a pane on a phone, the next month | The old view makes way at once and the new one comes in from the side you are heading, on the ink spring, fading in, so a tab's ink and the view it brings arrive together. The bar's title cross-fades with it, and Back and a phone's navigation bar fade in and out | `--s4-motion-switch` (the slide), `--s4-motion-switch-fade` (the fade in), `--s4-travel-switch`; `S4.transition.sharedAxis(from, to, dir)`; one view on its own: `S4.transition.enter(view, dir)`. While it runs the box the views switch in clips them sideways (`data-s4-switching`, set by the script; issue 192), so nothing slides out past its card or pane |
 | **Wait** | **Loop** | Loading: skeleton wave, progress | The only motion that repeats. One slow cycle; still under reduced motion | `animation: <name> var(--s4-…-cycle) var(--s4-motion-loop) infinite`; an app's own loop uses `--s4-loop-cycle` |
 
@@ -90,7 +90,7 @@ them (GitHub #3, #14):
 
 | Token | What it is |
 |---|---|
-| `--s4-motion-emerge`, `--s4-motion-emerge-calm` | Emerge's glass layer growing (ink spring) and going back (calm spring) |
+| `--s4-motion-emerge`, `--s4-motion-emerge-calm` | Emerge's glass layer growing (ink spring), and the whole surface leaving (120ms, no overshoot) |
 | `--s4-motion-emerge-content`, `--s4-motion-emerge-delay` | the content fading in with the glass, and when it starts (the lead below; an app that wants its content to wait sets a time, `80ms`) |
 | `--s4-motion-lead` | how far in what brings words starts (-32ms, two frames), so the first frame drawn already has them: a delay for an animation, never a pattern |
 | `--s4-motion-switch`, `--s4-motion-switch-fade` | Switch: the views sliding (ink spring) and fading in |
@@ -127,7 +127,14 @@ inside remapped), and only that layer grows, from the side that touches the caus
 ```
 
 From the start or end edge, swap the two scales (`scale(var(--s4-travel-emerge), var(--s4-travel-emerge-cross))`) and
-set `transform-origin` to that side. Leaving runs the other way on `--s4-motion-emerge-calm`, the content first.
+set `transform-origin` to that side. Leaving, the whole surface goes
+at once, words and glass on one animation (0153); hide it when that ends, and with less motion hide it straight away:
+
+```css
+.my-menu[data-leaving] { animation: my-leave var(--s4-motion-emerge-calm) both; }
+@keyframes my-leave { to { opacity: 0; transform: translateY(calc(-1 * var(--s4-space-2))); } }
+```
+
 `--s4-motion-emerge-delay` starts the content two frames in, so it is there in the first frame. A surface that does not need Emerge
 takes `class="s4-glass" data-glass-scope="self"` itself.
 

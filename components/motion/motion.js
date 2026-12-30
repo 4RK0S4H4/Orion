@@ -70,7 +70,7 @@
     });
   }
   /* one animation on el from where it is to where it goes */
-  function play(el, from, to, name, keep) { return settle(el, [track(el, M.animate(el, [from, to], name))], keep); }
+  function play(el, from, to, name, keep, opts) { return settle(el, [track(el, M.animate(el, [from, to], name, opts))], keep); }
   /* ---------- emerge (decision 0091): glass comes out of what caused it ----------
      The glass layer grows by transform from the edge touching its cause (14% of its size, 4 to 44px; the far edge leads on
      the Emerge spring); the content never scales and fades in just behind. Leaving is leave(), below. */
@@ -121,12 +121,12 @@
   /* a bar whose app scrolls in a box of its own (a desktop window, a view that fills the page) would sink behind the edge of that box:
      it steps out of it for its way out, and what the box hides at rest stays hidden. _s4cut: 1 it can; 2 it cannot, because the box
      holds even what is fixed (a workspace pane, a glass panel), so it slips the menu's 8px, which never reaches the edge */
-  function place(el, v) { if (el._s4cut === 1) ['position', 'inset', 'margin', 'width'].forEach(function (k, i) { el.style[k] = v[i] || ''; }); }
+  function place(el, v) { if (el._s4cut === 1) ['position', 'width', 'margin', 'top', 'left', 'right', 'bottom'].forEach(function (k, i) { el.style[k] = v[i] || ''; }); }
   /* end of app only */
   function leave(el, pulled) {
     if (el._s4going) return el._s4going;
     /* closed while it was still arriving: its glass is its own again, and all of it goes from as much as its words had come */
-    var word = el.hasAttribute(ON) && (el._s4parts || [])[0], o = word ? getComputedStyle(word).opacity : 1, now = begin(el) || { opacity: 1, transform: 'none' }, s = (el._s4cause || {}).side, d = travel(el, 8), name = 'effects', p;
+    var word = el.hasAttribute(ON) && (el._s4parts || [])[0], o = word ? getComputedStyle(word).opacity : 1, now = begin(el) || { opacity: 1, transform: 'none' }, s = (el._s4cause || {}).side, d = travel(el, 8), name, p;
     hand(el, false);
     if (M.reduced()) return Promise.resolve(true);
     now.opacity *= o;
@@ -137,11 +137,11 @@
        from whatever box a fixed element is placed in (an app that is a size container, in some browsers). The way it has come cancels out */
     if (el._s4cut === 1) requestAnimationFrame(function () { requestAnimationFrame(function () {
       if (!p || el._s4going !== p) return;
-      var r = el.getBoundingClientRect(), q; place(el, ['fixed', '0 auto auto 0', '0', r.width + 'px']);
-      q = el.getBoundingClientRect(); el.style.inset = r.top - q.top + 'px auto auto ' + (r.left - q.left) + 'px';
+      var r = el.getBoundingClientRect(), q; place(el, ['fixed', r.width + 'px', '0', '0', '0', 'auto', 'auto']);
+      q = el.getBoundingClientRect(); el.style.top = r.top - q.top + 'px'; el.style.left = r.left - q.left + 'px';
     }); });
     /* end of app only */
-    p = el._s4going = play(el, now, { opacity: 0, transform: 'translate' + (/t$/.test(s) ? 'X(' : 'Y(') + (s === 'top' || s === 'left' ? -d : d) + 'px)' }, name, true).then(function (done) { if (el._s4going === p) el._s4going = 0; return done; });
+    p = el._s4going = play(el, now, { opacity: 0, transform: 'translate' + (/t$/.test(s) ? 'X(' : 'Y(') + (s === 'top' || s === 'left' ? -d : d) + 'px)' }, name || 'effects', true, name ? {} : timing(el, 'emerge-calm')).then(function (done) { if (el._s4going === p) el._s4going = 0; return done; });
     return p;
   }
   function emerge(el, opts) {

@@ -35,7 +35,9 @@
    Decision 0091 (one liquid material) adds four rules about how glass appears, checked in the same 25/50/75% frames:
      text scales        something with words in it is scaled while it moves (only the glass layer may grow; text never stretches)
      size animated      a glass surface's width, height, inset, padding or clip-path is animated (Emerge grows by transform)
-     not Emerge         a floating glass surface is moved or faded by itself, not by Emerge's glass layer
+     not Emerge         a floating glass surface is moved or faded in by itself, not by Emerge's glass layer; leaving, it fades and moves
+                        a little way back as a whole (decision 0153)
+     leave together     a word of a floating surface is more there, or less, than its glass while they leave
      wrong side         Emerge's glass layer grows from the edge away from what caused it (the button pressed, or the screen
                         edge a bottom card sits at), or from its middle
    Each has a known-bad page in tests/fixtures (bad-emerge-*.html). */
@@ -75,7 +77,7 @@ export const MOVES = [
 const FRACTIONS = [0.25, 0.5, 0.75];
 /* floating glass (decision 0091): what appears over the page and must appear with Emerge. Docked bars, toolbars and FABs move with
    their views and are not here. */
-export const FLOATING = '.s4-menu, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-tooltip, .s4-rich-tooltip, .s4-snackbar, .s4-jump-pill, .s4-site-panel, .s4-glass:not(.s4-toolbar, .s4-fab)';
+export const FLOATING = '.s4-menu, .s4-dialog, .s4-bottom-sheet, .s4-side-sheet, .s4-tooltip, .s4-rich-tooltip, .s4-snackbar, .s4-selection-bar, .s4-jump-pill, .s4-site-panel, .s4-glass:not(.s4-toolbar, .s4-fab)';
 
 /* in the page, at a held frame: the four Emerge rules (decision 0091). cause: the box of what was pressed, or null */
 export function emergeFrame([cause, floating]) {
@@ -90,16 +92,16 @@ export function emergeFrame([cause, floating]) {
     /* the scrim (WebKit reports its ::backdrop as the dialog itself) and the content of a surface that is emerging (its
        parts fade in behind the glass layer) are not glass moving by itself */
     if (a.id === 's4-scrim') continue;
-    /* (issue 202: leaving, a surface's parts fade first on its own glass, before it is marked data-s4-emerge) */
     const inside = t.parentElement && (t.parentElement.closest('[data-s4-emerge]') || (t.parentElement._s4parts || []).includes(t));
     const ps = a.effect.pseudoElement, kf = a.effect.getKeyframes ? a.effect.getKeyframes() : [];
     /* an opening this step started (it grows from small); a surface going away because of this step (a menu light-dismissed
        by the click) goes back to its own cause, not to what this step pressed */
     if (ps === '::after' && t.hasAttribute('data-s4-emerge') && kf[0] && kf[0].transform && kf[0].transform !== 'none') fresh.add(t);
-    const props = new Set(kf.flatMap((k) => Object.keys(k)));
+    const props = new Set(kf.flatMap((k) => Object.keys(k))), end = kf[kf.length - 1];
+    if (!a.transitionProperty && end && end.transform && 'opacity' in end && parseFloat(end.opacity) < 0.01) { props.delete('opacity'); props.delete('transform'); }   /* leaving, words and glass, the way it came; leaveFrame looks at its words */
     if (a.transitionProperty) props.add(a.transitionProperty.replace(/-([a-z])/g, (m, c) => c.toUpperCase()));
     const glass = t.matches(floating) && !inside;
-    if (!ps && (props.has('transform') || props.has('scale'))) {
+    if (!ps && kf.some((k) => 'transform' in k || 'scale' in k) || !ps && (props.has('transform') || props.has('scale'))) {
       const [x, y] = scaleOf(getComputedStyle(t));
       if ((Math.abs(x - 1) > 0.005 || Math.abs(y - 1) > 0.005) && words(t)) out.push(`text scales: ${path(t)} ("${t.innerText.trim().replace(/\s+/g, ' ').slice(0, 24)}") is drawn at ${x.toFixed(3)} x ${y.toFixed(3)}; only the glass layer grows, its words fade in at their size (text scales)`);
     }
@@ -131,37 +133,42 @@ export function emergeFrame([cause, floating]) {
   return out;
 }
 
-/* in the page, at a held frame of a surface leaving (issue 202, decision 0091: leaving is calm, content first): no word of a
-   glass surface outlives its glass. While any of its text still shows, the glass stays whole: the surface draws its own
-   glass, or Emerge's layer stands at full size and full strength. A layer that has started to shrink or fade under words
-   that still show fails (in WebKit a moving layer with a backdrop filter stopped drawing at once, and "Personal, Work,
-   Travel" were left painted over the field below without their glass). */
+/* in the page, at a held frame of a surface leaving (decision 0153, issues 202 and 226): words and glass leave as one. How much is left of a
+   word and how much of the glass behind it is the same at every moment, and neither moves away from the other: no words on the bare page once
+   their glass has gone, no empty glass once its words have. Read against where each fade began, so a word that is quiet at rest (a hint, a
+   disabled row) is not one that has left. */
 export function leaveFrame(floating) {
-  const out = [], gone = new Set();
+  const out = [], gone = new Set(), mid = [];
   for (const a of window.__s4mid || []) {
     const t = a.effect && a.effect.target, kf = a.effect && a.effect.getKeyframes ? a.effect.getKeyframes() : [];
     const end = kf[kf.length - 1];
-    if (!t || !t.closest || !end || !('opacity' in end) || parseFloat(end.opacity) > 0.01) continue;
+    if (!t || !t.closest || a.transitionProperty || a.animationName) continue;
+    mid.push([t, a.effect.pseudoElement || '', kf]);
+    if (!end || !('opacity' in end) || parseFloat(end.opacity) > 0.01) continue;
     const s = t.matches(floating) ? t : t.parentElement && t.parentElement.closest(floating);
     if (s && s.isConnected) gone.add(s);
   }
-  for (const s of gone) {
-    const own = parseFloat(getComputedStyle(s).opacity);
-    let glass = own, how = '';
-    if (s.hasAttribute('data-s4-emerge')) {
-      const ls = getComputedStyle(s, '::after'), m = new DOMMatrix(ls.transform === 'none' ? undefined : ls.transform), k = Math.min(Math.hypot(m.a, m.b), Math.hypot(m.c, m.d));
-      glass = own * parseFloat(ls.opacity) * Math.min(1, k);
-      if (k < 0.995) how = `shrinks to ${k.toFixed(2)}`; else if (parseFloat(ls.opacity) < 0.995) how = `fades to ${parseFloat(ls.opacity).toFixed(2)}`;
+  /* what this element's own animations leave of it, and how far they have taken it */
+  const left = (e, ps) => {
+    let o = 1, y = 0;
+    for (const [t, p, kf] of mid) {
+      if (t !== e || p !== ps) continue;
+      const cs = getComputedStyle(e, ps || null), from = kf[0] && 'opacity' in kf[0] ? parseFloat(kf[0].opacity) : 0;
+      if (from > 0.01) o = Math.min(o, parseFloat(cs.opacity) / from);
+      if (cs.transform !== 'none') { const m = new DOMMatrix(cs.transform); y = Math.hypot(m.e, m.f); if (ps) o = Math.min(o, Math.hypot(m.a, m.b), Math.hypot(m.c, m.d)); }
     }
-    if (!how && glass > 0.995) continue;
+    return [o, y];
+  };
+  for (const s of gone) {
+    const [glass, moved] = s.hasAttribute('data-s4-emerge') ? left(s, '::after') : [1, 0], all = left(s, '')[0];
     const w = document.createTreeWalker(s, NodeFilter.SHOW_TEXT);
     for (let n = w.nextNode(); n; n = w.nextNode()) {
-      if (!n.nodeValue.trim() || !n.parentElement || !n.parentElement.getClientRects().length) continue;
-      let o = 1;
-      for (let e = n.parentElement; e && e !== s.parentElement; e = e.parentElement) { const cs = getComputedStyle(e); if (cs.visibility === 'hidden' || cs.display === 'none') { o = 0; break; } o *= parseFloat(cs.opacity); }
-      if (o <= 0.05) continue;
-      const tag = s.tagName.toLowerCase() + (s.id ? '#' + s.id : s.classList.length ? '.' + [...s.classList].slice(0, 2).join('.') : '');
-      out.push(`words outlive their glass: "${n.nodeValue.trim().replace(/\s+/g, ' ').slice(0, 24)}" in ${tag} still shows (${o.toFixed(2)}) while its glass ${how || `is at ${glass.toFixed(2)}`}; the words go first, then the glass (leave order)`);
+      if (!n.nodeValue.trim() || !n.parentElement || !n.parentElement.getClientRects().length || getComputedStyle(n.parentElement).visibility === 'hidden') continue;
+      let o = 1, y = 0;
+      for (let e = n.parentElement; e && e !== s; e = e.parentElement) { const [a, b] = left(e, ''); o *= a; y += b; }
+      if (Math.abs(o - glass) * all <= 0.05 && (Math.abs(y - moved) <= 2 || o * all <= 0.05)) continue;
+      const tag = s.tagName.toLowerCase() + (s.id ? '#' + s.id : s.classList.length ? '.' + [...s.classList].slice(0, 2).join('.') : ''), pc = (v) => Math.round(v * all * 100) + '%';
+      out.push(`words and glass apart: of "${n.nodeValue.trim().replace(/\s+/g, ' ').slice(0, 24)}" in ${tag} ${pc(o)} is left while of its glass ${pc(glass)} is${Math.abs(y - moved) > 2 ? `, and one has moved ${Math.round(Math.abs(y - moved))}px from the other` : ''}; they leave as one, with S4.transition.emerge(el, { open: false }) (leave together)`);
       break;
     }
   }

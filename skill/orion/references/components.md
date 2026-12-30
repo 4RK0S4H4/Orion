@@ -2900,7 +2900,8 @@ removes a row instead of opening it. Escape ends it (unless an open menu, dialog
 the bar goes away focus lands on a row (never `<body>`). The `.s4-selection-bar` (its styles come with the data pack as well, for a table's) is a floating glass bar (decision 0097): a child
 of `.s4-app-body` after the content, never in the top app bar. It sticks near the bottom at its own fixed size, above the nav bar
 on a phone and centred over the content pane (at most `--s4-selection-bar-max`, 640) on a wide window, and emerges from the
-bottom edge. Under 840 its actions are icons; from 840 words beside them.
+bottom edge. When the last row is let go it sinks and
+fades as one piece with the count it had, `inert` for that fifth of a second (decision 0153). Under 840 its actions are icons; from 840 words beside them.
 
 **Keys and clicks (decision 0078):** the shared selection model (`core/select.js`), the same as tables, trees and
 listboxes. Up and Down move between items (in a grid of tiles, Left and Right along a line, Up and Down by a line);
@@ -5547,7 +5548,7 @@ it an `aria-label`. Under reduced motion both show their end state at once.
 
 A short message after an action, often with Undo. **Emerges up out of the bottom edge** (Emerge, decision 0091: its glass grows from the bottom, its words fade in behind; it never slides in from the screen's edge), above a nav bar, docked toolbar or FAB.
 Glass (decision 0042): a notification is a raised object. Text and the action are `on-surface` (the action in the
-emphasized weight), which the glass guarantee keeps at AA. Leaves on the calm spring, words first.
+emphasized weight), which the glass guarantee keeps at AA. Leaves as one, words and glass, 8px back down (decision 0153).
 
 ```js
 S4.snackbar({ text: 'Bill archived', action: 'Undo', onAction: restore });
@@ -5714,7 +5715,7 @@ category tokens in both color modes; Orion does not style them. See `map-overlay
 
 ## Menu
 
-A short list of choices opened from a button. **Emerges** out of the side of its button (Emerge, decision 0091): its glass grows from that edge with the far edge leading, and the items fade in behind it in turn, never scaled, positioned by `orion.js` (flips above when there's no room below).
+A short list of choices opened from a button. **Emerges** out of the side of its button (Emerge, decision 0091): its glass grows from that edge with the far edge leading, and the items fade in behind it in turn, never scaled, positioned by `orion.js` (flips above when there's no room below). Closing, it slips 8px back toward its button as one piece (decision 0153).
 
 ```html
 <button class="s4-button" data-variant="tonal" data-menu="sort-menu">Sort By</button>
@@ -5800,6 +5801,9 @@ opened. It **emerges** out of its button, or up from the bottom edge (Emerge, de
 fills it with the error color here (decision 0141), unless another answer (Save) is the filled one; any other answer is filled. On a phone two answers sit side by side; three or more stack with Cancel at the bottom, nearest the thumb.
 A text-variant answer gets a quiet fill on a phone so it never floats as a bare word.
 
+**Closing (decision 0153):** the card sinks and fades as one piece and the button that asked lights up for a moment. The promise of `S4.dialog.close()` and
+`s4-close` come when it is gone (about 0.2 s; at once with less motion).
+
 **Swipe down (phones):** the card follows the finger; let go past a quarter of its height, or flick, and it leaves from
 where it was let go; otherwise it settles back. It does not start on a field or a slider, or while the content inside
 is scrolled. It is never the only way out.
@@ -5858,7 +5862,7 @@ light scrim; a tool panel keeps the float tint.
 | `data-modeless` | A **tool panel** (decision 0054): from 600 wide it opens with no scrim and the page behind stays live. Closes with Close, Escape (focus inside), or a second tap on its opener. On a phone it is modal as usual. |
 
 Opening, closing, `[data-close]`, focus and events work exactly like the [dialog](#dialog) (`S4.sheet.open/close`
-are the same functions). Opening never focuses a text field (decision 0049); `data-autofocus` on a button picks that button.
+are the same functions). A panel closes by sinking back to the edge it came from, words and glass as one (decision 0153). Opening never focuses a text field (decision 0049); `data-autofocus` on a button picks that button.
 `.s4-sheet-handle` in older markup draws nothing. On a phone a swipe down puts a panel away (it follows the finger, and
 leaves past a quarter of its height or after a flick); it never starts on a field, a slider or scrolled content, and it is
 never the only way out.

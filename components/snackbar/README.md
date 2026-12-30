@@ -2,7 +2,7 @@
 
 A short message after an action, often with Undo. **Emerges up out of the bottom edge** (Emerge, decision 0091: its glass grows from the bottom, its words fade in behind; it never slides in from the screen's edge), above a nav bar, docked toolbar or FAB.
 Glass (decision 0042): a notification is a raised object. Text and the action are `on-surface` (the action in the
-emphasized weight), which the glass guarantee keeps at AA. Leaves on the calm spring, words first.
+emphasized weight), which the glass guarantee keeps at AA. Leaves as one, words and glass, 8px back down (decision 0153).
 
 ```js
 S4.snackbar({ text: 'Bill archived', action: 'Undo', onAction: restore });

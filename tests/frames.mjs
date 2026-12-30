@@ -79,7 +79,7 @@ const SCENES = [
     act: async () => {} },
   { name: 'Select opened by a tap: no ring on its option (issue 201)', url: 'demo/index.html#forms', box: '.s4-text-field:has(> .s4-text-field-select)', pad: [16, 200], rest: true,
     act: (p) => p.tap('.s4-text-field > .s4-text-field-select') },
-  { name: 'Select closing: its words leave before its glass (issue 202)', url: 'demo/index.html#forms', box: '.s4-text-field:has(> .s4-text-field-select)', pad: [16, 200], halves: 2, halfWords: ['its words leaving ', 'its glass leaving '],
+  { name: 'Select closing: its words and its glass leave as one (issues 202 and 226, decision 0153)', url: 'demo/index.html#forms', box: '.s4-text-field:has(> .s4-text-field-select)', pad: [16, 200],
     setup: async (p) => { await p.tap('.s4-text-field > .s4-text-field-select'); },
     act: (p) => p.tap('.s4-text-field > .s4-text-field-select') },
   /* round 0076: two things seen in a WebKit sheet. A select closed by a tap on an option draws no ring on its field (only

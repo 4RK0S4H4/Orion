@@ -1,6 +1,6 @@
 # Menu
 
-A short list of choices opened from a button. **Emerges** out of the side of its button (Emerge, decision 0091): its glass grows from that edge with the far edge leading, and the items fade in behind it in turn, never scaled, positioned by `orion.js` (flips above when there's no room below).
+A short list of choices opened from a button. **Emerges** out of the side of its button (Emerge, decision 0091): its glass grows from that edge with the far edge leading, and the items fade in behind it in turn, never scaled, positioned by `orion.js` (flips above when there's no room below). Closing, it slips 8px back toward its button as one piece (decision 0153).
 
 ```html
 <button class="s4-button" data-variant="tonal" data-menu="sort-menu">Sort By</button>

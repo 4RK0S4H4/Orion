@@ -540,7 +540,7 @@ dial value in markup (`S4.theme.audit()`). Never invent a value. [0055, 0067, 00
 | **Morph** | a control changes its own shape or size: press to square, a segment widening, the FAB's label, the rail's edge | 220ms; calm (settle) 220ms | `--s4-motion-morph`, `--s4-motion-morph-calm`; `S4.transition.move(el, dx, dy)` for rows after a sort |
 | **Bend** | an icon turns into its next state: chevrons, sort arrows | on the ink spring | `--s4-motion-bend`; `--s4-bend: 1` on the icon or its row |
 | **Reveal** | content opens in the page and pushes what is below: accordion, expand, a composer, a row's details | box on a calm 300ms spring; content fades in behind, rising 4px | `S4.transition.reveal(el, { open })`; `--s4-motion-reveal-content` without script |
-| **Emerge** | glass appears out of its cause: menus, selects, date picker, tooltips, snackbars, questions, floating panels, the palette | ink spring 250ms in; calm 200ms out | `S4.transition.emerge(el, { open, from })`; `--s4-motion-emerge`, `-emerge-calm`, `-emerge-content`, `-emerge-delay` (the lead) |
+| **Emerge** | glass appears out of its cause: menus, selects, date picker, tooltips, snackbars, questions, floating panels, the palette | ink spring 250ms in; as one piece out, 120 or 180ms (0153) | `S4.transition.emerge(el, { open, from })`; `--s4-motion-emerge`, `-emerge-calm`, `-emerge-content`, `-emerge-delay` (the lead) |
 | **Switch** | sibling views: tabs, destinations, steps, a pane on a phone, the next month | the old view goes at once; the new one slides 30px on the ink spring and fades in | `--s4-motion-switch`, `--s4-motion-switch-fade`; `S4.transition.sharedAxis(from, to, dir)`, `enter(view, dir)` |
 | **Loop** | waiting: skeleton wave, progress | one slow cycle (`--s4-loop-cycle` 1600ms for an app's own loop) | `--s4-motion-loop` |
 
@@ -556,10 +556,11 @@ dial value in markup (`S4.theme.audit()`). Never invent a value. [0055, 0067, 00
 - **Text never stretches**: the content fades in with the glass, which is two frames ahead of it, so words never stand on the bare page
   (`--s4-motion-emerge-delay`, the lead; an app may set a wait, 0ms or more), rising 4px (`--s4-travel-emerge-content`), a menu's items in turn, 24 ms in all. Words straight in the glass, with no
   element of their own, fade with it as one (nothing is wrapped around them, 0138): give them a `<p>` or a `<span>`.
-- Leaving is the reverse on the calm spring, with no overshoot, **content first**: the words fade on the surface's own
-  glass, standing still, and only then does the layer take the glass and shrink and fade (in WebKit a moving layer with a
-  backdrop filter stopped drawing at once and left the words on the page). The mid-motion checker fails a word that shows
-  while its glass shrinks or fades (`tests/fixtures/bad-leave-glass.html`). [0091, issue 202]
+- **Leaving, words and glass go as one**: the surface itself fades and moves a little way back to where it came from, on one animation, quicker than it came. What hangs
+  from its button, a tip and a message slip 8px in 120 ms; a panel, a question, the palette and the bar for picked rows sink 40px to the edge they came from in 180 ms, the
+  page's dimming in step; a question lights up the button that asked. No glass layer moves by itself on the way out (WebKit stopped drawing one and left the words). A
+  bar that a box in the page would cut steps out of that box, or, where it cannot, slips 8px. The checker fails a word that is more or less there than its
+  glass (`bad-leave-glass.html`, `bad-leave-apart.html`); `npm run test:closing` holds every surface. [0153, issues 202 and 226]
 - A transition is done when its animations reach their end **by the clock** (`settle` in `components/motion/motion.js`),
   not when the browser settles their `finished` promises, which WebKit can put off for half a second. [issue 210]
 - While it runs, the surface hands its glass to a `::after` layer (`[data-s4-emerge]`); at rest it draws its own glass
@@ -1462,7 +1463,7 @@ row ring missing a side [0083]; a glass line that is a rim, glow, partial, too w
 round or sharp checkbox [0092]; a square state-layer corner; a control with 0px corners, a selected row tinted with the accent, too faint or dim, or changing with no State, a current nav destination whose ring is painted under its highlight or whose icon is gray on it [0124]; in Mono, a current destination, step or page painted the black of a pick or the filled button [0130]; a multi-select collection without the model [0078]; any direct
 `clipboard.writeText` [0073]; too few or too many packs [0069]; an extended FAB's label that re-wraps as it unfolds, a view
 painted outside its box while Switch runs, a select's list off its field [round 0070]; an extended FAB's label on two
-lines at rest that fits on one, a ring inside a popup a tap opened, a word still showing while its glass leaves [round
+lines at rest that fits on one, a ring inside a popup a tap opened, a word that leaves apart from its glass [round
 0072]. **Warns:** a second filled action or accent selection on the first screen, an
 accent button beside the main action, labels that look sentence case [0070, 0082, 0085].
 When it finds anything, its summary names the skill's `references/checker.md`, which says what it cannot see and which

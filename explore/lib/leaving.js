@@ -1,8 +1,8 @@
-/* How things close (round 161, issue 226): the drafts judged in motion-3.html. Nothing here is part of Orion yet; each draft is a
-   leaving for S4.transition.emerge, written so the one that is picked can take the place of the leaving half in
-   components/motion/motion.js. Arriving is Orion's own, untouched.
+/* How things close (round 161, issue 226): the drafts judged in motion-3.html, answered on 2026-12-30. The picks (slip, sink and answer)
+   are Orion's own now, in components/motion/motion.js (decision 0153); the drafts stay here so the page still shows what was judged.
+   "Today" is Orion as it was then. Arriving is Orion's own, untouched.
 
-   What is wrong today: the words fade on their glass (90 ms), and only then does the empty glass shrink and fade (200 ms).
+   What was wrong: the words faded on their glass (90 ms), and only then did the empty glass shrink and fade (200 ms).
 
    How words and glass leave as one: the surface itself (the menu, the panel, the question) holds both, and it fades as a whole. One
    element, one opacity, one clock: whatever is left of the glass at a moment is left of the words too, in every browser, because no
@@ -16,8 +16,7 @@
      answer   sink, and the button that asked lights up for a moment as the card goes
      toward   fades whole and steps 48px toward the button that asked (180 ms)
      out      never fades: moves whole past the edge of the screen (200 ms, the calm Emerge spring)
-     today    what Orion does now, with its two steps laid on one clock, so the scrubber can reach the second one
-     live     Orion's own code (the test holds "today" against it)
+     today    what Orion did until 3.0.0, with its two steps laid on one clock, so the scrubber can reach the second one
    Reduced motion: gone at once, no fade. */
 (function () {
   var S4 = window.S4, M = S4.motion, T = S4.transition, emerge = T.emerge, scrim = T.scrim;
@@ -105,7 +104,7 @@
     var c = el[CAUSE] || { origin: '50% 100%', small: 'scale(.93, .86)' }, now = take(el), words = pattern(el, 'state'), wait = words.duration + 16;
     hand(el);
     el.style.setProperty('--_emerge-origin', c.origin);
-    var out = [layer(el, [{ transform: now.layer.transform }, { transform: c.small }], pattern(el, 'emerge-calm', { delay: wait })), layer(el, [{ opacity: now.layer.opacity }, { opacity: 0 }], pattern(el, 'state', { delay: wait + 80 }))];
+    var out = [layer(el, [{ transform: now.layer.transform }, { transform: c.small }], spring('fast-spatial-calm', { delay: wait })), layer(el, [{ opacity: now.layer.opacity }, { opacity: 0 }], pattern(el, 'state', { delay: wait + 80 }))];
     if (getComputedStyle(el, '::before').content !== 'none') out.push(el.animate([{ opacity: 1 }, { opacity: 0 }], pattern(el, 'state', { delay: wait + 80, pseudoElement: '::before' })));
     return out.concat(now.parts.map(function (p) { return p.el.animate([{ opacity: p.opacity }, { opacity: 0 }], words); }));
   }
@@ -153,8 +152,13 @@
     return a;
   };
 
-  /* The bar for picked rows has no way out today: Orion hides it in the frame that clears the last row (direct.js and table.js set
-     hidden). Here it is shown again in that same frame, before anything is drawn, with the count it had, and leaves. */
+  /* The bar for picked rows had no way out then: Orion hid it in the frame that cleared the last row, as this does for the lab's bars.
+     Here it is shown again in that same frame, before anything is drawn, with the count it had, and leaves. */
+  var show = T._show;
+  T._show = function (el, on) {
+    if (!draft(el)) return show.apply(this, arguments);
+    if (!on) { el.hidden = true; T.restore(el); } else if (!el.inert) show.apply(this, arguments);
+  };
   function bar(list, b) {
     var n = 0, words = b.querySelector('[data-selection-count]'), had = '', turn = 0;
     list.addEventListener('s4-selection', function (e) {

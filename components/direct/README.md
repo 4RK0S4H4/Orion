@@ -43,7 +43,8 @@ removes a row instead of opening it. Escape ends it (unless an open menu, dialog
 the bar goes away focus lands on a row (never `<body>`). The `.s4-selection-bar` (its styles come with the data pack as well, for a table's) is a floating glass bar (decision 0097): a child
 of `.s4-app-body` after the content, never in the top app bar. It sticks near the bottom at its own fixed size, above the nav bar
 on a phone and centred over the content pane (at most `--s4-selection-bar-max`, 640) on a wide window, and emerges from the
-bottom edge. Under 840 its actions are icons; from 840 words beside them.
+bottom edge. When the last row is let go it sinks and
+fades as one piece with the count it had, `inert` for that fifth of a second (decision 0153). Under 840 its actions are icons; from 840 words beside them.
 
 **Keys and clicks (decision 0078):** the shared selection model (`core/select.js`), the same as tables, trees and
 listboxes. Up and Down move between items (in a grid of tiles, Left and Right along a line, Up and Down by a line);

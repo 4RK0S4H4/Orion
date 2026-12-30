@@ -8,8 +8,7 @@
    too long everywhere else. quiet() waits for what the page itself is doing instead:
      - no animation or transition is running or about to run (paused ones, as the scrubber and the mid-motion check hold
        them, and loops, which never end, do not count);
-     - no timer the page set for a second or less is still to fire (Orion's motion ends by a timer at its end time, Emerge's
-       way out has a timer between its two steps, the rail's fallback looks again after its width; a timer of more than a
+     - no timer the page set for a second or less is still to fire (Orion's motion ends by a timer at its end time, the rail's fallback looks again after its width; a timer of more than a
        second is a delay the person waits for, a snackbar's or a tooltip's, and is not waited on);
      - no clipboard write, fetch, or script or stylesheet the page added is on its way, and no font is loading;
      - and that held for `frames` frames in a row (what a click starts in the next frame, a ResizeObserver, a rAF, is seen).

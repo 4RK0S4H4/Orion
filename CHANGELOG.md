@@ -8,10 +8,13 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 
 ## [Unreleased]
 
-### How things close: a lab (round 161, issue 226)
+### Things close as one (round 161, decision 0153, issue 226)
 
-- `explore/motion-3.html` asks how menus, panels, questions and the bar for picked rows close. In every new option words and glass leave together. Nothing in Orion has changed yet.
-- `npm run test:closing` holds each option frame by frame, in Chromium and WebKit.
+- **Words and glass leave together.** Menus, selects, pickers, tips and messages slip 8px back in 120 ms; panels, the palette and the bar for picked rows sink 40px in 180 ms; a question lights up the button that asked. Before, the words went first and an empty piece of glass followed: in Chromium a menu was gone 340 ms after the press, now after 140 to 170.
+- **The bar for picked rows and a rich tooltip have a way out**; they were gone in one frame. The bar keeps the count it had and is `inert` until it is hidden. It is never cut by the box its app scrolls in.
+- A press on the page beside a panel that is leaving reaches the page. A field's button, pressed again while its list or picker closes, opens it again.
+- `--s4-motion-emerge-calm` is 120 ms with no overshoot (it was 200), for the whole surface; the recipe without the script says how.
+- `npm run test:closing` holds every surface in three browsers; the page checker fails words and glass that leave apart.
 
 ### For frameworks (round 158, decision 0151)
 

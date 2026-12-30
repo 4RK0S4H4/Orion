@@ -26,11 +26,10 @@ here, numbered, with their image in `img/`; a GitHub issue stays on GitHub until
 
 ## Motion polish, after the feel page (owner, 2026-12-26)
 
-- **226.** Open. "I want to improve some animations later on such as the menu animation and how it collapses kind of strange with the
-  words disappearing and taking a bit for the panel to disappear." Closing runs in two steps: the words fade for 90 ms, then the empty glass
-  shrinks and fades (`emerge` in `components/motion/motion.js`; `img/2026-12-26-menu-closing.png`, frames to 90 ms). The order is there because
-  of issue 202: in WebKit a moving glass layer stopped drawing and left the words on the page, so a fix must be looked at in WebKit. Everything
-  that closes with Emerge does the same: panels, questions, pickers, tooltips, the palette. A motion lab with the scrubber first (plan, round 161).
+- **226.** Done 2026-12-30 (round 161, decision 0153). "I want to improve some animations later on such as the menu animation and how it collapses kind of strange with the
+  words disappearing and taking a bit for the panel to disappear." Words went first and the empty glass after them (`img/2026-12-26-menu-closing.png`). Now every surface leaves as
+  one piece, the way picked in the lab. Proof: `npm run test:closing` fails on the code before and passes in Chromium, WebKit and Firefox, also in pictures taken
+  half way, so issue 202 (Safari's engine left the words behind) cannot come back unseen.
 
 - **227.** Open (found 2026-12-26, CI job 160596022194 on 7f0ff87e): "rail moving back, 0%" on the desktop template in WebKit, seen once in 65
   page runs. The whole tree showed in the 0% picture, not only its arrows (the collapsed rail is 60 wide, so arrows and icons are all that fits):
@@ -129,7 +128,7 @@ the rules below with real taps, and `tests/frames.mjs --log` prints its WebKit c
   it while the words were still fading; in WebKit a layer with a backdrop filter that moves or fades stops drawing (and the
   owner saw only the words). Now the words fade first on the surface's own glass, which stands still, and only then does the
   layer take the glass and shrink and fade (decision 0091: content first). The mid-motion checker fails a word that still
-  shows while its glass shrinks or fades (`leaveFrame`, `tests/fixtures/bad-leave-glass.html`).
+  shows while its glass shrinks or fades (`leaveFrame`, `tests/fixtures/bad-leave-glass.html`; since 0153 words and glass leave as one).
 
 ## The WebKit Escape flake (2026-12-11, round 0073, found by CI)
 
