@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Known Bad: A Control on a Title</title>
+<!-- Known-bad fixture (round 159). tests/checker.mjs expects the page checker to FAIL this page twice: the bar's title is in a box
+     of the app's own, not in a .s4-app-bar-title-group, so it stands in the slot where Back comes and the two lie on each other
+     once a bill is open (the page looks right as it loads); and a button is placed over the end of a card's title. The other card is
+     right: its link is stretched over the whole card on purpose and draws nothing. Never "fix" it. -->
+<link rel="stylesheet" href="../../components/orion.css">
+<style>
+  .tc-card { position: relative; padding: var(--s4-space-4); }
+  .tc-pin { position: absolute; inset-block-start: var(--s4-space-3); inset-inline-start: var(--s4-space-12); }
+  .tc-over { position: absolute; inset: 0; }
+</style>
+</head>
+<body>
+<div class="s4-app">
+  <div class="s4-app-body">
+    <header class="s4-top-app-bar"><div class="tc-name"><h1 class="s4-app-bar-title">Bills</h1></div></header>
+    <main class="s4-content">
+      <section class="s4-view s4-stack" data-view="bills" data-title="Bills" aria-label="Bills">
+        <div class="s4-card tc-card"><h2 class="s4-title-medium">Iron Mountain Storage</h2><button class="s4-icon-button tc-pin" type="button" aria-label="Pin"><span class="s4-icon" data-icon="star"></span></button></div>
+        <div class="s4-card tc-card"><h2 class="s4-title-medium">Harbor Electric</h2><a class="tc-over" href="#harbor" aria-label="Harbor Electric"></a></div>
+        <button class="s4-button" type="button" data-page-open="bill" data-page-id="42" data-page-title="Iron Mountain">Open</button>
+      </section>
+      <section class="s4-subpage" data-page="bill" data-title="Bill" hidden><p>Paid.</p></section>
+    </main>
+  </div>
+</div>
+<script src="../../components/assets/icons.js"></script>
+<script src="../../components/orion.js"></script>
+</body>
+</html>

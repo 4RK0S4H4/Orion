@@ -31,8 +31,8 @@
      round 152 (decision 0144) a resizable split and a chart hold their place before any script; what failed once in CI: Escape out of a menu gives the focus back to its button with no tooltip flashing
              up; a face that arrives late leaves every sliding label's copy on its own label.
      round 159 a panel with a form stays open until the form is right (the three templates that have one); every entry of
-             the markup sheet works as it is written.
-   Usage: node tests/regress.mjs [--browser=chromium|webkit] [--from=151|152|153 (skips the rounds before it)] [--root=dir (another copy of Orion)] */
+             the markup sheet works as it is written, and in its shell Back never lies on the title.
+   Usage: node tests/regress.mjs [--browser=chromium|webkit] [--from=151|152|153|159 (skips the rounds before it)] [--root=dir (another copy of Orion)] */
 import { readdirSync, readFileSync, existsSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
@@ -41,7 +41,7 @@ import { dirname, join, extname, resolve } from 'node:path';
 import * as Q from '../skill/orion/scripts/quiet.mjs';   /* waits on the page's own state, not fixed sleeps (issue #30) */
 
 const root = resolve((process.argv.find((a) => a.startsWith('--root=')) || '').slice(7) || join(dirname(fileURLToPath(import.meta.url)), '..'));
-const FROM = process.argv.some((a) => /^--from=15[123]$/.test(a)), LOOK = process.argv.some((a) => /^--from=15[23]$/.test(a)), STEADY = process.argv.includes('--from=152');
+const FROM = process.argv.some((a) => /^--from=15[1239]$/.test(a)), LOOK = process.argv.some((a) => /^--from=15[239]$/.test(a)), SKILL = process.argv.includes('--from=159'), STEADY = SKILL || process.argv.includes('--from=152');
 const browserName = (process.argv.find((a) => a.startsWith('--browser=')) || '--browser=chromium').split('=')[1];
 let pw;
 try { pw = await import('playwright'); } catch { try { pw = createRequire(resolve('x.js'))('playwright'); } catch { pw = createRequire(import.meta.url)('playwright'); } }
@@ -127,7 +127,7 @@ if (!FROM) {
 }
 
 /* ---- table: changes made together draw once (GitHub #56); a scroll never measures the rows it has just written (#55) ---- */
-{
+if (!SKILL) {
   console.log('table: one draw for changes made together, no measuring of rows just written');
   const page = await (await browser.newContext({ viewport: { width: 1280, height: 800 } })).newPage();
   await Q.arm(page); await page.goto(`${ORIGIN}/components/table/table.html`, { waitUntil: 'load' });
@@ -951,7 +951,7 @@ if (!LOOK) {
 }
 
 /* ---- round 150: the pinned FAB steps aside for a table's selection bar, with either pack that ships the bar ---- */
-{
+if (!SKILL) {
   console.log('round 150: the selection bar and the pinned FAB with the data pack alone, the direct pack alone and both');
   for (const packs of [['data'], ['direct'], ['data', 'direct']]) {
     const page = await (await browser.newContext({ viewport: { width: 1280, height: 800 } })).newPage();
@@ -965,7 +965,7 @@ if (!LOOK) {
 }
 
 /* ---- round 150: the suite's nested-corner audit sees what is drawn ---- */
-{
+if (!SKILL) {
   console.log('round 150: a cell with no color of its own has no corner to compare');
   const src = readFileSync(new URL('./suite.mjs', import.meta.url), 'utf8'), nestAudit = src.slice(src.indexOf('function nestAudit('), src.indexOf('\n}\n', src.indexOf('function nestAudit(')) + 2);
   const page = await (await browser.newContext({ viewport: { width: 1280, height: 800 } })).newPage();
@@ -1151,7 +1151,7 @@ if (!STEADY) {
 }
 
 /* ---- round 152 (3.0), decision 0144: failures that came and went, explained and held ---- */
-{
+if (!SKILL) {
   console.log('round 152: a menu closed with Escape shows no tooltip; copies follow a face that arrives late');
   /* the menu's way out is held to its frames in the suite; on a slow runner the tip's words were in one of them (CI, 2026-12-24 and 25:
      "something changes at once" at 273,383 and 273,517 on the desktop page). Here every showing of the tip is counted, so no runner is too fast to see it */
@@ -1191,7 +1191,7 @@ if (!STEADY) {
 }
 
 /* ---- round 152 (3.0), decision 0144: the rail stands where it will stay from the first paint ---- */
-{
+if (!SKILL) {
   console.log('round 152: a wide app\'s content does not slide sideways as the page loads');
   /* seen in CI (2026-12-25, templates/gallery.html, main's left edge 234 then 240): the rail opened from 72 to 240 after the first
      paint. The scripts are held back until the page has drawn itself without them, as on a first visit: no runner is too fast to see it */
@@ -1222,7 +1222,7 @@ if (!STEADY) {
 }
 
 /* ---- round 152 (3.0), decision 0144: a split and a chart hold their place before their scripts have run ---- */
-{
+if (!SKILL) {
   console.log('round 152: a resizable split and a chart stand where they will stay before any script');
   for (const file of ['calendar', 'list-detail', 'dashboard']) {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } }), page = await ctx.newPage();
@@ -1238,7 +1238,7 @@ if (!STEADY) {
   }
 }
 
-{
+if (!SKILL) {
   console.log('round 152: a month and a week strip keep their room before their script has drawn them');
   for (const width of [390, 1280]) {
     const ctx = await browser.newContext({ viewport: { width, height: 900 } }), page = await ctx.newPage();
@@ -1286,6 +1286,29 @@ if (!STEADY) {
   }
   say(n > 80 && !bad.length, `${n} entries: no error, no warning, every control named${bad.length ? ' (' + bad.join(' | ') + ')' : ''}`);
   await ctx.close();
+}
+
+{
+  console.log('round 159: the markup sheet\'s shell with a page or a split\'s detail open: nothing in the bar lies on anything else');
+  const sheet = readFileSync(join(root, 'skill/orion/references/markup.md'), 'utf8'), entry = (n) => sheet.match(new RegExp(`^### ${n}\\n\\n\`\`\`html\\n([\\s\\S]*?)\`\`\``, 'm'))[1];
+  const app = entry('app'), [opener, subpage] = entry('page').trim().split('\n'), bar = app.match(/<header class="s4-top-app-bar">.*<\/header>/)[0], own = entry('top-app-bar').trim();
+  const bare = '<header class="s4-top-app-bar"><h1 class="s4-app-bar-title">Bills</h1></header>', sized = (size) => own.replace('s4-top-app-bar"', `s4-top-app-bar" data-size="${size}"`);
+  const wrong = [];
+  for (const width of [390, 700]) for (const [name, header] of [['as the app entry has it', bar], ['as its own entry has it', own], ['medium', sized('medium')], ['large', sized('large')], ['a title with no group', bare], ['a title with no group, large', bare.replace('s4-top-app-bar"', 's4-top-app-bar" data-size="large"')]]) {
+    const ctx = await browser.newContext({ viewport: { width, height: 800 } }), page = await ctx.newPage(), body = app.replace(bar, header).replace(/(<section class="s4-view"[^>]*>)…<\/section>/, `$1${opener}${entry('layout').replace('data-split-open>…', 'data-split-open>Order 1042').replace('id="inbox"', 'id="inbox" data-detail-title="Order 1042"')}</section>${subpage}`);
+    await page.route('**/sheet-shell.html', (r) => r.fulfill({ contentType: 'text/html', body: `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Shell</title><link rel="stylesheet" href="${ORIGIN}/components/orion.css"></head><body>${body}<script src="${ORIGIN}/components/assets/icons.js"></script><script src="${ORIGIN}/components/orion.js"></script></body></html>` }));
+    await page.goto(`${ORIGIN}/sheet-shell.html`, { waitUntil: 'load' }); await Q.ready(page);
+    for (const [what, open, title] of [['a page', () => page.click('[data-page-open]'), 'Iron Mountain'], ['a split\'s detail', () => page.click('[data-split-open]'), 'Order 1042']]) {
+      await open(); await Q.until(page, (t) => { const k = document.querySelector('.s4-app-bar-back'), h = document.querySelector('.s4-app-bar-title'); return k && !k.hidden && h.textContent.trim() === t; }, title, 5000).catch(() => {}); await Q.quiet(page);
+      const got = await page.evaluate(() => { const bar = document.querySelector('.s4-top-app-bar'), h = bar.querySelector('.s4-app-bar-title'), g = document.createRange(); g.selectNodeContents(h); const box = (r) => [r.left, r.right, r.top, r.bottom].map(Math.round), t = box(g.getBoundingClientRect());
+        return { title: h.textContent.trim(), t, over: [...bar.querySelectorAll('button')].filter((b) => b.getClientRects().length).map((b) => [b.getAttribute('aria-label'), box(b.getBoundingClientRect())]), back: !!bar.querySelector('.s4-app-bar-back:not([hidden])') }; });
+      const on = got.over.filter(([, b]) => b[0] < got.t[1] && got.t[0] < b[1] && b[2] < got.t[3] && got.t[2] < b[3]).map(([n, b]) => `${n} ${b.slice(0, 2)}`);
+      if (!got.back || got.title !== title || on.length) wrong.push(`${name}, ${what} at ${width}: ${on.length ? `${on} on the title ${got.t.slice(0, 2)}` : JSON.stringify(got)}`);
+      await page.evaluate(() => S4.pages.back(document.querySelector('.s4-app'))); await Q.until(page, () => !document.querySelector('.s4-app[data-sub]'), null, 5000).catch(() => {}); await Q.quiet(page);
+    }
+    await ctx.close();
+  }
+  say(!wrong.length, `Back and the title stand beside each other, small, medium, large and with no group around the title${wrong.length ? ' (' + wrong.join(' | ') + ')' : ''}`);
 }
 
 await browser.close(); server.close();

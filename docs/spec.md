@@ -725,7 +725,8 @@ Do, then offer Undo, instead of "Are you sure?".
   Collapsed, a section title is a 16dp gap; its padding opens and closes with the edge (Morph), so the rows under it glide
   and never jump when the rail starts to expand or once a collapse has arrived; the mid-motion pass fails a `row jump`. [0115]
 - The top app bar's leading slot is `on-surface` with no weight of its own: a component in the bar (a filled button, a chip)
-  keeps its own colors. [GitHub #19]
+  keeps its own colors. [GitHub #19] The title is written in a `.s4-app-bar-title-group`; a title written bare still has the title's place, so the
+  Back that an open page or detail brings stands beside it. The checker fails a control that lies on a title, also in the bar once Back is in it (`titles.mjs`, `bad-title-covered.html`). [0152]
 - Tabs are the navigation family: no tray, labels on the surface, a neutral indicator (`on-surface` at 34% light, 24.5% dark with white words
   over what the tabs sit on, 2:1 or more from it), an `on-surface` heavier selected label (7:1 on the indicator), every tab
   has a panel. [0113]
@@ -1268,7 +1269,7 @@ purpose. Everything below lives in `base.css` (core, site and tokens bundles) un
   written by the build, which fails a weight in any other hand-written reference. `test:static` runs `characters.mjs` and `brand.mjs` from a copy of the skill alone.
 - **The markup sheet** [0152]: every component README ends with `<!-- sheet … -->`: the one smallest correct markup, a line `~` with its opt-in attributes, a line `>` with its S4 calls and events by name. The build
   fails a README without one, a class, attribute, icon, call or event in it that Orion does not have, an element left open and an id that is not there; it writes what a call takes and an event says from
-  `signatures.json`, the pack from `packs.json`, and `references/markup.md`, 45 KB at most. `test:regress` opens each entry as it is written there.
+  `signatures.json`, the pack from `packs.json`, and `references/markup.md`, 45 KB at most. `test:regress` opens each entry as it is written there, and the app shell with a page and a split's detail open at 390 and 700.
 - **A form in a floating panel** [0152, 0051, 0054]: the form is the panel's content (`form.s4-form.s4-sheet-content`), its submit button stands in `.s4-sheet-actions` with `form="…"` and no `data-close`, `s4-submit` closes the panel, `s4-close` resets
   the form. A panel with a form or a required field whose saving button has `data-close` is warned about (`bad-panel-form.html`).
 - **A row opens or acts; one that does both is static** with two controls side by side, neither inside the other, the opener a plain button or link without a look of its own. A FAB is the screen's one filled action only in `data-color="primary"`. [0152, 0070]

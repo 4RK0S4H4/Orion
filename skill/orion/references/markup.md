@@ -57,7 +57,7 @@ sends `s4-change` { value }
 <div class="s4-app">
   <nav class="s4-nav-rail" aria-label="Main">…</nav>
   <div class="s4-app-body">
-    <header class="s4-top-app-bar"><h1 class="s4-app-bar-title">Bills</h1></header>
+    <header class="s4-top-app-bar"><div class="s4-app-bar-title-group"><h1 class="s4-app-bar-title">Bills</h1></div></header>
     <main class="s4-content"><section class="s4-view" data-view="bills" data-title="Bills">…</section></main>
   </div>
   <nav class="s4-nav-bar" aria-label="Main">…</nav>
@@ -92,9 +92,9 @@ the page is a sibling of the views in `.s4-content` · `data-page-back` on any c
 ### top-app-bar
 
 ```html
-<header class="s4-top-app-bar"><h1 class="s4-app-bar-title">Bills</h1><div class="s4-app-bar-actions"><button class="s4-icon-button" type="button" aria-label="Search"><span class="s4-icon" data-icon="search"></span></button></div></header>
+<header class="s4-top-app-bar"><div class="s4-app-bar-title-group"><h1 class="s4-app-bar-title">Bills</h1></div><div class="s4-app-bar-actions"><button class="s4-icon-button" type="button" aria-label="Search"><span class="s4-icon" data-icon="search"></span></button></div></header>
 ```
-`data-size` medium, large · `data-align="center"` · `.s4-app-bar-title-group` with `.s4-app-bar-subtitle`
+`data-size` medium, large · `data-align="center"` · in the title group: `.s4-app-bar-subtitle` · an open page or detail puts Back before the title by itself
 
 ### nav-bar
 

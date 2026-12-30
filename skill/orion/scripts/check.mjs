@@ -73,12 +73,13 @@ import { nativeAudit } from './native.mjs';
 import { tokenProblems, privateProblems, fontProblems, declared, splitCss, handAudit, faceAudit } from './lessons.mjs';
 import { quiet, arm } from './quiet.mjs';
 import { sceneAudit } from './scene.mjs';
+import { titleAudit, barAudit } from './titles.mjs';
 import { pictureAudit, widthsAudit, loadAudit, mountAudit } from './sight.mjs';
 import { needsOf, linkedPacks, iconsOf, wordsProblems, script } from './packs.mjs';
 import { markupAudit, passwordAudit, panelAudit } from './markup.mjs';
 
 /* what only the browser pass checks: named in the line printed when it cannot run (round 138) */
-const BROWSER_CHECKS = 'contrast as rendered (glass too), sideways scroll, console and script errors, failed requests, unknown classes and icons as rendered (read from the markup, and from the scripts only where the source leaves no doubt), dial values, words split or boxes too narrow, mid-motion frames, where questions and the cursor go, nothing-just-changes, sliders and switches, focus rings, selected rows, nav highlights, charts, sections, Title Case and filled-button warnings, the browser\'s own parts, packs a script renders, and the two screenshots';
+const BROWSER_CHECKS = 'contrast as rendered (glass too), sideways scroll, console and script errors, failed requests, unknown classes and icons as rendered (read from the markup, and from the scripts only where the source leaves no doubt), dial values, words split or boxes too narrow, a control on a title, mid-motion frames, where questions and the cursor go, nothing-just-changes, sliders and switches, focus rings, selected rows, nav highlights, charts, sections, Title Case and filled-button warnings, the browser\'s own parts, packs a script renders, and the two screenshots';
 
 const argv = process.argv.slice(2);
 const outIdx = argv.indexOf('--out');
@@ -631,6 +632,9 @@ async function lookClosely(v, url, label, lean, browser, barsBrowser) {
   const audited = async () => Object.assign(await p.evaluate(audit), await silent(), { sections: await sectionAudit(p) }, { dials: await p.evaluate(() => (window.S4 && S4.theme && S4.theme.audit ? S4.theme.audit() : [])), windows: await p.evaluate(windowAudit), edge: await p.evaluate(edgeAudit), hand: await handAudit(p), face: await faceAudit(p) });
   const pictures = async (where) => { (await pictureAudit(p)).forEach((x) => errors.add(`[${v.name}${where ? ', ' + where : ''}] low contrast ${x}`)); };
   await pictures();
+  /* a control on a title (round 159): as the page and each view stand, and in the bar once Back is in it */
+  const titles = async (where) => (await titleAudit(p)).forEach((x) => errors.add(`[${v.name}${where ? ', ' + where : ''}] ${x} (control on a title)`));
+  await titles();
   (await sceneAudit(p)).forEach((x) => (x.kind === 'error' ? errors : warnings).add(`[${v.name}] ${x.text} (decision 0148)`));
   report(await audited());
   /* a focused table row's ring shows on all four sides, over pinned cells and the scroll-edge cue (issue 113) */
@@ -659,8 +663,10 @@ async function lookClosely(v, url, label, lean, browser, barsBrowser) {
     await pictures(`view "${name}"`);
     report(await audited(), `view "${name}"`);
     await rings(`view "${name}"`);
+    await titles(`view "${name}"`);
     if (edge0) { const e = await edge(); if (e[0] !== edge0[0] || e[1] !== edge0[1]) errors.add(`[${v.name}, view "${name}"] the page shifts sideways when the view changes (main's right edge ${edge0[0]} -> ${e[0]}px, left edge ${edge0[1]} -> ${e[1]}px): a scrollbar came or went. The root keeps its gutter (scrollbar-gutter: stable, base.css); don't set it to auto (decision 0127) (scroll shift)`); }
   }
+  (await barAudit(p)).forEach((x) => errors.add(`[${v.name}] ${x} (control on a title)`));
   /* mid-motion (issue 70): the rail, dialogs, panels, menus, expands, accordions and pages frozen at 25, 50 and 75% */
   (await midMotion(p)).forEach((x) => errors.add(`[${v.name}] ${x}${/\(decision 0145\)/.test(x) ? '' : /\((snap|late|shape|affordance)\)/.test(x) ? ' (round 0067: what moves, moves with its motion)' : /\((text scales|size animated|not Emerge|wrong side)\)/.test(x) ? ' (decision 0091: glass comes out of its cause with Emerge; only its glass layer grows)' : /\(place\)/.test(x) ? ' (issue 193: a select\'s list hangs from its field)' : /\(re-wrap\)/.test(x) ? ' (decision 0072, issue 190: what changes size keeps its words where they are)' : /\(row jump\)/.test(x) ? ' (GitHub #20, decision 0072: a rail\'s rows glide with its edge, never jump)' : /\(switch clip\)/.test(x) ? ' (issue 192: Switch clips its views to the box they switch in)' : /\(leave order\)/.test(x) ? ' (issue 202, decision 0091: leaving, the words go first, then the glass)' : ': nothing may wrap or reflow while it moves (lay it out at its end size and clip or fade it)'}`));
   /* a button group's labels change under the pill, never recolored, their copies on their options mid-slide (decision 0112) */

@@ -544,7 +544,7 @@ The screen's title, its navigation button and up to three actions. Small, medium
 | `data-size` | `medium` (112, 136 with subtitle; headline-medium), `large` (120, 152; display-small) | small (64; title-large) |
 | `data-align` | `center` (small only) | start |
 | `data-scrolled` | set by `top-app-bar.js` while content is under the bar | — |
-| `.s4-app-bar-title-group` | `.s4-app-bar-title` + optional `.s4-app-bar-subtitle` | — |
+| `.s4-app-bar-title-group` | `.s4-app-bar-title` + optional `.s4-app-bar-subtitle`; always written: it holds the title's place and its space beside Back | — |
 | `.s4-app-bar-actions` | trailing icon buttons (at most 3; put the rest in a "More Options" menu) | — |
 | any other child | the leading slot (navigation icon button); it reads `on-surface`, and a component placed there keeps its own colors (a filled button its `on-primary`, GitHub #19) | — |
 

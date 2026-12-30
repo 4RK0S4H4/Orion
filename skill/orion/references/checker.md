@@ -42,6 +42,8 @@ Then say in the hand-over that nobody has seen the page, and ask for two picture
 
 **A form in a panel** (decision 0152). It warns when a floating panel holds a form or a required field and the button that saves has `data-close`: that closes at once, so nothing is checked. The recipe is under Floating Panels in `components.md`.
 
+**A control on a title.** It fails a button, link or field that lies on a heading beside it, and looks at the top app bar again with Back in it and a page's name as its title, since both come only when a page or a split's detail opens. Write the title in a `.s4-app-bar-title-group`. A link stretched over a whole card is fine.
+
 **A color a thing has of its own** (paint, a product, a team): declared once as a `--_name` custom property in the app's stylesheet it is accepted, in light and dark; the same color anywhere else in the CSS fails (`patterns.md`, "A drawing of your own").
 
 **A page where time passes.** The motion checks compare pictures of the page before, during and after a menu or a view, so a clock or a moving mark reads as

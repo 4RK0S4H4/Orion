@@ -29,6 +29,7 @@
      bad-tap-ring.html  a menu item that draws a ring when a tap opened its menu (issue 201)
      bad-cover-words / -icon / -gradient / -fit / -title-alone.html, bad-character.html, bad-scroll-taken / -snap.html, bad-still-words.html  a site's scene: words or a
                         menu icon its picture hides, a gradient as shade, a title that is cut, a character that is not loaded, a page that takes the scroll, words that wait for a motion that never comes (decision 0148)
+     bad-title-covered.html  a button on a card's title, and Back on the bar's title once a page is open; a link stretched over a card is fine (round 159)
      bad-password-get.html  a password field in a form that is not method="post", so it lands in the address (decision 0148)
      bad-scroll-led.css  (check:motion) a size and a filter that the scroll leads (decision 0148)
      bad-bend-flat.html  (check:motion) a chevron that flips over flat with rotateX (issue 191)
@@ -343,6 +344,8 @@ const CASES = [
   ['bad-cover-words.html', /low contrast "A line of words[^\n]*picture contrast\); data-shade="(low|medium|high)" on \.s4-cover is the least that passes/, 'words on a cover its picture hides, with the shade that would do (0148)'],
   ['bad-cover-icon.html', /low contrast "the Menu icon"[^\n]*needs 3\)/, 'a menu icon on a picture that hides it (0148)'],
   ['bad-cover-gradient.html', /a gradient lies on the cover[^\n]*one even tone/, 'a gradient as a cover\'s shade (0148)'],
+  ['bad-title-covered.html', /"Pin" lies on the title "Iron Mountain Storage"[^\n]*\(control on a title\)/, 'a button over a card\'s title (round 159)'],
+  ['bad-title-covered.html', /with a page or a split's detail open, "Back" lies on the title "Bill"[^\n]*\.s4-app-bar-title-group/, 'Back on the bar\'s title once a page is open (round 159)'],
   ['bad-cover-title-alone.html', /the title "Quiet Hill" is a \.s4-cover-title with no box to fill[^\n]*put it in a \.s4-cover-head/, 'a cover title outside a .s4-cover-head (round 159)'],
   ['bad-cover-fit.html', /the cover's title "Quiet Hill" is \d+px wider than its column and is cut: --s4-fit: [\d.]+/, 'a cover title wider than its column (0148)'],
   ['bad-cover-word.html', /the cover's title "Quiethill" is too large for its column, so "Quiethill" breaks inside the word: --s4-fit: [\d.]+/, 'a cover title that breaks inside a word (0148)'],
@@ -373,6 +376,8 @@ for (const [file, re, what] of CASES) {
   /* a miss prints what the checker said, run again with its debug notes, so the log shows why (artifacts cannot be read) */
   if (!ok) { const d = spawnSync(process.execPath, [join(root, 'skill/orion/scripts/check.mjs'), join(root, 'tests/fixtures', file), '--out', join(root, 'tests/out/checker')], { encoding: 'utf8', timeout: 120000, env: { ...process.env, S4_CHECK_DEBUG: '1' } }); console.log(`        ${file} said:\n${(d.stdout + d.stderr).split('\n').slice(0, 40).join('\n')}`); }
 }
+
+expect(ran['bad-title-covered.html'] && !/Harbor Electric/.test(ran['bad-title-covered.html'].stdout), 'bad-title-covered.html: a link stretched over its card on purpose is not called a control on a title');
 
 /* 1a. a framework app's single-file build (GitHub #4): Orion's own CSS inlined with no banner is not linted, #0000 is
    transparent, a library's .writeText( and a minified marked helper are not clipboard calls (#13); the one app error is */

@@ -79,7 +79,7 @@ that does not start with a heading and warns on a second or loud action.
 <div class="s4-app">
   <nav class="s4-nav-rail" aria-label="Main">…</nav>
   <div class="s4-app-body">
-    <header class="s4-top-app-bar"><h1 class="s4-app-bar-title">Bills</h1></header>
+    <header class="s4-top-app-bar"><div class="s4-app-bar-title-group"><h1 class="s4-app-bar-title">Bills</h1></div></header>
     <main class="s4-content"><section class="s4-view" data-view="bills" data-title="Bills">…</section></main>
   </div>
   <nav class="s4-nav-bar" aria-label="Main">…</nav>
