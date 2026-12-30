@@ -18,7 +18,7 @@ their ascent and descent are set to their letters, so every browser puts a title
 |---|---|---|
 | `ember` | Warm and dark, with a sharp broken-letter face; firm corners | A restaurant, a bar, a cellar |
 | `poster` | One flat color with two more beside it, very wide letters, round corners | A festival, a show, a launch |
-| `workshop` | A soft paper ground, a sturdy face, soft corners | A maker, a shop, a market |
+| `workshop` | A soft paper ground, a sturdy face, round corners | A maker, a shop, a market |
 | `field` | Black and white with very large titles in Inter; no typeface of its own | Research, an archive, an exhibition |
 
 `data-ground="second"` and `"third"` on a section use the character's other flat colors, where it has them (`poster`).

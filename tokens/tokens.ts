@@ -966,7 +966,8 @@ export const tokens = {
   },
   "--s4-size-text-field": {
     "type": "dimension",
-    "value": "56px"
+    "value": "56px",
+    "description": "The search field; a text field is as tall as --s4-size-touch-target"
   },
   "--s4-size-list-item-one-line": {
     "type": "dimension",

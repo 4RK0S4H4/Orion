@@ -33,8 +33,12 @@ function look() {
       const s = getComputedStyle(e, p); if (p && s.content === 'none') continue;
       if (/gradient\(/.test(s.backgroundImage) && !e.closest('.s4-button, .s4-button-group')) { bad(`a gradient lies on the cover (${e.className || e.tagName.toLowerCase()}${p || ''}): the shade is one even tone, data-shade="low | medium | high" on .s4-cover`); break; }
     }
-    /* the title fills its column, and is never cut */
-    const t = cover.querySelector('.s4-cover-title'); if (!t) continue;
+  }
+  /* the title fills its column, and is never cut; on a cover or on a first screen of the site's own (round 159) */
+  for (const t of document.querySelectorAll('.s4-cover-title')) {
+    if (!t.getClientRects().length) continue;
+    let box = t.parentElement; while (box && !/size/.test(getComputedStyle(box).containerType)) box = box.parentElement;
+    if (!box) { bad(`the title "${t.textContent.trim().slice(0, 30)}" is a .s4-cover-title with no box to fill, so it takes the size of the window: put it in a .s4-cover-head`); continue; }
     const r = document.createRange(), size = parseFloat(getComputedStyle(t).fontSize); r.selectNodeContents(t);
     const lines = [...r.getClientRects()], wide = Math.max(...lines.map((x) => x.right)) - Math.min(...lines.map((x) => x.left)), room = t.parentElement.clientWidth, em = wide / size;
     const cap = parseFloat(getComputedStyle(t).getPropertyValue('--s4-cover-title-max')) * 16 || 384, say = (Math.ceil(em * 1.015 * 100) / 100).toFixed(2);

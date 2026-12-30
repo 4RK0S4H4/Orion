@@ -27,7 +27,7 @@
      bad-fab-rest.html  an extended FAB whose label wraps at rest, "New / Note" beside its icon (issue 200)
      bad-leave-glass.html  a menu whose glass shrinks and fades while its words still show (issue 202)
      bad-tap-ring.html  a menu item that draws a ring when a tap opened its menu (issue 201)
-     bad-cover-words / -icon / -gradient / -fit.html, bad-character.html, bad-scroll-taken / -snap.html, bad-still-words.html  a site's scene: words or a
+     bad-cover-words / -icon / -gradient / -fit / -title-alone.html, bad-character.html, bad-scroll-taken / -snap.html, bad-still-words.html  a site's scene: words or a
                         menu icon its picture hides, a gradient as shade, a title that is cut, a character that is not loaded, a page that takes the scroll, words that wait for a motion that never comes (decision 0148)
      bad-password-get.html  a password field in a form that is not method="post", so it lands in the address (decision 0148)
      bad-scroll-led.css  (check:motion) a size and a filter that the scroll leads (decision 0148)
@@ -343,6 +343,7 @@ const CASES = [
   ['bad-cover-words.html', /low contrast "A line of words[^\n]*picture contrast\); data-shade="(low|medium|high)" on \.s4-cover is the least that passes/, 'words on a cover its picture hides, with the shade that would do (0148)'],
   ['bad-cover-icon.html', /low contrast "the Menu icon"[^\n]*needs 3\)/, 'a menu icon on a picture that hides it (0148)'],
   ['bad-cover-gradient.html', /a gradient lies on the cover[^\n]*one even tone/, 'a gradient as a cover\'s shade (0148)'],
+  ['bad-cover-title-alone.html', /the title "Quiet Hill" is a \.s4-cover-title with no box to fill[^\n]*put it in a \.s4-cover-head/, 'a cover title outside a .s4-cover-head (round 159)'],
   ['bad-cover-fit.html', /the cover's title "Quiet Hill" is \d+px wider than its column and is cut: --s4-fit: [\d.]+/, 'a cover title wider than its column (0148)'],
   ['bad-cover-word.html', /the cover's title "Quiethill" is too large for its column, so "Quiethill" breaks inside the word: --s4-fit: [\d.]+/, 'a cover title that breaks inside a word (0148)'],
   ['bad-character.html', /data-character="nobody"[^\n]*no character of that name is loaded/, 'a character named but not loaded (0148)'],

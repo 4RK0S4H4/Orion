@@ -16,7 +16,8 @@ component are in `components.md`. Live demo app: https://4rk0s4h4.github.io/Orio
 - Making it the app's own (from the brand trial)
 - Theme controls
 - Selecting several
-- Over a map or a picture (decision 0097)
+- Over a map or a picture (decision 0097) · Pieces an app makes
+- A drawing of your own: things with a color of their own, a ramp from light to dark, a picker over a drawing
 - Saving data
 - Theming API
 - From the product templates
@@ -236,7 +237,7 @@ page passed the checker, but the first pass looked like Orion in blue. What made
 
 ## Theme controls
 
-An app that offers appearance settings uses exactly these, so every app feels the same. They need no script:
+An app that offers appearance settings uses exactly these, so every app feels the same (the options of a button group are always `.s4-button`). They need no script:
 `data-theme-mode`, `data-theme-contrast` and `data-theme-seed` call `S4.theme` themselves and follow the restored theme.
 
 ```html
@@ -375,6 +376,81 @@ changes as options are picked rolls (`S4.transition.roll(el, '$27.00')`: the for
 cross-fades); a button whose words hold the price ("Pay $27.00") swaps (`S4.transition.swap`). An option with a price in a
 radio or checkbox row: the label's words, then the price at the end in `on-surface-variant` with tabular figures (one
 flex row in the app's stylesheet, `justify-content: space-between`, wrapping).
+
+## A drawing of your own
+
+A floor plan, a week of tides, the bikes on their hooks: SVG in the markup or written by a script, with its colors in the app's stylesheet.
+
+**Which colors.** What stands for a part of the screen takes roles: `surface-container-high` for ground, `outline` for a line, `on-surface` for ink, `primary` for the one thing
+that is picked. Kinds of things take `--s4-category-1…6` (blue, orange, green, amber, pink, deep green), always with a word beside them.
+
+**Things that have a color of their own** (paint, yarn, a product, a team) take neither: a black bike in `on-surface` turns white in dark mode, and there is no red, white
+or silver among the categories. They are the app's data, so the app names them once in its own stylesheet, as `--_` names (its private values: the page
+checker leaves those alone, and fails a color written anywhere else), each for both modes, nearly the same in both, because the thing is the same thing:
+
+```css
+:root {
+  --_ap-red: light-dark(#b3261e, #d9483b);    --_ap-black: light-dark(#1d1d1f, #2b2b2e);
+  --_ap-white: light-dark(#ffffff, #f2f2f0);  --_ap-silver: light-dark(#b4b8bd, #a3a8ad);
+}
+.ap-paint { fill: var(--_ap-paint); stroke: var(--md-sys-color-outline); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.ap-paint[data-paint="red"] { --_ap-paint: var(--_ap-red); }
+.ap-paint[data-paint="white"] { --_ap-paint: var(--_ap-white); }
+```
+
+- **The hairline** in `outline` is for every shape, not only the white one: white on a white card and black on a dark page vanish without it. It is the edge of a drawn thing, not an outline round a control.
+- **Say the color in words too** ("Red"), next to the drawing or in its label. Nobody should have to match it.
+- They are never a button's, a status's or the accent's color, and no words lie on them; a word that must takes a surface of its own.
+
+**A ramp from light to dark** (depth, height, dusk to night). No row of roles runs one way in both modes: `surface` to `on-surface` goes light to dark in the one and dark to
+light in the other. That is right for "less to more" (more ink is more), and it is one line a step:
+`color-mix(in oklab, var(--md-sys-color-on-surface) 36%, var(--md-sys-color-surface))`. Where dark must stay dark (a night sky), name the two ends with `light-dark()` and mix between them:
+
+```css
+.ap-sky {
+  --ap-day: light-dark(var(--md-sys-color-surface), var(--md-sys-color-outline-variant));     /* in dark mode the light end stays low, or it glares */
+  --ap-night: light-dark(var(--md-sys-color-on-surface), var(--md-sys-color-surface-container-lowest));
+}
+.ap-dusk { fill: color-mix(in oklab, var(--ap-night) 50%, var(--ap-day)); }
+```
+
+`light-dark()` follows the mode of the place it is read in, a `data-theme` region too, so one rule serves both. Steps next to each other are told apart from about 12% of the mix; five are
+plenty. What a step means stands in words or in a key.
+
+**A picker over a drawing** (a night in the year, a point on a route). First ask whether an `.s4-slider` under the drawing does it: it brings everything below. When the drawing itself is
+the control, an HTML element round the SVG is the slider, and it owes this:
+
+```html
+<div class="ap-year" role="slider" tabindex="0" aria-label="Night" aria-valuemin="0" aria-valuemax="364" aria-valuenow="312" aria-valuetext="Sunday, November 8, 11 hours dark">
+  <svg viewBox="0 0 365 100" preserveAspectRatio="none" aria-hidden="true">…<line class="ap-at" …/></svg>
+</div>
+```
+```css
+.ap-year { min-block-size: var(--s4-size-touch-target); touch-action: pan-y; cursor: pointer; }   /* sideways is the picker's, up and down still scrolls the page */
+```
+```js
+const box = document.querySelector('.ap-year'), last = 364, value = () => +box.getAttribute('aria-valuenow');
+function set(n) {
+  n = Math.max(0, Math.min(last, Math.round(n))); if (n === value()) return;
+  box.setAttribute('aria-valuenow', n); box.setAttribute('aria-valuetext', words(n));   // what a person would say, never "312"
+  draw(n);                                                                              // the mark goes where the finger is, at once: no transition
+  S4.util.emit(box, 's4-change', { value: n });
+}
+const at = (e) => { const r = box.getBoundingClientRect(), x = (e.clientX - r.left) / r.width; set((S4.util.rtl(box) ? 1 - x : x) * last); };
+box.addEventListener('pointerdown', (e) => { if (e.button) return; box.setPointerCapture(e.pointerId); at(e); });
+box.addEventListener('pointermove', (e) => { if (box.hasPointerCapture(e.pointerId)) at(e); });
+box.addEventListener('keydown', (e) => {
+  const now = value(), way = S4.util.rtl(box) ? -1 : 1;
+  const to = { ArrowRight: now + way, ArrowLeft: now - way, ArrowUp: now + 1, ArrowDown: now - 1, PageUp: now + 30, PageDown: now - 30, Home: 0, End: last }[e.key];
+  if (to !== undefined) { e.preventDefault(); set(to); }
+});
+```
+
+- **The value also stands in words** beside the drawing, large enough to read past the finger, and Previous and Next buttons go one step: 365 nights on a phone are a pixel each.
+- **The focus ring** comes from Orion by itself on the element that has `tabindex`; don't write one. Never put the role on an SVG `<g>`: rings and names are unreliable there.
+- **A drag in a panel** that can be swiped away: `data-s4-noswipe` on the picker.
+- **Picking one of a few shapes** (a table on a floor plan, a seat) is no slider: each is a real `<button>` laid over the drawing by percent, 44 wide or more, `aria-pressed` on
+  the picked one, or the same choice as a list beside it.
 
 ## Saving data
 

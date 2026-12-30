@@ -16,6 +16,8 @@ and ordinary site.
 }
 ```
 
+Between the two, with no typeface: add `"titles": { "weight": 600, "tracking": "-0.045em", "line": 0.86 }` for `field`'s very large, tight titles in Inter.
+
 It keeps Orion's own neutral surfaces and Inter. Write it and link it as below; the page takes no brand file and no `seed` in `S4.theme` beside it. A
 page that isn't on the scene pack can use it too.
 
@@ -26,7 +28,7 @@ face of its own), and `ember`, `poster`, `workshop` and `field` are all wrong fo
 
 ## How
 
-0. Look at the four that exist first (`components.md#characters`): changing one's pictures and words usually goes further than a fifth set.
+0. Look at the four that exist first (`components.md#characters`; what each is for stands in the `says` of its file, `assets/characters/<name>.json`): changing one's pictures and words usually goes further than a fifth set.
 1. **Say it in one sentence**, about the brand and not the design: "a night market that has run since 1971". Every choice
    below must follow from it. If a choice would suit any brand, it is the wrong one.
 2. **Pick one typeface** for the titles, open licensed (SIL OFL), as one `.woff2` with its license file, or none. Text stays Inter. It should come from the brand's world (a sign, a label, a machine), not from what looks striking. Look
@@ -56,7 +58,8 @@ face of its own), and `ember`, `poster`, `workshop` and `field` are all wrong fo
 4. **Prove it and write it:** `node <skill>/scripts/characters.mjs my-brand.json --out .` It works out every role from those few colors, checks every pair a page
    can put together, in light and dark, at standard and high contrast, and writes `night-market.css`. When a pair fails it says which and
    writes nothing. Move the color it names; never edit the stylesheet it writes.
-5. **Link it** after `orion.site.min.css` and `orion.scene.min.css`, write `<html data-character="night-market">`, and preload the typeface.
+5. **Link it** after `orion.site.min.css` and `orion.scene.min.css`, write `<html data-character="night-market">`, and preload the typeface. Keep the `.json` beside the `.css`: `upgrade.mjs --init` records both in `orion.json`, and the next upgrade writes the stylesheet again from it.
+   A band with `data-theme="dark"` on a light page takes the character's dark side by itself, accent and all.
 6. **Run the page checker.** It measures the title's room, the words and icons on pictures, and that the character is really loaded.
    Then look at the page in light and dark at 390 and 1280.
 

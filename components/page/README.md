@@ -75,6 +75,6 @@ a field. Back is a real button named "Back". The URL changes, so browser history
 <!-- sheet
 <button class="s4-button" type="button" data-page-open="bill" data-page-id="42" data-page-title="Iron Mountain">Open</button>
 <section class="s4-subpage" data-page="bill" data-title="Bill" hidden>…</section>
-~ the page is a sibling of the views in `.s4-content` · `data-page-back` on any control; the bar's Back comes by itself · narrower: `max-width` on what it holds
+~ the page is a sibling of the views in `.s4-content` · `data-page-back` on any control; the bar's Back comes by itself · `data-width="reading"`
 > S4.pages.open S4.pages.back S4.pages.current s4-open s4-close
 -->

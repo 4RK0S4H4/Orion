@@ -183,7 +183,8 @@
         "$value": {
           "value": 56,
           "unit": "px"
-        }
+        },
+        "$description": "The search field; a text field is as tall as --s4-size-touch-target"
       },
       "list-item-one-line": {
         "$value": {

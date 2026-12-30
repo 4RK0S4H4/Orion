@@ -20,7 +20,7 @@ large 96, each also as an extended FAB with a label.
 | `data-fixed` | pins it 16dp from the bottom end corner, above the nav bar (inside `.s4-app`, put it in its view) and the safe area, at `--s4-z-fab` | — |
 | `aria-label` | required when there's no label | — |
 
-Elevation level 3, level 4 on hover; the shared state layer for hover / focus / press.
+Glass in its own color, with no shadow; the shared state layer for hover, focus and press.
 
 **Do**
 - Use one FAB per screen, for a constructive action (Add Bill, Scan Receipt, Pay).
@@ -28,7 +28,12 @@ Elevation level 3, level 4 on hover; the shared state layer for hover / focus / 
 
 **Don't**
 - Don't use a FAB for minor or destructive actions (Delete, Settings).
-- Don't put two FABs on one screen; use a FAB plus regular buttons.
+- Don't put two FABs on one screen; use a FAB plus regular buttons. In its default color a FAB is the standing "add" action and
+  not the screen's one filled action, so one filled button for the next act may stand beside it; in `data-color="primary"` it is that
+  one filled action, and nothing else is filled (decision 0070; the page checker counts it so).
+
+**The last row under it.** A `data-fixed` FAB lies over the content. End a view whose last row holds a control or a number at its
+end with room for it: `padding-block-end: calc(var(--s4-size-fab) + var(--s4-space-8))` in the app's own stylesheet.
 
 **Accessibility:** native `<button>`, at least 56dp; icon-only FABs need `aria-label`; when collapsed, the label text stays
 in the accessibility tree; forced-colors mode draws a border.

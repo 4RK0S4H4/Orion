@@ -242,7 +242,7 @@ Light values are shown; a second value is dark mode. Color roles also change wit
 | `--s4-size-fab` | 56px |  |  |
 | `--s4-size-fab-large` | 96px |  |  |
 | `--s4-size-chip` | 32px |  |  |
-| `--s4-size-text-field` | 56px |  |  |
+| `--s4-size-text-field` | 56px |  | The search field; a text field is as tall as --s4-size-touch-target |
 | `--s4-size-list-item-one-line` | 56px |  |  |
 | `--s4-size-list-item-two-line` | 72px |  |  |
 | `--s4-size-list-item-three-line` | 88px |  |  |

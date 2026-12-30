@@ -75,7 +75,7 @@ rail and bar are both optional, and a tool with one screen has neither · in a v
   <section class="s4-split-pane" data-sticky aria-label="Message"><button class="s4-button" data-variant="text" type="button" data-split-back>Inbox</button>…</section>
 </div>
 ```
-`data-layout="supporting"` · `data-resizable` · `data-detail-title` · on a pane: `data-sticky="fill"`, `data-join="extra-large"` · on `.s4-content` or `.s4-view`: `data-width` reading, wide, full; `data-fill-view`
+`data-layout="supporting"` · `data-resizable` · `data-detail-title` · on a pane: `data-sticky="fill"`, `data-join="extra-large"` · on `.s4-content`, a view or a page: `data-width` reading, wide (full: the content only); `data-fill-view`
 
 `S4.split.open(split, open?)`, `S4.split.collapse(split, collapsed?)`; sends `s4-toggle` { open }
 
@@ -85,7 +85,7 @@ rail and bar are both optional, and a tool with one screen has neither · in a v
 <button class="s4-button" type="button" data-page-open="bill" data-page-id="42" data-page-title="Iron Mountain">Open</button>
 <section class="s4-subpage" data-page="bill" data-title="Bill" hidden>…</section>
 ```
-the page is a sibling of the views in `.s4-content` · `data-page-back` on any control; the bar's Back comes by itself · narrower: `max-width` on what it holds
+the page is a sibling of the views in `.s4-content` · `data-page-back` on any control; the bar's Back comes by itself · `data-width="reading"`
 
 `S4.pages.open(app, name, options?)`, `S4.pages.back(app)`, `S4.pages.current(app)`; sends `s4-open` { id, from }, `s4-close` { id }
 
@@ -620,7 +620,7 @@ sends `s4-change` { value }
 ```html
 <div class="s4-text-field s4-combobox"><label for="country">Country</label><input id="country"><template><option value="pt">Portugal</option><option value="es">Spain</option></template></div>
 ```
-`data-free` · `<input type="hidden" name="…">` gets the value · options from a server, or from rows you have: `S4.combobox.source(field, find)`
+`data-free` · `<input type="hidden" name="…">` gets the value · options you have go in the `<template>`, also when a script writes the field; options from a server: `S4.combobox.source(field, find)`
 
 `S4.combobox.set(field, value)`, `S4.combobox.source(field, find)`; sends `s4-change` { value, label, item }
 

@@ -22,8 +22,8 @@
   .s4-content[data-width="reading"] { --s4-content-max: var(--s4-layout-content-reading); }
   .s4-content[data-width="wide"] { --s4-content-max: var(--s4-layout-content-wide); }
   .s4-content[data-width="full"] { --s4-content-max: none; }
-  .s4-view[data-width="reading"] { max-inline-size: var(--s4-layout-content-reading); margin-inline: auto; }
-  .s4-view[data-width="wide"] { max-inline-size: var(--s4-layout-content-wide); margin-inline: auto; }
+  :is(.s4-view, .s4-subpage)[data-width="reading"] { max-inline-size: var(--s4-layout-content-reading); margin-inline: auto; }
+  :is(.s4-view, .s4-subpage)[data-width="wide"] { max-inline-size: var(--s4-layout-content-wide); margin-inline: auto; }
 
   /* ---------- one alignment policy (issue 56) ----------
      Capped content is centred in the space beside the rail, at every width. The top app bar's title and actions line

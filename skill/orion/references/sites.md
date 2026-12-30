@@ -10,7 +10,7 @@ docs. Component markup is in `components.md#site` and `components.md#scene`; flu
 - Pictures: where they come from, honestly
 - What makes a page generic, and what to do instead
 - A tool's own site · A shop · A long story · A place, a thing or a person
-- One big picture (the scene pack) · A dark mode with its own accent
+- One big picture (the scene pack) · A dark mode with its own accent · A form with no server behind it, and dates
 - The rules of a site page · Files
 - A post · A site page with an app part
 
@@ -19,6 +19,10 @@ docs. Component markup is in `components.md#site` and `components.md#scene`; flu
 **Plain Orion is the default** (decision 0148): Inter, neutral surfaces, one seed. A **character** (a brand's own title face and
 colors) is an extra for a site whose person asked for a brand look, or that plainly calls for one, like a restaurant or a festival.
 Never because a page looks plain: a real screen or a good picture answers that.
+
+**"It should not look like every other website"** asks for an idea, not for a character. Answer it with "Art direction" below, on plain Orion: a first screen no other site could have, and one
+piece drawn from what is true here. Make a character as well only when they describe a look (a color, a mood, a time, a sign, "like an old poster"), when they have a
+brand that has one, or when the place itself sets a mood that the page has to share (a bar, a festival, a night under the stars). In doubt stay plain, and say in the hand-over that a character is possible.
 
 | The site | Start from | What carries it |
 |---|---|---|
@@ -122,7 +126,10 @@ in the title and the ground.
 `orion.scene.min.css` and `orion.scene.min.js` beside the site bundle add a cover, pictures and color from edge to edge, a picture that
 holds while the words pass, and a soft change from page to page. Markup: `components.md#scene`. It works on plain Orion with any seed.
 
-- **Bigger titles:** a site's `h1` stops at 57px. On a cover, `.s4-cover-title` fills its column up to 24rem; `--s4-fit` is the width of its longest line in em, and the checker says the number. One a page, and short: a name, or two or three words.
+- **Bigger titles:** a site's `h1` stops at 57px. On a cover, `.s4-cover-title` fills its column up to 24rem; `--s4-fit` is the width of its longest line in em, and the checker says the number (with no
+  browser: about 0.6 for each letter and space; too large only makes the title smaller). One a page, and short: a name, or two or three words.
+- **The big title without a cover** (the first screen is a drawing, or type alone), with the scene pack linked: `<section class="s4-site-section"><div class="s4-cover-head"><h1 class="s4-cover-title" style="--s4-fit: 5.1">Moondown</h1><p class="s4-site-lead">…</p></div>…</section>`.
+  `.s4-cover-head` is the box the title fills, also in a column of a grid. In a section with no such head it fills the section; in neither it has nothing to fill and takes the size of the window, which the checker fails.
 - **Edge to edge** is `.s4-bleed` for a picture and `data-edge="full"` on a toned section. Never widen something by hand with viewport units: the scrollbar makes the page scroll sideways.
 - **Words on a picture** are measured by the checker at eight widths, icons too. It names the least `data-shade` that passes: one even tone, never a gradient. Two pictures, a tall and a wide, so the subject is never under the words.
 - **What moves follows the scroll and never steers it.** With less motion, or in an older browser, the page is still and whole.
@@ -134,12 +141,29 @@ holds while the words pass, and a soft change from page to page. Markup: `compon
 `brand.mjs` and `S4.theme` take one seed for both modes. When light and dark are two different colors, write a small character file: it takes a color for each mode, needs no
 typeface, and is proven when it is written. Never merge two brand files by hand: the next upgrade would undo it. `characters.md` has the file and an example ("Two accents and nothing else").
 
+A part of the page with `data-theme="dark"` wears the character's own dark side, its accent included, and `data-theme="light"` its light side.
+
+## A form with no server behind it
+
+A small place often has only an email address. Then the page must not say "Booked", "Sent" or "Subscribed": nothing has happened yet.
+
+- **The button says what it does:** "Write the Email", "Open in Mail". One line under it says who acts next: "It opens in your mail app for you to send. The table is yours when we answer."
+- **The form writes the letter.** On `s4-submit`, `location.href = 'mailto:…?subject=' + encodeURIComponent(…) + '&body=' + encodeURIComponent(…)`, lines joined with `\r\n`. Show the words on the
+  page as they are filled in, with a Copy button (`S4.util.copy`) for the many who have no mail app; a phone number beside it is the surest way in. `restaurant-visit.html` does the short form.
+- **After it** a snackbar says only what is known: "Your mail app should open now."
+- **With a server:** wait for the answer, then say "Booked". On an error keep what was typed and say what to do.
+- No address yet? Say in the page's words that it is a sample, and in the hand-over that it needs one.
+
+**A date** is not in the site bundle. In this order: the few dates that exist as a list or chips ("Fri, Nov 6"), which is best for anything with set evenings; a plain text field, "Which
+night?", that a person will read; a real calendar only on a page put on the core, the `sitekit` and the `inputs` pack ("A site page with an app part"). A bare `<input type="date">` shows the browser's own picker, and the checker warns about it.
+
 ## The rules of a site page
 
 - **Type:** one `h1` (`.s4-hero-title`, or `.s4-cover-title` on a cover), section titles `.s4-site-title` (h2), `.s4-site-lead` under them. Site type is fluid, app type is not. Start-aligned; center only something short (a pricing heading, a closing band).
 - **One accent a page:** the featured plan, the call to action, one bento cell or a cover. Toned bands are inset rounded blocks; with the scene pack a band may reach both edges. Bento spans add up to 12 per row; equal grids use `data-columns`.
 - **One accent job per screen (decision 0070):** one filled action and one accent selection at rest; other actions `elevated`, `tonal` or `text` (`data-color="neutral"` beside the main one, 0085); no pressed chip at rest. The header's action doesn't count: it is the hero's, kept in reach. A second navigation (a docs sidebar) is quieter.
-- **The header opens with nothing selected** on the home page. A page that is one of its destinations marks its own link `aria-current="page"`, as the templates do.
+- **The header opens with nothing selected** on the home page. A page that is one of its destinations marks its own link `aria-current="page"`, as the templates do, and leaves out the header's action when that action leads to the page itself.
+- **The page's CSS has no gradients** and no shadows, on pictures too: a scrim is one even tone (`data-shade`).
 - **Glass** only on the site header (once content scrolls under it) and the phone menu panel. No shadows, no outlines, no sharp corners.
 - **On a phone (decision 0121):** keep `viewport-fit=cover`: the header, the menu and the docs panel clear the notch and the home indicator on their own. Everything you tap is 44 by 44 or
   more (a link inside a sentence aside); a page's own link list gets `min-block-size: var(--s4-size-touch-target)`. Fields keep 16px text (no compact density on a site's forms), or Safari zooms in. The checker fails both.
@@ -148,7 +172,7 @@ typeface, and is proven when it is written. Never merge two brand files by hand:
 ## Files
 
 The site bundle (decision 0066; what it weighs: `setup.md`): preload `inter-site.woff2`, link `orion.site.min.css`, then the brand file, then `icons-site.js` and
-`orion.site.min.js` (both `defer`; copy `icons-solar.js` beside them for an icon the templates do not use). It has the site kit and what a site
+`orion.site.min.js` (both `defer`; copy `icons-solar.js` beside them for an icon the templates do not use; every name in `icons.md` works, and `packs.mjs page.html` says what to link, the scene pack and a character too). It has the site kit and what a site
 normally shows: buttons, groups, tabs, cards, lists, accordion, static table, stat, ring, meter, prose, code, field
 basics, chips, slider, menu, snackbar, tooltip, glass. A site that needs an app part (dialog, sheet, data table,
 filter, chart, board, rich inputs) follows "A site page with an app part" below. Text outside Latin: use

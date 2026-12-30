@@ -65,6 +65,7 @@ const src = {
   checker: pick('skill/orion/scripts/check.mjs', 'scripts/check.mjs'),
   packs: pick('skill/orion/scripts/packs.mjs', 'scripts/packs.mjs'),
   brand: pick('skill/orion/scripts/brand.mjs', 'scripts/brand.mjs'),
+  characters: pick('skill/orion/scripts/characters.mjs', 'scripts/characters.mjs'),
 };
 if (!src.assets) { console.error(`upgrade: no Orion assets in ${SRC} (expected skill/orion/assets or assets)`); process.exit(2); }
 const versionOfText = (t) => ((t || '').match(BANNER) || [])[1] || null;
@@ -120,7 +121,13 @@ const vendorDirs = new Set(vendored.map((r) => dirname(r)));
 for (const rel of all) { const b = basename(rel); if ((/\.woff2$/.test(b) || b === 'm3color.js') && ORION_NAMES.test(b) && vendorDirs.has(dirname(rel))) vendored.push(rel); }
 if (vendored.length && !targetDir) { console.error(`upgrade: the app vendors Orion files, and ${SRC} is Orion ${srcVersion} with no releases/${TO}/ to copy from; get Orion ${TO} first (references/upgrading.md)`); process.exit(2); }
 const brandFiles = all.filter((r) => r.endsWith('.css') && /^\/\* (?:S4 )?Orion brand: /.test(read(r).slice(0, 40)));
-const vendoredSet = new Set(vendored.concat(brandFiles));
+/* character files (decision 0148; recorded and written again since round 159): each names itself, and its .json stands beside it or anywhere in the app */
+const characterFiles = all.filter((r) => r.endsWith('.css') && /^\/\* Orion character: /.test(read(r).slice(0, 40))).map((file) => {
+  const name = read(file).match(/^\/\* Orion character: ([\w-]+)/)[1], isIt = (r) => { try { const j = JSON.parse(read(r)); return j.name === name && !!j.light && !!j.dark; } catch { return false; } };
+  const near = dirname(file) === '.' ? `${name}.json` : `${dirname(file)}/${name}.json`, source = [near, ...all.filter((r) => basename(r) === `${name}.json` && r !== near)].find((r) => all.includes(r) && isIt(r)) || null;
+  return { name, file, source };
+});
+const vendoredSet = new Set(vendored.concat(brandFiles, characterFiles.map((c) => c.file)));
 const textFiles = all.filter((r) => TEXT_EXT.has(extname(r).toLowerCase()) && !vendoredSet.has(r));
 const htmlFiles = textFiles.filter((r) => MARKUP_EXT.has(extname(r).toLowerCase()));
 
@@ -347,6 +354,15 @@ for (const rel of brandFiles) {
   if (css !== read(rel)) { edits[rel] = css; (report.files[rel] ||= new Set()).add(`brand file regenerated (${m[1]}, ${m[2]}, ${m[3]})`); }
 }
 
+/* character files: proven and written again from their .json by the new version; Orion's own four come from Orion */
+for (const c of characterFiles) {
+  const own = src.assets && join(src.assets, 'characters', c.name + '.json'), from = c.source ? read(c.source) : existsSync(own) ? readFileSync(own, 'utf8') : null;
+  let css = null, why = 'its .json is not in the app';
+  if (from && src.characters) try { css = (await import(pathToFileURL(src.characters).href)).characterCss(JSON.parse(from)); } catch (e) { why = String(e.message).split('\n').slice(0, 3).join(' '); }
+  if (!css) report.judgment.push({ id: 'character-file', decision: '0148', title: `Write ${c.file} again`, what: `The character "${c.name}" could not be written by the new version: ${why}. Run node <skill>/scripts/characters.mjs ${c.name}.json --out ${dirname(c.file)} and link the result.`, where: [] });
+  else if (css !== read(c.file)) { edits[c.file] = css; (report.files[c.file] ||= new Set()).add(`character file written again (${c.name}${c.source ? ', from ' + c.source : ''})`); }
+}
+
 /* removals: listed at every place the app still names them. A removed token whose entry gives the value it held
    ("value") is migrated first: each var(--name), with or without a fallback, becomes that value, so the app looks as it did
    (decision 0136: a minor may remove a name upgrade.mjs migrates); a declaration of the token stays listed, to do by hand */
@@ -477,7 +493,7 @@ function buildOrionJson(version, rename = newName) {
     load: { files, urls, bundle, ...(bundle === 'mixed' ? { byPage } : {}) },
     packs: [...linked].filter((p) => p !== 'core').sort(),
     pages: pages.slice().sort(),
-    brand: { ...(prev.brand || {}), seed: (prev.brand && prev.brand.seed) || seed, file: brandFiles[0] || (prev.brand && prev.brand.file) || null, dials: Object.keys(dials).length ? dials : (prev.brand && prev.brand.dials) || {} },
+    brand: { ...(prev.brand || {}), seed: (prev.brand && prev.brand.seed) || seed, file: brandFiles[0] || (prev.brand && prev.brand.file) || null, dials: Object.keys(dials).length ? dials : (prev.brand && prev.brand.dials) || {}, ...(characterFiles.length ? { character: characterFiles.length === 1 ? characterFiles[0] : characterFiles } : {}) },
     overrides: prev.overrides || [],
     ignore: prev.ignore || [],
   };

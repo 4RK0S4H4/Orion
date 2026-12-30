@@ -30,7 +30,7 @@ context beside it). Works inside an [app shell](../app/); window classes are con
 | Part / attribute | Values | Default |
 |---|---|---|
 | `data-fill-view` on a `.s4-view` and on parts in it | **the view fills the window** (decision 0146): the page does not scroll; each part with the attribute takes what is left and scrolls by itself (a table's wrap, a list; a `.s4-split`'s panes scroll each on their own), the others keep their height. Under 600 wide or 480 high the page scrolls as ever. Give the long part the attribute too, or its end cannot be reached (the page checker fails it) | off |
-| `data-width` on `.s4-content` or `.s4-view` | `reading` (720: articles, forms, settings, sign-in), `wide` (1600: tables, boards, editors), `full` (no cap, content only) | 1200 |
+| `data-width` on `.s4-content`, a `.s4-view` or a `.s4-subpage` | `reading` (720: articles, forms, settings, sign-in), `wide` (1600: tables, boards, editors), `full` (no cap, content only) | 1200 |
 | `.s4-split` | grid of two `.s4-split-pane`s, 24 apart | — |
 | `data-layout` | `list-detail`, `supporting` | `list-detail` |
 | `data-open` (split) | list-detail under 840: the detail replaces the list | absent (list shown) |
@@ -87,6 +87,6 @@ the accessibility tree; Back (browser or button) returns focus to the list's pag
   <section class="s4-split-pane" aria-label="Messages"><ul class="s4-list"><li><button class="s4-list-item" type="button" data-split-open>…</button></li></ul></section>
   <section class="s4-split-pane" data-sticky aria-label="Message"><button class="s4-button" data-variant="text" type="button" data-split-back>Inbox</button>…</section>
 </div>
-~ `data-layout="supporting"` · `data-resizable` · `data-detail-title` · on a pane: `data-sticky="fill"`, `data-join="extra-large"` · on `.s4-content` or `.s4-view`: `data-width` reading, wide, full; `data-fill-view`
+~ `data-layout="supporting"` · `data-resizable` · `data-detail-title` · on a pane: `data-sticky="fill"`, `data-join="extra-large"` · on `.s4-content`, a view or a page: `data-width` reading, wide (full: the content only); `data-fill-view`
 > S4.split.open S4.split.collapse s4-toggle
 -->

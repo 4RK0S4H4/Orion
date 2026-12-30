@@ -53,7 +53,10 @@ Group by date or status with subheaders; put the group total in the subheader. A
 - Use `aria-current="page"` for the current item in navigation lists, `aria-selected` only inside a listbox.
 
 **Don't**
-- Don't put two interactive controls in one interactive item (a link item with a switch in it).
+- Don't put a control inside an interactive item (a link item with a switch in it). An item that opens and also acts is a
+  static `div.s4-list-item` with two controls side by side, neither inside the other: its headline holds the opener, a plain
+  `<button>` or `<a>` with only the browser's button look taken off (`.kb-card-title` in `kanban.html`; Orion draws its focus
+  ring), and its trailing slot the one action. More actions go in a row menu.
 - Don't mix one-, two- and three-line items in a list without reason; set `data-lines` on the list to even them out.
 - Don't show status by color alone; use a [status](../status/) pill with a label.
 

@@ -248,7 +248,7 @@ large 96, each also as an extended FAB with a label.
 | `data-fixed` | pins it 16dp from the bottom end corner, above the nav bar (inside `.s4-app`, put it in its view) and the safe area, at `--s4-z-fab` | — |
 | `aria-label` | required when there's no label | — |
 
-Elevation level 3, level 4 on hover; the shared state layer for hover / focus / press.
+Glass in its own color, with no shadow; the shared state layer for hover, focus and press.
 
 **Do**
 - Use one FAB per screen, for a constructive action (Add Bill, Scan Receipt, Pay).
@@ -256,7 +256,12 @@ Elevation level 3, level 4 on hover; the shared state layer for hover / focus / 
 
 **Don't**
 - Don't use a FAB for minor or destructive actions (Delete, Settings).
-- Don't put two FABs on one screen; use a FAB plus regular buttons.
+- Don't put two FABs on one screen; use a FAB plus regular buttons. In its default color a FAB is the standing "add" action and
+  not the screen's one filled action, so one filled button for the next act may stand beside it; in `data-color="primary"` it is that
+  one filled action, and nothing else is filled (decision 0070; the page checker counts it so).
+
+**The last row under it.** A `data-fixed` FAB lies over the content. End a view whose last row holds a control or a number at its
+end with room for it: `padding-block-end: calc(var(--s4-size-fab) + var(--s4-space-8))` in the app's own stylesheet.
 
 **Accessibility:** native `<button>`, at least 56dp; icon-only FABs need `aria-label`; when collapsed, the label text stays
 in the accessibility tree; forced-colors mode draws a border.
@@ -382,7 +387,7 @@ context beside it). Works inside an [app shell](#app); window classes are contai
 | Part / attribute | Values | Default |
 |---|---|---|
 | `data-fill-view` on a `.s4-view` and on parts in it | **the view fills the window** (decision 0146): the page does not scroll; each part with the attribute takes what is left and scrolls by itself (a table's wrap, a list; a `.s4-split`'s panes scroll each on their own), the others keep their height. Under 600 wide or 480 high the page scrolls as ever. Give the long part the attribute too, or its end cannot be reached (the page checker fails it) | off |
-| `data-width` on `.s4-content` or `.s4-view` | `reading` (720: articles, forms, settings, sign-in), `wide` (1600: tables, boards, editors), `full` (no cap, content only) | 1200 |
+| `data-width` on `.s4-content`, a `.s4-view` or a `.s4-subpage` | `reading` (720: articles, forms, settings, sign-in), `wide` (1600: tables, boards, editors), `full` (no cap, content only) | 1200 |
 | `.s4-split` | grid of two `.s4-split-pane`s, 24 apart | — |
 | `data-layout` | `list-detail`, `supporting` | `list-detail` |
 | `data-open` (split) | list-detail under 840: the detail replaces the list | absent (list shown) |
@@ -1644,6 +1649,10 @@ Forced-colors mode draws a real border.
 `--md-sys-color-outline-variant`, `--md-sys-elevation-level0`–`2`, `--md-sys-typescale-title-medium-*`,
 `--md-sys-typescale-body-medium-*`, `--md-sys-state-*`, `--md-sys-motion-spring-fast-effects`.
 
+**A piece of your own that you press** (a bike on its hook, a seat, a tile) can be a `<button class="s4-card">` with a class of the app: it
+brings the state layer, the focus ring and the touch target, and what is in it, its padding and its ground are yours. A card is a container,
+so an `@container` rule on something inside it measures the card: name the container you mean (`@container s4-app (width >= 840px)`).
+
 ---
 
 <a id="pane"></a>
@@ -1827,7 +1836,10 @@ Group by date or status with subheaders; put the group total in the subheader. A
 - Use `aria-current="page"` for the current item in navigation lists, `aria-selected` only inside a listbox.
 
 **Don't**
-- Don't put two interactive controls in one interactive item (a link item with a switch in it).
+- Don't put a control inside an interactive item (a link item with a switch in it). An item that opens and also acts is a
+  static `div.s4-list-item` with two controls side by side, neither inside the other: its headline holds the opener, a plain
+  `<button>` or `<a>` with only the browser's button look taken off (`.kb-card-title` in `kanban.html`; Orion draws its focus
+  ring), and its trailing slot the one action. More actions go in a row menu.
 - Don't mix one-, two- and three-line items in a list without reason; set `data-lines` on the list to even them out.
 - Don't show status by color alone; use a [status](#status) pill with a label.
 
@@ -4119,7 +4131,7 @@ without a shadow or a line.
 |---|---|---|
 | `.s4-site-header` | lies on the cover, then is glass once the page has moved | `data-over` (the bar's name waits for the scroll, because the cover says it), `data-over="name"` (shown from the start); a `data-keep` button waits until the cover's own button has gone |
 | `.s4-cover` | the first screen | `data-layout="screen"` (a screen of an app beside or under the words), `data-layout="beside"` (any picture, the words on the page), or neither (the words on the picture); `data-place="end | start | spread"` (where the words are); `data-shade="low | medium | high"` (one even tone over the picture) |
-| `.s4-cover-title` | a title that fills its column | `--s4-fit`: the width of its longest line in em; the page checker names it when it is wrong. A word is never broken; a second line is a `<br>` |
+| `.s4-cover-title` | a title that fills its column | `--s4-fit`: the width of its longest line in em; the page checker names it when it is wrong. A word is never broken; a second line is a `<br>`. It fills its `.s4-cover-head`, which also works without a `.s4-cover` around it, for a first screen that is a drawing or type alone |
 | `.s4-story` | a picture that holds while the steps pass | `data-long` on the picture: a tall one that travels with the steps; `data-shots` with a `.s4-story-shot` in each step: a closer picture for each on a phone, for anything with small words in it |
 | `.s4-bleed` | a picture from edge to edge | `data-drift` (it settles from slightly larger as it passes); `--s4-bleed-ratio`, `--s4-bleed-ratio-wide`, `--s4-bleed-at` |
 | `.s4-edge-pair` | a picture and a color, side by side from 840; under it the words come first and then their picture, whichever comes first in the markup | |
@@ -4177,7 +4189,7 @@ their ascent and descent are set to their letters, so every browser puts a title
 |---|---|---|
 | `ember` | Warm and dark, with a sharp broken-letter face; firm corners | A restaurant, a bar, a cellar |
 | `poster` | One flat color with two more beside it, very wide letters, round corners | A festival, a show, a launch |
-| `workshop` | A soft paper ground, a sturdy face, soft corners | A maker, a shop, a market |
+| `workshop` | A soft paper ground, a sturdy face, round corners | A maker, a shop, a market |
 | `field` | Black and white with very large titles in Inter; no typeface of its own | Research, an archive, an exhibition |
 
 `data-ground="second"` and `"third"` on a section use the character's other flat colors, where it has them (`poster`).
@@ -4259,7 +4271,7 @@ moved into a field for you (decision 0049); the saved mark is a status region.
 
 Lets people enter and edit text. A filled box with medium corners (decisions 0009, 0023, 0024): no outline, surface-container-highest fill and the label
 above the box, always visible. Icons, prefix / suffix, supporting text, counter, error state, select and auto-growing
-textarea. 48dp tall, tabular figures. There is one look: `data-variant` is ignored.
+textarea. 48dp tall (`--s4-size-touch-target`; `--s4-size-text-field`, 56, is the search field), tabular figures. There is one look: `data-variant` is ignored.
 
 ```html
 <div class="s4-text-field">
@@ -4372,6 +4384,10 @@ chooses, Escape closes the list (a second Escape clears the field), Tab leaves. 
 **When to use:** more than about seven options, or options from a server (people, places, products), or a value that may
 be new (`data-free`). **Not:** up to about seven fixed options (a select, which opens the same glass list, or radios);
 several values (the [tag input](#tag-input)); a command (the [palette](#palette)); filtering a page (the [search](#search) bar).
+
+**Options you have already** (a dozen customers in the app's own data) go in the `<template>`, also when your script writes the field: they
+are found at once. `S4.combobox.source` is for a server: it waits 220 ms after the last key and says Searching…. The template is read
+when the field appears, so a list that changes is a field written again.
 
 **Do** name the options as people know them and add a supporting line when two could be confused. Put the list's
 `<template>` in the order you want it shown; matches that start with the text come first. **Don't** put actions in the
