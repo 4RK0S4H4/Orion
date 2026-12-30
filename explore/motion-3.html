@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>How Things Close</title>
+<link rel="stylesheet" href="../components/orion.css">
+<link id="rv-css" rel="stylesheet" href="lib/review.css">
+<style>
+/* The quiz around the previews: layout only (decision 0048). Looks come from Orion; the motion drafts are in lib/leaving.js. */
+html { scroll-padding-block-start: var(--s4-space-20, 80px); }
+body { margin: 0; background: var(--md-sys-color-surface); color: var(--md-sys-color-on-surface); }
+.lab { max-inline-size: var(--s4-layout-content-wide, 1200px); margin: 0 auto; padding: calc(var(--s4-space-16) + var(--s4-space-5)) var(--s4-space-3) var(--s4-space-16); display: flex; flex-direction: column; gap: var(--s4-space-16); }
+.lab h1, .lab h2, .lab p { margin: 0; }
+.lab-intro { display: flex; flex-direction: column; gap: var(--s4-space-3); max-inline-size: 60ch; padding-inline: var(--s4-space-1); }
+.lab-intro p, .lab-sec > p { color: var(--md-sys-color-on-surface-variant); }
+.lab-sec { display: flex; flex-direction: column; gap: var(--s4-space-1); min-inline-size: 0; }
+.lab-sec > :is(p, h2) { max-inline-size: 60ch; padding-inline: var(--s4-space-1); }
+.lab-sec > h2 { margin-block-end: var(--s4-space-1); }
+.lab-sec > .rv-group { --rv-min: 300px; margin-block-start: var(--s4-space-4); }
+.rv-card { min-inline-size: 0; }
+/* The scrubber stands at the top here: panels and questions come up from the bottom of a phone, right where it usually is. It is a
+   popover, so motion-3.js can put it above whatever opened last. */
+.rv.rv-scrub { inset-block: calc(var(--s4-space-2) + env(safe-area-inset-top, 0px)) auto; margin: 0; border: 0; overflow: visible; }
+
+/* ================= what is being judged: a small part of an app ================= */
+.rv-preview.mo-preview { flex: 1; margin-inline: calc(-1 * var(--s4-space-2)); margin-block-end: calc(-1 * var(--s4-space-2)); padding: var(--s4-space-3); }
+.mo-scene { display: flex; flex-direction: column; gap: var(--s4-space-3); }
+.mo-scene > .s4-row { justify-content: space-between; }
+.mo-menu { min-block-size: 272px; }
+.mo-app { block-size: 380px; overflow: hidden; border-radius: var(--md-sys-shape-corner-medium); }
+.mo-app .s4-app { block-size: 100%; min-block-size: 0; }
+.mo-app .s4-app-body { min-block-size: 0; overflow: hidden auto; }
+.rv-preview.mo-flush { padding: 0; }
+@media (min-width: 600px) { .lab { padding-inline: var(--s4-space-6); } }
+</style>
+</head>
+<body>
+<main class="lab">
+  <header class="lab-intro">
+    <h1 class="s4-headline-large">How Things Close</h1>
+    <p class="s4-body-large">Today a menu closes in two steps: the words go, then an empty piece of glass hangs there and shrinks. In every new option here, words and glass leave together. How things open stays the same.</p>
+    <p class="s4-body-large">Open each one, close it a few times at your own speed, and pick what feels right. To stop on a moment: open it, tap Freeze at the top, close it, then drag along the bar.</p>
+  </header>
+
+  <section class="lab-sec" aria-labelledby="q-menu">
+    <h2 class="s4-headline-small" id="q-menu">1. A Menu</h2>
+    <p class="s4-body-large">Tap Sort By, then pick a row or tap beside it. Pickers, tips and messages will close the same way.</p>
+    <div class="rv-group" id="g-menu"></div>
+  </section>
+  <section class="lab-sec" aria-labelledby="q-panel">
+    <h2 class="s4-headline-small" id="q-panel">2. A Panel</h2>
+    <p class="s4-body-large">Tap Filters, then close it with the button, the X or a tap beside it. Pulling it down with a finger already works as one piece and stays. On a computer the panel stands at the side.</p>
+    <div class="rv-group" id="g-panel"></div>
+  </section>
+  <section class="lab-sec" aria-labelledby="q-ask">
+    <h2 class="s4-headline-small" id="q-ask">3. A Question, Back to Its Button</h2>
+    <p class="s4-body-large">Tap Delete Trip, then answer. Watch the button as the question goes: which one tells you best where you are again?</p>
+    <div class="rv-group" id="g-ask"></div>
+  </section>
+  <section class="lab-sec" aria-labelledby="q-bar">
+    <h2 class="s4-headline-small" id="q-bar">4. The Bar for Picked Rows</h2>
+    <p class="s4-body-large">Tap a round picture to pick a row: the bar comes up. Tap the X in the bar to let go. Today the bar has no way out at all, it is just gone.</p>
+    <div class="rv-group" id="g-bar"></div>
+  </section>
+</main>
+<footer></footer>
+<script src="lib/scrub.js"></script>
+<script src="../components/assets/icons.js"></script>
+<script src="../components/orion.js"></script>
+<script src="lib/leaving.js"></script>
+<script src="lib/questions.js"></script>
+<script src="lib/review.js"></script>
+<script src="lib/motion-3.js"></script>
+</body>
+</html>

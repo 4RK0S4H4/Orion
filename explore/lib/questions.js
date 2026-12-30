@@ -581,5 +581,19 @@ window.S4_REVIEW_DEMOS = [
       { id: 'reach', label: 'How far a brand may go', help: 'Typeface, color, corners and page.',
         options: [{ v: 'A', label: 'A Whole Character' }, { v: 'B', label: 'Its Own Typeface and Color' }, { v: 'C', label: 'One Color on Orion, as Today' }] }
     ]
+  },
+  {
+    id: 'motion-3', title: 'How Things Close', href: 'explore/motion-3.html',
+    answersIntro: 'Pick one option per question. Your answers save in this browser as you go. Copy them here and paste them to Claude.',
+    questions: [
+      { id: 'menu', label: 'How a menu closes', help: 'Pickers, tips and messages close the same way.',
+        options: [{ v: 'A', label: 'Slips Back as One' }, { v: 'B', label: 'Folds Up Into Its Button' }, { v: 'C', label: 'Words First, Then the Glass, as Today' }] },
+      { id: 'panel', label: 'How a panel closes', help: 'From the bottom of a phone, or the side of a computer.',
+        options: [{ v: 'A', label: 'Sinks and Fades as One' }, { v: 'B', label: 'Slides Out Past the Edge' }, { v: 'C', label: 'Words First, Then the Glass, as Today' }] },
+      { id: 'ask', label: 'How a question closes, back to its button', help: 'Which one tells you best where you are again?',
+        options: [{ v: 'A', label: 'Sinks, and the Button Lights Up' }, { v: 'B', label: 'Steps Toward the Button' }, { v: 'C', label: 'Words First, Then the Glass, as Today' }] },
+      { id: 'bar', label: 'How the bar for picked rows goes', help: 'When you let go of the last picked row.',
+        options: [{ v: 'A', label: 'Sinks and Fades as One' }, { v: 'B', label: 'Slides Out Past the Edge' }, { v: 'C', label: 'Gone at Once, as Today' }] }
+    ]
   }
 ];

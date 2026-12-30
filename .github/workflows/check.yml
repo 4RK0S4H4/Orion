@@ -24,6 +24,7 @@ permissions:
 #   language (chromium, webkit, firefox)   test:language: German, Arabic, Bengali, Japanese and long words on every page (round 156)
 #   frameworks (chromium, webkit, firefox) test:frameworks: strict security, one event, modules, React, htmx and Turbo (round 158)
 #   speed (phone, desktop, grown app, words)   test:speed, test:desktop, test:words and test:mount
+#   closing (chromium, webkit)             test:closing: the lab of round 161, always
 #   labs                                   the quick path's own checks (changed lab pages and the lab answers)
 #   pages, browsers (webkit), browsers (firefox)   aggregates: one name each for branch protection; they pass only when
 #                                          everything behind them passed (or, on the quick path, was skipped on purpose);
@@ -364,6 +365,31 @@ jobs:
         with:
           browser: chromium
       - run: ${{ matrix.part.run }}
+
+  # The lab of round 161, how things close, in Chromium and in Safari's engine: every option held frame by frame, words and glass
+  # leaving together (issue 226; WebKit because of issue 202), its answers, and its pictures to look at. Goes when the lab is built.
+  closing:
+    name: closing (${{ matrix.browser }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/playwright
+        with:
+          browser: ${{ matrix.browser }}
+      - run: npm run test:closing -- --browser=${{ matrix.browser }} --shots=tests/out/closing
+      - run: npm run test:labs -- explore/motion-3.html
+        if: ${{ !cancelled() && matrix.browser == 'chromium' }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: output-closing-${{ matrix.browser }}
+          path: tests/out
+          if-no-files-found: ignore
 
   # The quick path (labs, docs and markdown only): the checks that can fail on such a change. "npm run check" is the
   # job "tokens", which always runs.
