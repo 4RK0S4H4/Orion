@@ -179,6 +179,8 @@ After an independent review (no component is new):
 ### Checks
 
 - The page checker holds a motion at the press instead of at the first frame, and says what a rail's tree was doing when it reports one (`npm run test:held`). Issue 227 stays open: it was not reproduced.
+- **Fixed: the mid-motion check mixed up tooltips of pages checked side by side** (issue 229). One page's tooltip could be reported as a part that changes at once, or cover a real one on another page. Each page keeps its own now.
+- Its "expand" step presses only buttons that open something, no longer a rail with `data-expand="off"`.
 
 ### The working table (round 157, decision 0146)
 

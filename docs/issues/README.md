@@ -39,15 +39,24 @@ here, numbered, with their image in `img/`; a GitHub issue stays on GitHub until
   next question; and 60 runs of the rail on a runner kept busy by six other programs, 30 of them without the hold below. None reported anything.
   **Kept from the search:** the check now holds every transition at the press, not at the first frame. It closes a gap in the check itself (`tests/held.mjs`
   shows the same snap without it, but only with Chromium's clock put forward, so it may not be this one), and it changes no other result. The report now says what the tree was doing: its opacity,
-  its animations and the rail's state. **When it comes back:** read that line first.
+  its animations and the rail's state. **When it comes back:** read that line first. Issue 229's cause (tooltips noted for the wrong page) can't be this one: no
+  tooltip lay here. But while looking (CI job 163253144823), a copy of the check without that hold did show this very report in Firefox, with nothing
+  imitated, when every frame took 120 ms: the tree at opacity 1, its fade over. With the hold it reported nothing.
 
 - **228.** Open (found 2026-12-26, round 157). One seed of `test:navigate` (1516) failed once in Firefox in CI and passed in later runs. No cause found.
 
-- **229.** Open (found 2026-12-30, CI job 163195644174 on 1e09daa0): "expand opening, 0%" on `components/base/themes.html` in Firefox, once in 75 page
-  runs. The handle of the switch beside the rail (153,428, 32x28) changed at once. That commit differs only in two notes from e96272c9, which was
-  green. **Found:** the check presses the wrong thing there. Its "expand" kind looks for `[data-expand]`, which is also the rail's own option
-  (`data-expand="off"`), so it presses the middle of the rail, a destination. **Not known:** why the switch's handle changed. Correcting the selector
-  alone would hide that, so find it first, in Firefox. A green re-run is not an answer.
+- **229.** Done 2026-12-30, in the check; no component was wrong (found 2026-12-30, CI job 163195644174 on 1e09daa0): "expand opening, 0%" on
+  `components/base/themes.html` in Firefox, once in 75 page runs, at 153,428 32x28. **It was never the switch's handle.** It was the rail item's
+  tooltip, "Bills", lying over the switch. The check scrolled the page under a resting pointer, so an item of the rail came to lie under it. On a
+  slow run its tooltip rose after the picture before and ahead of the press. The check leaves tooltips out, but its list of tooltips was
+  one for the whole process, and the suite checks four pages side by side: another page emptied the list between this page's last picture and its
+  report. **Shown in Firefox in CI**
+  with the check as it was: on a busy runner, three other pages checked beside it and nothing forced, 53 of 100 runs reported this very box, 153,428
+  32x28 (job 163253145239); with the wait made longer, 18 of 18, and 0 of 18 with no page beside it (job 163253144823, whose pictures show the
+  tooltip there). In the switch nothing changed or ran.
+  It could also go the other way: another page's tooltip could cover a real snap. **Now** each page keeps its own list, for each step.
+  `tests/held.mjs` fails on the old check both ways (a tooltip reported, a switch that does go at once missed). The "expand" kind no longer takes the
+  rail's own `data-expand` for an opener; every real expander is still pressed: 11 before and after (5 at 390, 6 at 1280, over the components, templates and Showcase).
 
 ## From the Bank Reconciliation app, and two small items (2026-12-19, round 116, GitHub `from-app` issues #18 to #23 and #33)
 
