@@ -3,7 +3,7 @@
    is folded and unfolded on a machine that loses time in five places.
      held      the check as it is reports nothing, in every engine
      not held  a copy of the check without its hold at the press reports a snap in Chromium with each fade's clock put forward,
-               so this test can fail. That clock is imitated: no real engine has shown it here. Firefox and WebKit only say what they found
+               so this test can fail. That clock is imitated. Firefox and WebKit only say what they found
    And two pages checked side by side, as the suite's workers do, keep what they saw apart (issue 229):
      tooltip   a tooltip that rose under a resting pointer just before the press is no snap, whatever another page's check does meanwhile
      covered   a switch that does go at once is still a snap when the other page shows a tooltip in the same place
