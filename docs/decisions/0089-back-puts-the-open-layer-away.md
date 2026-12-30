@@ -26,6 +26,13 @@ Pushing an entry when a layer opens makes Back close it natively, but every othe
 through history, and an answer that navigates (a palette command that opens a view) would race that step and could undo its own
 navigation. Undoing the step only when Back arrives with a layer open touches the history in that one case.
 
+## Amended 2026-12-30 (round 162)
+On a phone, Back with a panel or a question open over a page or a split's detail closed both. Rule 3 relied on a listener that runs in the capture phase
+running first; at the window Chromium calls them in the order they were added, and pages and splits add theirs before dialogs do. Core
+adds the first one now and hands Back to `dialog.js`. A layer already on its way out (0153) is finished at once, so the page is no longer inert
+and the focus goes to the list. A menu is not a layer: Back moves, and the menu closes with what it hung from (it stayed open unseen, its
+button said so, and it was there again with the detail). Proof: `test:closing --part=detail`, which failed on the code before.
+
 ## Limits
 On an iPhone the edge swipe still shows Safari's preview of the screen before while the finger moves; the layer closes and the
 screen comes back when it lets go. A layer open on the first entry of a tab has no screen before it: Back leaves the page, as it

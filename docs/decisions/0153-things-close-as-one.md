@@ -33,6 +33,7 @@ moves by itself. How things open has not changed.
 - `npm run test:closing`, in Chromium, WebKit and Firefox: every surface held frame by frame, words against glass, in the styles and in pictures; distance, time and way against its pick; nothing cut by a box; the
   bars in a list, a table, a pane, a split and a panel, with nothing around them moving; reopening, fast presses, Escape, Back, `S4.destroy`, the promise; no style or size read at the press.
 - The page checker: `leave together` fails a word that is more there, or less, than its glass while they leave (`bad-leave-glass.html`, `bad-leave-apart.html`).
+- A table beside its detail (`--part=detail`): the bar, a menu, a panel and a question on their way out while the detail opens or closes, or the person goes Back.
 
 ## Known
 

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bills · Orion Test</title>
+<!-- tests/closing.mjs (decisions 0152 and 0153): a table beside its detail, with a bar for picked rows, and a menu, a question and a panel in the
+     detail: what leaves while the detail opens or closes under it -->
+<link rel="stylesheet" href="../../components/orion.css">
+</head>
+<body>
+<div class="s4-app">
+  <div class="s4-app-body">
+  <header class="s4-top-app-bar"><div class="s4-app-bar-title-group"><h1 class="s4-app-bar-title">Bills</h1></div></header>
+  <main class="s4-content" id="main" data-width="wide">
+    <div class="s4-split" id="work" style="--s4-split-list: calc(100% - 22rem)">
+      <section class="s4-split-pane" id="list" aria-label="Bills"><div class="s4-table-wrap"><table class="s4-table" id="bills" data-selection-bar="#bar" aria-label="Bills"><thead><tr>
+        <th scope="col" data-check><label class="s4-checkbox"><input type="checkbox" aria-label="Select All Bills"><span class="s4-checkbox-box"></span></label></th><th scope="col" data-field="vendor" data-primary>Vendor</th><th scope="col" data-field="due">Due</th>
+      </tr></thead></table></div></section>
+      <section class="s4-split-pane" id="detail" data-sticky aria-label="Bill">
+        <div class="s4-row"><button class="s4-button" data-variant="text" type="button" data-split-back><span class="s4-icon" data-icon="back"></span>Bills</button></div>
+        <div class="s4-pane"><h2 class="s4-pane-title" id="vendor">Harbor Paper</h2><dl class="s4-dl"><div><dt>Due</dt><dd id="due">Friday</dd></div></dl>
+          <div class="s4-row"><button class="s4-button" data-variant="tonal" data-color="neutral" type="button" id="b-more" data-menu="more">More</button><button class="s4-button" data-variant="tonal" data-color="neutral" type="button" id="b-edit" data-sheet="edit">Edit</button><button class="s4-button" data-variant="tonal" data-color="error" type="button" id="b-ask" data-dialog="ask">Delete</button></div></div>
+        <div class="s4-menu" id="more" popover><button class="s4-menu-item" type="button">Duplicate</button><button class="s4-menu-item" type="button">Archive</button></div>
+        <dialog class="s4-dialog" id="ask" aria-labelledby="ask-h"><h2 class="s4-dialog-headline" id="ask-h">Delete This Bill?</h2><div class="s4-dialog-content"><p>It leaves the list for everyone.</p></div><div class="s4-dialog-actions"><button class="s4-button" data-variant="text" data-close="" type="button">Keep</button><button class="s4-button" data-color="error" data-close="delete" type="button" id="b-yes">Delete</button></div></dialog>
+      </section>
+    </div>
+  </main>
+    <div class="s4-selection-bar" id="bar" hidden><button class="s4-icon-button" type="button" aria-label="Clear Selection" data-selection-clear id="b-clear"><span class="s4-icon" data-icon="close"></span></button><span class="s4-selection-count" data-selection-count>0 Selected</span><button class="s4-icon-button" type="button" aria-label="Archive Selected"><span class="s4-icon" data-icon="archive"></span></button></div>
+  </div>
+</div>
+<dialog class="s4-side-sheet" id="edit" aria-labelledby="edit-h"><div class="s4-sheet-header"><h2 class="s4-sheet-title" id="edit-h">Edit Bill</h2><button class="s4-icon-button" data-close aria-label="Close" type="button" id="b-shut"><span class="s4-icon" data-icon="close"></span></button></div><div class="s4-sheet-content"><p>Harbor Paper, due on Friday.</p></div></dialog>
+<script src="../../components/assets/icons.js"></script>
+<script src="../../components/orion.js"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  S4.ready.then(function () {
+    var t = S4.table($('bills'), { id: 'id', row: function (tr) { tr.dataset.splitOpen = ''; } });
+    t.setRows(['Harbor Paper', 'Mill Electric', 'North Water', 'Quay Print', 'Dock Cleaning', 'Pier Phones'].map(function (n, i) { return { id: i + 1, vendor: n, due: 'Friday' }; }));
+    $('bills').addEventListener('s4-select', function (e) { $('work').dataset.detailTitle = $('vendor').textContent = e.detail.data.vendor; });
+    window.PICK = function (n) { $('bills').querySelectorAll('tbody .s4-checkbox input')[n].click(); };
+    window.OPEN = function (n) { var tr = $('bills').querySelectorAll('tbody tr')[n]; tr.focus(); S4.split.open($('work')); };
+  });
+  /* the answer takes the bill away, and its detail with it */
+  $('ask').addEventListener('s4-close', function (e) { if (e.detail.value === 'delete') S4.split.open($('work'), false); });
+  window.CLOSING = { bar: { open: function () { PICK(0); }, close: function () { $('b-clear').click(); }, el: 'bar', back: ['panel', 'down'] } };
+})();
+</script>
+</body>
+</html>

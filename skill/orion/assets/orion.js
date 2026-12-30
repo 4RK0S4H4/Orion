@@ -485,12 +485,16 @@
   var refollow = function () {   /* scroll and resize events come once a frame at most */
     var sees = function (r, c) { return c.top <= r.bottom && c.bottom >= r.top && c.left <= r.right && c.right >= r.left; };
     document.querySelectorAll(':popover-open, dialog[open]').forEach(function (p) {
-      var at = p._s4pin, r = at && at[0].getBoundingClientRect(), n = at && at[0].parentElement, ok = r && sees(r, new DOMRect(0, 0, innerWidth, innerHeight));
+      var at = p._s4pin, r = at && at[0].getBoundingClientRect(), n = at && at[0].parentElement, ok = r && (!at[0].getClientRects || at[0].getClientRects().length) && sees(r, new DOMRect(0, 0, innerWidth, innerHeight));
       for (; ok && n; n = n.parentElement) ok = getComputedStyle(n).overflow === 'visible' || sees(r, n.getBoundingClientRect());   /* in the screen and in every scroller it sits in */
       if (r) ok ? S4.position(p, at[0], at[1]) : S4.util.emit(p, 's4-anchor-out');
     });
   };
   addEventListener('scroll', refollow, { capture: true, passive: true }); addEventListener('resize', refollow);
+  /* Back is heard here first and handed to the open layer (dialog.js): the window calls its listeners in the order they were added in some
+     browsers, capture or not, and pages and splits add theirs before dialogs do, so one Back closed a panel and the page under it (0089).
+     A menu is no layer: it goes with what it hangs from, once that has left the screen */
+  addEventListener('popstate', function (e) { if (S4.util._layer) S4.util._layer(e); setTimeout(refollow, 99); }, true);
 
   /* ---------- motion ---------- */
   var reduce = matchMedia('(prefers-reduced-motion: reduce)');
@@ -12945,7 +12949,7 @@ S4.register('banner', '.s4-banner [data-dismiss]', function (btn) {
     history.go(by);
     undo.t = setTimeout(function () { if (undo) retry(-1); }, 1000);
   }
-  window.addEventListener('popstate', function (e) {
+  S4.util._layer = function (e) {
     var st = e.state && e.state.s4layer;
     if (undo) {
       e.stopImmediatePropagation();
@@ -12953,12 +12957,13 @@ S4.register('banner', '.s4-banner [data-dismiss]', function (btn) {
       return;
     }
     var d = top();
+    if (!d) S4.util.all(document, 'dialog[open]').forEach(function (x) { if (x._s4closing) x._s4end(); });   /* one on its way out is done, so the page is no longer inert and the focus can go where Back goes */
     if (!d || !d._s4mark || st === d._s4mark) return;   /* back on the entry the layer opened on: nothing to undo */
     e.stopImmediatePropagation();
     undo = { mark: d._s4mark, tried: 0 };
     close(d, '');
     retry(1);
-  }, true);
+  };
   window.addEventListener('hashchange', function (e) { if (undo) e.stopImmediatePropagation(); }, true);
 
   S4.dialog = { open: open, close: close };

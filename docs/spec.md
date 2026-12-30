@@ -689,7 +689,8 @@ Do, then offer Undo, instead of "Are you sure?".
   such view or page, nothing to go back to). Code that needs the new screen waits for it, never for a timer. [0145]
 - **Back or Forward with a layer open** (dialog, palette, modal or tool panel) closes the topmost one as Cancel and nothing
   else; the address and the view stay. A layer never adds a history entry. Built once in `dialog.js` for every layer
-  opened through `S4.dialog`, `S4.sheet`, `S4.palette`. [0089]
+  opened through `S4.dialog`, `S4.sheet`, `S4.palette`; core hears Back first and hands it over, so a page or a detail under the
+  layer never hears it. A menu is no layer: it goes with the detail or the page it hangs in. One still on its way out is done at once. [0089, 0153]
 
 ## 9. Components by family
 

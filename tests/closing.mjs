@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* Words and glass leave together (decision 0153, issue 226), on the real components: tests/fixtures/closing.html has one of each thing
-   that opens over the page. Four parts (--part=held | live | boxes | sheets; the sheets only with --shots):
+   that opens over the page. Five parts (--part=held | live | boxes | detail | sheets; the sheets only with --shots):
    held    each way out is held and stepped through at 60 frames a second. In each frame the page is asked how much of the glass is left,
            how much of each word, where both are and whether a word changed size; on a phone in the dark pictures at a few moments are held
            against that, because a browser can fail to draw what its styles say (issue 202: Safari's engine dropped the moving glass and
@@ -11,6 +11,8 @@
    sheets  pictures to look at, --shots=<folder>: the menu, the panel, the question and the bar, moment by moment, light and dark
    boxes   the bar for picked rows where a box in the page clips it (tests/fixtures/closing-box.html): nothing around it moves as it steps out of
            the box, and picking a row again half way puts it back in the box with no jump
+   detail  a table beside its detail (tests/fixtures/closing-detail.html): the bar, a menu, a panel or a question on its way out while the detail
+           opens, closes or the person goes Back: one step at a time, nothing left on the screen, the focus never lost
    --root=<checkout> runs it on another copy of Orion (it must fail on one from before 0153; copy the fixture there first).
      node tests/closing.mjs [--browser=chromium|webkit|firefox] [--part=live] [--only=menu,panel] [--shots=tests/out/closing] */
 import { createServer } from 'node:http';
@@ -27,7 +29,7 @@ let pw; try { pw = await import('playwright'); } catch { pw = createRequire(join
 const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.woff2': 'font/woff2', '.json': 'application/json', '.svg': 'image/svg+xml' };
 const server = createServer((req, res) => { const f = join(root, decodeURIComponent(new URL(req.url, 'http://x').pathname)); if (!f.startsWith(root) || !existsSync(f) || statSync(f).isDirectory()) { res.writeHead(404); return res.end(); } res.writeHead(200, { 'content-type': MIME[extname(f)] || 'application/octet-stream' }); res.end(readFileSync(f)); });
 await new Promise((r) => server.listen(0, r));
-const BOX_ = `http://localhost:${server.address().port}/tests/fixtures/closing-box.html`, URL_ = `http://localhost:${server.address().port}/tests/fixtures/closing.html`;
+const DETAIL_ = `http://localhost:${server.address().port}/tests/fixtures/closing-detail.html`, BOX_ = `http://localhost:${server.address().port}/tests/fixtures/closing-box.html`, URL_ = `http://localhost:${server.address().port}/tests/fixtures/closing.html`;
 const browser = await pw[engine].launch();
 let bad = 0; const fail = (m) => { bad++; console.log('FAIL', m); }, say = (ok, m, more) => (ok ? console.log('ok  ', m) : fail(m + (more === undefined ? '' : ' ' + JSON.stringify(more))));
 if (shots) mkdirSync(shots, { recursive: true });
@@ -294,6 +296,52 @@ if (part('boxes')) for (const [w, h] of [[390, 844], [1280, 900]]) {
   say(!Object.keys(moved).length, `${w}: as a bar leaves, its box cuts nothing off it and nothing around it moves (${all.join(', ')})`, moved);
   say(!Object.keys(jumped).length, `${w}: a row picked again half way: the bar is back in its box, from where it was`, jumped);
   await pg.context().close();
+}
+
+/* ---------- detail ---------- a table beside its detail (0152): what leaves while the detail opens or closes under it */
+if (part('detail')) for (const [w, h] of [[390, 844], [1280, 900]]) {
+  const phone = w < 840, fresh = async () => { const pg = await page({ viewport: { width: w, height: h } }, DETAIL_); await pg.evaluate(() => S4.ready); await Q.quiet(pg); return pg; };
+  const state = (pg) => pg.evaluate(() => { const $ = (id) => document.getElementById(id), on = (x) => !!x.getClientRects().length && +getComputedStyle(x).opacity > 0, a = document.activeElement;
+    return { detail: $('work').hasAttribute('data-open'), focus: a === document.body ? 'body' : a.closest('#detail') ? 'detail' : a.closest('#list') ? 'list' : a.closest('dialog') ? 'dialog' : a.id || a.className || a.tagName, unseen: a !== document.body && !a.getClientRects().length, bar: on($('bar')), menu: on($('more')), ask: $('ask').open, edit: $('edit').open, left: ['bar', 'more', 'ask', 'edit'].filter((id) => ['opacity', 'transform', 'overflow', 'visibility', id === 'bar' ? 'position' : 'filter', id === 'bar' ? 'width' : 'filter'].some((k) => $(id).style[k]) || $(id).getAnimations({ subtree: true }).some((a) => !a.transitionProperty && a.effect.getComputedTiming().endTime < 5000)), inert: !!$('work').closest('[inert]'), wide: document.documentElement.scrollWidth - innerWidth, here: /closing-detail/.test(location.href), expanded: $('b-more').getAttribute('aria-expanded') }; });
+  const is = async (pg, what, want) => { await Q.quiet(pg); const st = await state(pg), base = { bar: false, menu: false, ask: false, edit: false, unseen: false, inert: false, here: true, expanded: 'false', ...want }, off = Object.keys(base).filter((k) => (base[k] instanceof RegExp ? !base[k].test(st[k]) : st[k] !== base[k])); say(!off.length && !st.left.length && st.wide < 1, `${w}: ${what}`, st); };
+  const open = async (pg) => { await pg.evaluate(() => OPEN(1)); await Q.quiet(pg); };
+  { const pg = await fresh();
+    await pg.evaluate(() => { PICK(0); PICK(1); }); await Q.quiet(pg);
+    await pg.evaluate(async () => { document.getElementById('b-clear').click(); await __closing.nap(50); OPEN(1); });
+    await is(pg, 'a detail opened while the bar for picked rows leaves: the bar is gone and the focus is where the person is', { detail: true, focus: phone ? /detail/ : /list/ });
+    if (phone) { await pg.goBack().catch(() => {}); await is(pg, 'Back: the list, its row, and no bar', { detail: false, focus: /list/ }); }
+    await pg.evaluate(() => { PICK(2); }); await Q.quiet(pg); say(await pg.evaluate(() => __closing.whole('bar')) === 'whole', `${w}: rows picked again: the bar is whole`);
+    /* picked, and the detail opened over the list with the bar still there */
+    await open(pg); if (phone) { await pg.goBack().catch(() => {}); await Q.quiet(pg); }
+    await pg.evaluate(() => document.getElementById('b-clear').click());
+    await is(pg, 'cleared after a look at a detail: the bar goes', { detail: !phone, focus: /./ });
+    await pg.context().close(); }
+  /* something in the detail is on its way out, or still open, and the person goes Back */
+  for (const [what, id, shut] of [['a menu', 'b-more', () => S4.menu.close(document.getElementById('more'))], ['a panel', 'b-edit', () => { S4.sheet.close('edit'); }], ['a question', 'b-ask', () => { S4.dialog.close('ask', ''); }]]) {
+    const pg = await fresh(); await open(pg);
+    await pg.evaluate((id) => { const b = document.getElementById(id); b.focus(); b.click(); }, id); await Q.quiet(pg);
+    if (phone) {
+      await pg.evaluate(async (f) => { (0, eval)('(' + f + ')')(); await __closing.nap(40); history.back(); }, shut.toString());
+      await is(pg, `Back while ${what} in the detail leaves: the detail closes, the focus is on the list`, { detail: false, focus: /list/ });
+      await open(pg); await pg.evaluate((id) => { const b = document.getElementById(id); b.focus(); b.click(); }, id); await Q.quiet(pg);
+      await pg.goBack().catch(() => {});
+      if (id === 'b-more') await is(pg, 'Back with a menu open in the detail: the list, and no menu left over it', { detail: false, focus: /list/ });
+      else { await is(pg, `Back with ${what} open in the detail: only that closes`, { detail: true, focus: /detail/ }); await pg.goBack().catch(() => {}); await is(pg, 'and Back again: the list', { detail: false, focus: /list/ }); }
+    } else {
+      await pg.evaluate(async (f) => { (0, eval)('(' + f + ')')(); await __closing.nap(40); S4.split.open(document.getElementById('work'), false); }, shut.toString());
+      await is(pg, `the split closed while ${what} in the detail leaves: it is gone, the focus is on its button`, { detail: false, focus: /detail/ });
+    }
+    await pg.context().close();
+  }
+  /* an answer that takes the detail away with it */
+  { const pg = await fresh(); await open(pg);
+    await pg.evaluate(() => { const b = document.getElementById('b-ask'); b.focus(); b.click(); }); await Q.quiet(pg);
+    const mid = await pg.evaluate(async () => { const d = document.getElementById('ask'); document.getElementById('b-yes').click(); await __closing.nap(70); return [d.getClientRects().length > 0, +getComputedStyle(d).opacity]; });
+    say(mid[0] && mid[1] > 0 && mid[1] < 1, `${w}: a question in the detail is seen as it leaves`, mid);
+    await is(pg, 'the answer closes the detail: the question is gone, the focus is not lost', { detail: false, focus: phone ? /list/ : /detail/ });
+    await open(pg); await pg.evaluate(() => { const b = document.getElementById('b-ask'); b.focus(); b.click(); }); await Q.quiet(pg);
+    say(await pg.evaluate(() => { const d = document.getElementById('ask'); return d.open && getComputedStyle(d).opacity === '1' && d.contains(document.elementFromPoint(...((r) => [r.left + r.width / 2, r.top + r.height / 2])(d.getBoundingClientRect()))); }), `${w}: and asked again it is there, whole`);
+    await pg.context().close(); }
 }
 
 /* ---------- sheets ---------- */

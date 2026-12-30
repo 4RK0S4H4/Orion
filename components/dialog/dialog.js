@@ -186,7 +186,7 @@
     history.go(by);
     undo.t = setTimeout(function () { if (undo) retry(-1); }, 1000);
   }
-  window.addEventListener('popstate', function (e) {
+  S4.util._layer = function (e) {
     var st = e.state && e.state.s4layer;
     if (undo) {
       e.stopImmediatePropagation();
@@ -194,12 +194,13 @@
       return;
     }
     var d = top();
+    if (!d) S4.util.all(document, 'dialog[open]').forEach(function (x) { if (x._s4closing) x._s4end(); });   /* one on its way out is done, so the page is no longer inert and the focus can go where Back goes */
     if (!d || !d._s4mark || st === d._s4mark) return;   /* back on the entry the layer opened on: nothing to undo */
     e.stopImmediatePropagation();
     undo = { mark: d._s4mark, tried: 0 };
     close(d, '');
     retry(1);
-  }, true);
+  };
   window.addEventListener('hashchange', function (e) { if (undo) e.stopImmediatePropagation(); }, true);
 
   S4.dialog = { open: open, close: close };
