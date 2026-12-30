@@ -62,6 +62,7 @@
     });
   });
   S4Review.page('motion-3');
+  document.querySelector('.lab').setAttribute('data-ready', '');
 
   /* the scrubber above everything, also above a panel that makes the rest of the page inert (it listens on the window) */
   function raise() {

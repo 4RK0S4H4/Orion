@@ -8,13 +8,14 @@
 <link id="rv-css" rel="stylesheet" href="lib/review.css">
 <style>
 /* The quiz around the previews: layout only (decision 0048). Looks come from Orion; the motion drafts are in lib/leaving.js. */
-html { scroll-padding-block-start: var(--s4-space-20, 80px); }
+html { scroll-padding-block-start: calc(var(--s4-space-16) + var(--s4-space-4)); }
 body { margin: 0; background: var(--md-sys-color-surface); color: var(--md-sys-color-on-surface); }
 .lab { max-inline-size: var(--s4-layout-content-wide, 1200px); margin: 0 auto; padding: calc(var(--s4-space-16) + var(--s4-space-5)) var(--s4-space-3) var(--s4-space-16); display: flex; flex-direction: column; gap: var(--s4-space-16); }
 .lab h1, .lab h2, .lab p { margin: 0; }
 .lab-intro { display: flex; flex-direction: column; gap: var(--s4-space-3); max-inline-size: 60ch; padding-inline: var(--s4-space-1); }
 .lab-intro p, .lab-sec > p { color: var(--md-sys-color-on-surface-variant); }
 .lab-sec { display: flex; flex-direction: column; gap: var(--s4-space-1); min-inline-size: 0; }
+.lab:not([data-ready]) > .lab-sec { display: none; }   /* shown with their options in them, so nothing is pushed down as they come */
 .lab-sec > :is(p, h2) { max-inline-size: 60ch; padding-inline: var(--s4-space-1); }
 .lab-sec > h2 { margin-block-end: var(--s4-space-1); }
 .lab-sec > .rv-group { --rv-min: 300px; margin-block-start: var(--s4-space-4); }

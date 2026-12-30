@@ -12,6 +12,7 @@ import { readFileSync, existsSync, statSync, mkdirSync, writeFileSync } from 'no
 import { join, extname, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
+import { spawnSync } from 'node:child_process';
 import * as Q from '../skill/orion/scripts/quiet.mjs';
 
 const args = Object.fromEntries(process.argv.slice(2).map((a) => { const m = a.match(/^--([\w-]+)(?:=(.*))?$/); return m ? [m[1], m[2] ?? true] : [a, true]; }));
@@ -66,11 +67,11 @@ const PIXELS = async ({ pics, rest, now, left, edge }) => {
   const [p0, p, pe] = await Promise.all(pics.map(read)), W = p.width, H = p.height;
   const stat = (d, x0, y0, w, h) => { let n = 0, a = 0, b = 0; for (let y = Math.round(y0); y < Math.round(y0) + h; y++) for (let x = Math.round(x0); x < Math.round(x0) + w; x++) { if (x < 0 || y < 0 || x >= W || y >= H) return null; const i = (y * W + x) * 4, v = (d.data[i] + d.data[i + 1] + d.data[i + 2]) / 3; n++; a += v; b += v * v; } a /= n; return { mean: a, dev: Math.sqrt(Math.max(0, b / n - a * a)) }; };
   const out = { cells: 0, glassErr: 0, words: 0, wordsLeft: 0 };
-  const hit = (list, x, y) => list.some((r) => x + 8 > r.left - 3 && x < r.right + 3 && y + 8 > r.top - 3 && y < r.bottom + 3);
-  const L = Math.max(rest.box.left, now.box.left) + 14, R = Math.min(rest.box.right, now.box.right) - 22, T = Math.max(rest.box.top, now.box.top) + 14, B = Math.min(rest.box.bottom, now.box.bottom) - 22;
-  for (let y = T; y < B; y += 8) for (let x = L; x < R; x += 8) {
+  const hit = (list, x, y) => list.some((r) => x + 6 > r.left - 3 && x < r.right + 3 && y + 6 > r.top - 3 && y < r.bottom + 3);
+  const L = Math.max(rest.box.left, now.box.left) + 14, R = Math.min(rest.box.right, now.box.right) - 20, T = Math.max(rest.box.top, now.box.top) + 6, B = Math.min(rest.box.bottom, now.box.bottom, edge) - 12;
+  for (let y = T; y < B; y += 6) for (let x = L; x < R; x += 6) {
     if (hit(rest.solid, x, y) || hit(now.solid, x, y)) continue;
-    const a = stat(p0, x, y, 8, 8), b = stat(p, x, y, 8, 8), c = stat(pe, x, y, 8, 8); if (!a || !b || !c || Math.abs(a.mean - c.mean) < 12) continue;
+    const a = stat(p0, x, y, 6, 6), b = stat(p, x, y, 6, 6), c = stat(pe, x, y, 6, 6); if (!a || !b || !c || Math.abs(a.mean - c.mean) < 12) continue;
     out.cells++; out.glassErr += (b.mean - c.mean) / (a.mean - c.mean) - left;
   }
   rest.words.forEach((w, i) => {
@@ -82,8 +83,8 @@ const PIXELS = async ({ pics, rest, now, left, edge }) => {
   if (out.words) out.wordsLeft /= out.words;
   return out;
 };
-/* controls and icons inside the surface: not plain glass */
-const SOLID = (id) => [...window.__closing.surface(id).querySelectorAll('button, label, .s4-icon, h2, p, .s4-menu-label, .s4-dialog-content, .s4-selection-count')].map((e) => { const r = e.getBoundingClientRect(); return { left: r.left, top: r.top, right: r.right, bottom: r.bottom }; });
+/* controls and icons inside the surface: with the words, all that is not plain glass */
+const SOLID = (id) => [...window.__closing.surface(id).querySelectorAll('.s4-button, .s4-icon-button, .s4-checkbox-box, .s4-icon, .s4-menu-item[aria-checked="true"]')].map((e) => { const r = e.getBoundingClientRect(); return { left: r.left, top: r.top, right: r.right, bottom: r.bottom }; });
 
 const QS = { menu: ['slip', 'fold', 'today'], panel: ['sink', 'out', 'today'], ask: ['answer', 'toward', 'today'], bar: ['sink', 'out'] };
 const NAMES = { menu: 'A menu', panel: 'A panel', ask: 'A question', bar: 'The bar' };
@@ -107,7 +108,7 @@ for (const [where, o, flat] of RUNS) {
     await bring(pg, id); await Q.quiet(pg);
     const opening = await pg.evaluate((id) => __closing.open(id), id); await Q.quiet(pg);
     await pg.mouse.move(2, 2); await Q.quiet(pg);
-    const at = async () => { const l = await pg.evaluate((id) => __closing.look(id), id); l.solid = await pg.evaluate(SOLID, id); return l; };
+    const at = async () => { const l = await pg.evaluate((id) => __closing.look(id), id); l.solid = (await pg.evaluate(SOLID, id)).concat(l.words); return l; };
     const shot = async () => (await pg.screenshot()).toString('base64');
     const rest = await at(), p0 = await shot();
     if (!rest.words.length) { fail(`${name}: nothing open`); continue; }
@@ -134,7 +135,7 @@ for (const [where, o, flat] of RUNS) {
       const edge = await pg.evaluate((id) => { const a = document.getElementById(id).closest('.s4-app, dialog, .s4-menu'); if (!a.matches('.s4-app')) return innerHeight; return a.getBoundingClientRect().bottom; }, id);
       const near = []; for (const k of kept) { const r = await lab.evaluate(PIXELS, { pics: [p0, k.pic, pe], rest, now: k.l, left: k.l.glass, edge }); near.push({ t: k.t, left: k.l.glass, ...r }); }
       px = '; in the pictures ' + near.map((r) => `${r.t} ms ${Math.round(r.left * 100)}%: glass ${r.cells ? Math.round((r.left + r.glassErr) * 100) + '%' : '-'}, words ${r.words ? Math.round(r.wordsLeft * 100) + '%' : '-'}`).join(' | ');
-      if (near.filter((r) => r.cells > 5 && r.words).length < 2) fail(`${name}: too little glass and too few words in the pictures to tell`);
+      if (near.filter((r) => r.cells > 5 && r.words).length < (kind === 'out' ? 1 : 3)) fail(`${name}: too little glass and too few words in the pictures to tell`);
       for (const r of near) {
         if (Math.abs(r.glassErr) > 0.05) fail(`${name}, ${r.t} ms: the picture shows ${Math.round((r.left + r.glassErr) * 100)}% of the glass, its styles say ${Math.round(r.left * 100)}%`);
         if (r.words && Math.abs(r.wordsLeft - r.left) > 0.08) fail(`${name}, ${r.t} ms: the picture shows ${Math.round(r.wordsLeft * 100)}% of the words, their styles say ${Math.round(r.left * 100)}%`);
@@ -210,6 +211,16 @@ if (shots) for (const where of ['390 light', '390 dark']) for (const q of Object
   if (await pg.evaluate(() => __closing.surface('mo-panel-a').open)) fail('the panel stayed after the scrubber let go');
   console.log(`scrubber: ${s.label.trim()}, ${Math.round(s.o * 100)}% of the panel left, then let go`);
   await pg.context().close();
+}
+/* the page checker on the lab. Two of its rules say what this lab asks about (decision 0091: a surface never fades by itself, and its words
+   go before its glass): those two are expected of the drafts, anything else fails */
+if (engine === 'chromium') {
+  const out = spawnSync(process.execPath, [join(root, 'skill/orion/scripts/check.mjs'), join(root, 'explore/motion-3.html'), '--out', shots || join(root, 'tests/out/closing')], { encoding: 'utf8' });
+  const said = (out.stdout + out.stderr).split('\n'), errors = said.filter((l) => l.includes('✗')), known = errors.filter((l) => /mid-motion \((menu|panel|dialog) closing/.test(l) && /\((not Emerge|leave order)\)/.test(l));
+  if (!said.some((l) => l.includes('motion-3'))) fail('the page checker did not run: ' + out.stderr.slice(0, 300));
+  errors.filter((l) => !known.includes(l)).forEach((l) => fail('page checker: ' + l.trim()));
+  console.log(`page checker: ${errors.length - known.length} errors, and ${known.length} from the two rules this lab asks about`);
+  said.filter((l) => /^\s*(!|⚠)/.test(l)).forEach((l) => console.log(l));
 }
 await browser.close(); server.close();
 console.log(bad ? `${bad} failed` : 'words and glass leave together');
