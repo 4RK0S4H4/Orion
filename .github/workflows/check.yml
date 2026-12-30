@@ -16,6 +16,6 @@ jobs:
         with:
           browser: firefox
       - run: |
-          if [ ${{ matrix.n }} = 1 ]; then node tests/diag/s229.mjs --runs=2 --show=1; for w in 200 340 355 400 600; do node tests/diag/s229.mjs --runs=6 --wait=$w; done; for w in 355 600; do node tests/diag/s229.mjs --runs=6 --wait=$w --at=pointerdown;  done; fi
-          if [ ${{ matrix.n }} = 2 ]; then node tests/diag/s229.mjs --runs=100 --hogs=4; fi
-          if [ ${{ matrix.n }} = 3 ]; then node tests/diag/s229.mjs --runs=60 --hogs=10; fi
+          if [ ${{ matrix.n }} = 1 ]; then node tests/held.mjs --browser=firefox; for g in 80 150 250; do node tests/diag/s229.mjs --old=1 --beside=3 --runs=6 --gap=$g --keep=1; node tests/diag/s229.mjs --old=1 --beside=0 --runs=6 --gap=$g; done; fi
+          if [ ${{ matrix.n }} = 2 ]; then node tests/diag/s229.mjs --old=1 --beside=3 --runs=120 --keep=1; fi
+          if [ ${{ matrix.n }} = 3 ]; then node tests/diag/s229.mjs --old=1 --beside=3 --hogs=2 --runs=100 --keep=1; fi

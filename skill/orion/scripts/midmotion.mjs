@@ -56,7 +56,7 @@ export const MOVES = [
   { kind: 'dialog', open: '[data-dialog]', back: 'escape' },
   { kind: 'panel', open: '[data-sheet]', back: 'escape' },
   { kind: 'menu', open: '[data-menu]:not(.s4-menubar-item)', back: 'escape' },
-  { kind: 'expand', open: '[data-expand]', back: 'again' },
+  { kind: 'expand', open: '[data-expand]:not(.s4-nav-rail)', back: 'again' },   /* the rail's own data-expand (auto, off) opens nothing: expand.js names its openers the same way */
   { kind: 'accordion', open: '.s4-accordion summary, details.s4-accordion-item > summary', back: 'again' },
   { kind: 'page', open: '[data-page-open]', back: 'back' },
   { kind: 'tree folder', open: '.s4-tree-item[aria-expanded="true"] > .s4-tree-row > .s4-tree-toggle', back: 'again', words: ['closing', 'opening'] },
@@ -709,9 +709,12 @@ function placesMoved() {
   return ` [page ${d.clientWidth}x${d.clientHeight} in a ${innerWidth}x${innerHeight} window, scrolled ${Math.round(scrollY)} of ${d.scrollHeight}; ${moved.length} words moved${moved.length ? ': ' + moved.slice(0, 4).join('; ') : ''}; ${grew.length} boxes changed size${sized.length ? ', deepest: ' + sized.join('; ') : ''}]`;
 }
 
-let shots = 0, tipsSeen = [];
-async function shot(page, tag = '') {
-  tipsSeen = tipsSeen.concat(await page.evaluate(tips));
+let shots = 0;
+/* seen: the tooltips this page showed in the pictures of this step. The caller's own list: when it was one for the whole module, two
+   pages checked side by side (the suite's four) emptied and filled each other's, so a tooltip was reported as a snap and another
+   page's tooltip could cover a real one (issue 229) */
+async function shot(page, seen, tag = '') {
+  seen.push(...await page.evaluate(tips));
   await page.evaluate(freezeLoops, true);
   /* a held animation runs on the compositor: two frames let the picture catch up with where it was put */
   await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
@@ -719,18 +722,18 @@ async function shot(page, tag = '') {
   if (dir) console.log(`    shot ${shots + 1} ${tag}`);
   const b = await page.screenshot({ caret: 'hide', scale: 'css', ...(dir ? { path: `${dir}/mid-${String(++shots).padStart(3, '0')}.png` } : {}) });
   b.bars = await page.evaluate(scrollbars);   /* where the browser drew its scrollbars in this picture (decision 0127) */
-  tipsSeen = tipsSeen.concat(await page.evaluate(tips));   /* and after: a tip that rose between the read above and the picture is in the picture (round 136) */
+  seen.push(...await page.evaluate(tips));   /* and after: a tip that rose between the read above and the picture is in the picture (round 136) */
   await page.evaluate(freezeLoops, false);
   return b;
 }
 
 /* a picture of the page once it holds still: pictures 120ms apart until two are alike (a held motion that the compositor has
    not caught up with yet, a font or an image still arriving, a scroll still settling on a slow runner) */
-async function steady(page, tag, tries = 5) {
-  let a = await shot(page, tag);
+async function steady(page, seen, tag, tries = 5) {
+  let a = await shot(page, seen, tag);
   for (let i = 0; i < tries; i++) {
     await page.waitForTimeout(120);
-    const b = await shot(page, `${tag} again`);
+    const b = await shot(page, seen, `${tag} again`);
     if (!blocks(a, b).length) return b;
     a = b;
   }
@@ -781,7 +784,7 @@ export async function midMotion(page, { moves = MOVES, glitches = true } = {}) {
       if (step === 'own') step = own === 'again' ? 'again' : 'none';
       if (step === 'none') break;
       let r, rest, A, rest0, fbA = null, sigA = '', pressed = null, railsA = '';
-      tipsSeen = [];
+      const tipsSeen = [];
       try {
         /* the motion back presses the same thing again (a folder closed first is the one opened next) */
         const h = step === 'again' && opened ? opened : step === 'prev' ? prevH : await page.evaluateHandle(find, m.open), el = h && h.asElement();
@@ -792,7 +795,7 @@ export async function midMotion(page, { moves = MOVES, glitches = true } = {}) {
           /* the click scrolls what it presses into view: do it first, so the picture before is the page the click sees */
           if (step === 'open' || step === 'again' || step === 'prev') { await el.scrollIntoViewIfNeeded({ timeout: 3000 }); await quiet(page); }
           await page.evaluate(() => (document.fonts ? document.fonts.ready.then(() => 0) : 0));
-          rest0 = await page.evaluate(shapes); A = await steady(page, `${m.kind} ${step} before`); railsA = await page.evaluate(railWidths); fbA = await page.evaluate(focusBox); sigA = await page.evaluate(scrolls); await page.evaluate(placesBefore);
+          rest0 = await page.evaluate(shapes); A = await steady(page, tipsSeen, `${m.kind} ${step} before`); railsA = await page.evaluate(railWidths); fbA = await page.evaluate(focusBox); sigA = await page.evaluate(scrolls); await page.evaluate(placesBefore);
         }
         if (m.kind === 'rail') await page.evaluate(railRows);
         /* going back, the button that opened it says so at once (aria-expanded drops, its open look goes): that is the
@@ -820,7 +823,7 @@ export async function midMotion(page, { moves = MOVES, glitches = true } = {}) {
       for (let half = 0; r.count && half < 3; half++) {
         if (glitches) {
           await page.evaluate(seek, 0);
-          const B = await steady(page, `${m.kind} ${step} ${half} 0%`, 3), fb = await page.evaluate(focusBox), sig = await page.evaluate(scrolls), spoken = await page.evaluate(said);
+          const B = await steady(page, tipsSeen, `${m.kind} ${step} ${half} 0%`, 3), fb = await page.evaluate(focusBox), sig = await page.evaluate(scrolls), spoken = await page.evaluate(said);
           const swap = SWITCHES.test(m.kind) ? await page.evaluate(switched) : [];
           if (m.kind === 'rail' && typeof process !== 'undefined' && process.env.S4_MID_DEBUG) console.log(`    ${what} ${half}: rail widths ${railsA} at rest, ${await page.evaluate(railWidths)} held; ${blocks(last, B, { skip: [fb, fb0] }).map((x) => `${x.x},${x.y} ${x.w}x${x.h}`).join('; ') || 'no change'}${sig === lastSig ? '' : ' (scrolled)'}`);
           if (sig === lastSig) await report(page, out, what, half ? 'between its halves' : '0%', blocks(last, B, { skip: [fb, fb0, ...swap] }).filter((x) => !inside(x, fb) && !inside(x, fb0) && !(half === 0 && inside(x, pressed)) && !touches(x, tipsSeen) && !touches(x, spoken)), 'something changes at once, before the motion moves (snap)', m.kind === 'rail' ? ` [rail widths ${railsA} at rest, ${await page.evaluate(railWidths)} held${await page.evaluate(railTree)}]` : '');
@@ -848,7 +851,7 @@ export async function midMotion(page, { moves = MOVES, glitches = true } = {}) {
         if (m.place && step === 'open') for (const x of await page.evaluate(placeFrame)) out.push(`mid-motion (${what}, landed): ${x}`);
         if (!glitches) await page.evaluate(hold, false);
         if (glitches && pointer) { await page.mouse.move(pointer.x + 1, pointer.y); await page.mouse.move(pointer.x, pointer.y); await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => r()))); }
-        if (glitches) { E = last = await shot(page, `${m.kind} ${step} ${half} end`); await page.evaluate(hold, false);   /* held at its end: a transition held there has ended for the page and transitionend goes out, so what the page drops then would race this picture; the end events wait until it is taken and then go out as they came. The page's own timers still run, and what they drop is what this looks for (issue 143) */ Esig = lastSig = await page.evaluate(scrolls); fb0 = await page.evaluate(focusBox); }
+        if (glitches) { E = last = await shot(page, tipsSeen, `${m.kind} ${step} ${half} end`); await page.evaluate(hold, false);   /* held at its end: a transition held there has ended for the page and transitionend goes out, so what the page drops then would race this picture; the end events wait until it is taken and then go out as they came. The page's own timers still run, and what they drop is what this looks for (issue 143) */ Esig = lastSig = await page.evaluate(scrolls); fb0 = await page.evaluate(focusBox); }
         await page.evaluate(before);
         await page.evaluate(finish);
         r = await page.evaluate(collect, 4);
@@ -864,7 +867,7 @@ export async function midMotion(page, { moves = MOVES, glitches = true } = {}) {
         /* the pointer is still where it pressed: moved there again, so what is under it at rest is what is there now, not
            what was there while the motion was held (a browser looks again only when the pointer moves) */
         if (pointer) { await page.mouse.move(pointer.x + 1, pointer.y); await page.mouse.move(pointer.x, pointer.y); await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => r()))); }
-        const rest1 = await page.evaluate(shapes), F = await steady(page, `${m.kind} ${step} after`), fb = await page.evaluate(focusBox);
+        const rest1 = await page.evaluate(shapes), F = await steady(page, tipsSeen, `${m.kind} ${step} after`), fb = await page.evaluate(focusBox);
         const tp = tipsSeen.concat(await page.evaluate(tips));
         const spoken1 = await page.evaluate(said);
         if (Esig === await page.evaluate(scrolls)) await report(page, out, what, 'after', blocks(E, F, { skip: [fb, fb0] }).filter((x) => !inside(x, fb) && !inside(x, fb0) && !touches(x, tp) && !touches(x, spoken1)), 'something appears or disappears after the motion has ended (late)');

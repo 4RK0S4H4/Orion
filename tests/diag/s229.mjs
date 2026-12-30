@@ -3,7 +3,7 @@ import { createServer } from 'node:http'; import { readFileSync, readdirSync } f
 import { dirname, join } from 'node:path'; import { fileURLToPath } from 'node:url'; import { createRequire } from 'node:module';
 const R = join(dirname(fileURLToPath(import.meta.url)), '../..');
 let pw; try { pw = await import('playwright'); } catch { pw = createRequire('/opt/node22/lib/node_modules/x.js')('playwright'); }
-const { midMotion, launchOptions, MOVES, blocks, png } = await import(R + '/skill/orion/scripts/midmotion.mjs');
+const { midMotion, launchOptions, MOVES, blocks, png } = await import(R + '/skill/orion/scripts/' + (process.argv.includes('--old=1') ? 'midold229' : 'midmotion') + '.mjs');
 const { quiet, ready, arm } = await import(R + '/skill/orion/scripts/quiet.mjs');
 const o = Object.fromEntries(process.argv.slice(2).map((a) => a.replace(/^--/, '').split('=')));
 const T = { html: 'text/html', css: 'text/css', js: 'text/javascript', woff2: 'font/woff2', svg: 'image/svg+xml', json: 'application/json' };
@@ -21,9 +21,12 @@ const state = () => {
   return { ms: Math.round(performance.now()), y: scrollY, track: f(h.parentElement), handle: f(h), css: [c.translate, c.transform, c.backgroundColor, c.width].join(' | '), hoverSwitch: l.matches(':hover'), sw: an(l), moving: l.getAttribute('data-s4-moving'), checked: l.firstChild.checked, active: n(document.activeElement), fv: document.activeElement.matches(':focus-visible'), input: document.documentElement.dataset.s4Input, hover: n([...document.querySelectorAll(':hover')].pop()), arm: window.__s4arm,
     tip: t && { hidden: t.hidden, rect: t.hidden ? '' : f(t), op: getComputedStyle(t).opacity, words: t.textContent, wordsOp: t.firstChild ? getComputedStyle(t.firstChild).opacity : '', after: getComputedStyle(t, '::after').transform + ' ' + getComputedStyle(t, '::after').opacity, emerge: t.hasAttribute('data-s4-emerge'), an: an(t), seen: t.getClientRects().length && t.checkVisibility({ opacityProperty: true }) } };
 };
-let bad = 0;
+let bad = 0, stop = false;
+/* other pages checked by the same process, as the suite's four workers do */
+const beside = Array.from({ length: +(o.beside || 0) }, async () => { const p2 = await b.newPage(); await p2.goto(ORIGIN + '/components/divider/divider.html'); while (!stop) await midMotion(p2, { moves: MOVES }); });
+
 for (let i = 0; i < runs; i++) {
-  const ctx = await b.newContext({ viewport: { width: 1280, height: 800 }, colorScheme: 'light', deviceScaleFactor: 1 }), page = await ctx.newPage();
+  const ctx = await b.newContext({ viewport: { width: 1280, height: +(o.vh || 800) }, colorScheme: 'light', deviceScaleFactor: 1 }), page = await ctx.newPage();
   await arm(page); await page.goto(ORIGIN + '/components/base/themes.html', { waitUntil: 'load' }); await ready(page);
   await page.keyboard.press('Tab'); await page.evaluate(() => { document.activeElement.blur(); scrollTo(0, 0); }); await page.mouse.move(1, 1); await quiet(page);
   await page.evaluate(([W, at]) => {
@@ -34,6 +37,10 @@ for (let i = 0; i < runs; i++) {
   }, [wait, at]);
   const rec = [], own = page.screenshot.bind(page);
   page.screenshot = async (x) => { const s = await page.evaluate(state), buf = await own(x), s2 = await page.evaluate(state); rec.push({ s, buf, s2 }); return buf; };
+  /* the gap a slow runner leaves between the picture before and the press */
+  const ev = page.evaluate.bind(page);
+  page.evaluate = async (f, a) => { const r = await ev(f, a), nm = typeof f === 'function' ? f.name : ''; if (nm === (o.after || 'lines') && (nm !== 'lines' || a === 'before') && +o.gap) await new Promise((q) => setTimeout(q, +o.gap)); return r; };
+  if (o.nudge) { const own2 = page.evaluate; let done = false; page.evaluate = async (f, a) => { const r = await own2(f, a); if (!done && f && f.name === 'shapes' && await ev(() => scrollY) > 100) { done = true; const q = await ev(() => { const r = document.querySelectorAll('.s4-nav-rail .s4-nav-item')[1].getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }); await page.mouse.move(q[0], q[1] + 9); } return r; }; }
   const moves = (o.kinds ? MOVES.filter((m) => o.kinds.split(',').includes(m.kind)) : MOVES);
   const out = await midMotion(page, { moves }), log = await page.evaluate(() => __log);
   if (out.length || (o.show && i === 0)) {
@@ -44,4 +51,4 @@ for (let i = 0; i < runs; i++) {
   await ctx.close();
 }
 console.log(`RESULT ${process.argv.slice(2).join(' ')}: ${bad} of ${runs} bad`);
-H.forEach((h) => h.kill()); await b.close(); srv.close();
+stop = true; await Promise.all(beside); H.forEach((h) => h.kill()); await b.close(); srv.close();
