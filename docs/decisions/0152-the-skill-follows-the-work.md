@@ -10,7 +10,7 @@ Two capable sessions built from the 2.3.0 skill alone and three reviewers judged
 
 1. **`SKILL.md` is the way a session works, not a list of Orion's parts:** what is being made (a tool, a desktop app, a phone app, a site, a change to an app,
    an upgrade), what to read for that and no more, the closest template and what comes first in it, making it its own, build, look, check,
-   hand over. The ten rules and the index come after. About 230 lines at most. Tools stand first.
+   hand over. The ten rules and the index come after. About 180 lines at most. Tools stand first.
 2. **Making it its own comes before the markup.** Seven questions: the idea, what comes first, one memorable thing, accent and type, density, what the
    pictures are, what stays quiet. The dials come after them, since a set of dials never made two pages different by itself.
 3. **Look before you check.** A page can pass every check and be dull. Looking has its own questions and sends the builder back to the idea, not to more decoration.
@@ -22,9 +22,16 @@ Two capable sessions built from the 2.3.0 skill alone and three reviewers judged
    for a character needed a file that only the repo had, so the written way to a brand's own look had never worked in an app.
 7. **Templates differ by what the job needs:** what comes first, layout, density, type. Not by color. Two that share all of these are one template, or one of them is wrong. No template picks a warm or a cool gray; the build refuses it.
 8. **Two accents, one for each mode, are a character file** with two seeds and nothing else. `brand.mjs` keeps to one seed.
+9. **One short sheet for the markup.** The next session read 97 KB of `components.md` for markup that fits on ten. `references/markup.md` has each component once. It is written
+   next to the component, at the end of its README, and the build proves its names, so it can't drift. `components.md` stays for the whole story.
+10. **No browser is a way of working, not an exception.** The two sessions that tried this skill had none. The static half reads what is certain and stays silent on the rest; the look is done by reading and computing, and the hand-over says that nobody has seen the page.
+11. **The template is the rule.** Three templates closed a panel before its form was checked and one said "Booked" with nothing behind it; both sessions copied or had to undo that. What a template does, the text must be able to say.
 
 ## Considered and left
 
+- **A panel that checks its form by itself** (`data-close` on a submit button). It would change what the attribute does in markup that has it, for one line less in an app.
+- **A search of its own in the combobox for data the page has.** Its `<template>` does that already, also when a script writes the field.
+- **Red, black and silver as categories.** Categories tell kinds apart and are proven beside each other; a thing's own color is data. Orion says how to write it, not which.
 - **A shop template.** A shop is its product photographs, and inventing them is what rule 4 forbids. `sites.md` says how to build one.
 - **A second seed in `S4.theme` and `brand.mjs`.** A tool has no use for it, and a site has the character file, which is proven.
 - **A mark for "this part is live"** that the page checker leaves alone. Worth having; the checker's motion proofs would need their own known-bad pages for it. Until then

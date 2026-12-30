@@ -1257,14 +1257,23 @@ purpose. Everything below lives in `base.css` (core, site and tokens bundles) un
   `body.s4-site` page that does not link the lean core it gives `sites.md`'s answer: the site bundle, or the full bundle
   when the page uses a part the site bundle lacks (it names them, and exits 1 if the page links the site bundle anyway).
   [0131]
+- **`upgrade.mjs` keeps a character** [0152]: `orion.json` has `brand.character` (name, file, the `.json` it is made from); an upgrade proves and writes the file again, and lists it when the `.json` is gone.
 - **`upgrade.mjs --init` records** (round 138): the seed as written (a hex color or a named accent such as `mono`), from
   `S4.theme`/`restore` in a page or the app's own scripts it loads, else from the brand file's header; `load.bundle` per
   page kind (`lean`, `site`, `full`, or `mixed` with `load.byPage`). A workaround is `/* Orion issue #123: … */` (filed) or
   `/* Orion issue: … */` (not filed yet, in a comment); in `orion.json` `overrides[].issue` is a number, `"#123"` or Orion's
   issue URL, and anything else (missing, `null`, a note) means not filed yet: listed, never matched to an issue. [0131]
 - **The skill's path** [0152]: `SKILL.md` goes from what is being made (tool, desktop app, phone app, site, change, upgrade) through the closest template, seven
-  questions that make it its own, build, look and check to handing over; about 230 lines at most, tools first. What files weigh stands in one table of `setup.md`,
+  questions that make it its own, build, look and check to handing over; about 180 lines, tools first. What files weigh stands in one table of `setup.md`,
   written by the build, which fails a weight in any other hand-written reference. `test:static` runs `characters.mjs` and `brand.mjs` from a copy of the skill alone.
+- **The markup sheet** [0152]: every component README ends with `<!-- sheet … -->`: the one smallest correct markup, a line `~` with its opt-in attributes, a line `>` with its S4 calls and events by name. The build
+  fails a README without one, a class, attribute, icon, call or event in it that Orion does not have, an element left open and an id that is not there; it writes what a call takes and an event says from
+  `signatures.json`, the pack from `packs.json`, and `references/markup.md`, 45 KB at most. `test:regress` opens each entry as it is written there.
+- **A form in a floating panel** [0152, 0051, 0054]: the form is the panel's content (`form.s4-form.s4-sheet-content`), its submit button stands in `.s4-sheet-actions` with `form="…"` and no `data-close`, `s4-submit` closes the panel, `s4-close` resets
+  the form. A panel with a form or a required field whose saving button has `data-close` is warned about (`bad-panel-form.html`).
+- **A row opens or acts; one that does both is static** with two controls side by side, neither inside the other, the opener a plain button or link without a look of its own. A FAB is the screen's one filled action only in `data-color="primary"`. [0152, 0070]
+- **A color a thing has of its own** (paint, a product, a team) is app data: a `--_name` custom property in the app's stylesheet, for both modes, a 1px `outline` hairline round the shape, its name in words. The checker accepts it there and nowhere else. [0152, 0104]
+- **A page with no server behind it never says that something was booked, sent or subscribed** [0152]: its form writes an email the person sends, and the page says so (`restaurant-visit.html`).
 - **Pictures on a site are honest** [0152]: photographs of the person's, real screens, a drawing, a render or type alone; no made-up review, customer, logo, number or place.
 - **Templates differ by what the job needs** (what comes first, layout, density, type), not by color, and none sets `data-gray`: the build fails one that does. [0152, 0043]
 - **Test builds** (round 125, GitHub #26; built again by five fresh sessions in round 141, GitHub #40): five apps made from
@@ -1430,7 +1439,7 @@ release; the snapshot records every `S4.*` name the docs list, including members
 ### The page checker (`node skill/orion/scripts/check.mjs page.html`)
 (0131, round 138: the checks that read the page's files run first, for every page, and are always reported: the app CSS lint,
 invented tokens, fonts, the lean packs and icon file, the direct clipboard call, and, when no browser pass runs, unknown
-`s4-` classes and icon names read from the markup (`markup.mjs`). `--static` runs only those. With no Playwright or no
+`s4-` classes and icon names read from the markup (`markup.mjs`) and, where the source leaves no doubt, from what the page's own scripts write (`written.mjs`, `bad-static-script.html`; round 159). `--static` runs only those. With no Playwright or no
 Chromium it prints them, then one line naming the browser checks it skipped and what they need (`--chromium=<path>`,
 `S4_CHROMIUM`; nothing is downloaded). Exit 0 clean, 1 errors, 2 usage, 3 the static half clean but the browser checks
 did not run. Proven with no browser by `npm run test:static` (CI: the `tokens` job, no Playwright; the

@@ -10,7 +10,19 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 
 ### The skill (round 159, decision 0152)
 
-- **The skill follows the way a session works:** what is being made, what to read for it, the closest template, making it its own, build, look, check, hand over. Tools come first. `SKILL.md` is 175 lines, 16 KB (it was 230 and 23).
+Two more sessions built with only this skill (a bike shop's tool, an observatory's site). What they missed is here first:
+
+- **A markup sheet,** `references/markup.md`: every component's smallest correct markup, its options, calls and events on 39 KB, where `components.md` has 400. The build writes it from the end of each component's README and holds every name in it against the code.
+- **A panel with a form stays open until the form is right.** The recipe is under Floating Panels. The Dashboard, Data Table and List and Detail templates closed theirs unchecked; now an empty one says what is missing. The page checker warns about a panel that closes first.
+- **With no browser** the page checker also reads the classes and icons an app's scripts write, where the source leaves no doubt, and `references/checker.md` has seven things to find out by reading and computing.
+- **A drawing of your own** (`references/patterns.md`): colors a thing has of its own (paint, a product), a ramp from light to dark in both modes, and all that a picker over a drawing owes.
+- **For sites:** what "not like every other website" asks for, a form with no server behind it, a date, and the big title without a cover. The restaurant's booking page wrote "Booked" with nothing behind it; it writes an email for the guest to send, and says so.
+- **Rules that were unclear:** a row that opens and also acts, when a FAB is the one filled action, which template a one-screen tool starts from, options a combobox has already.
+- **`S4.datePicker`** and the snackbar's `undo` and `redo` are documented, and `S4.datePicker` has types.
+- **`orion.json` records a site's character,** and the upgrade proves and writes its file again. `packs.mjs` names the scene pack and the character on a website.
+- **Fixed:** `data-width` on a `.s4-subpage` moved the bar and left the page at full width. A `.s4-cover-title` with no box to fill fails the page checker. With the system set to more contrast, a dark or light part of a page with a character kept its standard colors.
+
+- **The skill follows the way a session works:** what is being made, what to read for it, the closest template, making it its own, build, look, check, hand over. Tools come first. `SKILL.md` is 180 lines (it was 230).
 - **Seven questions before the markup** (the idea, what comes first, one memorable thing, accent and type, density, pictures, what stays quiet), and a look at the page before the checks.
 - **Art direction for websites:** where pictures come from when there are none, what must never be made up, what makes a page generic and what to do instead, and how to build a tool's site, a shop, a long story and a place (`references/sites.md`).
 - **A dark mode with its own accent:** a character file with two seeds and nothing else (`references/characters.md`).

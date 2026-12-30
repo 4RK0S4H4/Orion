@@ -11,7 +11,7 @@ means the steps below, with no guesswork.
   templates carry it. `core.js` warns in the console, and the page checker fails, when the stamp and the loaded files
   disagree (a half-done upgrade).
 - **`orion.json` at the app's root**, written by `node <skill>/scripts/upgrade.mjs <app-dir> --init` when the app is
-  started and kept by every upgrade:
+  started and kept by every upgrade (a site with a character also has `brand.character`: its name, its file and the `.json` it is written from):
 
 ```json
 {

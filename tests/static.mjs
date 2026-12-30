@@ -206,6 +206,33 @@ console.log('upgrade.mjs --init records the seed, the bundle and the overrides')
   expect(j3.load.bundle === 'mixed' && j3.load.byPage && j3.load.byPage['index.html'] === 'site' && j3.load.byPage['events.html'] === 'lean', `pages on different bundles are "mixed", each page's named (${JSON.stringify(j3.load)})`);
 }
 
+/* ---------- 4b. what the texts show, run as it stands there (round 159) ---------- */
+console.log('the colors, the ramp and the picker of patterns.md; a character in orion.json');
+{
+  const doc = readFileSync(join(root, 'skill/orion/references/patterns.md'), 'utf8'), part = doc.slice(doc.indexOf('## A drawing of your own'), doc.indexOf('## Saving data'));
+  const css = [...part.matchAll(/```css\n([\s\S]*?)```/g)].map((m) => m[1]).join('\n'), page = (extra) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Own</title><link rel="stylesheet" href="orion.core.min.css"><style>${css}${extra}</style></head><body><main class="s4-content"><h1>Own</h1></main><script src="icons-app.js"></script><script src="orion.core.min.js"></script></body></html>`;
+  const dir = join(out, 'own'); mkdirSync(dir, { recursive: true }); for (const f of ['orion.core.min.css', 'orion.core.min.js', 'icons-app.js']) copyFileSync(join(assets, f), join(dir, f));
+  writeFileSync(join(dir, 'ok.html'), page('')); writeFileSync(join(dir, 'bad.html'), page('.ap-hull { fill: #b3261e; }'));
+  const g = check([join(dir, 'ok.html'), '--static']), b = check([join(dir, 'bad.html'), '--static']);
+  expect(css.length > 600 && g.status === 0 && /✓ no problems found/.test(g.stdout), `a thing's own colors as --_ properties, the hairline and the ramp pass as they are written there (exit ${g.status})`);
+  expect(b.status === 1 && /\.ap-hull → fill: #b3261e/.test(b.stdout), `the same color written on a shape fails (exit ${b.status})`);
+
+  /* a site with a character: --init records it, the upgrade writes a stale file again from its .json, packs.mjs names the files */
+  const app = join(out, 'site-app'); mkdirSync(join(app, 'characters'), { recursive: true });
+  for (const f of ['orion.site.min.css', 'orion.scene.min.css', 'orion.site.min.js', 'orion.scene.min.js', 'icons-site.js']) copyFileSync(join(assets, f), join(app, f));
+  writeFileSync(join(app, 'characters/kiln.json'), JSON.stringify({ name: 'kiln', says: 'Two accents.', corners: 'soft', light: { seed: '#2f6b4f', accent: 'fidelity' }, dark: { seed: '#a3382a', accent: 'fidelity' } }));
+  const made = node([join(scripts, 'characters.mjs'), join(app, 'characters/kiln.json'), '--out', join(app, 'characters')]), css1 = join(app, 'characters/kiln.css'), right = readFileSync(css1, 'utf8');
+  writeFileSync(join(app, 'index.html'), '<!doctype html><html lang="en" data-character="kiln"><head><meta charset="utf-8"><meta name="orion" content="2.3.0"><title>Kiln</title><link rel="stylesheet" href="orion.site.min.css"><link rel="stylesheet" href="orion.scene.min.css"><link rel="stylesheet" href="characters/kiln.css"></head><body class="s4-site"><main id="main"><section class="s4-cover"><div class="s4-cover-words"><div class="s4-cover-head"><h1 class="s4-cover-title">Kiln</h1></div></div></section></main><script src="icons-site.js" defer></script><script src="orion.site.min.js" defer></script><script src="orion.scene.min.js" defer></script></body></html>');
+  const band = (name) => (right.match(new RegExp(`:where\\(:root\\[data-character="kiln"\\]${name}\\)\\{[^}]*--md-sys-color-primary:(#[0-9a-f]{6})`)) || [])[1];
+  expect(made.status === 0 && band(' \\[data-theme="dark"\\]') && band(' \\[data-theme="dark"\\]') === band('\\[data-theme="dark"\\]') && band(' \\[data-theme="light"\\]') === band(''), `a dark band on a light page has the character's own dark accent (${band(' \\[data-theme="dark"\\]')}), a light one its light accent`);
+  const init = node([join(scripts, 'upgrade.mjs'), app, '--init']), rec = JSON.parse(readFileSync(join(app, 'orion.json'), 'utf8')).brand.character || {};
+  expect(init.status === 0 && rec.name === 'kiln' && rec.file === 'characters/kiln.css' && rec.source === 'characters/kiln.json', `orion.json records the character, its file and what it is made from (${JSON.stringify(rec)})`);
+  writeFileSync(css1, right.replace(/#[0-9a-f]{6}/, '#123456')); const up = node([join(scripts, 'upgrade.mjs'), app, '--source', join(root, 'skill/orion'), '--write']);
+  expect(up.status === 0 && readFileSync(css1, 'utf8') === right, `the upgrade writes the character's file again from its .json (exit ${up.status}${up.status ? ': ' + (up.stderr || up.stdout).slice(-200) : ''})`);
+  const pk = node([join(scripts, 'packs.mjs'), join(app, 'index.html')]);
+  expect(pk.status === 0 && /orion\.scene\.min\.css, characters\/kiln\.css/.test(pk.stdout), `packs.mjs names the scene pack and the character (exit ${pk.status})`);
+}
+
 /* ---------- 5. the skill's own scripts, where only the skill is (round 159) ----------
    characters.mjs read a file the skill did not ship, so the written way to a character failed in every app; the repo has the file, so
    no test here saw it. The examples in characters.md are what a session copies: each is written from there. */

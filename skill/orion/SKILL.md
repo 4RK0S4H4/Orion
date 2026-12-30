@@ -17,14 +17,14 @@ do what the closest template does. Open a reference when a step names it, not up
 
 ## 1. Decide what is being made
 
-Read the row's files before you write anything; search `references/components.md` for a class when you need it.
+Read the row's files before you write anything. For markup every job uses **`references/markup.md`**: each component once, the smallest markup that is right, its options, calls and events. `components.md` has the whole story of a part (when to use it, all options, its keyboard): search it for the class. Every `S4` name with its types is in `assets/orion.d.ts`.
 
 | The job | Start from | Read first |
 |---|---|---|
 | **A tool or dashboard** in the browser: records, numbers, a calculator, a tracker | step 2, "Tools and apps" | `app-rules.md`, `setup.md` ("The shell") |
 | **A desktop app**, or a tool open all day in a window | `desktop-app.html`, or `workspace.html` when several panes stay in view | the same, with "Desktop windows" and "Data at scale" in `app-rules.md` |
 | **A phone app** people install | the template for what it does | the same, with "An app people install" in `setup.md` |
-| **A website** | step 2, "Websites" | `sites.md` |
+| **A website** | step 2, "Websites" | `sites.md`, `writing.md`; with a big picture or title the scene section of `components.md`, with a brand look `characters.md` |
 | **A new screen or a change** in an app that has a look already | the app itself: its files, its stylesheet, its `orion.json` | the section of `app-rules.md` the change touches |
 | **A newer Orion** for an existing app | "Upgrading an app", below | `upgrading.md` |
 
@@ -32,7 +32,7 @@ Three questions change what you load, so settle them now:
 
 - **Which language?** The app speaks the language of the request and its people. Not English: `languages.md`.
 - **A framework or a build step?** `frameworks.md` (modules, types, React, server rendering, a strict security policy).
-- **Something Orion doesn't have** (a map, a canvas, a drawing)? The app makes it from Orion's rules (rule 2).
+- **Something Orion doesn't have** (a map, a canvas, a drawing)? The app makes it from Orion's rules (rule 2; `patterns.md`, "A drawing of your own").
 
 ## 2. Start from the closest template
 
@@ -60,6 +60,9 @@ an app with several screens each view may come from another template, inside one
 | `checkout.html` | a booking, an application, any task in steps | the step, its summary beside it |
 | `onboarding.html`, `sign-in.html` | the first minute; one task on one screen | one idea or one form |
 | `article.html` | long reading inside an app | the title and the text |
+
+**A tool with one screen:** pick by the question it answers ("how are things" is the dashboard, "what do I do next" is `list-detail` or `kanban`, "what comes out" is `tool.html`) and take that one's body. Its shell is `tool.html`'s: a
+top bar and the content, with no rail and no nav bar. A second place is a page over the first (`.s4-subpage`), which needs no navigation either.
 
 **Websites** (`body.s4-site`: no app shell, no navigation bar)
 
@@ -95,13 +98,13 @@ node <skill>/scripts/brand.mjs --seed '#a33a12' --out brand.css    # linked righ
 ```
 
 Leave `only` out when people pick their own accent. A **character** (a brand's own title face and colors, `characters.md`) is
-only for a website whose person asked for a brand look, never for a tool.
+only for a website whose person asked for a brand look, never for a tool. "Not like every other website" asks for an idea, not for a character (`sites.md`).
 
 ## 4. Build
 
 - **Files.** `setup.md`, "Which files to copy", is the one list. A prototype links `orion.css` and `orion.js`; a finished app the lean core and the packs it uses (`node <skill>/scripts/packs.mjs page.html` prints the tags); a site the site bundle. One self-contained file: `node <skill>/scripts/inline.mjs page.html`.
-- **Markup** wires itself, also what your script adds later. Code that reads a component's value at the start waits: `S4.ready.then(start)`.
-- **Values** come back as `s4-change`, with `event.detail.value`. Copying is `S4.util.copy`, undo is `S4.undo`, desktop actions are `S4.commands`.
+- **Markup** comes from `markup.md` and wires itself, also what your script adds later. Code that reads a component's value at the start waits: `S4.ready.then(start)`.
+- **Values** come back as `s4-change`, with `event.detail.value`. Copying is `S4.util.copy`, undo is `S4.undo`, desktop actions are `S4.commands`. A form that saves from a panel closes it when it is right, not before (`markup.md`, sheet).
 - **Real content.** Write the actual words, names and numbers of this job, long ones too. What isn't known is missing (`null` in a chart), never 0.
 - **Record the version:** keep `<meta name="orion">` and run `node <skill>/scripts/upgrade.mjs <app-dir> --init`; the next upgrade reads the `orion.json` it writes.
 
@@ -110,8 +113,9 @@ only for a website whose person asked for a brand look, never for a tool.
 Look before you check: a page can pass every check and still be dull.
 
 - **Look** at 390 and 1280, in light and in dark (and at 1600 for a desktop tool). Is the first thing you see the first thing they came for? Can you point at the memorable thing? Cover the name: could this be any other app? Then go back to step 3, not to more decoration.
+- **No browser here?** Then this half is done by reading and computing: seven checks in `checker.md`, "Looking with no browser". Say in the hand-over that nobody has seen the page.
 - **Use it:** the main task with the keyboard alone, an empty list, a very long name, a failed load, Undo.
-- **Check:** `node <skill>/scripts/check.mjs page.html`. It opens every view as a dark phone and a light desktop and fails what breaks a rule: contrast as drawn (over pictures too), overflow at seven widths, unknown classes and icons, raw values, broken words, a page that jumps as it loads. Fix every error, run it again, look at the two screenshots. With no browser it runs the half that needs none and exits 3 (say so when you hand over). Messages, and what it can't see: `checker.md`.
+- **Check:** `node <skill>/scripts/check.mjs page.html`. It opens every view as a dark phone and a light desktop and fails what breaks a rule: contrast as drawn (over pictures too), overflow at seven widths, unknown classes and icons, raw values, broken words, a page that jumps as it loads. Fix every error, run it again, look at the two screenshots. With no browser it runs the half that needs none, which also reads the classes and icons your scripts write, and exits 3. Messages, and what it can't see: `checker.md`.
 
 ## 6. Hand over
 
@@ -123,9 +127,9 @@ short **Orion report**: custom pieces and why Orion had none, rules bent and why
 These are the ones app sessions break most, or the ones the checker can't see. The full rules are in `references/app-rules.md`.
 
 1. **The app is the app** (0053). Restyling keeps every screen, their order and the app's own pieces (its calendar, its road). Never drop one or swap it for the nearest stock component.
-2. **Orion for what it has; your own pieces from its rules** (0104, 0107). A choice is `.s4-chip`, an action `.s4-button`, a text style `.s4-<role>`. Never hand-roll what Orion owns: selection, the clipboard, big or editable tables (`S4.table`), charts, commands, panes, an assistant's thread. What it lacks goes in the app's stylesheet with an app prefix (`.mp-cup`, `--mp-gap`), never as an invented `--s4-` token.
-3. **Roles and tokens, never values.** No hex, no alpha gray, no raw duration, no `transition: all`, no shadow, no `!important`, no bare element selectors, never an edit to Orion's files. These are still the most common failures.
-4. **One accent job per screen** (0070, 0143). At rest: one filled action (the next act on the work in front of them) and one accent selection (where you are). Everything else is neutral, the rail's button and a picked row included.
+2. **Orion for what it has; your own pieces from its rules** (0104, 0107). A choice is `.s4-chip`, an action `.s4-button`, a text style `.s4-<role>`; a row opens or acts, or does both with two controls side by side. Never hand-roll what Orion owns: selection, the clipboard, big or editable tables (`S4.table`), charts, commands, panes, an assistant's thread. What it lacks goes in the app's stylesheet with an app prefix (`.mp-cup`, `--mp-gap`), never as an invented `--s4-` token.
+3. **Roles and tokens, never values.** No hex (but for what has a color of its own, paint or a product: `patterns.md`), no alpha gray, no raw duration, no `transition: all`, no shadow, no `!important`, no bare element selectors, never an edit to Orion's files. These are still the most common failures.
+4. **One accent job per screen** (0070, 0143). At rest: one filled action (the next act on the work in front of them) and one accent selection (where you are). A FAB counts only in `data-color="primary"`. Everything else is neutral, the rail's button and a picked row included.
 5. **In place first; a dialog only asks** (0047, 0064). In place, expand, menu, pane, floating panel, dialog: the first that fits. A dialog is a question with named answers, never "OK" and never a form. Working on one item is a page (`.s4-subpage`).
 6. **Glass only on what floats** (0004, 0088). The components have it already. Cards, lists, panes, fields and tables are solid, also when someone asks for glass cards: say why (words over moving color stop being readable) and offer the floating parts.
 7. **Every collection has its states; forms never nag** (0051). What an app loads or can empty sits in `.s4-states`: loading, empty, error, offline. Errors appear on leaving a field, settings save as they change, reversible actions just happen and offer Undo. (A site bundle page has no states; it shows an `.s4-empty` itself, as `blog.html` does.)
@@ -158,12 +162,13 @@ problem each. The workaround goes in the app's own stylesheet with a comment nam
 |---|---|
 | `references/setup.md` | copying Orion in, linking files, writing the shell, an installed app, a single file |
 | `references/app-rules.md` | choosing between components, or deciding how a behaviour works |
-| `references/patterns.md` | laying out a screen (dashboard, settings, forms, states) or drawing an app's own piece |
-| `references/components.md` | writing markup; it is long, so search for the class |
+| `references/patterns.md` | laying out a screen (dashboard, settings, forms, states), an app's own piece, its colors, a picker over a drawing |
+| `references/markup.md` | writing any markup: every component on one short sheet |
+| `references/components.md` | when to use a part, all its options, its keyboard; it is long, so search for the class |
 | `references/sites.md` | building any website |
 | `references/characters.md` | a brand look was asked for |
 | `references/dials.md` | choosing the accent's companions, or theming a region |
-| `references/checker.md` | running the checker or reading its report |
+| `references/checker.md` | running the checker, reading its report, or working with no browser |
 | `references/languages.md` | the app isn't in English, or is in several languages |
 | `references/frameworks.md` | a framework, TypeScript, modules, a strict security policy, the list of every event |
 | `references/upgrading.md` | moving an app to a newer Orion |
