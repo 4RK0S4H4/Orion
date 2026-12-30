@@ -1262,6 +1262,11 @@ purpose. Everything below lives in `base.css` (core, site and tokens bundles) un
   page kind (`lean`, `site`, `full`, or `mixed` with `load.byPage`). A workaround is `/* Orion issue #123: … */` (filed) or
   `/* Orion issue: … */` (not filed yet, in a comment); in `orion.json` `overrides[].issue` is a number, `"#123"` or Orion's
   issue URL, and anything else (missing, `null`, a note) means not filed yet: listed, never matched to an issue. [0131]
+- **The skill's path** [0152]: `SKILL.md` goes from what is being made (tool, desktop app, phone app, site, change, upgrade) through the closest template, seven
+  questions that make it its own, build, look and check to handing over; about 230 lines at most, tools first. What files weigh stands in one table of `setup.md`,
+  written by the build, which fails a weight in any other hand-written reference. `test:static` runs `characters.mjs` and `brand.mjs` from a copy of the skill alone.
+- **Pictures on a site are honest** [0152]: photographs of the person's, real screens, a drawing, a render or type alone; no made-up review, customer, logo, number or place.
+- **Templates differ by what the job needs** (what comes first, layout, density, type), not by color, and none sets `data-gray`: the build fails one that does. [0152, 0043]
 - **Test builds** (round 125, GitHub #26; built again by five fresh sessions in round 141, GitHub #40): five apps made from
   the packaged skill alone (a habit tracker to install, a booking flow, a content site, a desktop settings tool, a chat) are
   evals in `skill/orion/evals/builds/` (the app's own files and its builder's `LOG.md`, no copied Orion files), each with its
@@ -1514,7 +1519,7 @@ reference holds each rule [0117].
   `color-kit.js`; the color engine loads only when a page sets a seed, round 0071), `components/assets/inter-app.woff2`
   and `inter-site.woff2` (`scripts/font-subset.mjs`), `components/api.json`, `skill/orion/assets/*`,
   `skill/orion/references/*` except the hand-written `patterns.md`, `setup.md`, `dials.md`, `app-rules.md`, `sites.md`,
-  `languages.md` and `checker.md`; `npm run build`
+  `characters.md`, `languages.md` and `checker.md` (and in `setup.md` the tables between its markers); `npm run build`
   stamps every local asset's `?v=`.
 - A new clickable component reads `--s4-shape-control` and joins `dialAudit`. [0058]
 - Before naming a class or attribute, grep for it.

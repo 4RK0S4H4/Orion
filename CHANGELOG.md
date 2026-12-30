@@ -8,6 +8,19 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 
 ## [Unreleased]
 
+### The skill (round 159, decision 0152)
+
+- **The skill follows the way a session works:** what is being made, what to read for it, the closest template, making it its own, build, look, check, hand over. Tools come first. `SKILL.md` is 175 lines, 16 KB (it was 230 and 23).
+- **Seven questions before the markup** (the idea, what comes first, one memorable thing, accent and type, density, pictures, what stays quiet), and a look at the page before the checks.
+- **Art direction for websites:** where pictures come from when there are none, what must never be made up, what makes a page generic and what to do instead, and how to build a tool's site, a shop, a long story and a place (`references/sites.md`).
+- **A dark mode with its own accent:** a character file with two seeds and nothing else (`references/characters.md`).
+- **Fixed: the skill's `characters.mjs` could not run in an app.** It needs Orion's tokens, which the skill did not ship. `test:static` now runs the skill's scripts where only the skill is.
+- **What each file weighs** is one table in `references/setup.md`, written by the build. Two references gave two different numbers.
+- **The Data Table template is its own thing:** monochrome, in Inter, its rows first under one line of figures; the decades moved to Insights. It was the dashboard's green, serif and headline figures over again.
+- **Fixed:** the Assistant template set a warm gray and the Workspace template a cool one, which only the person may ask for. The build refuses it in a template.
+- **Three new evals:** a picture-led site, an assistant in a tool, a price list worked in all day.
+- New words on: a page where time passes and the page checker, single letters as shortcuts, reading the mode on screen, a face of one width, tinted surfaces that come out gray.
+
 ### For frameworks (round 158, decision 0151)
 
 - **Orion works under a strict Content-Security-Policy**, with no `unsafe-inline` and no `unsafe-eval`; before, a theme did nothing there and said nothing. It needs `img-src data:` for its check marks (and `blob:` where people pick pictures). What it fetches carries the nonce of the page's scripts.

@@ -84,8 +84,8 @@ the person if there is a choice to make:
 6. **What the pictures are.** Real screens, real photographs, a drawing of the thing itself, or none. In a tool usually none. For a site: `sites.md`, "Pictures".
 7. **What stays quiet.** Name two things you will leave plain. If everything asks to be looked at, nothing is seen.
 
-Then set it in one call before the first paint, with about three dials of your own as one character (`dials.md`), and a
-brand file so the color is there in the first frame:
+Then set it in one call, with about three dials of your own as one character (`dials.md`). Write the same dials as attributes on
+`<html>` (`data-corners="soft"`) and link a brand file, so the first frame is right already:
 
 ```js
 S4.theme.restore('my-app-theme', { seed: '#a33a12', corners: 'soft' }, { only: ['mode'] });   // a fixed brand: only light or dark is saved

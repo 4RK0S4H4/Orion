@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: price-list-all-day
+expected_outcome: |
+  A tool in prices/ started from the data table template: the filter and the rows come first and take the window, with one S4.table on data-cells and data-dense-rows (the cells pack), a parser that refuses what is no price with words that stay on the cell, paste and fill, one undo history, and the changed prices findable. Lean core with its packs. The page checker run and its errors fixed.
