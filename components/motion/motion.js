@@ -3,7 +3,8 @@
    Reveal   S4.transition.reveal(el, { open })               content opens in place and pushes what is below; what is inside follows
      Emerge   S4.transition.emerge(el, { open, from })         glass comes out of its cause: menus, pickers, tooltips, snackbars,
                                                                questions, panels. from: the element that caused it, or the edge
-                                                               it lives at ('bottom', 'top', 'start', 'end')
+                                                               it lives at ('bottom', 'top', 'start', 'end'). open: false: it goes back,
+                                                               words and glass as one (0153)
               S4.transition.scrim(dialog, open, { from })      the dimmed page behind a modal fades with it (from: its opacity now)
      Switch   S4.transition.sharedAxis(outView, inView, dir)   sibling views (tabs, destinations, steps)
               S4.transition.enter(view, dir)                   one view arriving on its own (a pane, a month)
@@ -68,10 +69,11 @@
       l > 0 ? setTimeout(c, l + 16, r) : r(!l && (keep || anims.forEach(function (a) { a.cancel(); }), true));
     });
   }
+  /* one animation on el from where it is to where it goes */
+  function play(el, from, to, name, keep, opts) { return settle(el, [track(el, M.animate(el, [from, to], name, opts))], keep); }
   /* ---------- emerge (decision 0091): glass comes out of what caused it ----------
      The glass layer grows by transform from the edge touching its cause (14% of its size, 4 to 44px; the far edge leads on
-     the Emerge spring); the content never scales and fades in just behind. Leaving: the content first, then the layer
-     shrinks back on the calm spring and fades (docs/foundations/motion.md). */
+     the Emerge spring); the content never scales and fades in just behind. Leaving is leave(), below. */
   var KEEP = ['background-color', 'box-shadow', 'backdrop-filter', '-webkit-backdrop-filter', 'overflow', 'position'], ON = 'data-s4-emerge';
   /* which edge of el faces its cause, and the point the layer grows from (el's own px) */
   function cause(el, from) {
@@ -110,64 +112,82 @@
     el.setAttribute(ON, '');
     return true;
   }
+  /* leaving (decision 0153): the surface itself fades and moves a little way back to where it came from, words and glass on one
+     animation, so there is nothing between them to part and no glass layer that moves by itself (issue 202). What hangs from its
+     button slips 8px (120ms); a dialog, a panel and the bar for picked rows sink 40px (180ms). From rest it asks the browser for no
+     style and no size, so closing never lays the page out.
+     pulled: a finger dragged it down and let go (decision 0064): it leaves from there, down, as it was going */
+  /* app only */
+  /* a bar whose app scrolls in a box of its own (a desktop window, a view that fills the page) would sink behind the edge of that box:
+     it steps out of it for its way out, and what the box hides at rest stays hidden. _s4cut: 1 it can; 2 it cannot, because the box
+     holds even what is fixed (a workspace pane, a glass panel), so it slips the menu's 8px, which never reaches the edge */
+  function place(el, v) { if (el._s4cut === 1) ['position', 'width', 'margin', 'top', 'left', 'right', 'bottom'].forEach(function (k, i) { el.style[k] = v[i] || ''; }); }
+  /* end of app only */
+  function leave(el, pulled) {
+    if (el._s4going) return el._s4going;
+    /* closed while it was still arriving: its glass is its own again, and all of it goes from as much as its words had come */
+    var word = el.hasAttribute(ON) && (el._s4parts || [])[0], o = word ? getComputedStyle(word).opacity : 1, now = begin(el) || { opacity: 1, transform: 'none' }, s = (el._s4cause || {}).side, d = travel(el, 8), name, p;
+    hand(el, false);
+    if (M.reduced()) return Promise.resolve(true);
+    now.opacity *= o;
+    /* app only */
+    if (pulled) { now.transform = 'translateY(' + pulled + 'px)'; d += pulled; s = 0; name = 'fast-effects'; }
+    else if (el._s4cut !== 2 && el.matches('dialog, .s4-selection-bar')) { d = travel(el, 40); name = 'slow-effects'; }
+    /* in the frame after the press's own, where all is laid out and it has moved less than its distance to the edge: where it stands, measured
+       from whatever box a fixed element is placed in (an app that is a size container, in some browsers). The way it has come cancels out */
+    if (el._s4cut === 1) requestAnimationFrame(function () { requestAnimationFrame(function () {
+      if (!p || el._s4going !== p) return;
+      var r = el.getBoundingClientRect(), q; place(el, ['fixed', r.width + 'px', '0', '0', '0', 'auto', 'auto']);
+      q = el.getBoundingClientRect(); el.style.top = r.top - q.top + 'px'; el.style.left = r.left - q.left + 'px';
+    }); });
+    /* end of app only */
+    p = el._s4going = play(el, now, { opacity: 0, transform: 'translate' + (/t$/.test(s) ? 'X(' : 'Y(') + (s === 'top' || s === 'left' ? -d : d) + 'px)' }, name || 'effects', true, name ? {} : timing(el, 'emerge-calm')).then(function (done) { if (el._s4going === p) el._s4going = 0; return done; });
+    return p;
+  }
   function emerge(el, opts) {
     opts = opts || {};
-    var open = opts.open !== false, list = el._s4parts || [], anims = [];
+    if (opts.open === false) return leave(el, opts.pulled);
+    var list = el._s4parts || [], anims = [], going = el._s4going, c;
     var running = (el._s4anims || []).some(function (a) { return a.playState === 'running'; });
-    /* where its glass layer stands; with no layer (its content was leaving on its own glass, issue 202) it reads whole */
-    var ls = running && getComputedStyle(el, '::after'), seen = list.map(function (p) { return running ? getComputedStyle(p).opacity : null; });
-    begin(el);
-    list.forEach(function (p) { p.getAnimations().forEach(function (a) { a.cancel(); }); });
+    /* opened again while it was still arriving: where its glass layer and its words stand */
+    var ls = running && !going && getComputedStyle(el, '::after'), seen = list.map(function (p) { return ls ? getComputedStyle(p).opacity : null; }), now = begin(el);
+    el._s4going = 0;
     if (!ls) hand(el, false);
-    /* a finger dragged the surface down and let go (decision 0064): it leaves from there, down and fading, as it was going */
-    if (!open && opts.pulled) {
-      hand(el, false);
-      var y = 'translateY(' + opts.pulled + 'px)';
-      return settle(el, [track(el, M.animate(el, [{ transform: y, opacity: 1 }, { transform: 'translateY(' + (opts.pulled + travel(el, 8)) + 'px)', opacity: 0 }], 'fast-effects'))], true);
-    }
-    /* what fades in behind the glass: a menu's items in turn, else the surface's children; a surface that holds loose text fades whole (nothing is wrapped: decision 0138) */
+    c = el._s4cause = cause(el, opts.from);
+    /* opened again on its way out: it turns round from where it is */
+    if (going && now) return play(el, now, { opacity: 1, transform: 'none' }, 'effects');
+    /* what fades in with the glass: a menu's items in turn, else the surface's children; a surface that holds loose text fades whole (nothing is wrapped: decision 0138) */
     list = el.querySelectorAll(':scope > :is(.s4-menu-item, .s4-menu-label, .s4-menu-divider, hr)');
     var step = list.length ? 6 : 0;
     if (!step) {
-      if ([].some.call(el.childNodes, function (n) { return n.nodeType === 3 && n.nodeValue.trim(); })) { el._s4parts = null; hand(el, false); return fade(el, open); }
+      if ([].some.call(el.childNodes, function (n) { return n.nodeType === 3 && n.nodeValue.trim(); })) { el._s4parts = null; hand(el, false); return fade(el); }
       list = el.children;
     }
     list = el._s4parts = [].slice.call(list);
-    var wait = parseFloat(M.token('--s4-motion-emerge-delay', el)) || 0, glass, both = open || ls;
-    /* opening, the layer grows and its words are there with it; leaving, the surface keeps its own glass, standing still,
-       until its words have faded, then hands it to the layer (issue 202: in WebKit a moving backdrop-filter layer stopped
-       drawing and left the words on the page) */
-    function layer() {
-      var c = el._s4cause = open || !el._s4cause ? cause(el, opts.from) : el._s4cause;
+    /* the layer grows and its words are there with it */
+    var wait = parseFloat(M.token('--s4-motion-emerge-delay', el)) || 0, glass = hand(el, true);
+    if (glass) {
       var lay = function (frames, name, delay, pe) { anims.push(track(el, el.animate(frames, timing(el, name, { pseudoElement: pe || '::after', delay: delay })))); };
-      glass = hand(el, true);
-      if (glass) {
-        el.style.setProperty('--_emerge-origin', c.origin);
-        if (!M.reduced()) lay([{ transform: ls ? ls.transform : open ? c.small : 'none' }, { transform: open ? 'none' : c.small }], open ? 'emerge' : 'emerge-calm', 0);
-        var f = [{ opacity: ls ? ls.opacity : +!open }, { opacity: +open }], d = open ? 2 * Math.min(wait, 0) : both ? 0 : 80;   /* the glass is there before its words */
-        lay(f, 'state', d);
-        if (el._s4grab) lay(f, 'state', d, '::before');
-      }
-      return anims;
+      el.style.setProperty('--_emerge-origin', c.origin);
+      if (!M.reduced()) lay([{ transform: ls ? ls.transform : c.small }, { transform: 'none' }], 'emerge', 0);
+      var f = [{ opacity: ls ? ls.opacity : 0 }, { opacity: 1 }], d = 2 * Math.min(wait, 0);   /* the glass is there before its words */
+      lay(f, 'state', d);
+      /* app only */
+      if (el._s4grab) lay(f, 'state', d, '::before');
+      /* end of app only */
     }
-    if (both) layer();
     list.forEach(function (p, i) {
-      var o = seen[i] != null ? seen[i] : +!open;
-      anims.push(track(el, p.animate([{ opacity: o, transform: open && seen[i] == null ? 'translateY(' + travel(el, 4) + 'px)' : 'none' }, { opacity: +open, transform: 'none' }],
-        timing(el, open ? 'emerge-content' : 'state', { delay: open ? (glass && !ls ? wait : 0) + Math.min(i, 4) * step : 0 }))));
+      anims.push(track(el, p.animate([{ opacity: seen[i] || 0, transform: seen[i] == null ? 'translateY(' + travel(el, 4) + 'px)' : 'none' }, { opacity: 1, transform: 'none' }],
+        timing(el, 'emerge-content', { delay: (glass && !ls ? wait : 0) + Math.min(i, 4) * step }))));
     });
-    return settle(el, anims, !both || !open).then(function (done) {
-      if (done && !both) { anims = []; return settle(el, layer(), true); }
-      if (done && open) hand(el, false);
-      return done;
-    });
+    return settle(el, anims).then(function (done) { if (done) hand(el, false); return done; });
   }
 
   /* ---------- fade ---------- */
   function fade(el, open) {
     open = open !== false;
     var now = begin(el);
-    return settle(el, [track(el, M.animate(el, [{ opacity: now ? now.opacity : +!open }, { opacity: +open }], open ? 'effects' : 'fast-effects'))], !open);
+    return play(el, { opacity: now ? now.opacity : +!open }, { opacity: +open }, open ? 'effects' : 'fast-effects', !open);
   }
 
   /* ---------- reveal: content opens in place (accordion, inline expand, disclosure, a chip leaving its set) ----------
@@ -279,7 +299,6 @@
   /* after a surface is hidden: drop any held end state so the next open starts clean */
   function restore(surface, source) {
     begin(surface);
-    (surface._s4parts || []).forEach(function (p) { p.getAnimations().forEach(function (a) { a.cancel(); }); });
     hand(surface, false);
     surface.style.visibility = surface.style.overflow = '';
     if (source) source.style.visibility = '';
@@ -289,7 +308,7 @@
      The caller has already set the element's own transform to `to`; this plays the way there from `from`. */
   function shift(el, from, to) {
     begin(el);
-    return settle(el, [track(el, M.animate(el, [{ transform: from }, { transform: to }], 'settle'))]);
+    return play(el, { transform: from }, { transform: to }, 'settle');
   }
 
   /* ---------- nothing just changes (decision 0093) ----------
@@ -384,11 +403,29 @@
   /* ---------- scrim: the page behind a modal dims with it ---------- */
   S4.transition.scrim = function (dialog, open, opts) {
     open = open !== false;
-    var s = M.spring(open ? 'effects' : 'fast-effects');
+    var s = M.spring(open ? 'effects' : opts ? 'fast-effects' : 'slow-effects');   /* the page comes back in step with what covered it (0153) */
     var from = opts && typeof opts.from === 'number' ? opts.from : +!open;   /* the scrim of a dragged panel leaves from where the finger left it */
     var a = dialog.animate([{ opacity: from }, { opacity: +open }], { duration: s.duration, easing: s.easing, pseudoElement: '::backdrop', fill: open ? 'none' : 'forwards' });
     a.id = 's4-scrim';
     return a;
+  };
+  /* the button that asked, as its question goes (decision 0153): its own state layer lights up for a moment, nothing moves */
+  S4.transition._lit = function (b) {
+    if (b && !M.reduced()) b.animate({ opacity: 0.24, offset: 0.5 }, { duration: duration(), delay: duration('slow-effects') / 2, pseudoElement: '::before' });
+  };
+  /* a surface that stands in the page, hidden (a pill, the bar for picked rows): it comes out of its edge, and is hidden once it has left */
+  S4.transition._show = function (el, on, from) {
+    if (!on === (el.hidden || el.inert)) return;
+    el.inert = !on;
+    if (on) {
+      el.hidden = false; place(el, []); el._s4cut = 0;
+      if (el.matches('.s4-selection-bar')) for (var p = el.parentElement, cs, held; p; p = p.parentElement) {
+        cs = getComputedStyle(p);
+        held = held || /[(]|strict|content|paint/.test([cs.contain, cs.transform, cs.backdropFilter, cs.webkitBackdropFilter]);
+        if (cs.overflowY !== 'visible') el._s4cut = held ? 2 : el._s4cut || 1;
+      }
+      emerge(el, { from: from });
+    } else leave(el).then(function (done) { if (done && el.inert) { el.hidden = true; el.inert = false; place(el, []); restore(el); } });
   };
   /* what changes with a view outside its box (the bar's title and Back, a nav bar) never just changes: called before the change, it
      gives what to do after it. What comes fades in, what goes fades out where it stood, over what takes its room, and what has a new place

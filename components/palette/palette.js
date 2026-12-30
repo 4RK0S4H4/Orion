@@ -145,13 +145,14 @@
   function move(d) { if (shown[0]) mark((active + d + shown.length) % shown.length); }
   function run(c) {
     if (c.stay) return ask();
+    if (dlg._s4closing) return;   /* Enter pressed twice runs it once */
     close().then(function () {
       if (!c.registered) S4.util.emit(document, 's4-command', { command: c });   /* registered commands announce themselves */
       if (c.registered) S4.commands.run(c.id, { source: 'palette' }); else if (c.run) c.run(); else if (c.el) c.el.click();
     });
   }
   function open(opts) {
-    build(); if (dlg.open) return;
+    build(); if (dlg.open && !dlg._s4closing) return;
     ask();
     /* you opened it by typing, or by pressing its search button: the cursor goes into the box. Still in the click's own
        turn, so a phone brings its keyboard up (it only does for a focus inside the person's gesture) */
@@ -168,7 +169,7 @@
   document.addEventListener('keydown', function (e) {
     if ((e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'k' && S4.palette.shortcut !== false) {
       e.preventDefault();
-      if (dlg && dlg.open) close(); else open({ keyboard: true });
+      if (dlg && dlg.open && !dlg._s4closing) close(); else open({ keyboard: true });
     }
   });
   document.addEventListener('click', function (e) {

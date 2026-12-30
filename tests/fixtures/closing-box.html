@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bars in Boxes · Orion Test</title>
+<!-- tests/closing.mjs (decision 0153): the bar for picked rows where a box in the page clips it: an app that scrolls in a box of its own, a workspace
+     pane, a split's detail and a floating panel, each with something under or beside it that must not move; and, with ?long, a table of 5,000 rows -->
+<link rel="stylesheet" href="../../components/orion.css">
+<style>
+main { display: grid; gap: var(--s4-space-6); padding: var(--s4-space-4); }
+.cl-app { block-size: 320px; overflow: hidden; }
+.cl-app .s4-app { block-size: 100%; min-block-size: 0; }
+.cl-app .s4-app-body { min-block-size: 0; overflow: hidden auto; }
+.cl-space { block-size: 320px; }
+.cl-split > .s4-split-pane { block-size: 320px; overflow: auto; }
+</style>
+</head>
+<body>
+<main></main>
+<dialog class="s4-side-sheet" id="x-sheet" data-modeless aria-labelledby="x-sheet-h"><div class="s4-sheet-header"><h2 class="s4-sheet-title" id="x-sheet-h">Bookings</h2><button class="s4-icon-button" data-close aria-label="Close" type="button"><span class="s4-icon" data-icon="close"></span></button></div>
+  <div class="s4-sheet-content" id="x-sheet-in"></div></dialog>
+<script src="../../components/assets/icons.js"></script>
+<script>
+(function () {
+  var names = ['Lisbon', 'Kyoto', 'Bergen', 'Quito', 'Oslo', 'Porto', 'Turin', 'Ghent', 'Malmö', 'Cork', 'Lyon', 'Riga', 'Basel', 'Split'], long = /long/.test(location.search);
+  var bar = function (id) { return '<div class="s4-selection-bar" data-float id="' + id + '" hidden><button class="s4-icon-button" type="button" aria-label="Clear Selection" data-selection-clear><span class="s4-icon" data-icon="close"></span></button><span class="s4-selection-count" data-selection-count>0 Selected</span><button class="s4-icon-button" type="button" aria-label="Archive Selected"><span class="s4-icon" data-icon="archive"></span></button></div>'; };
+  var table = function (id) { return '<div class="s4-table-wrap"><table class="s4-table" id="' + id + '-t" data-selection-bar="#' + id + '" aria-label="Bookings"><thead><tr><th scope="col" data-check><label class="s4-checkbox"><input type="checkbox" aria-label="Select All Bookings"><span class="s4-checkbox-box"></span></label></th><th scope="col" data-field="name" data-primary>City</th><th scope="col" data-field="who">Traveler</th></tr></thead><tbody></tbody></table></div>'; };
+  var list = function (id) { return '<ul class="s4-list" id="' + id + '-l" data-selectable data-selection-bar="#' + id + '" aria-label="Trips">' + names.map(function (n) { return '<li><button class="s4-list-item" type="button"><span class="s4-list-leading" data-select-toggle><span class="s4-avatar">' + n.slice(0, 2) + '</span></span><span class="s4-list-content"><span class="s4-list-headline">' + n + '</span></span></button></li>'; }).join('') + '</ul>'; };
+  var app = function (inner, id) { return '<div class="cl-app"><div class="s4-app"><div class="s4-app-body" id="' + id + '-box"><div class="s4-content">' + inner + '</div>' + bar(id) + '</div></div></div><p>What stands under it.</p>'; };
+  document.querySelector('main').innerHTML = long ? app(table('x-long'), 'x-long') :
+    app(list('x-list'), 'x-list') + app(table('x-table'), 'x-table') +
+    '<div class="cl-space"><div class="s4-workspace" id="x-ws" data-arrange=\'{ "row": ["one", "two"] }\'><section class="s4-workspace-pane" id="x-pane-box" data-pane="one" aria-label="Bookings">' + table('x-pane') + bar('x-pane') + '</section><section class="s4-workspace-pane" data-pane="two" aria-label="Notes"><p>What stands beside it.</p></section></div></div>' +
+    '<div class="s4-split cl-split"><section class="s4-split-pane" aria-label="Trips">' + '<p>What stands beside it.</p>' + '</section><section class="s4-split-pane" id="x-split-box" aria-label="Bookings">' + table('x-split') + bar('x-split') + '</section></div>';
+  if (!long) document.getElementById('x-sheet-in').innerHTML = list('x-panel') + bar('x-panel');
+  window.ROWS = (long ? Array.from({ length: 5000 }) : names).map(function (n, i) { return { id: i + 1, name: names[i % 14], who: 'Traveler ' + (i + 1) }; });
+})();
+</script>
+<script src="../../components/orion.js"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  S4.ready.then(function () { document.querySelectorAll('table.s4-table').forEach(function (t) { S4.table(t, { id: 'id' }).setRows(ROWS); }); });
+  var rowed = function (id, back, box) {
+    return { open: function () { ($(id + '-l') ? $(id + '-l').querySelector('[data-select-toggle]') : $(id + '-t').querySelector('tbody .s4-checkbox input')).click(); }, close: function () { $(id).querySelector('[data-selection-clear]').click(); }, el: id, back: [back, 'down'], box: box || id + '-box' };
+  };
+  window.CLOSING = $('x-long') ? { long: rowed('x-long', 'panel') } : { list: rowed('x-list', 'panel'), table: rowed('x-table', 'panel'), pane: rowed('x-pane', 'menu'), split: rowed('x-split', 'panel'), sheet: rowed('x-panel', 'menu', 'x-sheet-in') };
+  window.SHEET = function () { return S4.dialog.open('x-sheet'); };
+})();
+</script>
+</body>
+</html>

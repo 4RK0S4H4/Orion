@@ -42,6 +42,9 @@ opened. It **emerges** out of its button, or up from the bottom edge (Emerge, de
 fills it with the error color here (decision 0141), unless another answer (Save) is the filled one; any other answer is filled. On a phone two answers sit side by side; three or more stack with Cancel at the bottom, nearest the thumb.
 A text-variant answer gets a quiet fill on a phone so it never floats as a bare word.
 
+**Closing (decision 0153):** the card sinks and fades as one piece and the button that asked lights up for a moment. The promise of `S4.dialog.close()` and
+`s4-close` come when it is gone (about 0.2 s; at once with less motion).
+
 **Swipe down (phones):** the card follows the finger; let go past a quarter of its height, or flick, and it leaves from
 where it was let go; otherwise it settles back. It does not start on a field or a slider, or while the content inside
 is scrolled. It is never the only way out.

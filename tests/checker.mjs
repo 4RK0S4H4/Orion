@@ -26,6 +26,7 @@
      bad-select-place.html  a select whose list starts 12px in from its field (issue 193)
      bad-fab-rest.html  an extended FAB whose label wraps at rest, "New / Note" beside its icon (issue 200)
      bad-leave-glass.html  a menu whose glass shrinks and fades while its words still show (issue 202)
+     bad-leave-apart.html  a menu whose words go first and leave its glass standing empty (issue 226, decision 0153)
      bad-tap-ring.html  a menu item that draws a ring when a tap opened its menu (issue 201)
      bad-cover-words / -icon / -gradient / -fit / -title-alone.html, bad-character.html, bad-scroll-taken / -snap.html, bad-still-words.html  a site's scene: words or a
                         menu icon its picture hides, a gradient as shade, a title that is cut, a character that is not loaded, a page that takes the scroll, words that wait for a motion that never comes (decision 0148)
@@ -299,7 +300,8 @@ const CASES = [
   ['bad-switch-far.html', /mid-motion \(tab switching\): the new view starts further from its place than Switch goes \(30px\): "Step 2/, 'a panel that comes from further off than Switch goes (decision 0145)'],
   ['bad-switch-far.html', /mid-motion \(tab switching\): the new words jump up or down after the switch: "Step 2/, 'a panel whose words drop into place (decision 0145)'],
   ['bad-fab-rest.html', /the extended FAB "New Note" lays its label on 2 lines at rest though it fits on one[^\n]*\(fab rest\)/, 'an extended FAB whose label wraps at rest (issue 200)'],
-  ['bad-leave-glass.html', /mid-motion \(menu closing, (25|50|75)%\): words outlive their glass: "Newest First" in div#bl-sort still shows [^\n]*\(leave order\)/, 'a menu whose glass leaves before its words (issue 202)'],
+  ['bad-leave-glass.html', /mid-motion \(menu closing, (25|50|75)%\): words and glass apart: of "Newest First" in div#bl-sort [^\n]*\(leave together\)/, 'a menu whose glass leaves before its words (issue 202)'],
+  ['bad-leave-apart.html', /mid-motion \(menu closing, (25|50|75)%\): words and glass apart: of "Newest First" in div#ba-sort [^\n]*\(leave together\)/, 'a menu whose words leave before its glass (issue 226, decision 0153)'],
   ['bad-tap-ring.html', /ring after a tap: "Newest First" \(div#bt-sort > button\.s4-menu-item\) draws a focus ring when a tap on "Sort Notes" opened its popup[^\n]*\(tap ring\)/, 'a menu item that rings after a tap opened its menu (issue 201)'],
   ['bad-select-place.html', /mid-motion \(select opening, landed\): the list of the select "Category" starts 12px from the field's left \(start\) edge/, 'a select whose list is offset from its field (issue 193)'],
   ['bad-checkbox-round.html', /the checkbox [^\n]*\("Email Alerts"\) is drawn round \(corner \d+px on a 20px box\): a checkbox is a rounded square, only a radio is round/, 'a checkbox drawn as a circle (GitHub #8)'],

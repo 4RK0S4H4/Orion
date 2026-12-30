@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Everything That Closes</title>
+<!-- One of each thing that opens over the page, for tests/closing.mjs (decision 0153): Orion as it ships, nothing of its own about motion.
+     window.CLOSING says how each one is opened and closed, and which way back it should take. -->
+<link rel="stylesheet" href="../../components/orion.css">
+<style>
+body { margin: 0; background: var(--md-sys-color-surface); color: var(--md-sys-color-on-surface); }
+main { padding: var(--s4-space-4); display: flex; flex-direction: column; gap: var(--s4-space-4); max-inline-size: 720px; }
+.cl-row { display: flex; flex-wrap: wrap; gap: var(--s4-space-3); }
+.cl-app { block-size: 300px; overflow: hidden; border-radius: var(--md-sys-shape-corner-medium); }
+.cl-app .s4-app { block-size: 100%; min-block-size: 0; }
+.cl-app .s4-app-body { min-block-size: 0; overflow: hidden auto; }
+</style>
+</head>
+<body>
+<header class="s4-site-header"><div class="s4-site-bar">
+  <a class="s4-site-logo" href="#top"><span class="s4-site-logo-mark" aria-hidden="true">L</span>Ledgerly</a>
+  <nav class="s4-site-nav" aria-label="Main"><ul><li><a class="s4-button" data-variant="text" href="#product">Product</a></li><li><a class="s4-button" data-variant="text" href="#pricing">Pricing</a></li></ul></nav>
+  <div class="s4-site-actions"><button class="s4-icon-button s4-site-menu-button" id="b-site" type="button" aria-label="Menu"><span class="s4-icon" data-icon="menu"></span></button></div>
+</div></header>
+<main>
+  <h1 class="s4-headline-small">Trips</h1>
+  <div class="cl-row">
+    <button class="s4-button" id="b-menu" data-variant="tonal" type="button" data-menu="c-menu"><span class="s4-icon" data-icon="sort"></span>Sort By</button>
+    <button class="s4-button" id="b-ask" data-variant="tonal" data-color="error" type="button" data-dialog="c-ask"><span class="s4-icon" data-icon="delete"></span>Delete Trip</button>
+    <button class="s4-button" id="b-panel" data-variant="tonal" type="button" data-sheet="c-panel"><span class="s4-icon" data-icon="filter"></span>Filters</button>
+    <button class="s4-button" id="b-tool" data-variant="tonal" type="button" data-sheet="c-tool">Tools</button>
+    <button class="s4-icon-button" id="b-tip" type="button" aria-label="Archive" data-tooltip="Archive This Trip"><span class="s4-icon" data-icon="archive"></span></button>
+    <button class="s4-button" id="b-rich" data-variant="text" type="button" data-rich-tooltip="c-rich">What Is Autopay?</button>
+    <button class="s4-button" id="b-count" data-variant="tonal" type="button">Pressed 0</button>
+  </div>
+  <div class="s4-text-field"><label for="c-sel">Class</label><select id="c-sel" class="s4-text-field-select"><option>Economy</option><option>Comfort</option><option>Business</option></select></div>
+  <div class="s4-text-field s4-combobox"><label for="c-combo">Country</label><input id="c-combo"><template><option>Portugal</option><option>Spain</option><option>France</option></template></div>
+  <div class="s4-text-field"><label for="c-date">Departure</label><input id="c-date" type="date" value="2026-05-04"></div>
+  <div class="s4-text-field s4-color-field" id="c-color"><label for="c-col">Color</label><input id="c-col" value="#00796b"></div>
+  <div class="cl-app"><div class="s4-app"><div class="s4-app-body"><div class="s4-content"><ul class="s4-list" id="c-list" data-selectable data-selection-bar="#c-bar" aria-label="Trips">
+    <li><button class="s4-list-item" type="button"><span class="s4-list-leading" data-select-toggle><span class="s4-avatar">LI</span></span><span class="s4-list-content"><span class="s4-list-headline">Lisbon</span><span class="s4-list-supporting">May 4 to 9</span></span></button></li>
+    <li><button class="s4-list-item" type="button"><span class="s4-list-leading" data-select-toggle><span class="s4-avatar">KY</span></span><span class="s4-list-content"><span class="s4-list-headline">Kyoto</span><span class="s4-list-supporting">October 12 to 24</span></span></button></li>
+  </ul></div>
+  <div class="s4-selection-bar" id="c-bar" hidden><button class="s4-icon-button" type="button" aria-label="Clear Selection" data-selection-clear><span class="s4-icon" data-icon="close"></span></button><span class="s4-selection-count" data-selection-count>0 Selected</span><button class="s4-icon-button" type="button" aria-label="Archive Selected"><span class="s4-icon" data-icon="archive"></span></button></div>
+  </div></div></div>
+  <div class="cl-app"><div class="s4-app"><div class="s4-app-body"><div class="s4-content"><div class="s4-table-wrap"><table class="s4-table" id="c-table" data-selection-bar="#c-tbar" aria-label="Bookings"><thead><tr><th scope="col" data-check><label class="s4-checkbox"><input type="checkbox" aria-label="Select All Bookings"><span class="s4-checkbox-box"></span></label></th><th scope="col" data-field="name" data-primary>Name</th></tr></thead><tbody></tbody></table></div></div>
+  <div class="s4-selection-bar" id="c-tbar" hidden><button class="s4-icon-button" type="button" aria-label="Clear Selection" data-selection-clear><span class="s4-icon" data-icon="close"></span></button><span class="s4-selection-count" data-selection-count>0 Selected</span></div>
+  </div></div></div>
+</main>
+<div class="s4-menu" id="c-menu" aria-label="Sort by"><div class="s4-menu-label">Sort By</div>
+  <button class="s4-menu-item" type="button" role="menuitemradio" aria-checked="true"><span class="s4-icon" data-icon="calendar"></span>Date</button>
+  <button class="s4-menu-item" type="button" role="menuitemradio" aria-checked="false"><span class="s4-icon" data-icon="wallet"></span>Price</button>
+  <button class="s4-menu-item" id="b-sub" type="button" data-submenu="c-sub"><span class="s4-icon" data-icon="person"></span>People</button></div>
+<div class="s4-menu" id="c-sub" aria-label="People"><button class="s4-menu-item" type="button">Alone</button><button class="s4-menu-item" type="button">Together</button></div>
+<div class="s4-rich-tooltip" id="c-rich" role="dialog" aria-label="About Autopay"><span class="s4-rich-tooltip-subhead">Autopay</span><span>Pays the bill on its due date.</span></div>
+<dialog class="s4-dialog" id="c-ask" aria-labelledby="c-ask-h"><h2 class="s4-dialog-headline" id="c-ask-h">Delete this trip?</h2><div class="s4-dialog-content">Lisbon goes from every device.</div>
+  <div class="s4-dialog-actions"><button class="s4-button" data-variant="tonal" data-color="neutral" data-close="cancel" type="button">Cancel</button><button class="s4-button" data-color="error" data-close="delete" type="button">Delete</button></div></dialog>
+<dialog class="s4-side-sheet" id="c-panel" aria-labelledby="c-panel-h"><div class="s4-sheet-header"><h2 class="s4-sheet-title" id="c-panel-h">Filters</h2><button class="s4-icon-button" data-close aria-label="Close" type="button"><span class="s4-icon" data-icon="close"></span></button></div>
+  <div class="s4-sheet-content"><p class="s4-body-large">Show only the trips you want to see.</p><label class="s4-checkbox"><input type="checkbox"><span class="s4-checkbox-box"></span>This Year</label></div>
+  <div class="s4-sheet-actions"><button class="s4-button" data-close="show" type="button">Show Trips</button></div></dialog>
+<dialog class="s4-side-sheet" id="c-tool" data-modeless aria-labelledby="c-tool-h"><div class="s4-sheet-header"><h2 class="s4-sheet-title" id="c-tool-h">Tools</h2><button class="s4-icon-button" data-close aria-label="Close" type="button"><span class="s4-icon" data-icon="close"></span></button></div>
+  <div class="s4-sheet-content"><p class="s4-body-large">Stays open while you work.</p></div></dialog>
+<button class="s4-jump-pill" type="button" hidden id="c-pill"><span class="s4-icon" data-icon="chevron-up"></span>3 New Trips</button>
+<script src="../../components/assets/icons.js"></script>
+<script src="../../components/orion.js"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); }, click = function (id) { return function () { $(id).click(); }; }, bar, n = 0;
+  $('b-count').addEventListener('click', function () { this.textContent = 'Pressed ' + ++n; });
+  var over = function (el, type) { el.dispatchEvent(new PointerEvent(type, { pointerType: 'mouse' })); };
+  var popup = function () { return [].filter.call(document.querySelectorAll(':popover-open'), function (e) { return e.id !== 'c-menu'; }).pop(); };   /* the one that is open */
+  S4.ready.then(function () { S4.table($('c-table'), { id: 'id' }).setRows([{ id: 1, name: 'Lisbon' }, { id: 2, name: 'Kyoto' }]); });
+  /* open, close, el; from: what it hangs from; back: the pick it follows (menu: 8px in 120 ms, panel: 40px in 180 ms) and the way */
+  window.CLOSING = {
+    menu: { open: click('b-menu'), close: function () { S4.menu.close($('c-menu')); }, el: 'c-menu', from: 'b-menu', back: ['menu', 'up'] },
+    submenu: { open: function () { $('b-menu').click(); $('b-sub').click(); }, close: function () { S4.menu.close($('c-sub')); }, el: 'c-sub', from: 'b-sub', back: ['menu'], after: function () { S4.menu.close($('c-menu')); } },
+    select: { open: function () { $('c-sel').closest('.s4-text-field').querySelector('button').click(); }, close: function () { $('c-sel').closest('.s4-text-field').querySelector('button').click(); }, el: popup, from: 'c-sel', back: ['menu'] },
+    combobox: { open: function () { $('c-combo').focus(); $('c-combo').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true })); }, close: function () { $('c-combo').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })); }, el: popup, from: 'c-combo', back: ['menu'] },
+    date: { open: function () { $('c-date').closest('.s4-text-field').querySelector('button').click(); }, close: function () { $('c-date').closest('.s4-text-field').querySelector('button').click(); }, el: popup, from: 'c-date', back: ['menu'] },
+    color: { open: function () { $('c-color').querySelector('button').click(); }, close: function () { $('c-color').querySelector('button').click(); }, el: popup, from: 'c-col', back: ['menu'] },
+    tooltip: { open: function () { S4.tooltip.show($('b-tip'), 'Archive This Trip', { ms: 60000 }); }, close: function () { S4.tooltip.hide(); }, el: 's4-tooltip', from: 'b-tip', back: ['menu'], tight: true },
+    rich: { open: function () { $('b-rich').click(); }, close: function () { $('b-rich').click(); }, el: 'c-rich', from: 'b-rich', back: ['menu'] },
+    snackbar: { open: function () { bar = S4.snackbar({ text: 'Trip archived', action: 'Undo', onAction: function () {}, duration: 60000 }); }, close: function () { bar.dismiss(); }, el: function () { return bar.element; }, back: ['menu', 'down'] },
+    pill: { open: function () { S4.jumpPill($('c-pill'), true); }, close: function () { S4.jumpPill($('c-pill'), false); }, el: 'c-pill', back: ['menu', 'down'], tight: true },
+    site: { open: click('b-site'), close: click('b-site'), el: function () { return document.querySelector('.s4-site-menu'); }, from: 'b-site', back: ['menu', 'up'], narrow: true },
+    palette: { open: function () { S4.palette.open(); }, close: function () { return S4.palette.close(); }, el: function () { return document.querySelector('.s4-palette'); }, back: ['panel', 'up'] },
+    panel: { open: click('b-panel'), close: function () { return S4.dialog.close('c-panel', 'show'); }, el: 'c-panel', from: 'b-panel', back: ['panel'], phone: 'down' },
+    tool: { open: click('b-tool'), close: function () { return S4.dialog.close('c-tool', ''); }, el: 'c-tool', from: 'b-tool', back: ['panel'], wide: true },
+    question: { open: click('b-ask'), close: function () { return S4.dialog.close('c-ask', 'delete'); }, el: 'c-ask', from: 'b-ask', back: ['panel'], phone: 'down' },
+    bar: { open: function () { $('c-list').querySelector('[data-select-toggle]').click(); }, close: function () { $('c-bar').querySelector('[data-selection-clear]').click(); }, el: 'c-bar', back: ['panel', 'down'] },
+    tablebar: { open: function () { $('c-table').querySelector('tbody .s4-checkbox input').click(); }, close: function () { $('c-tbar').querySelector('[data-selection-clear]').click(); }, el: 'c-tbar', back: ['panel', 'down'] }
+  };
+})();
+</script>
+</body>
+</html>

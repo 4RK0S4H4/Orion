@@ -388,7 +388,7 @@ async function use(page, add, phone) {
       await settle(520);
       const shown = await until((v) => { const s = document.querySelector(`.s4-view[data-view="${v}"]`); return !s || !s.hidden; }, view);
       await settle();
-      if (!shown) add(`view "${view}" did not show after its navigation item was clicked`);
+      if (!shown) add(`view "${view}" did not show after its navigation item was clicked (${await page.evaluate(() => { const x = window.__suitePress; return (x ? `the last press the page heard was on ${x.on}, ${x.up ? 'released' : 'not released'}` : 'the page heard no press') + `; address ${location.hash || 'without #'}; showing ${[...document.querySelectorAll('.s4-view:not([hidden])')].map((v) => v.dataset.view)}; open ${[...document.querySelectorAll('dialog[open], :popover-open')].map((d) => d.id || d.className) || 'nothing'}`; })})`);
       const ov = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
       if (ov > 1) add(`view "${view}": sideways scroll (${ov}px)`);
     }
@@ -802,8 +802,7 @@ async function use(page, add, phone) {
       const before = await f.evaluate((x) => S4.colorField.value(x));
       await page.keyboard.press('ArrowRight'); await page.keyboard.press('Enter'); await settle(200);
       if ((await f.evaluate((x) => S4.colorField.value(x))) === before) add('color field: choosing another accent with the keyboard did not change the value');
-      /* leaving, Emerge runs in two steps (the words fade, then the glass goes, issue 202) with a timer between them, so the
-         motion can look over for a moment while the panel is still up: wait for it to close, as the menus do */
+      /* its popover closes by a timer once it has left: wait for that, as the menus do */
       await page.keyboard.press('Escape'); await settle(380);
       await until((id) => !document.getElementById(id).matches(':popover-open'), await sw.getAttribute('aria-controls'));
       const back = await sw.evaluate((b) => ({ shut: !document.getElementById(b.getAttribute('aria-controls')).matches(':popover-open'), focus: document.activeElement === b }));

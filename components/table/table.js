@@ -856,11 +856,10 @@
       if (a) { a.checked = n > 0 && n === this.view.length; a.indeterminate = n > 0 && n < this.view.length; }
       var count = this.selected.size, hidden = count - n;
       if (this.bar) {
-        var c = this.bar.querySelector('[data-selection-count]'); if (c) S4.transition.roll(c, this.W(hidden ? '{n} Selected, {m} Not Shown' : '{n} Selected', { n: count, m: hidden }));
-        var was = !this.bar.hidden;
-        if (!count && was) S4.util.release(this.bar, this.tabRow && this.tabRow.isConnected ? this.tabRow : this.row(Math.max(0, Math.min(this.current, this.items.length - 1))));   /* its Delete or Clear had focus */
-        this.bar.hidden = !count;
-        if (count && !was) S4.transition.emerge(this.bar, { from: 'bottom' });
+        var c = this.bar.querySelector('[data-selection-count]');
+        if (c && count) S4.transition.roll(c, this.W(hidden ? '{n} Selected, {m} Not Shown' : '{n} Selected', { n: count, m: hidden }));
+        if (!count) S4.util.release(this.bar, this.tabRow && this.tabRow.isConnected ? this.tabRow : this.row(Math.max(0, Math.min(this.current, this.items.length - 1))));   /* its Delete or Clear had focus */
+        S4.transition._show(this.bar, count);
       }
       /* a filter that hides selected rows says so once (they are still selected: the bar's actions include them) */
       if (hidden !== (this.saidHidden || 0)) { if (hidden && this.loaded) S4.util.say(this.W('{n} of {total} selected not shown by the filter', { n: hidden, total: count })); this.saidHidden = hidden; }

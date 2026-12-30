@@ -26,11 +26,10 @@ here, numbered, with their image in `img/`; a GitHub issue stays on GitHub until
 
 ## Motion polish, after the feel page (owner, 2026-12-26)
 
-- **226.** Open. "I want to improve some animations later on such as the menu animation and how it collapses kind of strange with the
-  words disappearing and taking a bit for the panel to disappear." Closing runs in two steps: the words fade for 90 ms, then the empty glass
-  shrinks and fades (`emerge` in `components/motion/motion.js`; `img/2026-12-26-menu-closing.png`, frames to 90 ms). The order is there because
-  of issue 202: in WebKit a moving glass layer stopped drawing and left the words on the page, so a fix must be looked at in WebKit. Everything
-  that closes with Emerge does the same: panels, questions, pickers, tooltips, the palette. A motion lab with the scrubber first (plan, round 161).
+- **226.** Done 2026-12-30 (round 161, decision 0153). "I want to improve some animations later on such as the menu animation and how it collapses kind of strange with the
+  words disappearing and taking a bit for the panel to disappear." Words went first and the empty glass after them (`img/2026-12-26-menu-closing.png`). Now every surface leaves as
+  one piece, the way picked in the lab. Proof: `npm run test:closing` fails on the code before and passes in Chromium, WebKit and Firefox, also in pictures taken
+  half way, so issue 202 (Safari's engine left the words behind) cannot come back unseen.
 
 - **227.** Open (found 2026-12-26, CI job 160596022194 on 7f0ff87e): "rail moving back, 0%" on the desktop template in WebKit, seen once in 65
   page runs. The whole tree showed in the 0% picture, not only its arrows (the collapsed rail is 60 wide, so arrows and icons are all that fits):
@@ -57,6 +56,12 @@ here, numbered, with their image in `img/`; a GitHub issue stays on GitHub until
   It could also go the other way: another page's tooltip could cover a real snap. **Now** each page keeps its own list, for each step.
   `tests/held.mjs` fails on the old check both ways (a tooltip reported, a switch that does go at once missed). The "expand" kind no longer takes the
   rail's own `data-expand` for an opener; every real expander is still pressed: 11 before and after (5 at 390, 6 at 1280, over the components, templates and Showcase).
+
+- **230.** Open (found 2026-12-30, round 161, CI job 163275712903 on a1c1f7b6): "view "settings" did not show after its navigation item was clicked" on
+  the demo in Firefox at 1280 light, once in 75 page runs. **Not known:** whether the click was lost on its way to the page or the page did nothing
+  with it; the message did not say. Looked for: the demo's whole check 64 more times in Firefox in CI, 32 on round 161's code and 32 on main's, none failed, so it
+  is not shown to come from round 161 and not shown to be older either. **When it comes back:** the message now says the last press the page heard,
+  the address, the view showing and what was open.
 
 ## From the Bank Reconciliation app, and two small items (2026-12-19, round 116, GitHub `from-app` issues #18 to #23 and #33)
 
@@ -138,7 +143,7 @@ the rules below with real taps, and `tests/frames.mjs --log` prints its WebKit c
   it while the words were still fading; in WebKit a layer with a backdrop filter that moves or fades stops drawing (and the
   owner saw only the words). Now the words fade first on the surface's own glass, which stands still, and only then does the
   layer take the glass and shrink and fade (decision 0091: content first). The mid-motion checker fails a word that still
-  shows while its glass shrinks or fades (`leaveFrame`, `tests/fixtures/bad-leave-glass.html`).
+  shows while its glass shrinks or fades (`leaveFrame`, `tests/fixtures/bad-leave-glass.html`; since 0153 words and glass leave as one).
 
 ## The WebKit Escape flake (2026-12-11, round 0073, found by CI)
 

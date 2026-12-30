@@ -24,7 +24,7 @@ permissions:
 #   language (chromium, webkit, firefox)   test:language: German, Arabic, Bengali, Japanese and long words on every page (round 156)
 #   frameworks (chromium, webkit, firefox) test:frameworks: strict security, one event, modules, React, htmx and Turbo (round 158)
 #   speed (phone, desktop, grown app, words)   test:speed, test:desktop, test:words and test:mount
-#   closing (chromium, webkit)             test:closing: the lab of round 161, always
+#   closing (chromium, webkit, firefox)    test:closing: how things close, always
 #   labs                                   the quick path's own checks (changed lab pages and the lab answers)
 #   pages, browsers (webkit), browsers (firefox)   aggregates: one name each for branch protection; they pass only when
 #                                          everything behind them passed (or, on the quick path, was skipped on purpose);
@@ -366,8 +366,8 @@ jobs:
           browser: chromium
       - run: ${{ matrix.part.run }}
 
-  # The lab of round 161, how things close, in Chromium and in Safari's engine: every option held frame by frame, words and glass
-  # leaving together (issue 226; WebKit because of issue 202), its answers, and its pictures to look at. Goes when the lab is built.
+  # How things close (decision 0153), in all three engines: every surface held frame by frame, words and glass leaving together, in the
+  # styles and in pictures (issue 226; WebKit because of issue 202), and on the real clock. Its sheets are kept to look at.
   closing:
     name: closing (${{ matrix.browser }})
     runs-on: ubuntu-24.04
@@ -375,15 +375,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        browser: [chromium, webkit]
+        browser: [chromium, webkit, firefox]
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/playwright
         with:
           browser: ${{ matrix.browser }}
       - run: npm run test:closing -- --browser=${{ matrix.browser }} --shots=tests/out/closing
-      - run: npm run test:labs -- explore/motion-3.html
-        if: ${{ !cancelled() && matrix.browser == 'chromium' }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -407,7 +405,6 @@ jobs:
         env:
           LAB_PAGES: ${{ needs.plan.outputs.lab_pages }}
         run: |
-          LAB_PAGES=${LAB_PAGES//explore\/motion-3.html/}   # the job "closing" checks it: its drafts break the two rules it asks about
           if [ -n "${LAB_PAGES// /}" ]; then node skill/orion/scripts/check.mjs $LAB_PAGES --out tests/out/labs
           else echo "no lab page changed: nothing for the page checker"; fi
       - run: npm run test:labs

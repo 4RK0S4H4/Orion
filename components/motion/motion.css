@@ -13,8 +13,9 @@
     /* Morph that must land exactly (the rail's edge, rows moving to a new order). */
     --s4-motion-morph-calm: var(--s4-motion-spring-settle-duration) var(--s4-motion-spring-settle);
     /* Emerge (decision 0091): glass comes out of its cause. The glass layer grows on the ink spring (ink's own small
-       overshoot), shrinks back on the calm one, and its content fades in behind it. S4.transition.emerge reads them. */
-    --s4-motion-emerge-calm: var(--s4-motion-spring-fast-spatial-calm-duration) var(--s4-motion-spring-fast-spatial-calm);
+       overshoot), and its content fades in behind it. Leaving (0153), all of it goes back as one on the calm one, quicker than it came.
+       S4.transition.emerge reads them. */
+    --s4-motion-emerge-calm: var(--md-sys-motion-spring-effects-duration) var(--md-sys-motion-spring-effects);
     --s4-motion-emerge-content: var(--md-sys-motion-spring-effects-duration) var(--md-sys-motion-spring-effects);
     /* How far in what brings words starts (decision 0145): two frames, so the first one drawn already has the words. Not a
        pattern: a delay below zero. emerge-delay is the same for the content of a surface that emerges. */

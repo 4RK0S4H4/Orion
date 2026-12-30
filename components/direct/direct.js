@@ -284,11 +284,10 @@
     el.toggleAttribute('data-selecting', n > 0);
     sItems(el).forEach(function (x) { if (el.hasAttribute('data-selecting')) x.setAttribute('aria-checked', x.hasAttribute('data-picked')); else x.removeAttribute('aria-checked'); });
     if (b) {
-      var c = b.querySelector('[data-selection-count]'); if (c) S4.transition.roll(c, W(el)('{n} Selected', { n: n }));
-      var was = !b.hidden;
-      if (!n && was) S4.util.release(b, (function (a) { return a && (a.querySelector('button, a[href], [tabindex]') || a); })(el._s4anchor && el._s4anchor.isConnected ? el._s4anchor : sItems(el)[0]));   /* its action had focus (decision 0076) */
-      b.hidden = !n;
-      if (n && !was) S4.transition.emerge(b, { from: 'bottom' });
+      var c = b.querySelector('[data-selection-count]');
+      if (c && n) S4.transition.roll(c, W(el)('{n} Selected', { n: n }));   /* it leaves with the count it had (0153) */
+      if (!n) S4.util.release(b, (function (a) { return a && (a.querySelector('button, a[href], [tabindex]') || a); })(el._s4anchor && el._s4anchor.isConnected ? el._s4anchor : sItems(el)[0]));   /* its action had focus (decision 0076) */
+      S4.transition._show(b, n);
     }
     S4.util.emit(el, 's4-selection', { items: items, count: n });
   }

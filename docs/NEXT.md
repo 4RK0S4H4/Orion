@@ -14,10 +14,9 @@ The owner asked for it on 2026-12-24: a full, unbiased review of the design lang
 fixed, and whatever would make Orion the best base for any app, any desktop app and any website, whether used as it comes
 or pushed into something unique. The session leading it decides; the owner gives opinions.
 
-The plan, its promises and the state of every round: [`plans/3.0.md`](plans/3.0.md). Now: 159 (the skill,
-on `round159/skill`, waits for an independent review) and 161 (how menus close, issue 226: the lab `explore/motion-3.html`
-waits for the owner's picks). Then 160: the two gates and the release. Sites (0148), languages (0150), frameworks (0151),
-the assistant (0149), the workspace (0147), content first (0145) and the working table (0146) are done.
+The plan, its promises and the state of every round: [`plans/3.0.md`](plans/3.0.md). Every round
+is built; left is 160: a fresh independent review of the whole, the owner's own check on a phone, and the release. Sites (0148), languages (0150), frameworks (0151),
+the assistant (0149), the skill (0152), how things close (0153), the workspace (0147), content first (0145) and the working table (0146) are done.
 
 ## Open issues
 

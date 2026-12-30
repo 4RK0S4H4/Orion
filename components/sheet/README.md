@@ -30,7 +30,7 @@ light scrim; a tool panel keeps the float tint.
 | `data-modeless` | A **tool panel** (decision 0054): from 600 wide it opens with no scrim and the page behind stays live. Closes with Close, Escape (focus inside), or a second tap on its opener. On a phone it is modal as usual. |
 
 Opening, closing, `[data-close]`, focus and events work exactly like the [dialog](../dialog/) (`S4.sheet.open/close`
-are the same functions). Opening never focuses a text field (decision 0049); `data-autofocus` on a button picks that button.
+are the same functions). A panel closes by sinking back to the edge it came from, words and glass as one (decision 0153). Opening never focuses a text field (decision 0049); `data-autofocus` on a button picks that button.
 `.s4-sheet-handle` in older markup draws nothing. On a phone a swipe down puts a panel away (it follows the finger, and
 leaves past a quarter of its height or after a flick); it never starts on a field, a slider or scrolled content, and it is
 never the only way out.
