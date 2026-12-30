@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* Words and glass leave together (decision 0153, issue 226), on the real components: tests/fixtures/closing.html has one of each thing
-   that opens over the page. Three parts (--part=held | live | sheets; held and live by default):
+   that opens over the page. Four parts (--part=held | live | boxes | sheets; the sheets only with --shots):
    held    each way out is held and stepped through at 60 frames a second. In each frame the page is asked how much of the glass is left,
            how much of each word, where both are and whether a word changed size; on a phone in the dark pictures at a few moments are held
            against that, because a browser can fail to draw what its styles say (issue 202: Safari's engine dropped the moving glass and
@@ -9,6 +9,8 @@
    live    on the real clock: reduced motion, closed as it opens, opened again half way, fast presses, another layer opening, Escape and Back,
            S4.destroy and a removed element, the promise an app waits for, a press on the page behind, and no layout and no style read
    sheets  pictures to look at, --shots=<folder>: the menu, the panel, the question and the bar, moment by moment, light and dark
+   boxes   the bar for picked rows where a box in the page clips it (tests/fixtures/closing-box.html): nothing around it moves as it steps out of
+           the box, and picking a row again half way puts it back in the box with no jump
    --root=<checkout> runs it on another copy of Orion (it must fail on one from before 0153; copy the fixture there first).
      node tests/closing.mjs [--browser=chromium|webkit|firefox] [--part=live] [--only=menu,panel] [--shots=tests/out/closing] */
 import { createServer } from 'node:http';
@@ -25,7 +27,7 @@ let pw; try { pw = await import('playwright'); } catch { pw = createRequire(join
 const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.woff2': 'font/woff2', '.json': 'application/json', '.svg': 'image/svg+xml' };
 const server = createServer((req, res) => { const f = join(root, decodeURIComponent(new URL(req.url, 'http://x').pathname)); if (!f.startsWith(root) || !existsSync(f) || statSync(f).isDirectory()) { res.writeHead(404); return res.end(); } res.writeHead(200, { 'content-type': MIME[extname(f)] || 'application/octet-stream' }); res.end(readFileSync(f)); });
 await new Promise((r) => server.listen(0, r));
-const URL_ = `http://localhost:${server.address().port}/tests/fixtures/closing.html`;
+const BOX_ = `http://localhost:${server.address().port}/tests/fixtures/closing-box.html`, URL_ = `http://localhost:${server.address().port}/tests/fixtures/closing.html`;
 const browser = await pw[engine].launch();
 let bad = 0; const fail = (m) => { bad++; console.log('FAIL', m); }, say = (ok, m, more) => (ok ? console.log('ok  ', m) : fail(m + (more === undefined ? '' : ' ' + JSON.stringify(more))));
 if (shots) mkdirSync(shots, { recursive: true });
@@ -47,6 +49,7 @@ const PROBE = () => {
     const s = P.surface(id), was = new Set(document.getAnimations()); P.close(id);
     for (let n = 0; n < 5 && !P.mine(s).some((a) => !was.has(a)); n++) await frame();
     P.all = document.getAnimations().filter((a) => !was.has(a) && !a.transitionProperty && a.effect && a.effect.target); P.all.forEach((a) => { a.pause(); a.currentTime = 0; });
+    for (let n = 0; n < 3; n++) await frame();   /* a bar steps out of its box in the second frame; that it is in time for it is looked at on the real clock (boxes) */
     return P.long(P.mine(s).filter((a) => P.all.includes(a)));
   };
   P.at = (t) => { P.all.forEach((a) => { a.currentTime = t; }); };
@@ -105,11 +108,11 @@ const PIXELS = async ({ pics, rest, now, left, edge }) => {
 /* icons, what has the focus (its ring goes as the focus goes back) and whatever has a fill of its own: with the words, all that is not plain glass */
 const SOLID = (id) => [...window.__closing.surface(id).querySelectorAll('*')].filter((e) => e.matches('.s4-icon, input, :focus, [data-active]') || getComputedStyle(e).backgroundImage !== 'none' || !/^(transparent|rgba\(0, 0, 0, 0\))$/.test(getComputedStyle(e).backgroundColor)).map((e) => { const r = e.getBoundingClientRect(); const m = e.matches(':focus') ? 6 : 0; return { left: r.left - m, top: r.top - m, right: r.right + m, bottom: r.bottom + m }; });
 
-async function page(o) { const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, ...o }); const pg = await ctx.newPage(); pg.on('pageerror', (e) => fail('page error: ' + e.message)); await Q.arm(pg); await pg.addInitScript(PROBE); await pg.goto(URL_); await Q.ready(pg); return pg; }
+async function page(o, url = URL_) { const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, ...o }); const pg = await ctx.newPage(); pg.on('pageerror', (e) => fail('page error: ' + e.message)); await Q.arm(pg); await pg.addInitScript(PROBE); await pg.goto(url); await Q.ready(pg); return pg; }
 const lab = await (await browser.newContext()).newPage();   /* reads the pictures */
 const ids = async (pg) => (await pg.evaluate(() => Object.entries(CLOSING).filter(([, c]) => !(c.narrow && innerWidth >= 600) && !(c.wide && innerWidth < 600)).map(([k]) => k))).filter((k) => !only || only.includes(k));
 /* what the surface hangs from, or the app the bar stands in, in view */
-const bring = (pg, id) => pg.evaluate((id) => { const c = CLOSING[id], e = /bar$/.test(id) && id !== 'snackbar' ? document.getElementById(c.el) : document.getElementById(c.from || ''); scrollTo(0, 0); if (e) { const p = e.closest('.cl-app') || e, y = p.getBoundingClientRect().top; if (y > innerHeight - 380) scrollTo(0, y - 200); } }, id);
+const bring = (pg, id) => pg.evaluate((id) => { const c = CLOSING[id], e = /bar$/.test(id) && id !== 'snackbar' ? document.getElementById(c.el) : document.getElementById(c.from || ''); scrollTo(0, 0); if (id === 'sheet' && !document.getElementById('x-sheet').open) SHEET(); if (c.box) return document.getElementById(c.box).scrollIntoView({ block: 'center' }); if (e) { const p = e.closest('.cl-app') || e, y = p.getBoundingClientRect().top; if (y > innerHeight - 380) scrollTo(0, y - 200); } }, id);
 const tidy = async (pg, id) => { await pg.evaluate((id) => { const c = CLOSING[id]; if (c.after) c.after(); }, id); await Q.quiet(pg); };
 
 /* ---------- held ---------- */
@@ -117,8 +120,8 @@ const tidy = async (pg, id) => { await pg.evaluate((id) => { const c = CLOSING[i
 const FLAT = `body::after { content: ""; position: fixed; inset: 0; z-index: 1; background: rgb(196, 64, 64); } dialog::backdrop { background: none !important; }
   .cl-app { position: relative; z-index: 2; } .cl-app .s4-app { background: rgb(196, 64, 64); } .cl-app .s4-content > * { visibility: hidden; }`;
 const PICK = { menu: [8, 120], panel: [40, 180] };
-if (part('held')) for (const [where, o, flat] of [['390 dark, pictures', { colorScheme: 'dark' }, true], ['390 light', { colorScheme: 'light' }], ['1280 light', { colorScheme: 'light', viewport: { width: 1280, height: 800 } }]]) {
-  const pg = await page(o); if (flat) await pg.addStyleTag({ content: FLAT });
+if (part('held')) for (const [where, o, flat, url] of [['390 dark, pictures', { colorScheme: 'dark' }, true], ['390 light', { colorScheme: 'light' }], ['1280 light', { colorScheme: 'light', viewport: { width: 1280, height: 800 } }], ['390 light, in a box', { colorScheme: 'light' }, false, BOX_], ['1280 light, in a box', { colorScheme: 'light', viewport: { width: 1280, height: 800 } }, false, BOX_]]) {
+  const pg = await page(o, url); if (flat) await pg.addStyleTag({ content: FLAT });
   for (const id of await ids(pg)) {
     const name = `${where}, ${id}`, c = await pg.evaluate((id) => { const { from, back, phone, tight } = CLOSING[id]; return { from, back, phone, tight }; }, id);
     await bring(pg, id); await Q.quiet(pg);
@@ -238,13 +241,10 @@ if (part('live')) {
     const pg = await page({}), cdp = await pg.context().newCDPSession(pg); await cdp.send('Performance.enable');
     await pg.evaluate(() => { S4.util.say = () => {}; });   /* nor is what a screen reader hears */
     await pg.addStyleTag({ content: '.s4-icon *, .s4-arms { transition: none !important; }' });   /* a field's chevron turning is not the list leaving */
-    const warm = () => pg.evaluate(async () => { for (const id of ['menu', 'panel']) { __closing.open(id); await __closing.nap(400); __closing.close(id); await __closing.nap(300); } }); await warm();   /* each spring is read once a page, and again when a stylesheet comes */
+    await pg.evaluate(async () => { for (const id of ['menu', 'panel']) { __closing.open(id); await __closing.nap(400); __closing.close(id); await __closing.nap(300); } });   /* each spring is read once a page */
     const laid = async () => (await cdp.send('Performance.getMetrics')).metrics.find((m) => m.name === 'LayoutCount').value, out = {};
     await pg.evaluate(() => { window.READS = 0; for (const [o, k] of [[window, 'getComputedStyle'], [Element.prototype, 'getBoundingClientRect'], [Element.prototype, 'getClientRects'], [Element.prototype, 'getAnimations']]) { const f = o[k]; o[k] = function () { READS++; return f.apply(this, arguments); }; } });
-    /* a bar in an app that scrolls in a box of its own is measured twice as it steps out of that box; without such a box it is not */
-    const list = await ids(pg), free = '.cl-app, .cl-app .s4-app-body { overflow: visible !important; }';
-    for (const [id, boxed] of [...list.map((id) => [id, /bar$/.test(id) && id !== 'snackbar']), ...list.filter((id) => id === 'bar' || id === 'tablebar').map((id) => [id, false])]) {
-      const css = /^(table)?bar$/.test(id) && !boxed ? await pg.addStyleTag({ content: free }) : null; if (css) await warm();
+    for (const id of await ids(pg)) {
       await bring(pg, id); await pg.evaluate((id) => { __closing.open(id); }, id); await Q.quiet(pg);
       const reads = await pg.evaluate(async (id) => {
         const T = S4.transition, was = { emerge: T.emerge, _show: T._show }; let c = 0, deep = 0;
@@ -252,11 +252,48 @@ if (part('live')) {
         __closing.close(id); await __closing.frame(); Object.assign(T, was); await __closing.frame(); return c;
       }, id);
       const a = await laid(); await pg.evaluate(async () => { for (let n = 0; n < 3; n++) await __closing.frame(); }); const b = await laid();
-      if (reads !== (boxed ? 2 : 0) || b > a) out[id + (css ? ', not boxed' : '')] = `${reads} reads, ${b - a} layouts`; await Q.quiet(pg); await tidy(pg, id);
-      if (css) await css.evaluate((e) => e.remove());
+      if (reads || b > a) out[id] = `${reads} reads, ${b - a} layouts`; await Q.quiet(pg); await tidy(pg, id);
     }
-    say(!Object.keys(out).length, 'leaving reads no style and no size (a boxed bar: its place, twice), and lays nothing out on the way', out); await pg.context().close();
+    say(!Object.keys(out).length, 'leaving reads no style and no size, and lays nothing out on the way', out); await pg.context().close();
   }
+}
+
+/* ---------- boxes ---------- */
+if (part('boxes')) for (const [w, h] of [[390, 844], [1280, 900]]) {
+  const pg = await page({ viewport: { width: w, height: h } }, BOX_), moved = {}, jumped = {}, all = await ids(pg);
+  for (const id of all) for (const end of [false, true]) {
+    await bring(pg, id); await Q.quiet(pg); await pg.evaluate((id) => { __closing.open(id); }, id); await Q.quiet(pg);
+    const r = await pg.evaluate(async ([id, end]) => {
+      const P = __closing, c = CLOSING[id], s = P.surface(id); let x = s.parentElement; while (x !== document.body && x.scrollHeight <= x.clientHeight + 1) x = x.parentElement;
+      if (x === document.body) x = document.scrollingElement; if (c.box && x !== document.scrollingElement) x.scrollTop = end ? 1e6 : Math.min(20, x.scrollTop + 20);
+      await P.frame(); await P.frame();
+      const near = [...document.querySelectorAll('main *, #x-sheet *')].filter((e) => !s.contains(e) && e.getClientRects().length), look = () => near.map((e) => { const b = e.getBoundingClientRect(); return [b.left, b.top, b.width]; });
+      const inside = near.map((e) => x.contains(e) && e !== x), was = look(), top = x.scrollTop, worst = [0, 0];   /* outside its scroller, and in it */
+      const cmp = () => { const given = top - x.scrollTop; look().forEach((b, i) => { const d = Math.max(Math.abs(b[0] - was[i][0]), Math.abs(b[1] - was[i][1] - (inside[i] ? given : 0)), Math.abs(b[2] - was[i][2])); worst[+inside[i]] = Math.max(worst[+inside[i]], d); }); };
+      let cut = 0; c.close();
+      for (let n = 0; n < 60 && !P.gone(s); n++) { await P.frame(); await new Promise((r) => { const m = new MessageChannel(); m.port1.onmessage = r; m.port2.postMessage(0); }); cmp(); if (!P.gone(s) && +getComputedStyle(s).opacity > 0.02) cut = Math.max(cut, P.cut(id)); }   /* after each frame is drawn */
+      await P.nap(60); cmp();
+      return { worst, cut, given: top - x.scrollTop, room: Math.max(0, top - (x.scrollHeight - x.clientHeight)) };
+    }, [id, end]);
+    /* what is around it stands still; only a list read to its very end gives back the room the bar had, as it always has */
+    if (r.cut > 0.5 || r.worst.some((d) => d > 0.5) || r.given < -0.5 || (!end && r.given > 0.5)) moved[`${id}${end ? ', at its end' : ''}`] = r;
+    await Q.quiet(pg);
+    /* half way out, a row is picked again */
+    await pg.evaluate((id) => { __closing.open(id); }, id); await Q.quiet(pg);
+    const j = await pg.evaluate(async (id) => {
+      const P = __closing, s = P.surface(id), at = () => { const b = s.getBoundingClientRect(); return [b.left, b.top, b.width, b.height, +getComputedStyle(s).opacity]; }, css = s.style.cssText, far = (a, b) => Math.max(...a.slice(0, 4).map((v, i) => Math.abs(v - b[i])));
+      const rest = at(); P.close(id); await P.nap(50);
+      document.getAnimations().forEach((a) => { if (a.effect.target === s) { a.currentTime = 40; } }); const before = at(); CLOSING[id].open();
+      document.getAnimations().forEach((a) => { if (a.effect.target === s) { a.pause(); a.currentTime = 0; } }); const after = at();
+      document.getAnimations().forEach((a) => { if (a.effect.target === s) a.play(); }); await P.nap(500); const back = at();
+      return { half: before[4], jump: far(before, after), light: Math.abs(before[4] - after[4]), rest: far(rest, back), whole: P.whole(id), left: s.style.cssText === css ? '' : s.style.cssText };
+    }, id);
+    if (!(j.half > 0.05 && j.half < 0.95) || j.jump > 0.6 || j.light > 0.02 || j.rest > 0.6 || j.whole !== 'whole' || j.left) jumped[`${id}${end ? ', at its end' : ''}`] = j;
+    await pg.evaluate((id) => { __closing.close(id); }, id); await Q.quiet(pg);
+  }
+  say(!Object.keys(moved).length, `${w}: as a bar leaves, its box cuts nothing off it and nothing around it moves (${all.join(', ')})`, moved);
+  say(!Object.keys(jumped).length, `${w}: a row picked again half way: the bar is back in its box, from where it was`, jumped);
+  await pg.context().close();
 }
 
 /* ---------- sheets ---------- */

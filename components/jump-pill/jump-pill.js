@@ -1,7 +1,6 @@
 /* Jump pill (0097): data-jump, S4.jumpPill(el, show). See README. */
 S4.jumpPill = function (el, show) {
   show = show !== false;
-  if (show === !(el.hidden || el.inert)) return;
   if (!show) S4.util.release(el);
   S4.transition._show(el, show, el.getAttribute('data-place'));
 };

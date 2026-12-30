@@ -119,9 +119,9 @@
      pulled: a finger dragged it down and let go (decision 0064): it leaves from there, down, as it was going */
   /* app only */
   /* a bar whose app scrolls in a box of its own (a desktop window, a view that fills the page) would sink behind the edge of that box:
-     it steps out of it for its way out, and what the box hides at rest stays hidden */
-  var FREE = ['position', 'inset', 'margin', 'width'];
-  function back(el) { if (el._s4cut) FREE.forEach(function (k) { el.style[k] = ''; }); }
+     it steps out of it for its way out, and what the box hides at rest stays hidden. _s4cut: 1 it can; 2 it cannot, because the box
+     holds even what is fixed (a workspace pane, a glass panel), so it slips the menu's 8px, which never reaches the edge */
+  function place(el, v) { if (el._s4cut === 1) ['position', 'inset', 'margin', 'width'].forEach(function (k, i) { el.style[k] = v[i] || ''; }); }
   /* end of app only */
   function leave(el, pulled) {
     if (el._s4going) return el._s4going;
@@ -132,11 +132,14 @@
     now.opacity *= o;
     /* app only */
     if (pulled) { now.transform = 'translateY(' + pulled + 'px)'; d += pulled; s = 0; name = 'fast-effects'; }
-    else if (el.matches('dialog, .s4-selection-bar')) { d = travel(el, 40); name = 'slow-effects'; }
-    if (el._s4cut) {   /* where it stands now, measured from whatever box a fixed element is placed in (an app that is a size container, in some browsers) */
-      var r = el.getBoundingClientRect(), q; FREE.forEach(function (k, i) { el.style[k] = ['fixed', '0 auto auto 0', 0, r.width + 'px'][i]; });
+    else if (el._s4cut !== 2 && el.matches('dialog, .s4-selection-bar')) { d = travel(el, 40); name = 'slow-effects'; }
+    /* in the frame after the press's own, where all is laid out and it has moved less than its distance to the edge: where it stands, measured
+       from whatever box a fixed element is placed in (an app that is a size container, in some browsers). The way it has come cancels out */
+    if (el._s4cut === 1) requestAnimationFrame(function () { requestAnimationFrame(function () {
+      if (!p || el._s4going !== p) return;
+      var r = el.getBoundingClientRect(), q; place(el, ['fixed', '0 auto auto 0', '0', r.width + 'px']);
       q = el.getBoundingClientRect(); el.style.inset = r.top - q.top + 'px auto auto ' + (r.left - q.left) + 'px';
-    }
+    }); });
     /* end of app only */
     p = el._s4going = play(el, now, { opacity: 0, transform: 'translate' + (/t$/.test(s) ? 'X(' : 'Y(') + (s === 'top' || s === 'left' ? -d : d) + 'px)' }, name, true).then(function (done) { if (el._s4going === p) el._s4going = 0; return done; });
     return p;
@@ -412,13 +415,17 @@
   };
   /* a surface that stands in the page, hidden (a pill, the bar for picked rows): it comes out of its edge, and is hidden once it has left */
   S4.transition._show = function (el, on, from) {
+    if (!on === (el.hidden || el.inert)) return;
     el.inert = !on;
     if (on) {
-      el.hidden = false; back(el); el._s4cut = false;
-      if (el.matches('.s4-selection-bar')) for (var p = el.parentElement; p && p !== document.body; p = p.parentElement) if (getComputedStyle(p).overflowY !== 'visible') el._s4cut = true;
-      return emerge(el, { from: from || 'bottom' });
-    }
-    return leave(el).then(function (done) { if (done && el.inert) { el.hidden = true; el.inert = false; back(el); restore(el); } return done; });
+      el.hidden = false; place(el, []); el._s4cut = 0;
+      if (el.matches('.s4-selection-bar')) for (var p = el.parentElement, cs, held; p; p = p.parentElement) {
+        cs = getComputedStyle(p);
+        held = held || /[(]|strict|content|paint/.test([cs.contain, cs.transform, cs.backdropFilter, cs.webkitBackdropFilter]);
+        if (cs.overflowY !== 'visible') el._s4cut = held ? 2 : el._s4cut || 1;
+      }
+      emerge(el, { from: from });
+    } else leave(el).then(function (done) { if (done && el.inert) { el.hidden = true; el.inert = false; place(el, []); restore(el); } });
   };
   /* what changes with a view outside its box (the bar's title and Back, a nav bar) never just changes: called before the change, it
      gives what to do after it. What comes fades in, what goes fades out where it stood, over what takes its room, and what has a new place
