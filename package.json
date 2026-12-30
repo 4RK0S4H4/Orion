@@ -88,6 +88,7 @@
     "test:held": "node tests/held.mjs",
     "test:scroller": "node tests/scroller.mjs",
     "test:labs": "node tests/lab-answers.mjs",
+    "test:closing": "node tests/closing.mjs",
     "test:regress": "node tests/regress.mjs",
     "test:lean": "node tests/lean.mjs",
     "test:network": "node tests/network.mjs",
