@@ -32,7 +32,7 @@ the project's static folder), all in one folder, and link them as in "Page shape
 | What | Gzipped |
 |---|---|
 | The full bundle, `orion.min.css` and `.js` | 240 KB |
-| The same, readable: `orion.css` and `.js` | 463 KB |
+| The same, readable: `orion.css` and `.js` | 464 KB |
 | The lean core, `orion.core.min.css` and `.js` | 81 KB |
 | Its packs, each beside the core | `data` 35 KB, `commands` 12 KB, `desktop` 10 KB, `direct` 8.9 KB, `inputs` 31 KB, `sitekit` 8.4 KB, `cells` 12 KB, `workspace` 12 KB, `assistant` 14 KB, `copy` 7.2 KB, `fit` 0.5 KB, `imagecolor` 2.8 KB, `charts` 18 KB, `spark` 1.2 KB, `code` 4.4 KB, `words` 1.1 KB, `extras` 7.8 KB |
 | A website: the site bundle with its font and icons | 144 KB |

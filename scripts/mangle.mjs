@@ -121,7 +121,8 @@ function asked(T) {
   return at;
 }
 
-const LETTERS = 'etnriaoscludpfhmvgybwxkEATNRIOSCLUDPFHMVGYBWX_$jqzKJQZ', nameAt = (i) => (i < LETTERS.length ? LETTERS[i] : LETTERS[(i / LETTERS.length | 0) - 1] + LETTERS[i % LETTERS.length]);
+/* the order was measured: of some 1,500 orders tried, the one that makes the full bundle's gzip smallest (0.2 KB; round 162). It says nothing by itself and may be tried again */
+const LETTERS = 'etpwsadirlnocmfuygbhSxkCMOvTRINPULDFAHEVG_YjB$WXqzKJQZ', nameAt = (i) => (i < LETTERS.length ? LETTERS[i] : LETTERS[(i / LETTERS.length | 0) - 1] + LETTERS[i % LETTERS.length]);
 export function mangle(src) {
   const { T, scopes, refs } = analyze(src), taken = new Map(scopes.map((s) => [s, new Set()]));
   /* a scope may not use a name that it, or a scope inside it, reads from outside: noted as each outer scope is named */
@@ -140,11 +141,66 @@ export function mangle(src) {
   if (marks.size) T.forEach((x, i) => { if (x.k === 'w' && marks.has(x.t) && marked(T, i)) put.set(i, marks.get(x.t)); });
   arrows(T, put, made(T, refs));
   for (const i of asked(T)) { const to = tightSelector(T[i].t); if (to !== T[i].t) put.set(i, to); }
+  dom(T, put);
   T.forEach((x, i) => { if (x.k === 'n' && /^0\.\d/.test(x.t)) put.set(i, x.t.slice(1)); });   /* 0.5 is .5 */
   let out = '', from = 0;
   T.forEach((x, i) => { out += (x.nl ? broken(T[i - 1], x) : x.tight ? '' : null) ?? src.slice(from, x.at); out += put.has(i) ? put.get(i) : x.t; from = x.at + x.t.length; });
   return out + src.slice(from);
 }
+/* Round 162 (to make room for 3.0): calls the page itself reads the same way.
+   setAttribute writes whatever it is given as words, so 'true' is !0 and '0' is 0.
+   el.setAttribute('tabindex', '-1') is el.tabIndex=-1, and list.appendChild(x) is list.append(x), where nothing asks for the answer: a statement of
+   its own, from the start of the chain it stands on to its semicolon or brace. One whose answer is used, returned or gone on from stays.
+   e.target.closest && e.target.closest(x) is e.target.closest?.(x): what has no closest answers undefined either way. Only where the whole
+   answer is taken as it is (a sign or a property after it, or a ! before it, would belong to another part of it).
+   v == null ? 0 : v and v != null ? v : 0 are v??0, for a name or a property of one, where the choice stands by itself and the other answer has no
+   && || ? = or comma of its own (?? may not stand beside the first two). A catch whose name nothing reads has none */
+function dom(T, put) {
+  const from = new Map(), to = new Map(), open = [], is = (i, re) => T[i]?.k === 'p' && re.test(T[i].t);
+  T.forEach((x, i) => { if (is(i, /^[([{]$/)) open.push(i); else if (is(i, /^[)\]}]$/)) { const o = open.pop(); from.set(i, o); to.set(o, i); } });
+  /* the word at i, .name( … ), is called in a statement of its own */
+  const alone = (i) => {
+    const end = to.get(i + 1) + 1; if (!is(end, /^[;}]$/) || T[end].obj) return false;
+    let j = i - 2;   /* back over a.b(c)[d] to the word it starts with */
+    for (;;) { while (is(j, /^[)\]]$/)) j = from.get(j) - 1; if (T[j]?.k !== 'w') return false; if (!is(j - 1, /^\.$/)) break; j -= 2; }
+    return is(j - 1, /^[;{}]$/) ? !T[j - 1].obj : is(j - 1, /^\)$/) ? /^(if|for|while)$/.test(T[from.get(j - 1) - 1]?.t) : T[j - 1]?.t === 'else';
+  };
+  /* the end of a.b.c from i, and whether the same words stand again at k */
+  const chain = (i) => { if (T[i]?.k !== 'w' || RESERVED.has(T[i].t) && T[i].t !== 'this') return -1; while (is(i + 1, /^\.$/) && T[i + 2].k === 'w') i += 2; return i; };
+  const same = (i, e, k) => { for (let n = 0; n <= e - i; n++) if (T[k + n]?.t !== T[i + n].t) return false; return !is(k + e - i + 1, /^(\.|\(|\[|\?\.)$/); };
+  /* one plain answer from i: where it ends, or -1 */
+  const answer = (i) => { const at = i; for (; !is(i, /^[),;:\]}]$/); i++) { if (!T[i] || i > at && T[i].nl || is(i, /^(&&|\|\||\?\??|=|[^=!<>]=|=>|\{)$/) || T[i].k === 'w' && T[i].t === 'function') return -1; if (is(i, /^[([]$/)) i = to.get(i); } return i > at ? i : -1; };
+  T.forEach((x, i) => {
+    if (x.t === 'catch' && x.k === 'w' && T[i + 1].t === '(' && !(T[i - 1].t === '.')) {
+      const name = T[i + 2].t; let used = false; for (let k = i + 4; k < to.get(i + 4); k++) if (T[k].k === 'w' && T[k].t === name) used = true;
+      if (!used) for (const k of [1, 2, 3]) put.set(i + k, ''); return;
+    }
+    if (x.k === 'w' && (is(i - 1, /^([=(,:[?]|=>)$/) || T[i - 1]?.t === 'return')) {
+      const e = chain(i); if (e < 0 || !is(e + 1, /^[!=]=$/) || T[e + 2].t !== 'null' || !is(e + 3, /^\?$/)) return;
+      const q = e + 4; let a, z;
+      if (T[e + 1].t === '==') { a = q; z = answer(a); if (z < 0 || !is(z, /^:$/) || !same(i, e, z + 1) || !is(z + e - i + 2, /^[),;\]}]$/)) return; for (let k = e + 1; k < q; k++) put.set(k, k === q - 1 ? '??' : ''); for (let k = z; k <= z + e - i + 1; k++) put.set(k, ''); } 
+      else { const c = q + e - i + 1; if (!same(i, e, q) || !is(c, /^:$/)) return; z = answer(c + 1); if (z < 0 || is(z, /^:$/)) return; for (let k = e + 1; k <= c; k++) put.set(k, k === c ? '??' : ''); }
+    }
+  });
+  T.forEach((x, i) => {
+    if (x.k !== 'w' || !is(i - 1, /^\.$/)) return;
+    if (x.t === 'closest' && is(i + 1, /^&&$/)) {
+      let j = i - 2; while (is(j - 1, /^\.$/) && T[j - 2].k === 'w') j -= 2;
+      const n = i - j + 1;
+      if (T[j].k !== 'w' || !(is(j - 1, /^(=|\(|,|;|:|&&|\|\|)$/) || T[j - 1]?.t === 'return')) return;
+      for (let k = 0; k < n; k++) if (T[i + 2 + k]?.t !== T[j + k].t) return;
+      if (!is(i + 2 + n, /^\($/) || !is(to.get(i + 2 + n) + 1, /^(\)|,|;|\}|&&|\|\|)$/)) return;
+      for (let k = 0; k < n; k++) put.set(i + 2 + k, ''); put.set(i + 1, '?.'); return;
+    }
+    if (!is(i + 1, /^\($/)) return;
+    if (x.t === 'setAttribute' && T[i + 2].k === 's' && is(i + 3, /^,$/) && T[i + 4].k === 's' && is(i + 5, /^\)$/)) {
+      const v = T[i + 4].t.slice(1, -1), n = /^(-1|0|[1-9]\d?)$/.test(v);
+      if (n && T[i + 2].t.slice(1, -1) === 'tabindex' && alone(i)) { put.set(i, 'tabIndex='); for (const k of [1, 2, 3, 5]) put.set(i + k, ''); }
+      if (n || /^(true|false)$/.test(v)) put.set(i + 4, n ? v : v === 'true' ? '!0' : '!1');
+    } else if (x.t === 'appendChild' && alone(i)) put.set(i, 'append');
+  });
+}
+
 /* Round 156 (to make room, decision 0150): what a line break that is still there says by itself, or null where it has to stay. After the }
    of a block or a declared function it says nothing; after the } of a value (an object, a function that is one) before a word it is the
    semicolon the language puts there. Nor does it say anything after a + (unless another comes) or before : ? , ) and ]. */
