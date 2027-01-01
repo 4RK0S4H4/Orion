@@ -12,6 +12,7 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 
 - **Fixed: a big table scrolled slowly after a click in it.** The row with the focus kept every row between it and the view drawn, up to 200. It stays drawn alone now, wherever the table is scrolled to, and the keyboard goes on from it; 200 rows away the focus used to fall to the page.
 - **Fixed: ticking a choice in a filter's panel lost the focus,** so the next key did nothing and Escape left the panel open. The list is written in place now. In the 5,000-row template on a phone-slow processor a tick shows after 192 ms (it was 288).
+- **Fixed: a resizable table made once Orion was ready took its widths from the empty header,** which could fold a column away with room to spare. Widths come from the rows, whenever they come, markup or data; a width the person dragged stays.
 - **A table drawn afresh** (a filter, a sort, a search) draws the rows in view first and the few spare ones a frame later.
 
 ### The skill (round 159, decision 0152)

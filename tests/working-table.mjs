@@ -465,6 +465,19 @@ if (want(15)) {
     await p.keyboard.press('Space'); await Q.quiet(p); const off = await p.evaluate(() => document.activeElement.checked); await p.keyboard.press('Space'); await Q.quiet(p); s = await look(); expect(s.box === 1 && !s.wrong && off === false && await p.evaluate(() => document.activeElement.checked === true), '  Space twice in a row takes it off and puts it back', [s, off]);
     await p.evaluate(() => { const t = f.target, v = document.activeElement.value, d = document.activeElement.closest('[data-facet]').dataset.facet; window.v = v; t.setRows(t.rows.concat([Object.assign({}, t.rows[0], { [t.idKey]: 'new', [d]: '000 New' })])); }); await Q.quiet(p); s = await look(); expect(s.tag === 'INPUT' && !s.wrong && await p.evaluate(() => document.activeElement.value === v), '  a new choice comes in above it: the focus stays on the same words', s);
     await p.keyboard.press('Escape'); await Q.quiet(p); expect(await p.evaluate(() => !document.querySelector('dialog[open]') && document.activeElement !== document.body), '  and Escape still closes the panel', await look()); await p.context().close(); }
+  { const H3 = '<th scope="col" data-field="vendor" data-primary>Vendor</th><th scope="col" data-field="no" class="s4-num">No.</th><th scope="col" data-field="memo">Memo</th><th scope="col" data-field="amount" class="s4-num" data-format="currency:USD" data-priority="2">Amount</th>', got = {};
+    for (const when of ['at once', 'once Orion is ready', 'empty first', 'dragged first', 'in markup']) {
+      const p = await open({ url: ORIGIN + '/blank' }); got[when] = await p.evaluate(async ([head, when]) => {
+        const m = document.querySelector('main'), frames = async () => { for (let i = 0; i < 4; i++) await new Promise(requestAnimationFrame); }, rows = Array.from({ length: 60 }, (x, i) => ({ id: i, vendor: 'Vendor ' + i, no: i, memo: 'Paid by bank transfer, second reminder', amount: i * 31 }));
+        m.innerHTML = `<div class="s4-table-wrap" style="inline-size: 900px; block-size: 400px"><table class="s4-table" id="t" data-resizable aria-label="Bills"><thead><tr>${head}</tr></thead></table></div>`; const el = document.getElementById('t'); S4.init(m);
+        if (when !== 'at once') await frames();
+        if (when === 'dragged first') S4.tableColumns(el).width('no', 210);
+        if (when === 'in markup') { el.insertAdjacentHTML('beforeend', '<tbody>' + rows.map((r) => `<tr><td>${r.vendor}</td><td>${r.no}</td><td>${r.memo}</td><td>$${r.amount}.00</td></tr>`).join('') + '</tbody>'); await frames(); }
+        else { const t = S4.table(el, {}); if (when === 'empty first') { t.setRows([]); await frames(); } t.setRows(rows); await frames(); if (when === 'dragged first') { t.setRows(rows.slice(5)); await frames(); } }
+        return [...el.tHead.rows[0].cells].map((c) => c.offsetWidth);
+      }, [H3, when]); await p.context().close(); }
+    const a = got['at once']; expect(a[3] > 80 && a[1] < 140, 'a resizable table’s first widths come from its rows, no column folded away', got); same([got['once Orion is ready'], got['empty first']], [a, a], '  the same when S4.table() is called once Orion is ready, and when the rows come later (they came from the empty header)');
+    expect(got['dragged first'][1] === 210 && got['dragged first'][2] === a[2] && got['dragged first'][3] === a[3], '  a width the person dragged before the rows came stays', got); expect(got['in markup'][2] > 300 && got['in markup'][1] < 200, '  and rows written as markup later give theirs', got); }
 }
 
 if (want(13)) {

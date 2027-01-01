@@ -233,10 +233,10 @@
         t.removeAttribute('data-fixed'); if (this.more) this.more(); return;
       }
       if (!room) return;   /* not on screen (a view not shown yet): measure when it shows (the wrap's ResizeObserver) */
-      if (t._s4data && !t._s4data.sized) return;   /* a data table takes its first widths from its data */
+      if (t._s4data ? !t._s4data.sized : !this.measured && !t.querySelector('tbody td')) return;   /* never from a header alone: a data table takes its first widths from its data, any other from its rows, whenever they come */
       if (!this.measured) {
         var w = chose || vis.map(function (c) { return c.width || c.th.getBoundingClientRect().width; });
-        vis.forEach(function (c, i) { c.width = Math.max(self.min(c), Math.ceil(w[i]));   /* never round a column below its text: the last letter would wrap */ });
+        vis.forEach(function (c, i) { c.auto = !c.width; c.width = Math.max(self.min(c), Math.ceil(w[i]));   /* never round a column below its text: the last letter would wrap */ });
         this.measured = true;
       }
       if (S4.tableFit && t.hasAttribute('data-fit-columns')) S4.tableFit(this, room);
@@ -472,7 +472,7 @@
       var self = this, sample = this.rows.length > 400 ? this.rows.filter(function (r, i) { return i % Math.ceil(self.rows.length / 400) === 0; }) : this.rows;
       var pad = 36 - this.c.slim();
       this.c.cols.forEach(function (c) {
-        if (c.width) return;
+        if (c.width && !c.auto) return;   /* saved, or dragged; one measured from the page's own rows is measured again */
         if (c.kind !== 'field') { c.width = 52 - self.c.slim() / 2; return; }
         c.auto = 1;
         var f = self.fmt(c), edit = self.input(c), custom = !edit && self.opts.cell && self.opts.cell[c.field];
@@ -1472,7 +1472,7 @@ S4.register('table', 'table.s4-table', function (table) {
   label();
   syncAll();
   /* rows added or removed later */
-  table._s4mo = new MutationObserver(function () { if (!table._s4data) { label(); syncAll(); if (table._s4rows) table._s4rows(); } });
+  table._s4mo = new MutationObserver(function () { if (!table._s4data) { label(); syncAll(); if (table._s4rows) table._s4rows(); var c = table._s4cols; if (c && !c.measured) S4.util.measure(function () { return c.look(); }); } });
   table._s4mo.observe(table, { childList: true, subtree: true });
   if (table.hasAttribute('data-resizable') || table.querySelector('th[data-pin]')) S4.tableColumns(table);
 });
