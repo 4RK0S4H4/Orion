@@ -22,6 +22,8 @@
     position: relative;
     min-width: 0;
     max-width: 100%;
+    overflow-anchor: none;
+    --_table-bg: var(--md-sys-color-surface-container-low);
     overflow-x: auto;
     overscroll-behavior-x: contain;
     border-radius: var(--md-sys-shape-corner-large);
@@ -65,7 +67,7 @@
     vertical-align: middle;
     overflow-wrap: break-word;   /* a word is never split to squeeze a column (issue 78): the column keeps its longest word and the table scrolls in its wrap */
   }
-  .s4-table :is(th, td):is(.s4-num, .num) { white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .s4-table :is(th, td):is(.s4-num, .num) { white-space: nowrap; font-variant-numeric: tabular-nums; text-align: end; }
   .s4-table th {
     height: var(--s4-size-table-header);
     color: var(--md-sys-color-on-surface-variant);
@@ -89,7 +91,6 @@
     letter-spacing: var(--md-sys-typescale-title-small-tracking);
     font-weight: var(--md-sys-typescale-title-small-weight);
   }
-  .s4-table :is(th, td):is(.s4-num, .num) { text-align: end; }
   .s4-table td:is(.s4-num, .num):dir(rtl) { unicode-bidi: plaintext; text-align: left; }   /* physical: a figure goes by what it holds (−4% keeps its sign first), and end would then follow the figure, not the column */
   /* a column that may wrap (descriptions, notes) */
   .s4-table :is(th, td)[data-wrap] { min-width: calc(var(--s4-space-16) * 3); white-space: normal; }
@@ -170,6 +171,7 @@
   /* Rows are a grid, not pills: the hover, focus and press layer is a flat band from edge to edge, clipped by the wrap's
      rounded corners (decision 0043; rounded row ends bent the divider lines and read as glass). */
   .s4-table tbody tr {
+    --_row-bg: var(--_table-bg, var(--md-sys-color-surface-container-low));
     transition:
       background-color var(--s4-motion-state), color var(--s4-motion-state);
   }
@@ -297,9 +299,6 @@
    table's own surface, the row's selection or state color mixed in), with a tonal edge while something is under them:
    never a shadow, never glass. */
 @layer s4.components {
-  .s4-table-wrap { --_table-bg: var(--md-sys-color-surface-container-low); overflow-anchor: none; }
-  .s4-table tbody tr { --_row-bg: var(--_table-bg, var(--md-sys-color-surface-container-low)); }
-
   /* a data table or a sideways-scrolling one: a wrap with a height scrolls in both directions */
   .s4-table-wrap[data-virtual] {
     max-height: var(--s4-table-max-height, calc(var(--s4-size-table-header) + var(--s4-size-table-row) * 10));
@@ -336,7 +335,6 @@
   .s4-table[data-fixed] :is(th, td)[data-pin="end"][data-pin-edge] { border-inline-start: var(--s4-size-divider) solid transparent; }
   .s4-table-wrap[data-scrolled-start] .s4-table[data-fixed] [data-pin="start"][data-pin-edge],
   .s4-table-wrap[data-scrolled-end] .s4-table[data-fixed] [data-pin="end"][data-pin-edge] { border-inline-color: var(--md-sys-color-outline-variant); }
-  .s4-table-wrap[data-scrolled-start] .s4-table[data-fixed] [data-pin="start"][data-pin-edge] { --_edge: var(--md-sys-color-outline-variant); }
 
   /* ---------- column grips ---------- */
   .s4-table[data-resizable] thead th { position: relative; }
@@ -470,7 +468,7 @@
   .s4-table-foot-count { display: block; }
 
   /* ---------- details in place (the placement ladder's first rung) ---------- */
-  .s4-table tbody tr.s4-table-detail > td { block-size: auto; padding: 0; white-space: normal; }
+  .s4-table tbody tr.s4-table-detail > td { block-size: auto; padding: 0; border-block-start: 0; white-space: normal; }
   .s4-table-detail-body {
     position: sticky;
     inset-inline-start: 0;
@@ -478,7 +476,6 @@
     padding: var(--s4-space-2) var(--s4-space-4) var(--s4-space-4);
   }
   .s4-table tbody tr.s4-table-detail + tr > :is(td, th) { border-block-start-color: var(--md-sys-color-outline-variant); }
-  .s4-table tbody tr.s4-table-detail > td { border-block-start: 0; }
 
   /* ---------- totals footer that stays at the bottom of a data table ---------- */
   .s4-table-wrap[data-virtual] tfoot :is(td, th) {

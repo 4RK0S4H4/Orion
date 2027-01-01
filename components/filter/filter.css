@@ -3,7 +3,6 @@
    filter.js fills the views, chips, sort menu and facets; see README. */
 @layer s4.components {
   .s4-filter { display: flex; flex-direction: column; gap: var(--s4-space-3); min-inline-size: 0; }
-  .s4-filter[hidden] { display: none; }
 
   /* named views: single-select chips; a dot says the view was changed since it was chosen */
   .s4-filter-views { min-inline-size: 0; }
@@ -20,14 +19,12 @@
   .s4-filter-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s4-space-2); min-inline-size: 0; }
   .s4-filter-bar > .s4-search { flex: 1 1 calc(var(--s4-space-16) * 4); min-inline-size: 0; max-inline-size: none; }
   .s4-filter-bar .s4-badge { margin-inline-start: var(--s4-space-1); }
-  .s4-filter-bar .s4-badge[hidden] { display: none; }
   .s4-filter-sort-label { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .s4-filter-bar .s4-icon[data-descending] { transform: rotate(180deg); }   /* turns in the plane, never flattened (issue 191) */
   .s4-filter-bar .s4-icon { transition: transform var(--s4-motion-bend); }
 
   /* the filters in force: input chips, then Clear All */
   .s4-filter-active { min-inline-size: 0; }
-  .s4-filter-active[hidden] { display: none; }
   .s4-filter-chip-key { margin-inline-end: var(--s4-space-1); color: var(--md-sys-color-on-surface-variant); }
 
   .s4-filter-count {
@@ -43,7 +40,6 @@
 
   /* rename a view in place */
   .s4-filter-rename { display: flex; flex-wrap: wrap; align-items: end; gap: var(--s4-space-2); }
-  .s4-filter-rename[hidden] { display: none; }
   .s4-filter-rename > .s4-text-field { flex: 1 1 calc(var(--s4-space-16) * 3); min-inline-size: 0; }
 
   /* the panel: every facet with what each choice would give */

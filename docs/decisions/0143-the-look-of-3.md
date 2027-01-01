@@ -71,5 +71,5 @@ while the page shows its own title, and 13px as the floor for a sentence.
 - **Empty checkboxes and radios** were 3:1 from what is behind them. A pale patch is not, which the lab named as its cost. So anyone who asks
   for more contrast (the system setting, `data-contrast="high"`, forced colors) keeps the solid form, and a group's label and the row's words
   always say what the control is.
-- **Picked rows** (0124): the one open row changes. The rule that several picked rows stay quieter does not.
+- **Picked rows** (0124): the one open row changes. The rule that several picked rows stay quieter does not. (Round 162: the sheet inverted them too, beside a detail. Now it does not: where several can be picked, `aria-current` alone says which one is open.)
 - **Yellow turns olive in light mode and red turns salmon in the dark.** The lab said so, and the owner chose A with it.

@@ -36,7 +36,6 @@
   .s4-amount-cur { vertical-align: .62em; margin-inline-end: .08em; }
   .s4-amount-unit { margin-inline-start: .2em; }
   .s4-amount-mark, .s4-amount-delta { margin-inline-start: var(--s4-space-2); }
-  .s4-amount-mark[hidden] { display: none; }
   .s4-amount-delta {
     opacity: 0;
     transition: opacity var(--s4-motion-state);

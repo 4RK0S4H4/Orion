@@ -62,7 +62,6 @@
     letter-spacing: var(--md-sys-typescale-body-medium-tracking);
     font-weight: var(--md-sys-typescale-body-medium-weight);
   }
-  .s4-combobox-note[hidden] { display: none; }
   .s4-combobox-note > .s4-progress[data-type] { flex: none; width: var(--s4-size-icon); height: var(--s4-size-icon); }
   .s4-combobox-note-text { flex: 1 1 12ch; min-inline-size: 0; }
   .s4-combobox-note[data-kind="error"] { color: var(--md-sys-color-error); }

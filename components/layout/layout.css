@@ -56,16 +56,20 @@
   @media (height >= 480px) {
     @container s4-app (width >= 600px) {
       .s4-app-body:has(> .s4-content > [data-fill-view]:not([hidden])) { block-size: calc(100dvh - var(--s4-app-inset-bottom, 0px)); overflow: hidden; }
-      .s4-app[data-window] > .s4-app-body:has(> .s4-content > [data-fill-view]:not([hidden])) { block-size: auto; overflow: hidden; }
+      .s4-app[data-window] > .s4-app-body:has(> .s4-content > [data-fill-view]:not([hidden])) { block-size: auto; }
       .s4-content:has(> [data-fill-view]:not([hidden])) { --_bar-end: var(--s4-space-4); flex: 1 1 0; min-block-size: 0; padding-block-end: var(--s4-space-4); }
       .s4-content > [data-fill-view] { block-size: 100%; }
       .s4-content > [data-fill-view], .s4-content > [data-fill-view] [data-fill-view]:has(> [data-fill-view]) { display: flex; flex-direction: column; gap: var(--s4-space-3); }
-      .s4-content > [data-fill-view] > * { flex: none; }
       .s4-content > [data-fill-view] [data-fill-view] { flex: 1 1 0; min-block-size: 0; overflow: auto; overscroll-behavior: contain; --s4-table-max-height: none; }
       .s4-content > [data-fill-view] .s4-split[data-fill-view] { display: grid; grid-template-rows: minmax(0, 1fr); align-items: stretch; overflow: visible; }
       .s4-split[data-fill-view] > .s4-split-pane { min-block-size: 0; max-block-size: none; overflow: auto; overscroll-behavior: contain; }
     }
   }
+  /* a workspace's pane fills in the same way (round 162), and at any size: the pane is the box already. What fills keeps a few rows;
+     in a pane too low for them the pane scrolls */
+  .s4-workspace > [data-fill-view] { display: flex; flex-direction: column; gap: var(--s4-space-3); }
+  [data-fill-view] > * { flex: none; }
+  .s4-workspace > [data-fill-view] [data-fill-view] { flex: 1 1 0; min-block-size: calc(var(--s4-space-16) * 3); overflow: auto; overscroll-behavior: contain; --s4-table-max-height: none; }
 
   /* ---------- canonical layouts ---------- */
   .s4-split {
@@ -139,8 +143,8 @@
     .s4-split > .s4-split-pane[data-sticky="fill"] { block-size: calc(100dvh - var(--s4-size-top-app-bar) - var(--s4-space-6) + 2 * var(--_ring)); }
     /* the row open beside its details is inverted, dark in light mode and light in the dark (decision 0143), and what is in it
        with it: the rows' solid pick (--_pick and --_pick-on, as on glass, 0125) and the roles its parts read. Rows that are only
-       picked keep the quieter neutral */
-    :is(.s4-split, .s4-workspace) [data-split-open]:is([aria-selected="true"], [aria-current]:not([aria-current="false"])) {
+       picked keep the quieter neutral: where several can be picked, aria-current alone says which one is open (round 162) */
+    :is(.s4-split, .s4-workspace) [data-split-open]:is([aria-selected="true"]:not([aria-multiselectable="true"] *), [aria-current]:not([aria-current="false"])) {
       --_pick: var(--md-sys-color-inverse-surface);
       --_pick-on: var(--md-sys-color-surface-container-lowest);   /* the page's white or black: a seed's inverse-on-surface is a mid gray */
       --_step: color-mix(in srgb, var(--_pick-on) 16%, var(--_pick));

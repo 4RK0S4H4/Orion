@@ -123,7 +123,7 @@ The most ordinary tool: rows to look through, and the one that is open beside th
 </script>
 ```
 
-- **The open row** is inverted by `aria-current="true"` beside `data-split-open`; never color it by hand. `row:` runs for every row that is drawn, so the mark is still right after a scroll, a sort or a filter.
+- **The open row** is inverted by `aria-current="true"` beside `data-split-open`; never color it by hand. Where rows can also be picked, the picked ones stay quieter and only `aria-current` says which is open. `row:` runs for every row that is drawn, so the mark is still right after a scroll, a sort or a filter.
 - **The size.** The detail is 20 to 25rem and the table takes the rest: `--s4-split-list: calc(100% - 22rem)` (without it the first pane is 360, a list's width). A table keeps its columns
   while it has 600 for itself; narrower, each row becomes a block. So beside a detail give it five columns at most, the rest in the detail, and look at 900 and 1280 wide. `data-resizable`
   lets people drag the line, but its first pane stops at 60%.

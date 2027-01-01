@@ -476,7 +476,7 @@
         if (c.kind !== 'field') { c.width = 52 - self.c.slim() / 2; return; }
         c.auto = 1;
         var f = self.fmt(c), edit = self.input(c), custom = !edit && self.opts.cell && self.opts.cell[c.field];
-        var data = custom ? drawnWidth(self.table, c.th, sample.map(function (r) { return custom(r[c.field], r); })) - pad : textWidth(sample.map(function (r) { return f(r[c.field]); }), self.table) + (edit ? 16 : 0);
+        var data = custom ? drawnWidth(self.table, c.th, sample.map(function (r) { return custom(r[c.field], r); })) - pad : textWidth(sample.map(function (r) { return f(r[c.field]); }), self.table) + (edit ? 16 - self.c.slim() : 0);
         var touch = matchMedia('(hover: none)').matches;
         var head = textWidth([c.label], c.th) + (c.th.hasAttribute('aria-sort') ? 24 : 0) + (touch && self.table.hasAttribute('data-column-menu') ? 36 : 0);
         var agg = c.th.getAttribute('data-total'); if (agg && AGG[agg]) head = Math.max(head, textWidth([self.fmt(c, agg)(AGG[agg](self.rows.map(function (r) { return r[c.field]; }))).replace(/\p{Nd}/gu, function (c) { return c > '9' ? c : '0'; })], c.th));   /* the total (tabular figures, all as wide as a 0) is the widest figure of its column (it was cut: “$672,4…”) */

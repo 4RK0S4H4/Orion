@@ -4,11 +4,9 @@
    Behaviour, URLs and the Back gesture: page.js. */
 @layer s4.components {
   .s4-subpage { display: block; min-inline-size: 0; }
-  .s4-subpage[hidden] { display: none; }
   .s4-subpage:focus { outline: none; }
   /* a page sliding in must never make the screen wider, even for a moment */
   .s4-content:has(> .s4-subpage) { overflow-x: clip; }
-  .s4-app-bar-back[hidden] { display: none; }
 
   .s4-subpage-header {
     display: flex;

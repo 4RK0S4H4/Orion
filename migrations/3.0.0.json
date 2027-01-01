@@ -619,6 +619,17 @@
      "\\bs4-selection-bar\\b[^\\n]*\\bhidden\\b|\\bbar\\.hidden\\b"
     ]
    }
+  },
+  {
+   "id": "3.0.0-open-row-says-so",
+   "decision": "0143",
+   "title": "Where several rows can be picked, the open one says aria-current",
+   "what": "Beside a detail, rows that were only picked looked like the open row. They are quieter now, as decision 0143 says. In a table, list or tree with aria-multiselectable=\"true\" whose rows say data-split-open, mark the open row with aria-current=\"true\" (S4.table: in row:, as patterns.md, A table beside its detail, does); aria-selected alone no longer inverts it there. Where only one row can be picked nothing changes.",
+   "find": {
+    "text": [
+     "data-split-open|\\.splitOpen"
+    ]
+   }
   }
  ],
  "fixed": [],

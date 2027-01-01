@@ -3701,16 +3701,20 @@
   @media (height >= 480px) {
     @container s4-app (width >= 600px) {
       .s4-app-body:has(> .s4-content > [data-fill-view]:not([hidden])) { block-size: calc(100dvh - var(--s4-app-inset-bottom, 0px)); overflow: hidden; }
-      .s4-app[data-window] > .s4-app-body:has(> .s4-content > [data-fill-view]:not([hidden])) { block-size: auto; overflow: hidden; }
+      .s4-app[data-window] > .s4-app-body:has(> .s4-content > [data-fill-view]:not([hidden])) { block-size: auto; }
       .s4-content:has(> [data-fill-view]:not([hidden])) { --_bar-end: var(--s4-space-4); flex: 1 1 0; min-block-size: 0; padding-block-end: var(--s4-space-4); }
       .s4-content > [data-fill-view] { block-size: 100%; }
       .s4-content > [data-fill-view], .s4-content > [data-fill-view] [data-fill-view]:has(> [data-fill-view]) { display: flex; flex-direction: column; gap: var(--s4-space-3); }
-      .s4-content > [data-fill-view] > * { flex: none; }
       .s4-content > [data-fill-view] [data-fill-view] { flex: 1 1 0; min-block-size: 0; overflow: auto; overscroll-behavior: contain; --s4-table-max-height: none; }
       .s4-content > [data-fill-view] .s4-split[data-fill-view] { display: grid; grid-template-rows: minmax(0, 1fr); align-items: stretch; overflow: visible; }
       .s4-split[data-fill-view] > .s4-split-pane { min-block-size: 0; max-block-size: none; overflow: auto; overscroll-behavior: contain; }
     }
   }
+  /* a workspace's pane fills in the same way (round 162), and at any size: the pane is the box already. What fills keeps a few rows;
+     in a pane too low for them the pane scrolls */
+  .s4-workspace > [data-fill-view] { display: flex; flex-direction: column; gap: var(--s4-space-3); }
+  [data-fill-view] > * { flex: none; }
+  .s4-workspace > [data-fill-view] [data-fill-view] { flex: 1 1 0; min-block-size: calc(var(--s4-space-16) * 3); overflow: auto; overscroll-behavior: contain; --s4-table-max-height: none; }
 
   /* ---------- canonical layouts ---------- */
   .s4-split {
@@ -3784,8 +3788,8 @@
     .s4-split > .s4-split-pane[data-sticky="fill"] { block-size: calc(100dvh - var(--s4-size-top-app-bar) - var(--s4-space-6) + 2 * var(--_ring)); }
     /* the row open beside its details is inverted, dark in light mode and light in the dark (decision 0143), and what is in it
        with it: the rows' solid pick (--_pick and --_pick-on, as on glass, 0125) and the roles its parts read. Rows that are only
-       picked keep the quieter neutral */
-    :is(.s4-split, .s4-workspace) [data-split-open]:is([aria-selected="true"], [aria-current]:not([aria-current="false"])) {
+       picked keep the quieter neutral: where several can be picked, aria-current alone says which one is open (round 162) */
+    :is(.s4-split, .s4-workspace) [data-split-open]:is([aria-selected="true"]:not([aria-multiselectable="true"] *), [aria-current]:not([aria-current="false"])) {
       --_pick: var(--md-sys-color-inverse-surface);
       --_pick-on: var(--md-sys-color-surface-container-lowest);   /* the page's white or black: a seed's inverse-on-surface is a mid gray */
       --_step: color-mix(in srgb, var(--_pick-on) 16%, var(--_pick));
@@ -3861,11 +3865,9 @@
    Behaviour, URLs and the Back gesture: page.js. */
 @layer s4.components {
   .s4-subpage { display: block; min-inline-size: 0; }
-  .s4-subpage[hidden] { display: none; }
   .s4-subpage:focus { outline: none; }
   /* a page sliding in must never make the screen wider, even for a moment */
   .s4-content:has(> .s4-subpage) { overflow-x: clip; }
-  .s4-app-bar-back[hidden] { display: none; }
 
   .s4-subpage-header {
     display: flex;
@@ -6445,8 +6447,8 @@
   /* with one pane at a time (under 840 the list or its detail, never both) the open item has no resting mark while the
      list is the pane shown: nothing beside it is open (decision 0085) */
   @container s4-app (width < 840px) {
-    .s4-split:not([data-open]) :is(.s4-list-item[data-split-open]:is([aria-selected="true"], [aria-current]:not([aria-current="false"])), .s4-list > li:is([aria-selected="true"], [aria-current]:not([aria-current="false"])) > .s4-list-item[data-split-open]) { --_bg: transparent; }
-    .s4-split:not([data-open]) :is(.s4-list-item[data-split-open]:is([aria-selected="true"], [aria-current]:not([aria-current="false"])), .s4-list > li:is([aria-selected="true"], [aria-current]:not([aria-current="false"])) > .s4-list-item[data-split-open]) .s4-list-headline { font-weight: inherit; }
+    .s4-split:not([data-open]) :is(.s4-list-item[data-split-open]:is([aria-selected="true"]:not([aria-multiselectable="true"] *), [aria-current]:not([aria-current="false"])), .s4-list > li:is([aria-selected="true"], [aria-current]:not([aria-current="false"])) > .s4-list-item[data-split-open]) { --_bg: transparent; }
+    .s4-split:not([data-open]) :is(.s4-list-item[data-split-open]:is([aria-selected="true"]:not([aria-multiselectable="true"] *), [aria-current]:not([aria-current="false"])), .s4-list > li:is([aria-selected="true"], [aria-current]:not([aria-current="false"])) > .s4-list-item[data-split-open]) .s4-list-headline { font-weight: inherit; }
   }
 
   /* ---------- disabled ---------- */
@@ -6676,7 +6678,6 @@
    components: skeleton rows, .s4-empty, .s4-banner, and your content. */
 @layer s4.components {
   .s4-states { display: flex; flex-direction: column; gap: var(--s4-space-3); min-inline-size: 0; }
-  .s4-states > [hidden] { display: none; }
   /* skeleton rows drawn for data-rows: an avatar and two lines, like a list row */
   .s4-states-row { display: flex; align-items: center; gap: var(--s4-space-4); padding: var(--s4-space-3) var(--s4-space-4); }
   .s4-states-row > .s4-skeleton { flex: none; inline-size: var(--s4-space-10); }
@@ -6782,7 +6783,7 @@
     position: absolute;
     inset: 25%;
     background: var(--md-sys-color-on-primary);
-    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.4l3.2 3.2L13 4.6' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.4l3 3 6-6.6' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
   }
   [data-selectable] > * { -webkit-touch-callout: none; }
   [data-selectable][data-selecting] > * { user-select: none; -webkit-user-select: none; }
@@ -6814,7 +6815,6 @@
     z-index: var(--s4-z-fab);
     margin-block: var(--s4-space-4);
   }
-  .s4-selection-bar[hidden] { display: none; }
   .s4-app-body[data-s4-picking] .s4-fab[data-fixed] { visibility: hidden; }   /* selection-bar.js, while the body's bar shows (decision 0138) */
   .s4-selection-count {
     flex: 1;
@@ -6859,7 +6859,6 @@
     padding: 0;
   }
   .s4-stack > .s4-expand { --_gap: var(--s4-expand-gap, var(--s4-gap, var(--s4-layout-gap))); }
-  .s4-expand[hidden] { display: none; }
   .s4-expand:focus { outline: none; }
   .s4-expand-body {
     display: flex;
@@ -6894,7 +6893,6 @@
 
   /* Inline confirm: the button's own row turns into the question, in place (no dialog). */
   .s4-confirm { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--s4-space-2); min-inline-size: 0; }
-  .s4-confirm[hidden] { display: none; }
   .s4-confirm-text {
     margin-inline-end: var(--s4-space-1);
     color: var(--md-sys-color-on-surface);
@@ -7043,6 +7041,8 @@
     position: relative;
     min-width: 0;
     max-width: 100%;
+    overflow-anchor: none;
+    --_table-bg: var(--md-sys-color-surface-container-low);
     overflow-x: auto;
     overscroll-behavior-x: contain;
     border-radius: var(--md-sys-shape-corner-large);
@@ -7086,7 +7086,7 @@
     vertical-align: middle;
     overflow-wrap: break-word;   /* a word is never split to squeeze a column (issue 78): the column keeps its longest word and the table scrolls in its wrap */
   }
-  .s4-table :is(th, td):is(.s4-num, .num) { white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .s4-table :is(th, td):is(.s4-num, .num) { white-space: nowrap; font-variant-numeric: tabular-nums; text-align: end; }
   .s4-table th {
     height: var(--s4-size-table-header);
     color: var(--md-sys-color-on-surface-variant);
@@ -7110,7 +7110,6 @@
     letter-spacing: var(--md-sys-typescale-title-small-tracking);
     font-weight: var(--md-sys-typescale-title-small-weight);
   }
-  .s4-table :is(th, td):is(.s4-num, .num) { text-align: end; }
   .s4-table td:is(.s4-num, .num):dir(rtl) { unicode-bidi: plaintext; text-align: left; }   /* physical: a figure goes by what it holds (−4% keeps its sign first), and end would then follow the figure, not the column */
   /* a column that may wrap (descriptions, notes) */
   .s4-table :is(th, td)[data-wrap] { min-width: calc(var(--s4-space-16) * 3); white-space: normal; }
@@ -7191,6 +7190,7 @@
   /* Rows are a grid, not pills: the hover, focus and press layer is a flat band from edge to edge, clipped by the wrap's
      rounded corners (decision 0043; rounded row ends bent the divider lines and read as glass). */
   .s4-table tbody tr {
+    --_row-bg: var(--_table-bg, var(--md-sys-color-surface-container-low));
     transition:
       background-color var(--s4-motion-state), color var(--s4-motion-state);
   }
@@ -7318,9 +7318,6 @@
    table's own surface, the row's selection or state color mixed in), with a tonal edge while something is under them:
    never a shadow, never glass. */
 @layer s4.components {
-  .s4-table-wrap { --_table-bg: var(--md-sys-color-surface-container-low); overflow-anchor: none; }
-  .s4-table tbody tr { --_row-bg: var(--_table-bg, var(--md-sys-color-surface-container-low)); }
-
   /* a data table or a sideways-scrolling one: a wrap with a height scrolls in both directions */
   .s4-table-wrap[data-virtual] {
     max-height: var(--s4-table-max-height, calc(var(--s4-size-table-header) + var(--s4-size-table-row) * 10));
@@ -7357,7 +7354,6 @@
   .s4-table[data-fixed] :is(th, td)[data-pin="end"][data-pin-edge] { border-inline-start: var(--s4-size-divider) solid transparent; }
   .s4-table-wrap[data-scrolled-start] .s4-table[data-fixed] [data-pin="start"][data-pin-edge],
   .s4-table-wrap[data-scrolled-end] .s4-table[data-fixed] [data-pin="end"][data-pin-edge] { border-inline-color: var(--md-sys-color-outline-variant); }
-  .s4-table-wrap[data-scrolled-start] .s4-table[data-fixed] [data-pin="start"][data-pin-edge] { --_edge: var(--md-sys-color-outline-variant); }
 
   /* ---------- column grips ---------- */
   .s4-table[data-resizable] thead th { position: relative; }
@@ -7491,7 +7487,7 @@
   .s4-table-foot-count { display: block; }
 
   /* ---------- details in place (the placement ladder's first rung) ---------- */
-  .s4-table tbody tr.s4-table-detail > td { block-size: auto; padding: 0; white-space: normal; }
+  .s4-table tbody tr.s4-table-detail > td { block-size: auto; padding: 0; border-block-start: 0; white-space: normal; }
   .s4-table-detail-body {
     position: sticky;
     inset-inline-start: 0;
@@ -7499,7 +7495,6 @@
     padding: var(--s4-space-2) var(--s4-space-4) var(--s4-space-4);
   }
   .s4-table tbody tr.s4-table-detail + tr > :is(td, th) { border-block-start-color: var(--md-sys-color-outline-variant); }
-  .s4-table tbody tr.s4-table-detail > td { border-block-start: 0; }
 
   /* ---------- totals footer that stays at the bottom of a data table ---------- */
   .s4-table-wrap[data-virtual] tfoot :is(td, th) {
@@ -7725,6 +7720,7 @@
   @media (pointer: fine) {
     .s4-table[data-dense-rows] { --s4-size-table-row: calc(var(--s4-space-6) + var(--s4-space-1)); --s4-size-table-header: var(--s4-space-8); --s4-size-icon-button: var(--s4-space-6); --s4-size-touch-target: var(--s4-space-6); --s4-size-button-small: var(--s4-space-6); }
     .s4-table:where([data-dense-rows]) :is(th, td) { padding-inline: var(--s4-space-2); }
+    .s4-table[data-dense-rows] :is(td[data-edit], .s4-table-input) { padding-inline: var(--s4-space-1); }   /* 4 and 4: in line with the header's 8 (round 162) */
     .s4-table[data-dense-rows] .s4-table-input { min-block-size: var(--s4-space-6); border-radius: var(--md-sys-shape-corner-small); }
     .s4-table[data-dense-rows] .s4-cell-input { padding-inline: var(--s4-space-2); }
     .s4-table[data-dense-rows] .s4-table-grip { inline-size: var(--s4-space-2); }
@@ -7744,7 +7740,6 @@
    filter.js fills the views, chips, sort menu and facets; see README. */
 @layer s4.components {
   .s4-filter { display: flex; flex-direction: column; gap: var(--s4-space-3); min-inline-size: 0; }
-  .s4-filter[hidden] { display: none; }
 
   /* named views: single-select chips; a dot says the view was changed since it was chosen */
   .s4-filter-views { min-inline-size: 0; }
@@ -7761,14 +7756,12 @@
   .s4-filter-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s4-space-2); min-inline-size: 0; }
   .s4-filter-bar > .s4-search { flex: 1 1 calc(var(--s4-space-16) * 4); min-inline-size: 0; max-inline-size: none; }
   .s4-filter-bar .s4-badge { margin-inline-start: var(--s4-space-1); }
-  .s4-filter-bar .s4-badge[hidden] { display: none; }
   .s4-filter-sort-label { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .s4-filter-bar .s4-icon[data-descending] { transform: rotate(180deg); }   /* turns in the plane, never flattened (issue 191) */
   .s4-filter-bar .s4-icon { transition: transform var(--s4-motion-bend); }
 
   /* the filters in force: input chips, then Clear All */
   .s4-filter-active { min-inline-size: 0; }
-  .s4-filter-active[hidden] { display: none; }
   .s4-filter-chip-key { margin-inline-end: var(--s4-space-1); color: var(--md-sys-color-on-surface-variant); }
 
   .s4-filter-count {
@@ -7784,7 +7777,6 @@
 
   /* rename a view in place */
   .s4-filter-rename { display: flex; flex-wrap: wrap; align-items: end; gap: var(--s4-space-2); }
-  .s4-filter-rename[hidden] { display: none; }
   .s4-filter-rename > .s4-text-field { flex: 1 1 calc(var(--s4-space-16) * 3); min-inline-size: 0; }
 
   /* the panel: every facet with what each choice would give */
@@ -8132,7 +8124,6 @@
   .s4-amount-cur { vertical-align: .62em; margin-inline-end: .08em; }
   .s4-amount-unit { margin-inline-start: .2em; }
   .s4-amount-mark, .s4-amount-delta { margin-inline-start: var(--s4-space-2); }
-  .s4-amount-mark[hidden] { display: none; }
   .s4-amount-delta {
     opacity: 0;
     transition: opacity var(--s4-motion-state);
@@ -8548,7 +8539,6 @@
   .s4-lane-items > li { min-inline-size: 0; }
   .s4-lane-foot { display: flex; flex-direction: column; align-items: stretch; }
   .s4-lane-foot > .s4-button { justify-content: flex-start; }
-  .s4-lane-foot > [hidden] { display: none; }
 
   /* the add-in-place draft (decision 0047): a field and two buttons at the foot of the lane, never a dialog */
   .s4-lane-draft {
@@ -10871,7 +10861,6 @@
     letter-spacing: var(--md-sys-typescale-body-medium-tracking);
     font-weight: var(--md-sys-typescale-body-medium-weight);
   }
-  .s4-combobox-note[hidden] { display: none; }
   .s4-combobox-note > .s4-progress[data-type] { flex: none; width: var(--s4-size-icon); height: var(--s4-size-icon); }
   .s4-combobox-note-text { flex: 1 1 12ch; min-inline-size: 0; }
   .s4-combobox-note[data-kind="error"] { color: var(--md-sys-color-error); }
@@ -11248,7 +11237,6 @@
     font-variant-numeric: tabular-nums;
   }
   .s4-upload-progress { margin-block-start: var(--s4-space-1); }
-  .s4-upload-progress[hidden] { display: none; }
   .s4-upload-actions { display: flex; flex: none; align-items: center; margin-inline-start: auto; }
   .s4-upload-item[data-state="error"] .s4-upload-meta { color: var(--md-sys-color-error); }
   .s4-upload-item[data-state="error"] .s4-upload-thumb { background: var(--md-sys-color-error-container); color: var(--md-sys-color-on-error-container); }
@@ -11279,7 +11267,6 @@
   .s4-upload[data-variant="compact"] > :not(.s4-upload-clear) { grid-column: 1 / -1; }
   .s4-upload[data-variant="compact"] > .s4-upload-zone { grid-row: 2; }
   .s4-upload[data-variant="compact"] > .s4-upload-clear { grid-row: 2; grid-column: 2; z-index: 1; margin-inline-end: var(--s4-space-1); }
-  .s4-upload[data-variant="compact"] > .s4-upload-clear[hidden] { display: none; }
   .s4-upload[data-variant="compact"][data-filled] .s4-upload-zone { padding-inline-end: calc(var(--s4-size-icon-button) + var(--s4-space-2)); }
   .s4-upload[data-variant="compact"][data-filled] .s4-upload-zone-action { display: none; }
   .s4-upload-zone-action { flex: none; color: var(--md-sys-color-on-surface-variant); font-family: var(--md-sys-typescale-label-large-font); font-size: var(--md-sys-typescale-label-large-size); font-weight: var(--md-sys-typescale-label-large-weight); }
@@ -11413,7 +11400,6 @@
     line-height: var(--md-sys-typescale-body-small-line-height);
     font-weight: var(--md-sys-typescale-body-small-weight);
   }
-  .s4-rating-error[hidden] { display: none; }
   .s4-rating[data-error] > legend { color: var(--md-sys-color-error); }
 
   @media (forced-colors: active) {
@@ -12793,7 +12779,6 @@
   }
   .s4-password-strength { grid-row: 4; }
   .s4-password-caps { grid-row: 5; color: var(--s4-color-warning); --s4-icon-size: var(--s4-size-icon-small); }
-  .s4-password-strength[hidden], .s4-password-caps[hidden] { display: none; }
   .s4-password-bars { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--s4-space-1); flex: 0 0 calc(var(--s4-space-12) * 2); }
   .s4-password-bars > span {
     block-size: var(--s4-space-1);
@@ -13835,7 +13820,6 @@
   .s4-assistant-mark { flex: none; display: grid; }
   :is(.s4-assistant-steps > li[data-state="failed"] > span + span, [data-state="failed"] > .s4-assistant-now > .s4-assistant-mark, [data-state="failed"] > .s4-assistant-acts > .s4-assistant-end > .s4-icon) { color: var(--md-sys-color-error); }
   .s4-assistant-steps { display: grid; gap: var(--s4-space-3); margin: var(--s4-space-1) 0 0; padding: var(--s4-space-3) var(--s4-space-4); border-radius: var(--md-sys-shape-corner-large); background: var(--md-sys-color-surface-container-low); list-style: none; font-size: var(--md-sys-typescale-body-medium-size); line-height: var(--md-sys-typescale-body-medium-line-height); }
-  .s4-assistant [hidden] { display: none; }
   .s4-assistant-start { display: grid; justify-items: start; gap: var(--s4-space-3); }
   .s4-assistant-steps > li { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--s4-space-4); }
   .s4-assistant-steps > li > p { grid-column: 1 / -1; margin: 0; }

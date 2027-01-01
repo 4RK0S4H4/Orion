@@ -42,7 +42,6 @@
   .s4-assistant-mark { flex: none; display: grid; }
   :is(.s4-assistant-steps > li[data-state="failed"] > span + span, [data-state="failed"] > .s4-assistant-now > .s4-assistant-mark, [data-state="failed"] > .s4-assistant-acts > .s4-assistant-end > .s4-icon) { color: var(--md-sys-color-error); }
   .s4-assistant-steps { display: grid; gap: var(--s4-space-3); margin: var(--s4-space-1) 0 0; padding: var(--s4-space-3) var(--s4-space-4); border-radius: var(--md-sys-shape-corner-large); background: var(--md-sys-color-surface-container-low); list-style: none; font-size: var(--md-sys-typescale-body-medium-size); line-height: var(--md-sys-typescale-body-medium-line-height); }
-  .s4-assistant [hidden] { display: none; }
   .s4-assistant-start { display: grid; justify-items: start; gap: var(--s4-space-3); }
   .s4-assistant-steps > li { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--s4-space-4); }
   .s4-assistant-steps > li > p { grid-column: 1 / -1; margin: 0; }

@@ -4,7 +4,6 @@
    components: skeleton rows, .s4-empty, .s4-banner, and your content. */
 @layer s4.components {
   .s4-states { display: flex; flex-direction: column; gap: var(--s4-space-3); min-inline-size: 0; }
-  .s4-states > [hidden] { display: none; }
   /* skeleton rows drawn for data-rows: an avatar and two lines, like a list row */
   .s4-states-row { display: flex; align-items: center; gap: var(--s4-space-4); padding: var(--s4-space-3) var(--s4-space-4); }
   .s4-states-row > .s4-skeleton { flex: none; inline-size: var(--s4-space-10); }

@@ -172,7 +172,7 @@ stale: fix this page. Where this page and the code disagree, see [Discrepancies]
   - **The open row beside its detail is inverted** [0143]: dark in light mode, light in the dark (`inverse-surface`, words the page's
     white or black, everything in it turned with it, an error still red). It is a picked `data-split-open` row in an `.s4-split`
     from 840 wide. A place in the sidebar (the picked file or language of a tree) is not the open row: it keeps the strong neutral, a mid gray
-    with dark words in light mode, even beside an inverted row. Rows that are only picked, one or many, keep the strong neutral (0124), and so does the picked day beside its pane. Under 840 a list beside a closed detail shows no resting selection. [0070, 0085, 0124]
+    with dark words in light mode, even beside an inverted row. Where several rows can be picked (`aria-multiselectable`), `aria-current="true"` alone says which one is open; rows that are only picked keep the strong neutral (0124), quieter than the open one [round 162], and so does the picked day beside its pane. Under 840 a list beside a closed detail shows no resting selection. [0070, 0085, 0124]
   - In any region (rail, pane, card, header) at most one accent selection fill and one filled main action; other
     selections neutral; other buttons `elevated` or `text`; a tree's selection in a rail is the rows' strong neutral.
     [0068, 0124]
@@ -771,7 +771,8 @@ Do, then offer Undo, instead of "Are you sure?".
   open row (0143), with no mark under 840 while the table stands alone (0085). The detail opens on the table's own `s4-select`, so a checkbox, a menu or a click that picks never opens it. The recipe is in `patterns.md`; `test:regress` runs it from there.
 - **Never a split in a split** [0147]: a split keeps no smallest size. Three or more panes people arrange are a `.s4-workspace` (§11). The page checker fails a split's pane under 200 px.
 - **A view that fills the window** [0146]: `data-fill-view` on the `.s4-view` and on each part in it that takes the rest and scrolls (a table's wrap, a list, a
-  `.s4-split`, whose panes scroll each on their own). The page does not scroll. Under 600 wide or 480 high it scrolls as ever. Never `:has()` rules on the shell for it. More in it
+  `.s4-split`, whose panes scroll each on their own). The page does not scroll. Under 600 wide or 480 high it scrolls as ever. In a workspace the pane is the view:
+  `data-fill-view` on the `.s4-workspace-pane` and on the part that fills it, at any size; in a pane too low for it the part keeps 192 and the pane scrolls [round 162]. Never `:has()` rules on the shell for it. More in it
   than fits with no part that scrolls fails the page checker.
 
 ### Containment and data (card, pane, list, table, stat, meter, board, description-list, divider, avatar, accordion, expand, empty-state, states, direct, filter, tree, chart, spark, ring, milestones, timeline, month)

@@ -18,7 +18,6 @@
     padding: 0;
   }
   .s4-stack > .s4-expand { --_gap: var(--s4-expand-gap, var(--s4-gap, var(--s4-layout-gap))); }
-  .s4-expand[hidden] { display: none; }
   .s4-expand:focus { outline: none; }
   .s4-expand-body {
     display: flex;
@@ -53,7 +52,6 @@
 
   /* Inline confirm: the button's own row turns into the question, in place (no dialog). */
   .s4-confirm { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--s4-space-2); min-inline-size: 0; }
-  .s4-confirm[hidden] { display: none; }
   .s4-confirm-text {
     margin-inline-end: var(--s4-space-1);
     color: var(--md-sys-color-on-surface);

@@ -22,7 +22,6 @@
     z-index: var(--s4-z-fab);
     margin-block: var(--s4-space-4);
   }
-  .s4-selection-bar[hidden] { display: none; }
   .s4-app-body[data-s4-picking] .s4-fab[data-fixed] { visibility: hidden; }   /* selection-bar.js, while the body's bar shows (decision 0138) */
   .s4-selection-count {
     flex: 1;
