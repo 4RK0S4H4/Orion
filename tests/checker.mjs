@@ -35,6 +35,8 @@
      bad-scroll-led.css  (check:motion) a size and a filter that the scroll leads (decision 0148)
      bad-bend-flat.html  (check:motion) a chevron that flips over flat with rotateX (issue 191)
      bad-swap.html      a toggle whose label changes with nothing moving (decision 0093)
+    ok-live-log.html / bad-live-log.html  a page whose log and clock go on by themselves, and the same with a line the menu writes late (round 162)
+    ok-view-chip.html / loud-view-chip.html  a saved view's chip in the neutral pick's fill, and in the accent (round 162)
     ok-swap-slow.html  known-good: the same toggle with a real cross-fade, on a page stalled past the end of it (round 146)
      bad-slider-glass.html  a held slider thumb that turns to glass (decision 0095)
      bad-slider-chip-off.html  a slider's value bubble that is not centred over its thumb (decision 0095)
@@ -215,6 +217,7 @@ const CASES = [
   ['bad-dial.html', /data-corners="square" is not a value of that dial; use round, soft or firm/, 'an unknown data-corners value'],
   ['bad-rail-motion.html', /mid-motion \(rail [a-z ]+, (25|50|75)%\): "(Scripts|Starred|Translations)" breaks across lines/, 'rail labels that wrap while the rail widens'],
   /* under load the drop can land after a second, trailing animation began: then it is reported between the motion's halves */
+  ['bad-live-log.html', /mid-motion \(menu closing, after\): something appears or disappears after the motion has ended \(late\)[^\n]*The menu has closed/, 'a line the menu writes once it has closed, on a page whose log is live'],
   ['bad-motion-late.html', /mid-motion \(rail [a-z ]+, (after\): something appears or disappears after the motion has ended \(late\)|between its halves\): something changes at once)/, 'a rail tree dropped once the collapse has arrived (late)'],
   ['bad-rail-title-jump.html', /mid-motion \(rail expanding or collapsing, 0%\): the rail's rows jump at once, before its edge moves: "Budget" \d+px down[^\n]*\(row jump\)/, 'rail rows that jump when a section title opens as the rail starts to expand (GitHub #20)'],
   ['bad-rail-title-jump.html', /mid-motion \(rail moving back, after\): the rail's rows jump once its edge has arrived: "Budget" \d+px up[^\n]*\(row jump\)/, 'rail rows that jump when a section title closes after the collapse has arrived (GitHub #20)'],
@@ -266,6 +269,7 @@ const CASES = [
   ['bad-nav-muted.html', /the current destination "Bills" has its label only [\d.]+:1 on its highlight \(at least 7:1[^\n]*decisions 0113, 0143/, 'a nav whose current label is muted on its highlight (decision 0113)'],
   ['bad-nav-faint.html', /the selected destination "Bills" is only [\d.]+:1 from its bar \(at least 3:1[^\n]*decision 0113/, 'a nav highlight that barely stands from its bar (decision 0113)'],
   ['bad-nav-faint.html', /the selected tab "Due" is only [\d.]+:1 from its page \(at least 1\.8:1[^\n]*decision 0113/, 'a tab indicator that barely stands from its page (decision 0113)'],
+  ['bad-view-id.html', /id="queue" on [^\n]* is also the name of a view: its link/, 'an element with the id of a view'],
   ['bad-all-chip.html', /a pressed "Everything" chip in [^\n]*no chip for everything \(decision 0070\)/, 'a pressed chip for everything'],
   ['bad-cells-faint.html', /the selected cell of a block "[^"]*" is only 1\.\d+:1 from what it sits on/, 'a block of picked cells in a pale gray (decision 0146)'],
   ['bad-assistant-live.html', /an assistant's thread is in a live region[^\n]*decision 0149/, 'an assistant read aloud as it is written (decision 0149)'],
@@ -404,8 +408,17 @@ console.log('a single-file build reports only the app\'s own error');
   /* a cross-fade on a machine so busy that it is over before the next frame still counts as moving (round 146) */
   const slowOk = spawnSync(process.execPath, [join(root, 'skill/orion/scripts/check.mjs'), join(root, 'tests/fixtures/ok-swap-slow.html'), '--out', out], { encoding: 'utf8', timeout: 120000 });
   expect(slowOk.status === 0, `ok-swap-slow.html: a real cross-fade on a stalled page is not called instant (exit ${slowOk.status}): ${(slowOk.stdout.match(/.*nothing moving.*/) || [''])[0].slice(0, 160)}`);
+  for (const [f, no, what] of [['ok-live-log.html', /mid-motion/, 'a log and a clock that go on by themselves are not a motion\'s fault'], ['ok-view-chip.html', /more than one filled action/, 'the neutral chip of the view you are in is no second filled action']]) {
+    const r = spawnSync(process.execPath, [join(root, 'skill/orion/scripts/check.mjs'), join(root, 'tests/fixtures', f), '--out', out], { encoding: 'utf8', timeout: 180000 });
+    expect(r.status === 0 && !no.test(r.stdout), `${f}: ${what} (exit ${r.status}): ${(r.stdout.match(/[✗!] .*/) || [''])[0].slice(0, 200)}`);
+  }
   const clipOk = spawnSync(process.execPath, [join(root, 'skill/orion/scripts/check.mjs'), join(root, 'tests/fixtures/ok-clipped-words.html'), '--out', out], { encoding: 'utf8', timeout: 120000 });
   expect(!/words cut by a box that clips/.test(clipOk.stdout) && clipOk.status !== 3, `ok-clipped-words.html: truncation on purpose is not called cut (exit ${clipOk.status}): ${(clipOk.stdout.match(/.*words cut by a box.*/) || [''])[0].slice(0, 160)}`);
+  /* round 162, GitHub #60: what only the low window of a laptop cuts off is found with --desktop, and only there; a template is clean at those sizes */
+  for (const [f, desk, ok, what] of [['tests/fixtures/bad-desktop.html', false, true, 'nothing without --desktop'], ['tests/fixtures/bad-desktop.html', true, false, 'a button no scrolling reaches at 1280 by 660'], ['templates/list-detail.html', true, true, 'a template at the desktop sizes']]) {
+    const r = spawnSync(process.execPath, [join(root, 'skill/orion/scripts/check.mjs'), join(root, f), ...(desk ? ['--desktop'] : []), '--out', out], { encoding: 'utf8', timeout: 180000 });
+    expect(ok ? r.status === 0 : r.status === 1 && /\[1280 by 660\] cut off: button "Close the Day"/.test(r.stdout) && /1 error\(s\)/.test(r.stdout), `${f}${desk ? ' --desktop' : ''}: ${what} (exit ${r.status}): ${(r.stdout.match(/✗ .*/) || [''])[0].slice(0, 200)}`);
+  }
   /* round 152: words over a picture that read, a unit after a number, a drop cap, words on glass */
   for (const ok of ['ok-picture-words.html', 'ok-words-as-drawn.html']) {
     const g = spawnSync(process.execPath, [join(root, 'skill/orion/scripts/check.mjs'), join(root, 'tests/fixtures', ok), '--out', out], { encoding: 'utf8', timeout: 120000 });
@@ -427,6 +440,7 @@ const WARN_CASES = [
   ['loud-sections.html', /h4\.ls-sub: a heading above a list that is no stronger than the rows it heads \(14px at weight 500, rows 16px at 400\)[^\n]*decision 0106/, 'a heading that reads as body text above its list (decision 0106)'],
   ['loud-sections.html', /h4\.ls-sub: the heading sits \d+px above its list and \d+px under what is above it, so it does not bind to its list/, 'a heading that does not bind to its list (decision 0106)'],
   ['loud-sections.html', /ul\.s4-list: 3 rows with no fill, no dividers and no heading in a pane or card read as text on a background/, 'a plain list in a pane with nothing to mark it (decision 0106)'],
+  ['loud-view-chip.html', /more than one filled action on one screen at rest \(decision 0070[^\n]*2 accent fills: "All Repairs", "Mark Repaired"/, 'the chip of a saved view in the accent beside the filled action'],
   ['loud-screen.html', /more than one filled action on one screen at rest \(decision 0070[^\n]*3 accent fills: "All", "Next Untranslated", "Approve"/, 'two filled actions and a pressed All chip'],
   ['loud-selection.html', /more than one accent selection on one screen at rest \(decisions 0070, 0082[^\n]*3 accent selections: "Notes", "Month", "Shopping"/, 'three accent selections, an Ink Track among them'],
   ['loud-beside.html', /an accent tonal button "Add Note" beside the filled main action "Reply"[^\n]*decision 0085/, 'an accent tonal button beside the filled main action (issue 161)'],

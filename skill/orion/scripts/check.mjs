@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /* Check a page built with Orion before handing it over.
-   Usage: node check.mjs page.html [more.html | http://…] [--out dir] [--static] [--chromium=<path>]
+   Usage: node check.mjs page.html [more.html | http://…] [--out dir] [--static] [--desktop] [--chromium=<path>]
+   --desktop adds the sizes a window has on a desk (desktop.mjs): for a tool people use there.
    First, for every page, the checks that read its files and need no browser (the app CSS lint, invented tokens, fonts, the
    lean packs and icon file, direct clipboard calls; round 138, decision 0131). --static stops there, adding unknown s4-
    classes and icon names read from the markup (markup.mjs) and from what the page's scripts write (written.mjs); so does a run with no Playwright or no Chromium, which then
@@ -75,6 +76,7 @@ import { tokenProblems, privateProblems, fontProblems, declared, splitCss, handA
 import { quiet, arm } from './quiet.mjs';
 import { sceneAudit } from './scene.mjs';
 import { titleAudit, barAudit } from './titles.mjs';
+import { desktopAudit } from './desktop.mjs';
 import { pictureAudit, widthsAudit, loadAudit, mountAudit } from './sight.mjs';
 import { needsOf, linkedPacks, iconsOf, wordsProblems, script } from './packs.mjs';
 import { markupAudit, passwordAudit, panelAudit } from './markup.mjs';
@@ -82,7 +84,7 @@ import { markupAudit, passwordAudit, panelAudit } from './markup.mjs';
 /* what only the browser pass checks: named in the line printed when it cannot run (round 138) */
 const BROWSER_CHECKS = 'contrast as rendered (glass too), sideways scroll, console and script errors, failed requests, unknown classes and icons as rendered (read from the markup, and from the scripts only where the source leaves no doubt), dial values, words split or boxes too narrow, a control on a title, mid-motion frames, where questions and the cursor go, nothing-just-changes, sliders and switches, focus rings, selected rows, nav highlights, charts, sections, Title Case and filled-button warnings, the browser\'s own parts, packs a script renders, and the two screenshots';
 
-const usage = 'Usage: node check.mjs page.html [more.html | http://…] [--out dir] [--static] [--chromium=<path>]', cli = words(usage, { flags: ['--static', '--chromium='], values: ['--out'] });
+const usage = 'Usage: node check.mjs page.html [more.html | http://…] [--out dir] [--static] [--desktop] [--chromium=<path>]', cli = words(usage, { flags: ['--static', '--desktop', '--chromium='], values: ['--out'] });
 const OUT = resolve(cli.get('--out') || 's4-check'), STATIC = cli.has('--static');   /* round 138: only the checks that need no browser */
 const pages = cli.rest;
 if (!pages.length) quit(usage);
@@ -372,14 +374,16 @@ function audit() {
      to be pressed (buttons and FABs drawn in the primary color, pressed chips), each against its own scope's primary.
      A site header's action is the hero's action kept in reach as the page scrolls (one job), so it is not counted. */
   const onScreen = (e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth; };
+  /* the chip of a filter's own views says which view you are in, in the neutral pick's fill: a place, not an action (round 162). One in the accent
+     still counts, and so does any other pressed chip */
   const loudFills = [...document.querySelectorAll('.s4-button, .s4-fab, .s4-chip[aria-pressed="true"]')].filter((b) => {
     if (hidden(b) || !b.getClientRects().length || !onScreen(b) || b.closest('dialog, [popover], .s4-menu, .s4-button-group, .s4-sheet, .s4-site-header')) return false;
     /* a pressed chip counts in any strong fill (accent, or the inverted neutral a selected chip has since decision 0105): quieter
        than the main action but still a pressed chip at rest (decision 0070) */
-    const roles = b.matches('.s4-chip') ? ['primary', 'primary-container', 'secondary-container', 'inverse-surface'] : ['primary'];
+    const view = b.matches('.s4-filter-views > .s4-chip[data-view]'), roles = b.matches('.s4-chip') ? ['primary', 'primary-container', 'secondary-container', 'inverse-surface'] : ['primary'];
     const probe = document.createElement('i'); b.parentElement.appendChild(probe);
     const fills = roles.map((r) => { probe.style.cssText = `position:absolute;background:var(--md-sys-color-${r})`; return getComputedStyle(probe).backgroundColor; }); probe.remove();
-    return fills.includes(getComputedStyle(b).backgroundColor);
+    const fill = getComputedStyle(b).backgroundColor; return fills.includes(fill) && !(view && fill === fills[3]);
   });
   /* quieter accents (decision 0085): the actions beside the filled main action, in its own row or bar, take
      data-color="neutral" (or error); an accent tonal, elevated or text button there is a second accent job */
@@ -402,6 +406,10 @@ function audit() {
   }
   /* no pressed "All" chip (decision 0070; round 125: blog.html taught it): a chip set that narrows a collection has no chip
      for everything; with data-select="single" data-clearable, none pressed is everything */
+  /* a view's link and something else with that id (round 162): the browser follows #queue to the element, so the page jumps there and the focus goes
+     with it, or to <body> */
+  issues.viewId = [...new Set([...document.querySelectorAll('.s4-nav-item[data-view][href^="#"]')].map((a) => a.hash.slice(1)))].map((id) => id && document.getElementById(id)).filter((e) => e && !e.matches('.s4-view'))
+    .map((e) => `id="${e.id}" on ${path(e)} is also the name of a view`);
   issues.allChip = [...document.querySelectorAll('.s4-chip-set .s4-chip[aria-pressed="true"]')].filter((c) => /^(all|everything|any|show all)$/i.test(c.textContent.trim()))
     .map((c) => `a pressed "${c.textContent.trim()}" chip in ${path(c.parentElement)}`);
   if (loudFills.length > 1) issues.screenFilled = [`${loudFills.length} accent fills: ${loudFills.map((b) => '"' + b.textContent.trim().slice(0, 30) + '"').join(', ')}`];
@@ -610,6 +618,7 @@ async function lookClosely(v, url, label, lean, browser, barsBrowser) {
     (r.nav || []).forEach((x) => errors.add(`${at} ${x}: the highlight is a rounded rectangle that holds the icon and the label (nav-bar.css; never give .s4-nav-pill its own corner)`));
     (r.loud || []).forEach((x) => errors.add(`${at} ${x}: a status is a tint (no data-tone, or success, warning, info, error; the accent tones draw as a wash); only the state that needs action now is warm`));
     (r.rows || []).forEach((x) => errors.add(`${at} ${x}`));   /* one selection language: rows in the strong neutral, filling in with State (decision 0124) */
+    (r.viewId || []).forEach((x) => errors.add(`${at} ${x}: its link (#…) takes the page and the focus to that element instead of the view; give the element another id`));
     (r.allChip || []).forEach((x) => errors.add(`${at} ${x}: no chip for everything (decision 0070); give the set data-select="single" data-clearable, where none pressed is everything and pressing the pressed chip clears it`));
     r.filled.forEach((x) => warnings.add(`more than one filled button in an area: ${x}`));
     (r.screenSelected || []).forEach((x) => warnings.add(`${at} more than one accent selection on one screen at rest (decisions 0070, 0082: the navigation's selection is the one accent selection; others are neutral, as the Ink Track is): ${x}`));
@@ -713,6 +722,7 @@ async function lookClosely(v, url, label, lean, browser, barsBrowser) {
 /* the rest of what a person sees (sight.mjs): more widths, the page as it loads, and what its content costs to put in */
 const SIDE = Math.max(1, Math.min(3, +process.env.S4_CHECK_JOBS || (availableParallelism ? availableParallelism() : cpus().length) - 1));   /* the two close looks and this one side by side; the tests, which run several checkers at once, set 1 */
 const LOAD = [{ width: 390, height: 844 }, { width: 1280, height: 800 }], SHIFT = 0.05, READ = 1000, LAYOUTS = 12;
+const fits = async (q) => { const r = Object.assign(await q.evaluate(audit), await q.evaluate(silentAudit)); return [...r.overflow.map((t) => 'sideways scroll: ' + t), ...['broken', 'clipped', 'overfull'].flatMap((k) => (r[k] || []).map((t) => WORDS[k](t)))]; };
 async function lookAround(url, browser) {
   const errors = new Set(), warnings = new Set(), notes = [];
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, colorScheme: 'light', reducedMotion: 'reduce' });   /* no motion: only where things land is judged */
@@ -722,7 +732,7 @@ async function lookAround(url, browser) {
   const read = await p.evaluate(() => { const e = performance.getEntriesByName('first-contentful-paint')[0]; return e ? Math.round(e.startTime) : 0; });
   const views = await p.evaluate(() => window.S4 && S4.app && document.querySelector('.s4-app') ? [...document.querySelectorAll('.s4-app .s4-view[data-view][hidden]')].map((x) => x.dataset.view) : []);
   const found = new Map();
-  for (const [w, view, x] of await widthsAudit(p, async (q) => { const r = Object.assign(await q.evaluate(audit), await q.evaluate(silentAudit)); return [...r.overflow.map((t) => 'sideways scroll: ' + t), ...['broken', 'clipped', 'overfull'].flatMap((k) => (r[k] || []).map((t) => WORDS[k](t)))]; }, views)) {
+  for (const [w, view, x] of await widthsAudit(p, fits, views)) {
     const key = (view || '') + '|' + x.replace(/\d+(\.\d+)?px/g, '');
     if (found.has(key)) { if (!found.get(key).widths.includes(w)) found.get(key).widths.push(w); } else found.set(key, { widths: [w], view, x });
   }
@@ -749,7 +759,8 @@ async function browserPass(r, browser, barsBrowser) {
   /* serve from the filesystem root so ../ links resolve as they do on disk (localhost only, for this run) */
   const abs = resolve(page), fsRoot = parse(abs).root;
   const url = /^https?:/.test(page) ? page : `${(await serve(fsRoot)).base}/${abs.slice(fsRoot.length).split(sep).map(encodeURIComponent).join('/')}`;
-  const parts = [...VIEWS.map((v) => () => lookClosely(v, url, label, lean, browser, barsBrowser)), () => lookAround(url, browser)];
+  const parts = [...VIEWS.map((v) => () => lookClosely(v, url, label, lean, browser, barsBrowser)), () => lookAround(url, browser),
+    ...(cli.has('--desktop') ? [() => desktopAudit(barsBrowser, url, async (q) => { await q.evaluate(knownClasses); return fits(q); }, (q, w) => q.screenshot({ path: join(OUT, `${label}-${w}-desktop.png`) }))] : [])];
   const found = new Array(parts.length); let next = 0;
   await Promise.all(Array.from({ length: SIDE }, async () => { while (next < parts.length) { const i = next++; found[i] = await parts[i](); } }));
   for (const f of found) { f.errors.forEach((x) => errors.add(x)); f.warnings.forEach((x) => warnings.add(x)); r.notes = [...(r.notes || []), ...(f.notes || [])]; }
@@ -797,7 +808,7 @@ for (const r of runs) {
   for (const e of errors) console.log('  ✗ ' + e);
   for (const w of warnings) console.log('  ! ' + w);
   for (const n of r.notes || []) console.log('  ' + n);
-  if (browser && !r.lost) console.log(`  screenshots: ${join(OUT, label)}-390-dark.png, ${label}-1280-light.png`);
+  if (browser && !r.lost) console.log(`  screenshots: ${join(OUT, label)}-390-dark.png, ${label}-1280-light.png${cli.has('--desktop') ? `, and one of each desktop size, ${label}-<width>-desktop.png` : ''}`);
   else if (unread) console.log('  not read: a page at an address is only checked in the browser');
   errorCount += errors.size; warnCount += warnings.size;
 }

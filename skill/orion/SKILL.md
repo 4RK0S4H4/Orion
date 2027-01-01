@@ -28,8 +28,9 @@ Read the row's files before you write anything. For markup every job uses **`ref
 | **A new screen or a change** in an app that has a look already | the app itself: its files, its stylesheet, its `orion.json` | the section of `app-rules.md` the change touches |
 | **A newer Orion** for an existing app | "Upgrading an app", below | `upgrading.md` |
 
-Three questions change what you load, so settle them now:
+Four questions change what you load, so settle them now:
 
+- **A new app for someone, or one that keeps their data?** `working.md`: how much to ask, a mockup before the build, saving without losing.
 - **Which language?** The app speaks the language of the request and its people. Not English: `languages.md`.
 - **A framework or a build step?** `frameworks.md` (modules, types, React, server rendering, a strict security policy).
 - **Something Orion doesn't have** (a map, a canvas, a drawing)? The app makes it from Orion's rules (rule 2; `patterns.md`, "A drawing of your own").
@@ -160,6 +161,7 @@ problem each. The workaround goes in the app's own stylesheet with a comment nam
 
 | File | Open it when |
 |---|---|
+| `references/working.md` | starting an app with someone (how much to ask, a mockup first), or an app that keeps people's data |
 | `references/setup.md` | copying Orion in, linking files, writing the shell, an installed app, a single file |
 | `references/app-rules.md` | choosing between components, or deciding how a behaviour works |
 | `references/patterns.md` | laying out a screen (dashboard, settings, forms, states), an app's own piece, its colors, a picker over a drawing |

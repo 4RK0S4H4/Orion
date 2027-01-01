@@ -587,7 +587,7 @@
     var menu = document.querySelector('.s4-menu[data-table-columns="#' + t.id + '"]'), b = document.createElement('button');
     if (!menu) { menu = S4.util.el('div', 's4-menu'); menu.setAttribute('data-table-columns', '#' + t.id); d.W.to(menu, 'aria-label', 'Columns'); S4.util.stand(t, menu); }
     if (!menu.id) menu.id = t.id + '-columns';
-    b.type = 'button'; b.className = 's4-button s4-table-more'; b.dataset.variant = 'text'; b.dataset.size = 'xs'; b.dataset.color = 'neutral'; b.setAttribute('data-menu', menu.id); b.hidden = true;
+    b.type = 'button'; b.className = 's4-button s4-table-more'; b.dataset.variant = 'text'; b.dataset.size = 'xs'; b.dataset.color = 'neutral'; b.dataset.menu = menu.id; b.hidden = true;
     if (d.wrap.dataset.when) b.dataset.when = d.wrap.dataset.when;
     b.innerHTML = '<span class="s4-button-label"></span><span class="s4-icon" data-icon="chevron-down"></span>';
     S4.util.stand(d.wrap, b, function () { d.wrap.after(b); S4.init(b.parentNode); });

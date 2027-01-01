@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Known Bad: An Element Named Like a View</title>
+<!-- Known-bad fixture (round 162). tests/checker.mjs expects the page checker to FAIL on this page: the list has the id of the view it is in, so the
+     navigation's link goes to the list and the focus falls to <body>, as in two templates before round 162. Never "fix" it. -->
+<link rel="stylesheet" href="../../components/orion.css">
+</head>
+<body>
+<div class="s4-app"><div class="s4-app-body">
+  <header class="s4-top-app-bar"><div class="s4-app-bar-title-group"><h1 class="s4-app-bar-title">Queue</h1></div></header>
+  <main class="s4-content">
+    <section class="s4-view" data-view="queue" data-title="Queue"><div class="s4-pane" id="queue"><p style="margin: 0">Three tickets.</p></div></section>
+    <section class="s4-view" data-view="solved" data-title="Solved" hidden><p>None yet.</p></section>
+  </main></div>
+  <nav class="s4-nav-bar" aria-label="Main">
+    <a class="s4-nav-item" href="#queue" data-view="queue" aria-current="page"><span class="s4-nav-indicator"><span class="s4-icon" data-icon="inbox"></span></span><span class="s4-nav-label">Queue</span></a>
+    <a class="s4-nav-item" href="#solved" data-view="solved"><span class="s4-nav-indicator"><span class="s4-icon" data-icon="check"></span></span><span class="s4-nav-label">Solved</span></a>
+  </nav>
+</div>
+<script src="../../components/assets/icons.js"></script>
+<script src="../../components/orion.js"></script>
+</body>
+</html>

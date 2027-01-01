@@ -473,7 +473,7 @@
       b[0].setAttribute('aria-disabled', !v.at); b[1].setAttribute('aria-disabled', v.at === v.all.length - 1);
     },
     again: function (li) {
-      var c = this, q = li; while (q && q.getAttribute('data-from') !== 'me') q = q.previousElementSibling;
+      var c = this, q = li; while (q && q.dataset.from !== 'me') q = q.previousElementSibling;
       c.fork(li, function () { c.reply(q ? c.textOf(q) : ''); });
     },
     retry: function () { var l = this.thread.querySelectorAll('[data-kind="answer"]'); if (l.length) this.again(l[l.length - 1]); },
@@ -502,7 +502,7 @@
     },
     turns: function () {
       var c = this; return S4.util.all(c.thread, ':scope > .s4-message').map(function (li) {
-        var t = c.of.get(li), a = t && t.answer, o; if (!a) return { from: li.getAttribute('data-from') || 'answer', text: c.textOf(li) };
+        var t = c.of.get(li), a = t && t.answer, o; if (!a) return { from: li.dataset.from || 'answer', text: c.textOf(li) };
         o = { from: 'answer', text: a.text(), state: a.state }; if (a.sources.length) o.sources = a.sources.slice(); if (a.error) o.error = a.error;
         var s = [].concat.apply([], a.parts.map(function (p) { return p.steps || []; })); if (s.length) o.steps = s.map(function (x) { return Object.assign({}, x); }); return o;
       });
@@ -556,7 +556,7 @@
     }, on);
     el.addEventListener('click', function (e) {
       var b = e.target.closest('[data-s4-act], button[data-source], button[data-ask]'), li, act; if (!b || !el.contains(b) || b.getAttribute('aria-disabled') === 'true') return; li = b.closest('li.s4-message, .s4-assistant-fork'); act = b.getAttribute('data-s4-act');
-      if (b.hasAttribute('data-ask')) c.ask(b.getAttribute('data-ask') || b.textContent);
+      if (b.hasAttribute('data-ask')) c.ask(b.dataset.ask || b.textContent);
       else if (act === 'end') { c.last().focus({ preventScroll: true }); f.toEnd(); }
       else if (act === 'steps') { c.of.get(b).open(); }
       else if (act === 'yes' || act === 'no') c.of.get(b.closest('.s4-assistant-ask')).press(act === 'yes', !e.detail);

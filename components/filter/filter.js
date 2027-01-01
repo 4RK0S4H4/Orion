@@ -103,7 +103,7 @@
       }
       if (this.viewsEl) {
         this.viewsEl.classList.add('s4-chip-set'); this.viewsEl.setAttribute('role', 'group');
-        if (this.views[0].hidden) { this.viewsEl.setAttribute('data-select', 'single'); this.viewsEl.setAttribute('data-clearable', ''); }   /* a first view with hidden: true has no chip: none pressed is everything (decision 0070) */
+        if (this.views[0].hidden) { this.viewsEl.dataset.select = 'single'; this.viewsEl.dataset.clearable = ''; }   /* a first view with hidden: true has no chip: none pressed is everything (decision 0070) */
         this.viewsEl.addEventListener('click', function (e) { var c = e.target.closest('.s4-chip[data-view]'); if (!c) return; self.viewsWere = 0; self.useView(c.getAttribute('aria-pressed') === 'false' && self.views[0].hidden ? self.views[0].id : c.dataset.view); });   /* chip.js has toggled it first: an unpressed chip means the quiet first view (everything) */
       }
       if (this.activeEl) {
@@ -193,7 +193,7 @@
       if (!this.panel) return;
       if (!this.panel.open) S4.sheet.open(this.panel, this.$('[data-filter-panel]'));
       var sec = field && this.panel.querySelector('[data-facet="' + field + '"]');
-      if (sec) { sec.scrollIntoView({ block: 'nearest' }); sec.setAttribute('data-flash', ''); setTimeout(function () { sec.removeAttribute('data-flash'); }, 1200); }
+      if (sec) { sec.scrollIntoView({ block: 'nearest' }); sec.dataset.flash = ''; setTimeout(function () { sec.removeAttribute('data-flash'); }, 1200); }
     },
     /* ---------- applying ---------- */
     test: function (r, skip) {
@@ -283,8 +283,10 @@
         return '<button class="s4-chip" data-type="filter" type="button" data-view="' + esc(v.id) + '" aria-pressed="' + on + '">' + esc(v.name) + (on && self.modified ? '<span class="s4-filter-modified" aria-label="' + esc(self.W('changed')) + '"></span>' : '') + '</button>';
       }).join('');
       if (this.viewsWere === html) return;   /* as they stand (a press on one clears this: the chip has turned itself) */
+      var chips = this.viewsEl.children, at = [].indexOf.call(chips, document.activeElement);
       this.viewsEl.innerHTML = this.viewsWere = html;
       S4.init(this.viewsEl);
+      if (chips[at]) chips[at].focus({ preventScroll: true });   /* the chip pressed keeps the focus (round 162) */
     },
     drawSort: function () {
       var s = this.state.sort, W = this.W, list = this.sorts();

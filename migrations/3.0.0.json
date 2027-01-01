@@ -630,11 +630,24 @@
      "data-split-open|\\.splitOpen"
     ]
    }
+  },
+  {
+   "id": "3.0.0-stat-row-flex",
+   "decision": "0141",
+   "title": "A row of stats wraps before it cuts a number",
+   "what": "Nothing to change for most apps. .s4-stat-row is a flex row now, no longer a grid, so a figure wider than its column moves the row to fewer columns, and a last stat alone in its line takes the line. An app that gave the row columns of its own (grid-template-columns) writes display: grid beside them, or drops them and sets --s4-stat-min.",
+   "find": {
+    "text": [
+     "s4-stat-row[^{}]*\\{[^}]*grid-"
+    ]
+   }
   }
  ],
  "fixed": [],
  "fixed_github": [
   39,
+  41,
+  42,
   43,
   44,
   45,
@@ -649,7 +662,9 @@
   54,
   55,
   56,
+  57,
   58,
-  59
+  59,
+  60
  ]
 }

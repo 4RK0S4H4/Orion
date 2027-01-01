@@ -62,7 +62,7 @@
     var all = tabs();
     /* each label's own text, again when the app changes it */
     function texts() {
-      list.querySelectorAll('.s4-tab-label').forEach(function (l) { var t = l.textContent.trim(); if (l.getAttribute('data-text') !== t) l.setAttribute('data-text', t); });
+      list.querySelectorAll('.s4-tab-label').forEach(function (l) { var t = l.textContent.trim(); if (l.dataset.text !== t) l.setAttribute('data-text', t); });
     }
     texts();
     new MutationObserver(texts).observe(list, { childList: true, characterData: true, subtree: true });

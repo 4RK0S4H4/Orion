@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weighbridge</title>
+<!-- Known-good fixture (round 162). A log and a clock go on by themselves, one by an interval and one by a timeout that sets the next,
+     while the checker opens and closes the menu. tests/checker.mjs expects no mid-motion message. bad-live-log.html is the same page with a fault of the menu's own. -->
+<link rel="stylesheet" href="../../components/orion.css">
+</head>
+<body>
+<main style="padding: 16px; display: grid; gap: 16px">
+  <h1 class="s4-headline-small" style="margin: 0">Weighbridge</h1>
+  <p class="s4-title-large s4-num" id="clock" style="margin: 0">07:00:00</p>
+  <div><button class="s4-button" data-variant="tonal" type="button" data-menu="more">More</button>
+    <div class="s4-menu" id="more" aria-label="More"><button class="s4-menu-item" type="button"><span class="s4-menu-item-text">Print List</span></button><button class="s4-menu-item" type="button"><span class="s4-menu-item-text">Export List</span></button></div></div>
+  <div style="block-size: 200px"></div>
+  <section class="s4-pane" aria-label="Log"><div id="log" class="s4-body-medium" style="min-block-size: 200px"></div></section>
+</main>
+<script src="../../components/assets/icons.js"></script>
+<script src="../../components/orion.js"></script>
+<script>
+  var log = document.getElementById('log'), clock = document.getElementById('clock'), n = 0;
+  function line(words) { var d = document.createElement('div'); d.textContent = words; log.prepend(d); while (log.children.length > 8) log.lastChild.remove(); }
+  setInterval(function () { n++; line('EY ' + (70000 + n * 37) + ' weighed, ' + (n * 13 % 90 + 10) + ' tonnes'); }, 90);
+  (function tick() { clock.firstChild.data = '07:00:' + String(n % 60).padStart(2, '0'); setTimeout(tick, 130); })();
+</script>
+</body>
+</html>

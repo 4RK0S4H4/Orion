@@ -70,12 +70,12 @@
   function step(el, by) {
     var at = ym(el), date = new Date(at.y, at.m + by, 1), month = date.getFullYear() + '-' + pad(date.getMonth() + 1), week = null;
     el._s4dir = by;
-    if (el.hasAttribute('data-week')) { var w = weekOf(el, first_(el)); w.setDate(w.getDate() + 7 * by); week = iso(w); month = week.slice(0, 7); el.setAttribute('data-week', week); }
-    else el.setAttribute('data-month', month);
+    if (el.hasAttribute('data-week')) { var w = weekOf(el, first_(el)); w.setDate(w.getDate() + 7 * by); week = iso(w); month = week.slice(0, 7); el.dataset.week = week; }
+    else el.dataset.month = month;
     S4.util.emit(el, 's4-month', { month: month, week: week });
   }
   function select(el, date) {
-    if (date) el.setAttribute('data-selected', date); else el.removeAttribute('data-selected');
+    if (date) el.dataset.selected = date; else el.removeAttribute('data-selected');
     S4.util.all(el, '.s4-month-day').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.date === date); });
   }
 
@@ -84,9 +84,9 @@
       opts = opts || {};
       if (opts.marks) el.setAttribute('data-marks', JSON.stringify(opts.marks));
       if (opts.labels) el.setAttribute('data-mark-labels', JSON.stringify(opts.labels));
-      if (opts.today) el.setAttribute('data-today', opts.today);
-      if (opts.month) el.setAttribute('data-month', opts.month);
-      if (opts.week) el.setAttribute('data-week', opts.week);
+      if (opts.today) el.dataset.today = opts.today;
+      if (opts.month) el.dataset.month = opts.month;
+      if (opts.week) el.dataset.week = opts.week;
       if (opts.icons) el.setAttribute('data-icons', JSON.stringify(opts.icons));
       if (opts.disabled) el.setAttribute('data-disabled', [].concat(opts.disabled).join(' '));
     },

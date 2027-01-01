@@ -51,8 +51,8 @@
   function save(form) {
     if (validate(form, false).length) return;
     var waited = false, finished = false, W = S4.util.words(form);
-    var done = function (ok) { finished = true; status(form, ok === false ? W('Couldn’t save') : (form.getAttribute('data-saved-text') || W('Saved')), ok !== false); };
-    status(form, form.getAttribute('data-saving-text') || W('Saving…'), false);
+    var done = function (ok) { finished = true; status(form, ok === false ? W('Couldn’t save') : (form.dataset.savedText || W('Saved')), ok !== false); };
+    status(form, form.dataset.savingText || W('Saving…'), false);
     S4.util.emit(form, 's4-save', { values: values(form), done: done, wait: function () { waited = true; } });
     if (!waited && !finished) done(true);
   }

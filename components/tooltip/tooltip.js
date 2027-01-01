@@ -22,11 +22,11 @@
   }
   function show(el, words, o) {
     /* never over the button's own open menu or popup (an app-bar button's tip goes below it, right where the menu is) */
-    if (el.getAttribute('aria-expanded') === 'true' || !el.isConnected || !(words || el.getAttribute('data-tooltip'))) return;   /* a tip taken off (a rail expanded) shows nothing */
+    if (el.getAttribute('aria-expanded') === 'true' || !el.isConnected || !(words || el.dataset.tooltip)) return;   /* a tip taken off (a rail expanded) shows nothing */
     var t = ensureTip(), d = document.documentElement; clearTimeout(hideTimer); clearTimeout(flagTimer);
     if (owner && owner !== el) describe(owner, false);
     if (!met.has(el)) { met.add(el); S4.util.live(el, function () { return function () { if (owner === el) hide(true); }; }); }   /* taken out of the page while its tip shows */
-    owner = el; t.textContent = ''; t.appendChild(document.createElement('span')).textContent = words || el.getAttribute('data-tooltip');   /* in an element: the glass emerges and its words fade (0091) */
+    owner = el; t.textContent = ''; t.appendChild(document.createElement('span')).textContent = words || el.dataset.tooltip;   /* in an element: the glass emerges and its words fade (0091) */
     S4.util.wear(t, el); t.hidden = false; flag = o;
     if (o) { if (o.icon) { var i = S4.util.el('span', 's4-icon'); t.prepend(i); S4.icon.set(i, o.icon); } flagTimer = setTimeout(hide, o.ms || LONG_PRESS, 1); }
     else describe(el, true);

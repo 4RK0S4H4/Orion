@@ -71,7 +71,7 @@ each release keeps the SHA-1 of its files, and it treats that code as what it is
 5. **Work through the judgment items** in `orion-upgrade.md`: each names its decision and the places in the app it
    concerns. Tick each off. Changed rules whose search found nothing in the app share one line at the end of the list:
    glance at the screens for them. Try removing each workaround whose issue the report says is fixed; keep it if the checker
-   or the screens disagree.
+   or the screens disagree. An item nobody ticked in the last report comes again, under "Still open from the earlier upgrade", with your notes.
 6. **Check:** `node <source>/scripts/check.mjs` on every page, then look at the screens at 390 and 1280, light and dark.
 7. **Commit** ("Update to Orion 1.2.0"; the report gives the words when the code is not a release), and log any Orion defect found on the way (SKILL.md, "Found a problem in
    Orion?"): a `from-app` issue, never a patch to Orion's files.
@@ -87,6 +87,7 @@ is swapped for the nearest stock component.
   from `releases/<version>/` in a repo checkout).
 - **All of it or none.** Each file is written whole beside its place and then moved into it, `orion.json` last. A full disk or a run that is stopped leaves
   the old file or the new one, never half of one. A second run finds nothing to do and writes nothing, so the ticks in `orion-upgrade.md` stay.
+- **The last report is not lost.** What was still open in it goes on in the new one, and the whole of it, ticks and notes too, stands at the end of the file.
 - **Only the app's own files.** A link is never followed, to read or to write, and nothing is written outside the folder. A file that is not UTF-8 is not
   touched, since writing it would lose its letters: the report names it, and says when it uses Orion and still has to be upgraded.
 - **An `orion.json` it can't read stops it** with one line that says why, before anything is written.

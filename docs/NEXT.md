@@ -3,10 +3,8 @@
 One page: what is true today. Replace what it says as things change; the story goes in the CHANGELOG, a decision record or
 `history/`. (`npm run check:docs` holds it to a page.)
 
-**Released:** 2.3.0 (2026-12-23). **On `main`, unreleased:** round 145 (steadier CI, copy box values keep their breaks),
-round 146 (these project files, the review) and round 151 (the last click wins, small faults) and
-round 148 (the engine and its teardown, 0138), round 150 (charts, 0140), round 153 (the look, 0143) and
-round 152 (the checker, 0144). **Being built:** 3.0.0.
+**Released:** 2.3.0 (2026-12-23). **On `main`, unreleased:** all of 3.0.0, rounds 145 to 161, published on 2026-12-31.
+**Being built:** round 162, what the last review found.
 
 ## 3.0.0
 
@@ -14,20 +12,23 @@ The owner asked for it on 2026-12-24: a full, unbiased review of the design lang
 fixed, and whatever would make Orion the best base for any app, any desktop app and any website, whether used as it comes
 or pushed into something unique. The session leading it decides; the owner gives opinions.
 
-The plan, its promises and the state of every round: [`plans/3.0.md`](plans/3.0.md). Every round
-is built; left is 160: a fresh independent review of the whole, the owner's own check on a phone, and the release. Sites (0148), languages (0150), frameworks (0151),
-the assistant (0149), the skill (0152), how things close (0153), the workspace (0147), content first (0145) and the working table (0146) are done.
+The plan, its promises and the state of every round: [`plans/3.0.md`](plans/3.0.md). The independent review of the whole is
+done; its answer was "release after fixes". Round 162 is those fixes, on two branches: `round162/tables` (tables, filters, the palette) and
+`round162/rest` (the release script, upgrades, the workspace, stats, the skill, the checker, `test:use`). Then, in this order:
+
+1. Both branches on `main`, all checks and CI green.
+2. The owner's own check on a phone ([`device-check.md`](device-check.md)).
+3. The release ("Releases" in [`framework.md`](framework.md)), which closes the issues below.
 
 ## Open issues
 
-GitHub [#39](https://github.com/4RK0S4H4/Orion/issues/39) (only its question on standalone toggles is left) and
-[#41 to #57](https://github.com/4RK0S4H4/Orion/issues), all reported by a real desktop app. They are part of 3.0.
+GitHub [#39 and #41 to #60](https://github.com/4RK0S4H4/Orion/issues), nearly all from one real desktop app. Each is fixed or answered in
+3.0.0 (`fixed_github` in `migrations/3.0.0.json`) and stays open until the release.
 
 ## Small questions left from 2.x
 
 The 3.0 plan settles these; the owner doesn't have to.
 
-- Standalone toggles in Mono: keep the inverted fill, or something quieter (#39).
 - The landing page shows two filled Pre-Order buttons on its first screen at 1280.
 - A site page that needs one app component mixes three bundles; a lighter way would be core plus the site pack.
 - A third pane under 1600 wide, for example a reply thread at 1280, as an opt-in.

@@ -75,7 +75,7 @@ var PROVIDERS = { b2: 'Backblaze B2', s3: 'Amazon S3', wasabi: 'Wasabi', r2: 'Cl
 function destName() { return get('dest') === 'cloud' ? PROVIDERS[get('provider')] + ' · ' + get('bucket') : DRIVES[get('drive')]; }
 
 /* ---------------------------------------------------------------- Sources: folders */
-var srcList = $('source-list'), srcStates = $('sources');
+var srcList = $('source-list'), srcStates = $('source-states');
 function renderFolders() {
   srcList.innerHTML = folders.map(function (f, i) {
     return '<li><div class="s4-list-item" data-index="' + i + '" data-context-menu="folder-menu"><span class="s4-list-leading"><span class="s4-icon" data-icon="folder"></span></span>' +

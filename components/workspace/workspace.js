@@ -211,7 +211,7 @@
         l.t.forEach(function (id) { var t = w.tab(id, bar); if (t === at) at = at.nextSibling; else list.insertBefore(t, at); });
       });
       w.bars.forEach(function (bar, k) { if (!keep.has(k)) { w.bars.delete(k); S4.destroy(bar); bar.remove(); } });
-      ls.forEach(function (l) { var t = w.pane.get(l.a)._s4tab; if (S4.docTabs.current(l.bar) !== t) S4.docTabs.select(t); });
+      ls.forEach(function (l) { var t = w.pane.get(l.a)._s4tab; if (S4.docTabs.current(l.bar) !== t || l.bar.querySelectorAll('[aria-selected="true"]').length > 1) S4.docTabs.select(t); });   /* a tab that came from another bar was the chosen one there */
       (function go(n) { if (!n.c) return; n.g = n.c.slice(1).map(function (c, i) { var g = w.grips[count] || (w.grips[count] = w.grip()); count++; g._s4at = [n, i]; g.setAttribute('aria-orientation', n.d === 'row' ? 'vertical' : 'horizontal'); g.setAttribute('aria-label', w.W('Resize {name} and {other}', { name: w.title(leaves(n.c[i])[0].a), other: w.title(leaves(c)[0].a) })); return g; }); n.c.forEach(go); })(view);
       w.grips.splice(count).forEach(function (g) { S4.util.release(g); g.remove(); });
       if (one = ls[0].bar.offsetHeight) w.barH = one;

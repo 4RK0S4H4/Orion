@@ -14,7 +14,8 @@
      - and that held for `frames` frames in a row (what a click starts in the next frame, a ResizeObserver, a rAF, is seen).
    The timers are counted by a small wrapper round setTimeout and clearTimeout, put in by an init script on the page's
    context the first time quiet() runs (and into the page that is already open), so every later page of that context is
-   counted from its first script. It changes nothing the page does: every call goes through to the browser's own timer.
+   counted from its first script. It changes nothing the page does: every call goes through to the browser's own timer
+   (the mid-motion check alone holds the page's own time, q.pass below).
    The limit (`timeout`, 5s by default) is a ceiling, never a pause: quiet() returns as soon as the page holds still, and
    false if it never does (a page that keeps a short timer going for ever); the check that follows then reads what is there.
    S4_QUIET_DEBUG=1 prints each wait that hit its ceiling and what was still going. */
@@ -23,16 +24,26 @@
 export function track() {
   if (window.__s4quiet && window.__s4quiet.busy) return;
   const q = window.__s4quiet = { timers: new Map(), n: 0 };
-  const set = window.setTimeout, clear = window.clearTimeout;
+  const set = window.setTimeout, clear = window.clearTimeout, every = window.setInterval;
+  /* the page's own time (round 162): a live log, a clock or a feed writes on while a motion's pictures are taken, and its new line read as
+     something the motion dropped. pass(false) holds what was set going before it: an interval skips its turns, a timeout that comes due
+     waits. What is set after it, by the press and the motion themselves, runs as always, so a fault of theirs still shows. */
+  let born = 0, held = 0; const due = [];
+  q.pass = function (on) { if (!on) held = ++born; else { held = 0; for (const f of due.splice(0)) if (!f.off) f(); } };
+  window.setInterval = function (fn) {
+    const args = [].slice.call(arguments), at = born;
+    if (typeof fn === 'function') args[0] = function () { if (!(at < held)) return fn.apply(this, arguments); };
+    return every.apply(window, args);
+  };
   window.setTimeout = function (fn, ms) {
     const d = +ms || 0;
-    if (typeof fn !== 'function' || d > 1000) return set.apply(window, arguments);
-    const args = [].slice.call(arguments, 2);
-    const id = set.call(window, function () { q.timers.delete(id); return fn.apply(this, args); }, ms);
-    q.timers.set(id, d);
+    if (typeof fn !== 'function') return set.apply(window, arguments);
+    const args = [].slice.call(arguments, 2), at = born;
+    const id = set.call(window, function () { q.timers.delete(id); const go = () => fn.apply(window, args); if (!(at < held)) return go(); go.id = id; due.push(go); }, ms);
+    if (d <= 1000) q.timers.set(id, d);
     return id;
   };
-  window.clearTimeout = function (id) { q.timers.delete(id); return clear.apply(window, arguments); };
+  window.clearTimeout = function (id) { q.timers.delete(id); for (const f of due) if (f.id === id) f.off = true; return clear.apply(window, arguments); };
   /* work the page started that ends on its own: a clipboard write, a fetch, a script or stylesheet it added (the color engine
      a seed loads on demand), until each settles */
   q.work = new Map();   /* what, since when: anything older than 5s is not waited on (a load that never says it ended) */

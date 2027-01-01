@@ -208,7 +208,7 @@
     headerOrder: function () {
       var row = this.cols.length && this.cols[0].th.parentNode; if (!row) return;
       this.cols.forEach(function (c) { if (row.lastElementChild !== c.th) row.appendChild(c.th); });
-      this.cols.forEach(function (c) { if (c.pin) c.th.setAttribute('data-pin', c.pin); else c.th.removeAttribute('data-pin'); });
+      this.cols.forEach(function (c) { if (c.pin) c.th.dataset.pin = c.pin; else c.th.removeAttribute('data-pin'); });
     },
     save: function () {
       if (!this.key) return;
@@ -252,7 +252,7 @@
         this.colgroup.innerHTML = this.html = html;
         slice(this.colgroup.children).forEach(function (x) { x.style.width = x.dataset.w + 'px'; });   /* widths, offsets and lengths by script: a strict security policy ignores style="" in markup a script writes (decision 0151) */
         t.style.setProperty('--_table-w', (total + extra) + 'px');
-        t.setAttribute('data-fixed', '');
+        t.dataset.fixed = '';
       }
       this.pins(); if (this.more) this.more();
       if (this.onLayout) this.onLayout();
@@ -294,7 +294,7 @@
           /* in a data table the header is one Tab stop whose arrows move along it (the grid pattern): a grip resizes with
              Shift and the arrows, or after Enter (or F2) until Enter, Escape (puts the width back) or Tab */
           if (roving && !resizing) {
-            if (e.key === 'Enter' || e.key === 'F2') { e.preventDefault(); e.stopPropagation(); g.setAttribute('data-resizing', ''); g._s4was = c.width; self.say(self.W('Resizing {name}. Left and Right change the width, Enter to finish', { name: c.label })); return; }
+            if (e.key === 'Enter' || e.key === 'F2') { e.preventDefault(); e.stopPropagation(); g.dataset.resizing = ''; g._s4was = c.width; self.say(self.W('Resizing {name}. Left and Right change the width, Enter to finish', { name: c.label })); return; }
             if (!e.shiftKey || (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft')) return;
           }
           if (roving && resizing && (e.key === 'Enter' || e.key === 'F2' || e.key === 'Escape' || e.key === 'Tab')) {
@@ -313,7 +313,7 @@
         g.addEventListener('dblclick', function (e) { e.preventDefault(); self.fit(c.field); });
         var raf = 0, next;
         S4.util.grip(g, function (e) {
-          e.stopPropagation(); g.setAttribute('data-active', '');
+          e.stopPropagation(); g.dataset.active = '';
           var x0 = e.clientX, w0 = next = c.width, dir = rtl(g) ? -1 : 1;
           return function (ev) { next = w0 + (ev.clientX - x0) * dir; raf = raf || requestAnimationFrame(function () { raf = 0; self.width(c.field, next, true); }); };
         }, function () { g.removeAttribute('data-active'); cancelAnimationFrame(raf); raf = 0; self.width(c.field, next); });
@@ -429,7 +429,7 @@
     this.top = this.spacer(); this.mid = this.spacer(); this.bottom = this.spacer();
     this.body.append(this.top, this.bottom);
     if (this.wrap) {
-      this.wrap.setAttribute('data-virtual', '');
+      this.wrap.dataset.virtual = '';
       this.wrap.addEventListener('scroll', function () { self.schedule(); }, { passive: true });
       var wide = 0, rove = function () { self.headRove(); };   /* which header controls show is asked in the next frame: another part may have written in this one */
       new ResizeObserver(function (e) {
@@ -725,7 +725,7 @@
         return tr;
       }
       tr.tabIndex = -1;
-      if (this.selected.has(id)) tr.setAttribute('data-picked', '');
+      if (this.selected.has(id)) tr.dataset.picked = '';
       if (this.multi()) tr.setAttribute('aria-selected', this.selected.has(id));
       var name = this.name(row), cells = [];
       for (var k = 0; k < vis.length; k++) cells.push(this.cell(vis[k], row, id, name));
@@ -1167,7 +1167,7 @@
          the table, whatever the pointer, then it shows like anywhere else (data-keys, table.css) */
       wrap.addEventListener('keydown', function onKey(e) {
         if (!/^(Arrow(Up|Down|Left|Right)|Tab|Home|End|PageUp|PageDown)$/.test(e.key)) return;
-        h.setAttribute('data-keys', ''); wrap.removeEventListener('keydown', onKey);
+        h.dataset.keys = ''; wrap.removeEventListener('keydown', onKey);
       });
     },
     headRove: function (to) {
@@ -1238,7 +1238,7 @@
       this.fields().forEach(function (c) {
         if (c.th.querySelector('.s4-table-col-menu')) return;
         var b = S4.util.el('button', 's4-icon-button s4-table-col-menu'); b.dataset.size = 'xs';
-        b.setAttribute('data-menu', m.id); W.to(b, 'aria-label', '{name} Column Options', { name: c.label }); b.innerHTML = icon('more-vert');
+        b.dataset.menu = m.id; W.to(b, 'aria-label', '{name} Column Options', { name: c.label }); b.innerHTML = icon('more-vert');
         c.th.insertBefore(b, c.grip || null);   /* the same order in every column: name, options, grip */
         b.addEventListener('click', function () { self.menuCol = c.field; self.fillColMenu(); }, true);
       });
@@ -1319,7 +1319,7 @@ S4.register('table', 'table.s4-table', function (table) {
         var th = cols[c]; c += cell.colSpan || 1;
         if (!th || th.hasAttribute('data-check') || cell.hasAttribute('data-check')) return;
         if ((!cell.hasAttribute('data-label') || cell._s4l === cell.dataset.label) && (cell.colSpan || 1) === 1) { var l = th.textContent.trim(); if (cell._s4l !== l) cell.setAttribute('data-label', cell._s4l = l); }   /* not where the page wrote its own; again when the header's words change */
-        if (th.hasAttribute('data-primary')) cell.setAttribute('data-primary', '');
+        if (th.hasAttribute('data-primary')) cell.dataset.primary = '';
         if (isNum(th) && (cell.colSpan || 1) === 1) cell.classList.add('s4-num');
       });
     });

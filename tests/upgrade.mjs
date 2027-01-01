@@ -83,7 +83,7 @@ expect(/\*\*Nothing is outlined\*\*[^\n]*Places: index\.html:29/.test(md), 'the 
 /* issue 110: the review lists only what matched (or has no search), and the rest on one line */
 {
   const items = R.judgment || [], matched = items.filter((j) => j.where.length || !j.find), quiet = items.filter((j) => !j.where.length && j.find);
-  const ticks = (md.match(/^- \[ \] /gm) || []).length, line = md.split('\n').filter((l) => /^- Also changed, nothing in the app matched \(\d+\): /.test(l));
+  const ticks = ((md.split('## Review (judgment items)')[1] || '').match(/^- \[ \] /gm) || []).length, line = md.split('\n').filter((l) => /^- Also changed, nothing in the app matched \(\d+\): /.test(l));
   expect(!/Nothing in the app matched the search/.test(md), 'no item says "nothing matched" on a line of its own');
   expect(ticks === matched.length && ticks < items.length, `only the ${matched.length} items that matched get a tick box (${ticks} of ${items.length})`);
   expect(line.length === 1 && line[0].includes(`(${quiet.length})`) && quiet.every((j) => line[0].includes(j.title)), `the ${quiet.length} unmatched items share one line that names each`);
@@ -95,7 +95,7 @@ expect(/\*\*Nothing is outlined\*\*[^\n]*Places: index\.html:29/.test(md), 'the 
   expect(unusedR.some((r) => r.name === '--s4-glass-edge-width') && !/\*\*token --s4-glass-edge-width\*\*/.test(md), 'a retired glass token the app never wrote is not listed as a removal to do');
   expect(line.length === 1 && line[0].includes(`(${unusedR.length})`) && unusedR.every((r) => line[0].includes('`' + r.name + '`')), `the ${unusedR.length} retired names the app does not use share one line`);
   /* the one removal this app uses is containerTransform (gone in 1.3.0, decision 0091): only it is listed by hand */
-  const byHand = sec.split('\n').filter((l) => /^- \*\*/.test(l));
+  const byHand = sec.split('\n').filter((l) => /^- \[ \] \*\*/.test(l));
   expect(byHand.length === 1 && /\*\*api S4\.transition\.containerTransform\*\*/.test(byHand[0]), `only the removal the app uses is listed by hand (${byHand.length})`);
 }
 expect(/app\.css:6: [^\n]*Orion issue #70[^\n]*Issue 70 is fixed in 1\.2\.0: this workaround may now be unnecessary/.test(md), 'the report flags the workaround whose issue is fixed, and leaves it in place');

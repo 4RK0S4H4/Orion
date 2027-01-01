@@ -8,10 +8,14 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 
 ## [Unreleased]
 
+**3.0 in short.** Words can be read as soon as you tap, also in large apps. Plain Orion looks finished: white cards on a soft page, and your accent at full strength where you are.
+Charts and figures say only what the data says. New: a table to work in all day, a workspace of panes, an assistant, websites with a character, six languages, modules with types for frameworks.
+What closes leaves in one piece. The skill is rewritten around how a session works, and its checker sees more. Apps on 2.x upgrade with one script and a short list of things to look at.
+
 ### From the last review (round 162)
 
 - **Fixed: a big table scrolled slowly after a click in it.** The row with the focus kept every row between it and the view drawn, up to 200. It stays drawn alone now, wherever the table is scrolled to, and the keyboard goes on from it; 200 rows away the focus used to fall to the page.
-- **Fixed: ticking a choice in a filter's panel lost the focus,** so the next key did nothing and Escape left the panel open. The list is written in place now. In the 5,000-row template on a phone-slow processor a tick shows after about 220 ms (it was about 300).
+- **Fixed: ticking a choice in a filter's panel lost the focus,** so the next key did nothing and Escape left the panel open. The list is written in place now, and a saved view's chip pressed on or off keeps the focus too. In the 5,000-row template on a phone-slow processor a tick shows after about 220 ms (it was about 300).
 - **Fixed: a resizable table made once Orion was ready took its widths from the empty header,** which could fold a column away with room to spare. Widths come from the rows, whenever they come, markup or data; a width the person dragged stays.
 - **Fixed: beside a detail, rows that were only picked looked like the open row.** The open one is inverted, picked ones are quieter, in tables and lists. Where several can be picked, mark the open row with `aria-current="true"`.
 - **A table fills its workspace pane:** `data-fill-view` on the pane and on the table's wrap, as in a view. It used to stop at 10 rows with half the pane empty.
@@ -20,6 +24,21 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 - **Fixed: rows set again (`setRows`, a sort, a filter) dropped the focus to the page** when it was on a row. It stays on that row, or goes to the one in its place.
 - **Menus, panels and the command palette open sooner** with much in them: what is inside is no longer styled twice. The palette's first opening in the desktop template on a phone-slow processor is about a tenth quicker.
 - **A table drawn afresh** (a filter, a sort, a search) draws the rows in view and two spare ones; the other spare ones come when it is scrolled.
+- **A release can be cut.** `release.mjs` stopped at the folder of characters. It now ships them, each with its typeface and licence, so a site can load
+  `characters/<name>.css` by address, and the upgrade moves such an address. `check:api` runs a release for a version that isn't there and looks for every file a stylesheet loads.
+- **A second upgrade keeps what was still open.** The new `orion-upgrade.md` took the place of the last, with its open items, ticks and notes. Open items now go on in the new
+  one, marked, with the notes under them; the last report stands whole at the end. Removals have a box to tick too.
+- **Fixed: a workspace's bar could have two chosen tabs** when a small window put two panes' tabs in one bar. It has one, and so has each bar when there is room again.
+- **Fixed: a stat row cut a number in two** ("£616,73" over "4") at 390. The row wraps first. It is a flex row now, no longer a grid, so a last stat alone in its line takes the
+  line; an app that gave the row its own columns adds `display: grid` (the upgrade names the place).
+- **`S4.util.esc(text)`** is public: what people typed, made safe to write into markup. The Workspace template used a private name for it, and the build refuses private names in templates.
+- **The skill** says where a filter bar goes beside a detail (in the table's pane, so a phone doesn't keep it over the open record), and that a plain heading keeps the browser's space.
+- **The page checker** holds the page's own time while it looks at a motion, so a live log or a clock is no longer a fault of the menu. The neutral chip of a filter's saved view is no second filled action.
+- **The skill has `references/working.md`** (#60): how much to ask, a mockup first, what an app that keeps data does, and looking before showing. **`check.mjs --desktop`** goes through four sizes of a window on a desk.
+- **`npm run test:use`** uses six templates for a while, at 390 and 1280, and looks after every step: the focus, the chosen tab of each bar, what sticks out of its box, motion that doesn't end,
+  the console, and the number of elements and listeners from round to round.
+- **Fixed, found by it: the focus fell to `<body>`** when a window made narrower hid what had it (the rail, a list whose detail is open). It goes to the same place in the bar, or to main.
+- **Fixed, found by it: in the List and Detail and the Kanban template** the first place's link took the focus to `<body>`: an element had the same id as the view. The page checker fails that now.
 
 ### The skill (round 159, decision 0152)
 

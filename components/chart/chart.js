@@ -305,12 +305,12 @@
     if (el.hasAttribute('data-no-table')) { if (btn) { btn.remove(); wrap.remove(); } return; }
     if (!btn) {
       btn = mine(h('button', 's4-button s4-chart-toggle', W('Table'))); btn.type = 'button'; wrap = mine(h('div', 's4-chart-table')); wrap.id = 's4-chart-t' + (++uid); wrap.hidden = true;
-      btn.setAttribute('data-variant', 'text'); btn.setAttribute('data-size', 'xs'); btn.setAttribute('data-color', 'neutral'); btn.setAttribute('aria-expanded', 'false'); btn.setAttribute('aria-controls', wrap.id);
+      btn.dataset.variant = 'text'; btn.dataset.size = 'xs'; btn.dataset.color = 'neutral'; btn.setAttribute('aria-expanded', 'false'); btn.setAttribute('aria-controls', wrap.id);
       el.insertBefore(btn, own(el, 's4-chart-plot')); el.appendChild(wrap);   /* it sits at the top end, and comes before the chart in focus order too */
       btn.addEventListener('click', function () { var on = wrap.hidden; if (on) wrap._s4fill(); open(el, on); S4.transition.swap(btn, word()); });
     } else if (!btn.firstElementChild) btn.textContent = word();   /* not while it swaps */
     wrap._s4fill = function () {
-      var s = sheet(), t = h('table'), cell = function (tr, x, head) { var c = h(head ? 'th' : 'td', '', x == null ? W('No Data') : x, tr); if (head) c.scope = head; if (x == null) c.setAttribute('data-none', ''); };
+      var s = sheet(), t = h('table'), cell = function (tr, x, head) { var c = h(head ? 'th' : 'td', '', x == null ? W('No Data') : x, tr); if (head) c.scope = head; if (x == null) c.dataset.none = ''; };
       h('caption', 's4-visually-hidden', name, t);
       var tr = h('tr', '', null, h('thead', '', null, t)); s.heads.forEach(function (x) { cell(tr, x, 'col'); });
       [['tbody', s.rows], ['tfoot', s.foot || []]].forEach(function (part) { if (!part[1].length) return; var b = h(part[0], '', null, t); part[1].forEach(function (r) { var tr = h('tr', '', null, b); r.forEach(function (x, i) { cell(tr, x, i ? '' : 'row'); }); }); });
@@ -359,7 +359,7 @@
     var refuse = function (why) {
       warn(el, why + '; its table is shown'); legend(el, []); plot.textContent = ''; table(el, sheet, name);
       var b = own(el, 's4-chart-toggle'); if (b) { own(el, 's4-chart-table')._s4fill(); open(el, true); b.hidden = true; }
-      el.setAttribute('data-drawn', 'table');
+      el.dataset.drawn = 'table';
     };
     var below = function (s) { return s.values.some(function (v) { return v < 0; }); };
     if (!/^(line|area|column|bar|donut|scatter|histogram|heat)$/.test(type)) return refuse('no data-type="' + type + '"' + (type === 'spark' ? ' (use .s4-spark)' : type === 'meter' ? ' (use .s4-meter or .s4-ring)' : ''));
@@ -393,7 +393,7 @@
     var path = function (d, cls, ci, to) { if (d) svgEl('path', { d: d, class: cls, fill: 'none', 'data-s': ci + 1 }, to || marks); };
     var axisText = function (items, y) { items.forEach(function (it) { text(it.at, y, it.s); if (it.sub) text(it.subAt, y + 14, it.sub); }); };
     var figure = function (k, x, y, s, at, big) {   /* a number over the chart, in HTML so it can roll */
-      var e = h('span', 's4-chart-num', null, box); e.setAttribute('data-at', at); e.setAttribute('aria-hidden', 'true'); if (big) e.setAttribute('data-big', '');
+      var e = h('span', 's4-chart-num', null, box); e.dataset.at = at; e.setAttribute('aria-hidden', 'true'); if (big) e.dataset.big = '';
       var by = AT[at]; e.style.cssText = 'left:' + r1(mirror(x)) + 'px;top:' + r1(y) + 'px;translate:' + (rtl ? -100 - by[0] : by[0]) + '% ' + by[1] + '%'; news[k] = s;
       if (roll && nums[k] != null && nums[k] !== s) { e.textContent = nums[k]; rolls.push([e, s]); } else e.textContent = s;
     };
@@ -491,7 +491,7 @@
       } else {
         var base = m.labels.map(function () { return 0; }), dots = '', cid = 's4-chart-c' + uid, clip = svgEl('clipPath', { id: cid }, svg);
         svgEl('rect', { x: 0, y: -8, width: W, height: g.bottom + 16, class: 's4-chart-uncover' }, clip).style.transformOrigin = r1(pl) + 'px 0px';   /* a line is uncovered from its start (Reveal) */
-        marks.setAttribute('clip-path', 'url(#' + cid + ')'); marks.setAttribute('data-line', '');
+        marks.setAttribute('clip-path', 'url(#' + cid + ')'); marks.dataset.line = '';
         S.map(function (s) {
           var low = [], P = s.values.map(function (v, i) { if (v == null) return null; var b = base[i]; if (stack) base[i] = v += b; low[i] = [at(i), Y(stack ? b : clamp(0, g.lo, g.hi))]; return [at(i), Y(v)]; });
           return { s: s, R: runs(P), L: runs(m.labels.map(function (l, i) { return low[i] || null; })) };
@@ -600,7 +600,7 @@
       rows.forEach(function (o, i) {
         var mid = o.by + rowBars / 2;
         if (beside) text(left - 10, mid + 4, o.ll[0], 'end', 's4-chart-name'); else { var te = text(1, o.y + 12, '', 'start', 's4-chart-name'); o.ll.forEach(function (s, k) { svgEl('tspan', { x: 1, dy: k ? 16 : 0 }, te).textContent = s; }); }
-        if (tall) { var v = vals[i], at = stack ? sums(v < 0 ? -1 : 1)[i] : v || 0; figure('v' + i, X(at) + (v < 0 ? -6 : 6), mid, short(v), v < 0 ? 'before' : 'end'); if (v == null) box.lastChild.setAttribute('data-none', ''); }
+        if (tall) { var v = vals[i], at = stack ? sums(v < 0 ? -1 : 1)[i] : v || 0; figure('v' + i, X(at) + (v < 0 ? -6 : 6), mid, short(v), v < 0 ? 'before' : 'end'); if (v == null) box.lastChild.dataset.none = ''; }
         hits.push({ i: i, ax: X(Math.max(0, stack ? sums(1)[i] : max(S.map(function (s) { return s.values[i] || 0; })))), ay: mid, y: o.y, head: m.text(i), rows: function () { return readout(i); }, hot: function () { S.forEach(function (s, si) { path(one(s, si, i), 's4-chart-mark', s.ci, hot); }); } });
       });
       yr.forEach(function (r) { var v = [].concat(r.y).map(X), l = (r.name ? r.name + ' ' : '') + refText(r, short), w = tw(l); v.length > 1 ? stroke('M' + r1(v[0]) + ' 18V' + foot + 'H' + r1(v[1]) + 'V18Z', 'band') : rule('M' + r1(v[0]) + ' 16V' + foot); text(clamp((v[0] + v[v.length - 1]) / 2, w / 2, W - w / 2), 10, l, 'middle', REF, over); });
@@ -646,8 +646,8 @@
       var r = pts.length > 1500 ? 2 : pts.length > 300 ? 3 : 4.5;
       pts.forEach(function (p) { p.px = X(p.x); p.py = g.Y(p.y); });
       S.forEach(function (s) { var seen = {}; path(pts.filter(function (p) { if (p.s !== s) return false; var k = Math.round(p.px) + ',' + Math.round(p.py); return seen[k] ? false : seen[k] = true; }).map(function (p) { return glyph(s.ci, p.px, p.py, r); }).join(''), 's4-chart-point', s.ci); });
-      if (pts.length > 300) marks.setAttribute('data-many', '');
-      marks.setAttribute('data-still', '');
+      if (pts.length > 300) marks.dataset.many = '';
+      marks.dataset.still = '';
       hits = pts.sort(function (a, b) { return a.px - b.px || a.py - b.py; }).map(function (p) { return { ax: p.px, ay: p.py, head: p.label || p.s.name, rows: function () { return [{ name: xn, value: fx(p.x) }, { name: yn, value: fmt(p.y) }]; }, hot: function () { path(glyph(p.s.ci, p.px, p.py, Math.max(5.5, r + 1.5)), 's4-chart-dot', p.s.ci, hot); } }; });
       words = [less(m.W('{n} points, {x} {a} to {b}, {y} {c} to {d}', { n: pts.length, x: xn, a: fx(min(xs)), b: fx(max(xs)), y: yn, c: fmt(min(ys)), d: fmt(max(ys)) }), gone)];
       var up = hits.map(function (q, i) { return i; }).sort(function (a, b) { return hits[b].ay - hits[a].ay; });
@@ -662,7 +662,7 @@
       var bins = ['', '', '', '', ''];
       S.forEach(function (s, si) { if (s.name) text(left - 8, si * ch + ch / 2 + 4, s.name, 'end'); s.values.forEach(function (x, i) { if (x != null) bins[level(x)] += cell(si, i, 0); hits.push({ si: si, i: i, v: x, ax: left + (i + 0.5) * w, ay: (si + 0.5) * ch, head: (s.name ? s.name + ' · ' : '') + m.text(i), rows: function () { return [{ value: fmt(x) }]; }, hot: function () { if (x != null) { stroke(cell(si, i, 1.5), 'cell', hot).setAttribute('data-on', ''); stroke(cell(si, i, 0), 'cell', hot).setAttribute('data-s', 'l' + level(x)); } } }); }); });
       bins.forEach(function (d, l) { if (d) stroke(d, 'cell', marks).setAttribute('data-s', 'l' + l); });
-      marks.setAttribute('data-still', ''); if (round) svg.setAttribute('data-round', '');
+      marks.dataset.still = ''; if (round) svg.dataset.round = '';
       var place = function (i) { return left + (i + 0.5) * w; }, items = m.t ? timeAxis(m.t, function (t) { return place(m.t.indexOf(t)); }, tw, W, el, 2) : thinned(count, function (i) { return { x: place(i), s: m.text(i) }; }, tw, W);
       axisText(items, bottom + 16);
       /* the scale: five steps of the accent from the lowest value to the highest, named by both */
@@ -687,8 +687,8 @@
         el._s4rv = booting && place0.bottom > 0 && place0.top < innerHeight ? 2 : 1;
         if (el._s4rv === 1) io.observe(el);
       }
-      if (el._s4rv === 1) svg.setAttribute('data-reveal', '');
-      el.setAttribute('data-drawn', type);
+      if (el._s4rv === 1) svg.dataset.reveal = '';
+      el.dataset.drawn = type;
       svg.appendChild(frame); plot.appendChild(box);
       rolls.forEach(function (x) { S4.transition.roll(x[0], x[1], 1); });
       if (held) svg.focus({ preventScroll: true });
@@ -698,7 +698,7 @@
       var cur = -1;
       function point(i, ev) {
         var q = hits[i], same = i === cur; if (!q) return leave();
-        if (!same) { cur = i; if (fill && !q.rows) fill(q); hot.textContent = ''; q.hot(); marks.setAttribute('data-dim', ''); }
+        if (!same) { cur = i; if (fill && !q.rows) fill(q); hot.textContent = ''; q.hot(); marks.dataset.dim = ''; }
         var r = svg.getBoundingClientRect(); show(el, tip, q.head, same ? null : q.rows(), ev && over0 == null ? ev : { clientX: r.left + mirror(q.ax), clientY: r.top + q.ay }, same, over0 == null ? null : r.top + over0);
       }
       function leave() { if (cur < 0) return; cur = -1; hot.textContent = ''; marks.removeAttribute('data-dim'); leaves(tip); }

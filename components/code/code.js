@@ -68,13 +68,13 @@
   function render(fig) {
     var code = fig.querySelector('pre > code'); if (!code) return;
     /* a copy of a drawn block: back to the code it was drawn from */
-    if (!fig._s4src && code.querySelector('.s4-code-line')) code.innerHTML = fig.getAttribute('data-variant') === 'diff' ? esc(code.textContent) : [].map.call(code.children, function (l) { return l.firstChild.innerHTML; }).join('\n');
+    if (!fig._s4src && code.querySelector('.s4-code-line')) code.innerHTML = fig.dataset.variant === 'diff' ? esc(code.textContent) : [].map.call(code.children, function (l) { return l.firstChild.innerHTML; }).join('\n');
     /* new code written into it since the last render is read afresh */
     if (!fig._s4src || !code.querySelector('.s4-code-line')) fig._s4src = { text: code.textContent, html: code.innerHTML, tokens: !!code.querySelector('[class*="s4-syntax-"]') };
-    var src = fig._s4src, lang = (fig.getAttribute('data-lang') || '').toLowerCase(), diff = fig.getAttribute('data-variant') === 'diff';
+    var src = fig._s4src, lang = (fig.dataset.lang || '').toLowerCase(), diff = fig.dataset.variant === 'diff';
     var text = src.text.replace(/\n$/, '');
     var html = diff ? esc(text) : src.tokens || fig.hasAttribute('data-plain') ? src.html.replace(/\n$/, '') : tokenize(text, lang).map(function (t) { return t[0] ? '<span class="s4-syntax-' + t[0] + '">' + esc(t[1]) + '</span>' : esc(t[1]); }).join('');
-    var lines = splitLines(html), marks = ranges(fig.getAttribute('data-mark')), plainLines = text.split('\n');
+    var lines = splitLines(html), marks = ranges(fig.dataset.mark), plainLines = text.split('\n');
     fig.style.setProperty('--_digits', String(String(lines.length).length));
     code.innerHTML = lines.map(function (l, i) {
       var n = i + 1, tag = 'span', attrs = ' class="s4-code-line" data-n="' + n + '"' + (marks[n] ? ' data-mark' : ''), body = l || ' ';
@@ -98,7 +98,7 @@
   function wire(fig) {
     var pre = fig.querySelector('pre'), W = S4.util.words(fig); if (!pre) return;
     var head = fig.querySelector(':scope > .s4-code-head'), file = head && head.querySelector('.s4-code-file');
-    var lang = (fig.getAttribute('data-lang') || (fig.getAttribute('data-variant') === 'diff' ? 'diff' : '')).toLowerCase();
+    var lang = (fig.dataset.lang || (fig.dataset.variant === 'diff' ? 'diff' : '')).toLowerCase();
     if (!pre.hasAttribute('tabindex')) pre.tabIndex = 0;
     if (!pre.getAttribute('aria-label')) { if (file || NAMES[lang]) W.to(pre, 'aria-label', '{name} code', { name: file ? file.textContent.trim() : NAMES[lang] }); else W.to(pre, 'aria-label', 'Code'); }
     if (head && lang && NAMES[lang] && !head.querySelector('.s4-code-lang')) { var l = S4.util.el('span', 's4-code-lang'); l.textContent = NAMES[lang]; head.appendChild(l); }

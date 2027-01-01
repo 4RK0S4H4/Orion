@@ -14,6 +14,10 @@ across lines or a box one glyph wide, a word cut at the edge of a box that clips
 an ellipsis or a line clamp, or let the words fit: a small cover sets its title smaller), a part outside its component, window controls short of the window's edges, and the
 same word and overflow checks frozen in the middle of every motion (rail, dialog, panel, menu, expand, page). Look at the two screenshots it saves too. Fix what it reports, run it once more, then hand over.
 
+**`--desktop`** is for a tool people use at a desk. It adds four sizes of a window there (1280 by 660, 1536 by 760, 1920 by 960, 2560 by 1320: common screens less the system's bar and the window's own), in light
+with scrollbars, over every view. It fails what sticks out or splits there and a control that no scrolling brings on screen; it warns when an app's main action comes only after scrolling; and it saves a picture of each size. Open them: a card stretched over
+nothing on the largest is for you to see.
+
 **No browser here** (decision 0131): the checks that read the page's files run first and are always reported (the CSS lint,
 invented tokens, fonts, the lean packs and icon file, direct clipboard calls, and unknown `s4-` classes and icon names read
 from the markup and from what your scripts write: `class="…"` and `data-icon="…"` in strings and template literals, `className`, `classList`,
@@ -46,8 +50,9 @@ Then say in the hand-over that nobody has seen the page, and ask for two picture
 
 **A color a thing has of its own** (paint, a product, a team): declared once as a `--_name` custom property in the app's stylesheet it is accepted, in light and dark; the same color anywhere else in the CSS fails (`patterns.md`, "A drawing of your own").
 
-**A page where time passes.** The motion checks compare pictures of the page before, during and after a menu or a view, so a clock or a moving mark reads as
-something the motion dropped, and the number of errors changes from run to run. Let the page start with its clock held when `navigator.webdriver` is true (the checker's browser says so),
+**A page where time passes.** The motion checks compare pictures of the page before, during and after a menu or a view, so they hold the page's own time meanwhile: an
+interval or a timeout it set before the press (a log, a clock, a feed) waits. What the checker can't hold is a mark moved in every frame (`requestAnimationFrame`) or a line that comes from a server or a worker:
+it reads as something the motion dropped, and the number of errors changes from run to run. Let such a page start with it held when `navigator.webdriver` is true (the checker's browser says so),
 look at the moving page yourself, and write both in the Orion report. Don't call the part a live region to silence it: a screen reader would read every tick.
 
 **It takes a while on a big page** (minutes, with many views, menus and panels) and prints each page when that page is done. While you work, `--static` answers in seconds.

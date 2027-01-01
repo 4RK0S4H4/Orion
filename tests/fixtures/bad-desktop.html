@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Known Bad: A Panel Higher Than a Laptop's Window</title>
+<!-- Known-bad fixture (round 162, GitHub #60). tests/checker.mjs expects check.mjs to find NOTHING on this page, and check.mjs --desktop to FAIL on it: the
+     panel is as high as the window and clips, so on a phone and at 1280 by 800 its last button is there, and in the window of a laptop (660 high) nothing
+     brings it on screen. The fix is overflow-y: auto. Never "fix" it. -->
+<link rel="stylesheet" href="../../components/orion.css">
+<style>
+  .count { block-size: 100vh; overflow: hidden; display: grid; align-content: start; gap: var(--s4-space-4); padding: var(--s4-space-4); }
+  .count ol { block-size: 600px; margin: 0; }
+</style>
+</head>
+<body>
+<main class="count">
+  <h1 class="s4-pane-title">Evening Count</h1>
+  <ol><li>Float in the drawer</li><li>Card receipts</li><li>Cash receipts</li></ol>
+  <div><button class="s4-button" type="button">Close the Day</button></div>
+</main>
+<script src="../../components/assets/icons.js"></script>
+<script src="../../components/orion.js"></script>
+</body>
+</html>

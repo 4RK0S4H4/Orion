@@ -14,7 +14,7 @@
      (data-join="extra-large"); below that it opens in place from the ticket. -->
 <script>(function (k) { try { var t = JSON.parse(localStorage.getItem(k) || 'null'); if (t && t.mode && t.mode !== 'system') document.documentElement.dataset.theme = t.mode; } catch (e) {} })('orion-template-theme');</script>
 <link rel="preload" href="../components/assets/inter-app.woff2?v=2c7b6d7" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../components/orion.core.min.css?v=626498d">
+<link rel="stylesheet" href="../components/orion.core.min.css?v=a8a63c2">
 <link rel="stylesheet" href="../components/orion.commands.min.css?v=a0c5dfd">
 <link rel="stylesheet" href="brand/list-detail.css?v=50b1a78">
 <style>
@@ -51,7 +51,7 @@
   /* below 1600 the card opens in place from the ticket; from 1600 it is its own pane, so the button goes */
   @container s4-app (width >= 1600px) { .rl-ctx-toggle { display: none; } }
   /* on a wide window the queue gets the room a ticket's title needs (one or two lines, not four); dragging the seam still wins */
-  @container s4-app (width >= 1400px) { #queue { --s4-split-list: 28rem; } }
+  @container s4-app (width >= 1400px) { #rl-split { --s4-split-list: 28rem; } }
   .s4-subpage > article { max-inline-size: var(--s4-layout-content-reading); margin-inline: auto; }
 </style>
 </head>
@@ -75,7 +75,7 @@
     </header>
     <main class="s4-content" data-width="wide">
       <section class="s4-view" data-view="queue" data-title="Queue">
-        <div class="s4-split" id="queue" data-detail-title="Ticket" data-resizable data-resize-key="relay-queue">
+        <div class="s4-split" id="rl-split" data-detail-title="Ticket" data-resizable data-resize-key="relay-queue">
           <section class="s4-split-pane" aria-label="Tickets">
             <div class="rl-queue-head">
               <div class="rl-queue-title"><h2 class="s4-title-large">My Queue</h2><span class="s4-body-medium s4-on-surface-variant"><span class="s4-num">5</span> open · next due in <span class="s4-num">1h 12m</span></span></div>
@@ -218,7 +218,7 @@
   <div class="s4-sheet-actions"><button class="s4-button" data-variant="text" data-close="cancel" type="button">Discard</button><button class="s4-button" data-variant="filled" type="submit" form="rl-new-form">Create Ticket</button></div>
 </dialog>
 <script src="../components/assets/icons-app.js?v=667bb2a"></script>
-<script src="../components/orion.core.min.js?v=56eed57"></script>
+<script src="../components/orion.core.min.js?v=0125672"></script>
 <script src="../components/orion.commands.min.js?v=261d028"></script>
 <script>
 /* the hub's light or dark choice carries over; Relay's accent and tinted surfaces are its own, never saved over the hub's */

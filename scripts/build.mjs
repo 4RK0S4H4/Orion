@@ -593,7 +593,7 @@ const SHEET = /\n*<!-- sheet\n([\s\S]*?)\n-->\n*$/, SHEET_KB = 45;
     'opt into, and what a script calls and hears. Copy it, change the words, ids and names. When to use a part, all its options and its keyboard: the',
     `section of the same name in [components.md](components.md). Every S4 name with its types: \`assets/orion.d.ts\`.`, '',
     '- `…` stands for your content. An icon is `<span class="s4-icon" data-icon="add"></span>`; the names are in `icons.md`.',
-    '- Text is a class, `s4-<role>`: `s4-headline-small`, `s4-title-medium`, `s4-body-medium`, `s4-label-large` (more in `typography.md`), stronger with `s4-emphasized`. Figures that are compared take `s4-num`.',
+    '- Text is a class, `s4-<role>`: `s4-headline-small`, `s4-title-medium`, `s4-body-medium`, `s4-label-large` (more in `typography.md`), stronger with `s4-emphasized`. Figures that are compared take `s4-num`. A plain `<h2>` or `<p>` keeps the space the browser puts above and below, with such a class too: in a box that has a gap give it `margin: 0`. The titles Orion names (`s4-pane-title`, `s4-section-title`, `s4-card-title` …) have none.',
     '- Layout: `s4-row` (side by side, wraps), `s4-stack` (one under the other), `s4-grid` with `--s4-min` (as many columns as fit), gaps by `--s4-gap`. Words only a screen reader hears: `s4-visually-hidden`.',
     '- Events arrive on the element, and bubble: `el.addEventListener(\'s4-change\', (e) => e.detail.value)`. What is in `{ }` below is in `e.detail`.',
     '- `Pack:` says what a page on the lean core links beside it (`node <skill>/scripts/packs.mjs page.html` prints the tags); the full bundle has them all.',
@@ -648,7 +648,7 @@ for (const [f, c] of Object.entries(refs)) outputs['skill/orion/references/' + f
    GitHub #40: app sessions with only the skill followed components/app/README.md and examples/ to nothing). Generated
    references only; the hand-written ones are their own source. scripts/check-skill-links.mjs fails any pointer left. */
 {
-  const HAND = ['patterns.md', 'setup.md', 'dials.md', 'app-rules.md', 'sites.md', 'characters.md', 'checker.md'];
+  const HAND = ['patterns.md', 'setup.md', 'dials.md', 'app-rules.md', 'sites.md', 'characters.md', 'checker.md', 'working.md'];
   const inSkill = (u) => typeof outputs['skill/orion/' + u] === 'string' || existsSync(join(root, 'skill/orion', u));
   const COMPS = new Set(GROUPS.flatMap(([, v]) => v));
   const point = (u, file) => {
@@ -777,6 +777,8 @@ const wordSizes = Object.fromEntries(Object.entries(wordFiles).map(([l, t]) => [
   /* and no hand-written reference says a bundle's weight again: those numbers went stale (141 KB in one file, 147 in another) */
   for (const r of ['sites.md', 'characters.md', 'dials.md', 'app-rules.md', 'patterns.md', 'checker.md', 'languages.md']) { const x = (outputs['skill/orion/references/' + r] || readFileSync(join(root, 'skill/orion/references', r), 'utf8')).match(/\b\d[\d.]* KB\b/); if (x) problems.push(`skill/orion/references/${r} says "${x[0]}": sizes stand in setup.md's table, which the build writes`); }
 }
+/* a template is what people copy: it names nothing private of Orion's (S4.commands._esc, round 162) */
+for (const f of readdirSync(join(root, 'templates')).filter((f) => f.endsWith('.html'))) for (const m of readFileSync(join(root, 'templates', f), 'utf8').matchAll(/\bS4(?:\.\w+)*\._\w+/g)) problems.push(`templates/${f} uses ${m[0]}, a private name: an app that copies it breaks when the name goes`);
 /* no template picks a warm or a cool gray: that is the person's choice (color.md, dials.md; the assistant template once did) */
 for (const f of readdirSync(join(root, 'templates')).filter((f) => f.endsWith('.html') && f !== 'index.html')) if (/<html[^>]*data-gray=|S4\.theme\.restore\([^)]*\bgray:/.test(readFileSync(join(root, 'templates', f), 'utf8'))) problems.push(`templates/${f} sets a gray temperature: only the person asks for one`);
 for (const [l, n] of Object.entries(wordSizes)) if (n > WORDS_BUDGET) problems.push(`orion.words.${l}.min.js over budget: ${n.toFixed(1)} KB > ${WORDS_BUDGET} KB`);

@@ -779,6 +779,7 @@ function railJumps() {
   return out;
 }
 
+const clock = (page, on) => page.evaluate((on) => { const q = window.__s4quiet; if (q && q.pass) q.pass(on); }, on).catch(() => {});
 export async function midMotion(page, { moves = MOVES, glitches = true } = {}) {
   const out = [];
   const startY = await page.evaluate(() => scrollY);
@@ -790,6 +791,7 @@ export async function midMotion(page, { moves = MOVES, glitches = true } = {}) {
     for (let [step] of steps) {
       if (step === 'own') step = own === 'again' ? 'again' : 'none';
       if (step === 'none') break;
+      await clock(page, true); await clock(page, false);   /* between two motions what came due runs; during one, a page's log, clock or feed stands still (round 162) */
       let r, rest, A, rest0, fbA = null, sigA = '', pressed = null, railsA = '';
       const tipsSeen = [];
       try {
@@ -886,6 +888,7 @@ export async function midMotion(page, { moves = MOVES, glitches = true } = {}) {
       }
     }
   }
+  await clock(page, true);
   await page.evaluate((y) => scrollTo(0, y), startY);
   return [...new Set(out)];
 }

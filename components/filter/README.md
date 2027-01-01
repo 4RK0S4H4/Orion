@@ -36,7 +36,7 @@ const filter = S4.filter(document.getElementById('records-filter'), {
     { field: 'collector', label: 'Collector', type: 'tags' },                   // many values: a tag input with suggestions
     { field: 'year', label: 'Collected', type: 'range', min: 1800, max: 2026, grouping: false }   // two number fields
   ],
-  views: [{ id: 'all', name: 'All Records' }, { id: 'on-loan', name: 'On Loan', state: { f: { status: ['On Loan'] } } }]
+  views: [{ id: 'all', name: 'All Records', hidden: true }, { id: 'on-loan', name: 'On Loan', state: { f: { status: ['On Loan'] } } }]
 });
 ```
 

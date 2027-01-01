@@ -46,7 +46,7 @@ console.log('a copy of Orion between two releases');
   const first = { from: '7.0.0', major: true, summary: 'Eight.', renames: [{ kind: 'class', from: 's4-one', to: 's4-uno' }], judgment: [{ id: '8.0.0-look', decision: '0001', title: 'Look at one', what: 'Look.', find: { classes: ['s4-uno'] } }] };
   /* what the next round adds: the old name comes back with another meaning, so a step done twice would show */
   const more = { ...first, renames: [...first.renames, { kind: 'class', from: 's4-two', to: 's4-due' }], judgment: [...first.judgment, { id: '8.0.0-more', decision: '0002', title: 'Look at two', what: 'Look again.', find: { classes: ['s4-due'] } }] };
-  const seven = copy('orion-7', { says: '7.0.0', is: 'seven', migrations: { '7.0.0': m7 } }), sixR = { files: {} }, r7 = { files: seven.hashes };
+  const seven = copy('orion-7', { says: '7.0.0', is: 'seven', migrations: { '7.0.0': m7 } }), sixR = { files: {} }, r7 = { files: { ...seven.hashes, 'characters/ember.css': sha1('') } };
   writeFileSync(join(seven.d, 'migrations/releases.json'), JSON.stringify({ latest: '7.0.0', versions: { '6.0.0': sixR, '7.0.0': r7 } }));
   const next = copy('orion-7-next', { says: '7.0.0', is: 'eight so far', migrations: { '7.0.0': m7, '8.0.0': first }, releases: { '7.0.0': r7 } });
   const later = copy('orion-7-later', { says: '7.0.0', is: 'eight, nearly', migrations: { '7.0.0': m7, '8.0.0': more }, releases: { '7.0.0': r7 } });
@@ -54,6 +54,7 @@ console.log('a copy of Orion between two releases');
   writeFileSync(join(eight.d, 'migrations/releases.json'), JSON.stringify({ latest: '8.0.0', versions: { '7.0.0': r7, '8.0.0': { files: eight.hashes } } }));
   const files = { 'index.html': page('6.0.0', '<p class="s4-six s4-one s4-two">Hi</p>'), 'app.js': '1;\n', 'orion.min.css': '/* Orion 6.0.0 stylesheet, minified. */\n', 'orion.min.js': '/* Orion 6.0.0 runtime, minified. */\n' };
   const go = (d, from, ...more_) => { const r = run([d, '--source', from.d, '--write', '--no-check', '--json', ...more_]); return { r, R: json(r), page: text(d, 'index.html'), rec: existsSync(join(d, 'orion.json')) ? JSON.parse(text(d, 'orion.json')) : {}, md: existsSync(join(d, 'orion-upgrade.md')) ? text(d, 'orion-upgrade.md') : '' }; };
+  const open_ = (t) => t.split('<!-- orion: earlier reports')[0], count = (t, w) => t.split(w).length - 1;
   const a = app('app-between', files), one = go(a, next);
   say(one.r.status === 0 && /class="s4-seven s4-uno s4-two"/.test(one.page) && text(a, 'orion.min.css') === next.files['orion.min.css'], `the app gets the code and the steps of both, the release and what is past it (${(one.page.match(/class="s4-[^c][^"]*"/) || [])[0]})`);
   say(/content="7\.0\.0"/.test(one.page) && one.rec.orion === '7.0.0', 'the page and orion.json keep the number the files say, so nothing disagrees');
@@ -66,7 +67,24 @@ console.log('a copy of Orion between two releases');
   const b = join(out, 'app-straight'); cpSync(a, b, { recursive: true });
   const two = go(a, later);
   say(/class="s4-one">Mine/.test(two.page) && /s4-seven s4-uno s4-due/.test(two.page), 'more unreleased code: only the step that is new is done, the others are not done twice');
-  say(/Look at two/.test(two.md) && !/Look at one/.test(two.md) && /2 steps of 8\.0\.0 are done already/.test(two.md) && two.rec.unreleased.steps.length === 4, `its report lists only what has come since (${two.rec.unreleased && two.rec.unreleased.steps.length} steps on record)`);
+  say(/Look at two/.test(two.md) && !/Look at one/.test(open_(two.md)) && /2 steps of 8\.0\.0 are done already/.test(two.md) && two.rec.unreleased.steps.length === 4, `its report lists only what has come since (${two.rec.unreleased && two.rec.unreleased.steps.length} steps on record)`);
+  /* round 162: a new report took the place of the last, and the items nobody had got to were gone with it, with the ticks and the notes */
+  {
+    const c = app('app-open', files); go(c, next);
+    writeFileSync(join(c, 'orion-upgrade.md'), text(c, 'orion-upgrade.md').replace(/(- \[ \] \*\*Look at one[^\n]*)/, '$1\n  Asked Ann about this one.\n- [x] **My own, done**\n- [ ] My own, to do').replace('## Changed files', 'A line of mine.\n\n## Changed files'));
+    const n1 = go(c, later), o1 = open_(n1.md);
+    say(/- \[ \] \*\*Look at two/.test(o1) && /### Still open from the earlier upgrade[^]*- \[ \] \*\*Look at one[^\n]*\*\(from the earlier upgrade, 6\.0\.0 to 7\.0\.0[^\n]*\)\*\n  Asked Ann about this one\.\n- \[ \] My own, to do/.test(o1), 'an item nobody ticked goes on in the next report, marked, with the note under it; so does one the person wrote');
+    say(!/Look at one/.test(o1.split('### Still open')[0]) && /A line of mine\./.test(n1.md) && /- \[x\] \*\*My own, done/.test(n1.md) && count(n1.md, '- [ ] **Look at one') === 1 && !/My own, done/.test(o1), 'the ticks and every other note stay, in the earlier report at the end, and nothing is open twice');
+    const n2 = go(c, eight), o2 = open_(n2.md);
+    say(count(o2, '- [ ] **Look at one') === 1 && count(o2, 'from the earlier upgrade, 6.0.0') === 2 && /Look at two[^\n]*\*\(from the earlier upgrade, 7/.test(o2) && count(n2.md, 'A line of mine.') === 1 && count(n2.md, '<!-- orion: earlier reports') === 1 && count(n2.md, '# Orion upgrade: ') === 3, `a third upgrade carries both, each marked once, and keeps both reports (${count(n2.md, '# Orion upgrade: ')} in the file)`);
+    const c0 = all(c); go(c, eight); say(same(c0, all(c)), 'and a run with nothing to do leaves it');
+    /* the same steps again, from a copy that forgot them: a tick on the same item stays, an item is there once */
+    writeFileSync(join(c, 'index.html'), files['index.html']); rmSync(join(c, 'orion.json')); writeFileSync(join(c, 'orion-upgrade.md'), n1.md.replace('- [ ] **Look at two', '- [x] **Look at two').replace(/\r?\n/g, '\r\n'));
+    const n3 = open_(go(c, eight).md);
+    say(/- \[x\] \*\*Look at two/.test(n3) && count(n3, 'Look at one') === 1 && /Look at one[^\n]*\n  Asked Ann/.test(n3), 'an item that comes again is there once, with its note, and its tick where nothing about it is new');
+    const l1 = app('app-latin-report', { ...files }); writeFileSync(join(l1, 'orion-upgrade.md'), Buffer.from('caf\xe9 - [ ] mine', 'latin1')); const lr = go(l1, next);
+    say(/orion-upgrade\.md is there already and is not UTF-8/.test(lr.r.stderr) && readFileSync(join(l1, 'orion-upgrade.md')).includes(0xe9), 'a report that is not UTF-8 is left as it is, and the run says so');
+  }
   const back = go(a, seven);
   say(plain(back.r) && /unreleased 8\.0\.0 code/.test(back.r.stderr) && same(all(a), all(a)) && text(a, 'orion.min.css') === later.files['orion.min.css'], `the released 7.0.0 is not put over it (exit ${back.r.status}: ${back.r.stderr.trim().slice(0, 120)})`);
   const older = go(a, next);
@@ -76,12 +94,13 @@ console.log('a copy of Orion between two releases');
   say(rel.rec.orion === '8.0.0' && !rel.rec.unreleased && /content="8\.0\.0"/.test(rel.page) && /class="s4-one">Mine/.test(rel.page) && text(a, 'orion.min.css') === eight.files['orion.min.css'], `the release: the number moves, the record of unreleased code is gone, no step is done again (${rel.rec.orion})`);
   const beforeR = all(a); go(a, eight); say(same(beforeR, all(a)), 'and a run after it writes nothing');
   const s = go(b, eight);
-  say(/s4-seven s4-uno s4-due/.test(s.page) && /class="s4-one">Mine/.test(s.page) && /Look at two/.test(s.md) && !/Look at one/.test(s.md), 'straight from the first unreleased code to the release: the one step that was missing, once');
+  say(/s4-seven s4-uno s4-due/.test(s.page) && /class="s4-one">Mine/.test(s.page) && /Look at two/.test(s.md) && !/Look at one/.test(open_(s.md)), 'straight from the first unreleased code to the release: the one step that was missing, once');
   /* the released 7.0.0 is wanted, or the app loads by address */
   const to = go(app('app-to', files), next, '--to', '7.0.0');
   say(plain(to.r) && /no copy of the released 7\.0\.0/.test(to.r.stderr), `--to the released version from a copy that has not got it says so (${to.r.stderr.trim().slice(0, 140)})`);
-  const u = go(app('app-address', { 'index.html': page('6.0.0', '<p class="s4-six s4-one">Hi</p>', '<link rel="stylesheet" href="https://4rk0s4h4.github.io/Orion/releases/6.0.0/orion.min.css">'), 'app.js': '1;\n' }), next);
+  const u = go(app('app-address', { 'index.html': page('6.0.0', '<p class="s4-six s4-one">Hi</p>', '<link rel="stylesheet" href="https://4rk0s4h4.github.io/Orion/releases/6.0.0/orion.min.css">\n<link rel="stylesheet" href="https://4rk0s4h4.github.io/Orion/releases/6.0.0/characters/ember.css">'), 'app.js': '1;\n' }), next);
   say(/s4-seven s4-one/.test(u.page) && /releases\/7\.0\.0\/orion\.min\.css/.test(u.page) && !u.rec.unreleased && /The app loads Orion from an address/.test(u.md), 'an app that loads by address gets the release, and none of the steps past it');
+  say(/releases\/7\.0\.0\/characters\/ember\.css/.test(u.page), `a character loaded by address moves with it (${(u.page.match(/releases\/[\d.]+\/characters[^"]*/) || [])[0]})`);
   /* a new app made from unreleased code */
   const n = app('app-new', { 'index.html': page('7.0.0', '<p>Hi</p>'), 'app.js': '1;\n', ...next.files }), init = run([n, '--source', next.d, '--init']), rec = JSON.parse(text(n, 'orion.json'));
   say(init.status === 0 && rec.unreleased && rec.unreleased.steps.length === 2 && /with unreleased 8\.0\.0 code/.test(init.stdout), `--init in an app made from it records it (${init.stdout.trim().slice(0, 70)})`);

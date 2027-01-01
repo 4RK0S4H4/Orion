@@ -232,6 +232,7 @@ jobs:
           browser: chromium
       - run: npm run test:back
       - run: npm run test:navigate  # the last call wins: random clicks, calls and Back (decision 0141)
+      - run: npm run test:use       # six templates used for a while at 390 and 1280: focus, tabs, boxes, motion and counts after every step (round 162)
       - run: npm run test:lifecycle # what comes and goes: parents, 50 mounts, a real React app (decision 0138)
       - run: npm run test:region    # words, figures and dates follow the nearest lang on a live page (decision 0150)
       - run: npm run test:held      # the mid-motion check holds a motion at the press, on a machine that loses time (issue 227)
