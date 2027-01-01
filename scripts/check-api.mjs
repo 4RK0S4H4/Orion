@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /* Migrations are complete (decision 0075). Part of npm run check.
    1. Releases never change: every file listed in releases/index.json exists with its SHA-1 (an app pinned to a release
-      URL can never break).
+      URL can never break). And the next one can be cut: release.mjs runs dry for the next major number, and holds every file a
+      shipped stylesheet loads.
    2. Every migration file is well formed (migrations/<version>.json: renames, removals, judgment items), and every
       released version after the first, and the version being built when it is past the last release, has one.
    3. Nothing public disappears silently: every name in the last released API snapshot (releases/<v>/api.json: classes,
@@ -14,8 +15,9 @@
    Options (for the proofs in tests/upgrade.mjs): --base <api.json> compares with that snapshot instead of the last
    release, --migrations <dir> reads migrations from there. Exit 1 with one line per problem. No dependencies. */
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { join, resolve } from 'node:path';
+import { join, posix, resolve } from 'node:path';
 import { root, present, treeReader, tableProblems, signatureProblems, signatures, KINDS, KIND_OF } from './api.mjs';
 
 const arg = (k) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : null; };
@@ -32,6 +34,18 @@ for (const v of released) for (const [f, sum] of Object.entries(index.versions[v
   else if (createHash('sha1').update(readFileSync(p)).digest('hex') !== sum) problems.push(`releases/${v}/${f} changed after its release (releases are immutable: cut a new version)`);
 }
 if (released.length && index.latest !== released[released.length - 1]) problems.push(`releases/index.json: latest is ${index.latest}, expected ${released[released.length - 1]}`);
+
+/* the next release can be cut (round 162: a folder among the shipped files made release.mjs fail, and nobody saw until it was needed), and
+   every file a shipped stylesheet loads is in it, so an address works */
+{
+  const next = version.replace(/^\d+/, (n) => +n + 1).replace(/\.\d+\.\d+$/, '.0.0'), dry = spawnSync(process.execPath, [join(root, 'scripts/release.mjs'), '--dry', '--as', next], { encoding: 'utf8' });
+  const files = [...dry.stdout.matchAll(/^  (\S+)$/gm)].map((m) => m[1]), assets = join(root, 'skill/orion/assets');
+  if (dry.status !== 0 || !files.includes('orion.core.min.css')) problems.push(`scripts/release.mjs --dry --as ${next} fails: ${(dry.stderr.match(/^\w*Error.*$/m) || [dry.stderr.trim().split('\n')[0] || 'it lists no files'])[0]}`);
+  else for (const f of files.filter((f) => f.endsWith('.css'))) for (const [, u] of readFileSync(join(assets, f), 'utf8').matchAll(/url\(["']?(?!data:|https?:|#)([^"')?#]+)/g)) {
+    const to = posix.join(posix.dirname(f), u); if (!files.includes(to)) problems.push(`release ${next}: ${f} loads ${to}, which would not be in releases/`);
+  }
+  if (dry.status === 0) for (const f of readdirSync(join(assets, 'characters'))) if (!files.includes('characters/' + f)) problems.push(`release ${next}: characters/${f} would not be in releases/`);
+}
 
 /* 2. migration files */
 const migDir = resolve(arg('--migrations') || join(root, 'migrations'));

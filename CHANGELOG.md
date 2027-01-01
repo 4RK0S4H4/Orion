@@ -8,6 +8,13 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 
 ## [Unreleased]
 
+### From the last review (round 162)
+
+- **A release can be cut.** `release.mjs` stopped at the folder of characters. It now ships them, each with its typeface and licence, so a site can load
+  `characters/<name>.css` by address, and the upgrade moves such an address. `check:api` runs a release for a version that isn't there and looks for every file a stylesheet loads.
+- **A second upgrade keeps what was still open.** The new `orion-upgrade.md` took the place of the last, with its open items, ticks and notes. Open items now go on in the new
+  one, marked, with the notes under them; the last report stands whole at the end. Removals have a box to tick too.
+
 ### The skill (round 159, decision 0152)
 
 Two more sessions built with only this skill (a bike shop's tool, an observatory's site). What they missed is here first:

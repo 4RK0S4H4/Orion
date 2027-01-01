@@ -94,7 +94,7 @@
 <script src="orion.spark.min.js"></script>
 <script>
 S4.theme.restore('orion-template-theme', { mode: 'system' }, { only: ['mode'] });   /* only the visitor's light or dark choice is kept (a key the templates share) */
-var $ = function (id) { return document.getElementById(id); }, esc = S4.commands._esc;
+var $ = function (id) { return document.getElementById(id); }, esc = S4.util.esc;
 
 /* ---------- the night (a real desk reads these from the telescope) ---------- */
 var PLAN = [

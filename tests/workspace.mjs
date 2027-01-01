@@ -68,11 +68,13 @@ const where = (p) => p.evaluate(() => { const a = document.activeElement; return
 const run = async (p, id) => { const ok = await p.evaluate((id) => S4.commands.run(id, { source: 'palette' }), id); await Q.quiet(p); return ok; };
 const keys = async (p, ...ks) => { for (const k of ks) await p.keyboard.press(k); await Q.quiet(p); };
 const can = (p, ids) => p.evaluate((ids) => ids.map((i) => S4.commands.enabled(i)), ids);
-/* every pane shown is as large as it asks (or all there is), inside the workspace, none over another */
+/* every pane shown is as large as it asks (or all there is), inside the workspace, none over another; each bar has one chosen tab, the
+   pane it shows (round 162: two bars made one kept both of theirs) */
 const sound = (p) => p.evaluate(() => {
   const w = document.querySelector('.s4-workspace'), R = w.getBoundingClientRect(), em = parseFloat(getComputedStyle(document.documentElement).fontSize) / 16, bad = [], on = [...w.querySelectorAll(':scope > .s4-workspace-pane')].filter((e) => !e.hasAttribute('data-s4-away'));
   on.forEach((e) => { const r = e.getBoundingClientRect(), m = (e.dataset.min || '280 160').split(' ').map((x) => +x * em); if (on.length > 1 && (r.width < m[0] - 1 || r.height < m[1] - 1)) bad.push(e.dataset.pane + ' ' + [r.width, r.height].map(Math.round) + ' asks ' + m); if (r.left < R.left - 1 || r.right > R.right + 1 || r.bottom > R.bottom + 1) bad.push(e.dataset.pane + ' outside'); });
   on.forEach((a, i) => on.slice(i + 1).forEach((b) => { const x = a.getBoundingClientRect(), y = b.getBoundingClientRect(); if (Math.min(x.right, y.right) - Math.max(x.left, y.left) > 1 && Math.min(x.bottom, y.bottom) - Math.max(x.top, y.top) > 1) bad.push(a.dataset.pane + ' over ' + b.dataset.pane); }));
+  w.querySelectorAll(':scope > .s4-doc-tabs').forEach((b) => { const t = [...b.querySelectorAll('[aria-selected="true"]')], one = t[0] && document.getElementById(t[0].getAttribute('aria-controls')); if (t.length !== 1 || !on.includes(one) || b.querySelectorAll('[role="tab"][tabindex="0"]').length !== 1) bad.push(t.length + ' chosen: ' + t.map((x) => x.textContent.trim())); });
   return bad;
 });
 
@@ -98,6 +100,9 @@ if (want(2)) {
   await p.evaluate(() => W.show('facts')); await size(p, 760); expect((await seen(p)).split(' ').some((g) => /^facts\+/.test(g)), 'the pane someone works in is the one on top when it folds', await seen(p)); same(await where(p), 'in facts', '  and the focus stays in it');
   await size(p, 1280); same(await seen(p), first, '  and it comes back too'); same(await p.evaluate(() => W.arrangement()), { column: [{ row: [{ tabs: ['runs'], size: 280 }, { column: [{ tabs: ['left'] }, { tabs: ['right'] }] }, { tabs: ['facts'], size: 260 }] }, { tabs: ['log'], size: 160, bottom: true }], closed: [] }, 'a narrow window never changed what was arranged');
   await p.context().close();
+  const t = await open({ ctx: { viewport: { width: 1440, height: 900 } } }), all = await seen(t); bad = [];
+  for (const h of [500, 900, 420, 900]) { await size(t, 1440, h); bad.push(...(await sound(t)).map((x) => h + ': ' + x)); }
+  same(bad, [], 'the template at 1440, made short and tall again, twice: one chosen tab in each bar'); same(await seen(t), all, '  and it stands as it did'); await t.context().close();
 }
 
 if (want(3)) {

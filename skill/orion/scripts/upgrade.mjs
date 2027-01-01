@@ -138,7 +138,7 @@ function walk(dir, out = []) {
     const st = lstatSync(p, { throwIfNoEntry: false }); if (!st) continue;
     if (st.isSymbolicLink()) { skipped.push({ path: rel, why: 'a link' }); continue; }
     if (st.isDirectory()) { if (!existsSync(join(p, 'SKILL.md'))) walk(p, out); continue; }   /* a copy of a skill is not the app */
-    if (!st.isFile()) continue;
+    if (!st.isFile() || rel === 'orion-upgrade.md') continue;   /* the last report is read where the new one is written; its old names are not the app's */
     if (TEXT_EXT.has(extname(name).toLowerCase())) {
       if (st.size >= 4e6) { skipped.push({ path: rel, why: 'over 4 MB' }); continue; }
       let b; try { b = readFileSync(p); } catch { skipped.push({ path: rel, why: 'cannot be read' }); continue; }
@@ -177,7 +177,7 @@ const textFiles = all.filter((r) => TEXT_EXT.has(extname(r).toLowerCase()) && !v
 const htmlFiles = textFiles.filter((r) => MARKUP_EXT.has(extname(r).toLowerCase()));
 
 /* Orion URLs: Pages (old and new address), raw GitHub, jsDelivr; a path into components/, the skill's assets or a release */
-const URL_RE = /https?:\/\/(?:4rk0s4h4\.github\.io\/(?:Orion|s4-orion)\/|github\.com\/4RK0S4H4\/(?:Orion|s4-orion)\/raw\/[^/\s"'`]+\/|raw\.githubusercontent\.com\/4RK0S4H4\/(?:Orion|s4-orion)\/[^/\s"'`]+\/|cdn\.jsdelivr\.net\/gh\/4RK0S4H4\/(?:Orion|s4-orion)@[^/\s"'`]+\/)(?:components\/(?:assets\/)?|skill\/(?:s4-)?orion\/assets\/|releases\/(\d+\.\d+\.\d+)\/)([\w.-]+)/gi;
+const URL_RE = /https?:\/\/(?:4rk0s4h4\.github\.io\/(?:Orion|s4-orion)\/|github\.com\/4RK0S4H4\/(?:Orion|s4-orion)\/raw\/[^/\s"'`]+\/|raw\.githubusercontent\.com\/4RK0S4H4\/(?:Orion|s4-orion)\/[^/\s"'`]+\/|cdn\.jsdelivr\.net\/gh\/4RK0S4H4\/(?:Orion|s4-orion)@[^/\s"'`]+\/)(?:components\/(?:assets\/)?|skill\/(?:s4-)?orion\/assets\/|releases\/(\d+\.\d+\.\d+)\/)((?:characters\/)?[\w.-]+)/gi;
 const pages = htmlFiles.filter((r) => { const t = read(r); return vendored.some((v) => t.includes(basename(v))) || new RegExp(URL_RE.source, 'i').test(t) || /<meta name="orion"/.test(t); });
 
 /* ---------- what the app gets: this code, or a release ---------- */
@@ -588,6 +588,34 @@ function decisionLink(d) {
   const f = list.find((x) => x.startsWith(d + '-'));
   return f ? `[${d}](${PAGES_BASE}docs/decisions/${f})` : d;
 }
+/* The report of the upgrade before (round 162): a new one took its place, and with it every item nobody had got to yet, the ticks and the
+   notes. What is still open there, and is not in the new list, goes on in it with its notes; the rest stays as it was left, at the end. */
+const REPORT = opt('--report') ? resolve(opt('--report')) : join(APP, 'orion-upgrade.md'), EARLIER = '<!-- orion: earlier reports, as they were left -->';
+function lastReport() {
+  const st = lstatSync(REPORT, { throwIfNoEntry: false }); if (!st || !st.isFile()) return null;   /* a link is not followed; the write says so */
+  let b; try { b = readFileSync(REPORT); } catch { return null; }
+  if (!isUtf8(b)) return { stuck: `${basename(REPORT)} is there already and is not UTF-8: move it away and run this again` };
+  const [now, ...older] = b.toString('utf8').replace(/\r\n/g, '\n').split(EARLIER);
+  const items = [], rest = [], keyOf = (l) => ((l.match(/^- \[.\] (\*\*.+?\*\* \(\d+\.\d+\.\d+)/) || [])[1] || l.replace(/^[-*+] \[.\] /, '')).trim(), was = (now.match(/^# Orion upgrade: (.+)$/m) || [, 'an earlier upgrade'])[1];
+  let item = null, gap = [];
+  for (const l of now.trimEnd().split('\n')) {
+    const box = l.match(/^ {0,3}[-*+] \[([ xX])\] /);
+    if (box) { rest.push(...gap); gap = []; item = { key: keyOf(l), line: l, open: box[1] === ' ', notes: [], at: rest.push(l) - 1 }; items.push(item); continue; }
+    if (item && !l.trim()) { gap.push(l); continue; }
+    if (item && (/^\s{2,}\S/.test(l) || (!gap.length && !/^(#|[-*+] |\d+\. |<)/.test(l)))) { item.notes.push(...gap, l); rest.push(...gap, l); gap = []; continue; }   /* a note under it */
+    rest.push(...gap, l); gap = []; item = null;
+  }
+  return { was, items, rest, older: older.join(EARLIER).trim() };
+}
+const last = lastReport();
+function withLast(text) {
+  if (!last || last.stuck) return text;
+  const lines = text.trimEnd().split('\n'), had_ = new Map(last.items.map((i) => [i.key, i])), open = [], rest = last.rest.slice(), key = (l) => (l.match(/^- \[ \] (\*\*.+?\*\* \(\d+\.\d+\.\d+)/) || [])[1];
+  for (let n = lines.length; n--;) { const i = had_.get(key(lines[n])); if (!i) continue; i.listed = true; if (i.line.replace(/\[[xX]\]/, '[ ]') === lines[n]) lines[n] = i.line; lines.splice(n + 1, 0, ...i.notes); }   /* in both lists: one item, with its notes, and its tick if nothing about it is new */
+  for (const i of last.items) if (i.open) { rest[i.at] = i.line.replace('[ ]', i.listed ? '(listed again above)' : '(still open, above)'); if (!i.listed) open.push(/ \*\(from the earlier upgrade, [^)]*\)\*$/.test(i.line) ? i.line : `${i.line} *(from the earlier upgrade, ${last.was.replace(/[()]/g, '')})*`, ...i.notes); }
+  if (open.length) lines.splice(lines.findIndex((l) => l.startsWith("## The app's own workarounds")), 0, '### Still open from the earlier upgrade', '', 'Nobody ticked these off before this upgrade ran. Their places are as they were then.', '', ...open, '');
+  return lines.concat('', EARLIER, '', '---', '', ...rest, ...(last.older ? ['', last.older.replace(/^---\s*/, '---\n\n')] : [])).join('\n') + '\n';
+}
 function markdown() {
   const L = [];
   L.push(`# Orion upgrade: ${had ? codeName(FROM, had.toward) : FROM} to ${GOAL}`, '');
@@ -615,7 +643,7 @@ function markdown() {
      aliases) go on one line, so a small app's report does not ask it to remove what it does not have */
   const used = report.removals.filter((r) => r.where.length), unused = report.removals.filter((r) => !r.where.length);
   if (!used.length) L.push('- None in this app.');
-  for (const r of used) L.push(`- **${r.kind} ${r.name}** (${r.version || TO}${r.decision ? ', decision ' + decisionLink(r.decision) : ''}): ${r.what}. Found at ${r.where.slice(0, 12).join(', ')}`);
+  for (const r of used) L.push(`- [ ] **${r.kind} ${r.name}** (${r.version || TO}${r.decision ? ', decision ' + decisionLink(r.decision) : ''}): ${r.what}. Found at ${r.where.slice(0, 12).join(', ')}`);
   if (unused.length) L.push(`- Also retired, not used by this app (${unused.length}): ${unused.map((r) => '`' + r.name + '`').join(', ')}. Nothing to do; do not start using them.`);
   L.push('', '## Review (judgment items)', '', 'Each is a rule or behaviour that changed. Read the decision, look at the places listed (and the screens at 390 and 1280), and change the app where it no longer follows the rule. Tick each one off.', '');
   /* issue 110: list the items that matched something in the app, and items with no search (they always need a look); every
@@ -630,7 +658,7 @@ function markdown() {
   L.push('', '## Page checker', '');
   L.push(report.check ? report.check : WRITE ? 'Not run.' : 'Runs after --write.');
   L.push('', '## Then', '', '1. Work through every review item above.', '2. Run the page checker on every page and look at its screenshots (390 dark, 1280 light).', '3. Commit with a message naming the versions, e.g. "Update to Orion ' + GOAL + '".', '4. Anything broken in Orion itself: log it (SKILL.md, "Found a problem in Orion?"), and put the workaround in the app\'s own stylesheet with an "Orion issue #N" comment.');
-  return L.join('\n') + '\n';
+  return withLast(L.join('\n') + '\n');
 }
 
 /* work that is not committed yet, in the app's own git: said before anything is written (round 159) */
@@ -661,8 +689,8 @@ if (WRITE && CHANGES) {
   }
 }
 if (WRITE && (CHANGES || opt('--report'))) {   /* a run that finds nothing to do leaves the last report, with its ticks, as it is */
-  const reportFile = opt('--report') ? resolve(opt('--report')) : join(APP, 'orion-upgrade.md');
-  try { writeAll(dirname(reportFile), [{ rel: basename(reportFile), data: markdown() }]); report.reportFile = reportFile; } catch (e) { report.reportWhy = `the report: ${e.message.replace(' Nothing was changed.', '')}`; }
+  const reportFile = REPORT;
+  try { if (last && last.stuck) throw new Error(last.stuck); writeAll(dirname(reportFile), [{ rel: basename(reportFile), data: markdown() }]); report.reportFile = reportFile; } catch (e) { report.reportWhy = `the report: ${e.message.replace(' Nothing was changed.', '')}`; }
 }
 const md = markdown();
 if (flag('--json')) console.log(JSON.stringify({ ...report, files: Object.fromEntries(Object.entries(report.files).map(([k, v]) => [k, [...v]])) }, null, 1));
