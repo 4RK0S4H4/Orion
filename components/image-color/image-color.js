@@ -17,7 +17,7 @@
     var c = [1, 3, 5].map(function (i) { return parseInt(hex.slice(i, i + 2), 16) / 255; }), mx = Math.max.apply(0, c), mn = Math.min.apply(0, c), d = mx - mn, l = (mx + mn) / 2;
     var s = d ? d / (1 - Math.abs(2 * l - 1)) : 0, h = !d ? 0 : mx === c[0] ? ((c[1] - c[2]) / d + 6) % 6 * 60 : mx === c[1] ? ((c[2] - c[0]) / d + 2) * 60 : ((c[0] - c[1]) / d + 4) * 60;
     if (s < 0.12 || d < 0.06) return l < 0.3 ? /* words */ 'Charcoal' : l > 0.75 ? /* words */ 'Silver' : /* words */ 'Gray';
-    var hue = NAMES.filter(function (n) { return h < n[0]; })[0][1];
+    var hue = NAMES.find(function (n) { return h < n[0]; })[1];
     if ((hue === 'Yellow' || hue === 'Lime') && l < 0.45) return /* words */ 'Olive';
     if ((hue === 'Orange' || hue === 'Amber' || hue === 'Red') && l < 0.42 && s < 0.75) return l < 0.22 ? 'Deep Brown' : /* words */ 'Brown';
     return (l < 0.3 ? 'Deep ' : l > 0.72 ? 'Light ' : s < 0.4 ? 'Muted ' : '') + hue;

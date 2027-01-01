@@ -222,7 +222,7 @@ export function typesFile(api) {
 /* A table's methods, options, events and columns: the one list in components/table/README.md, and what the code has (round 157).
    A method is named name(), an option name:, an event s4-change:type or s4-select, a property .name, a column's method columns.name().
    INTERNAL is every other member of the controller: a new one is documented or put here, never forgotten */
-const INTERNAL = `spacer id input fields size ask compute draw curKey keyOf find estimate announce skeletons schedule offsets at paint look heightsNow learn afresh put
+const INTERNAL = `spacer id input fields size ask compute draw lengths curKey keyOf find estimate announce skeletons schedule offsets at paint look heightsNow learn afresh put
   spacers renumber make missed name detailId cell hasTotals totals roving row go targets activate multi selectModel pageSize paintPick pick hiddenPicks syncAll
   selectionChanged focusSpot focusBack focusedRow keepPlace read commit wire hear keys scrollCell headTargets under hint headRove headTo headKeys columnMenus fillColMenu say
   cellAttrs columns.visible columns.fold columns.folded columns.pinSort columns.headerOrder columns.save columns.slim columns.min columns.layout columns.look columns.lay columns.pins columns.edges

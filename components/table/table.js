@@ -242,7 +242,7 @@
       if (S4.tableFit && t.hasAttribute('data-fit-columns')) S4.tableFit(this, room);
       if (this.fold(room)) { vis = this.visible(); if (this.onChange) this.onChange('fold'); }
       /* the fill column takes what is left when the columns are narrower than the table */
-      var fill = vis.filter(function (c) { return c.th.hasAttribute('data-fill'); })[0] || vis.filter(function (c) { return c.th.hasAttribute('data-primary'); })[0] || vis.filter(function (c) { return c.kind === 'field' && !c.pin; })[0];
+      var fill = vis.find(function (c) { return c.th.hasAttribute('data-fill'); }) || vis.find(function (c) { return c.th.hasAttribute('data-primary'); }) || vis.find(function (c) { return c.kind === 'field' && !c.pin; });
       var total = vis.reduce(function (a, c) { return a + c.width; }, 0);
       var extra = Math.max(0, room - total), tight = total > room && S4.tableFit && vis[0].least && S4.tableFit.share(vis, room);
       if (tight) total = vis.reduce(function (a, c, i) { return a + tight[i]; }, 0);
@@ -322,7 +322,7 @@
     },
     say: function (text) { if (this.table._s4data) this.table._s4data.say(text); },
     syncGrips: function () { var W = this.W; this.cols.forEach(function (c) { if (c.grip) { c.grip.setAttribute('aria-valuenow', Math.round(c.width)); c.grip.setAttribute('aria-valuetext', W('{n} pixels', { n: Math.round(c.width) })); } }); },
-    col: function (field) { return this.cols.filter(function (c) { return c.field === field; })[0]; },
+    col: function (field) { return this.cols.find(function (c) { return c.field === field; }); },
     width: function (field, px, live) {
       var c = this.col(field); if (!c) return;
       c.auto = 0; c.width = Math.round(Math.max(this.min(c), Math.min(960, px)));
@@ -424,7 +424,7 @@
     this.rendered = new Map(); this.current = 0; this.known = {};   /* known: each drawn item's height, by its key */
     this.body = table.tBodies[0] || table.appendChild(document.createElement('tbody'));
     this.body.textContent = '';
-    this.top = this.spacer(); this.bottom = this.spacer();
+    this.top = this.spacer(); this.mid = this.spacer(); this.bottom = this.spacer();
     this.body.append(this.top, this.bottom);
     if (this.wrap) {
       this.wrap.setAttribute('data-virtual', '');
@@ -546,20 +546,23 @@
       this.due = false; this.told = true;
       var keep = this.keepKey !== undefined ? this.keepKey : this.curKey(); this.keepKey = undefined;
       if (!this.same) this.compute();
-      this.estimate();
-      this.heights = new Float64Array(this.items.length);
-      for (var i = 0; i < this.items.length; i++) this.heights[i] = this.known[this.keyOf(this.items[i])] || this.est[this.items[i].t];
-      this.dirty = true;
-      if (keep) { var at = this.find(keep); this.current = at >= 0 ? at : Math.min(this.current, Math.max(0, this.items.length - 1)); }
+      this.lengths(keep);
       this.rendered.forEach(function (tr) { tr.remove(); }); this.rendered.clear();
-      this.table.setAttribute('aria-rowcount', this.items.length + 1 + (this.hasTotals() ? 1 : 0));
-      this.totals();
       this.syncAll();
       /* where it was scrolled to when last seen (nothing is read after all this is written), but no lower than the new end */
       this.offsets();
-      if (this.headH == null) this.paint(); else if (this.wrap) this.put(Math.max(0, Math.min(this.y || 0, this.offs[this.items.length] + this.headH - this.viewport)), this.viewport || innerHeight, this.headH);
+      if (this.headH == null) this.paint(); else if (this.wrap) this.put(Math.max(0, Math.min(this.y || 0, this.offs[this.items.length] + this.headH - this.viewport)), this.viewport || innerHeight, this.headH, 1);
       this.announce();
       if (columns !== true) S4.util.emit(this.table, 's4-change', { type: 'view', count: this.view.length, total: this.rows.length });
+    },
+    /* after compute(): how tall every item is (measured, or as its kind is), which one is current now, how many, the totals */
+    lengths: function (keep) {
+      this.estimate();
+      this.heights = Float64Array.from(this.items, function (it) { return this.known[this.keyOf(it)] || this.est[it.t]; }, this);
+      this.dirty = true;
+      if (keep) { var at = this.find(keep); this.current = at >= 0 ? at : Math.min(this.current, Math.max(0, this.items.length - 1)); }
+      this.table.setAttribute('aria-rowcount', this.items.length + 1 + (this.hasTotals() ? 1 : 0));
+      this.totals();
     },
     /* the key of the current item, or null when there is none or its row is gone (items index the rows of the last draw) */
     curKey: function () {
@@ -641,36 +644,43 @@
       this.dirty = true;
       return true;
     },
-    /* the rows around top, h tall: writes only */
-    put: function (top, h, headH) {
+    /* the rows around top, h tall, with six more to each side: writes only. bare: without the six, which come a frame later (a table drawn afresh answers sooner) */
+    put: function (top, h, headH, bare) {
       var self = this; this.offsets();
-      var n = this.items.length, y0 = Math.max(0, top - headH), over = 6;
+      var n = this.items.length, y0 = Math.max(0, top - headH), over = bare ? 0 : 6;
       var first = n ? Math.max(0, this.at(y0) - over) : 0, last = n ? Math.min(n - 1, this.at(y0 + h) + over) : -1;
-      /* keep the focused row on the page while it is close, so the keyboard never loses its place */
-      var a = document.activeElement, ftr = a && this.body.contains(a) && a.closest('tr[data-n]'), fi = ftr ? +ftr.dataset.n : -1;
-      if (fi >= 0 && fi < n) { if (fi < first && first - fi < 200) first = fi; if (fi > last && fi - last < 200) last = fi; }
-      var want = new Map(), i;
-      for (i = first; i <= last; i++) want.set(this.keyOf(this.items[i]), i);
+      /* the row with the focus stays drawn however far it is scrolled away, by itself, so the keyboard never loses its place;
+         what lies between it and the view is one spacer, as above and below (it used to be up to 200 rows: a scroll after a click crawled) */
+      var a = document.activeElement, f = -1, want = new Map(), add = function (i) { want.set(self.keyOf(self.items[i]), i); };
+      this.rendered.forEach(function (tr, key) { if (tr.contains(a)) { f = +tr.dataset.n; if (!self.items[f] || self.keyOf(self.items[f]) !== key) f = self.find(key); } });   /* rows may have come or gone above it */
+      this.first = first; this.last = last; if (f >= first && f <= last) f = -1; this.far = f;
+      if (f >= 0 && f < first) add(f);
+      for (var i = first; i <= last; i++) add(i);
+      if (f > last) add(f);
       this.rendered.forEach(function (tr, key) { if (!want.has(key)) { tr.remove(); this.rendered.delete(key); } }, this);
-      var cursor = this.top.nextSibling, fresh = [];
-      for (i = first; i <= last; i++) {
-        var key = this.keyOf(this.items[i]), tr = this.rendered.get(key);
+      if (f < 0 || this.top.nextSibling === this.mid) this.mid.remove();
+      var cursor = this.top.nextSibling, fresh = [], lay = function (tr) { if (tr === cursor) cursor = cursor.nextSibling; else self.body.insertBefore(tr, cursor); };
+      want.forEach(function (i, key) {
+        var tr = this.rendered.get(key);
+        if (f >= 0 && i === (f < first ? first : f)) lay(this.mid);
         if (!tr) { tr = this.make(this.items[i], i); this.rendered.set(key, tr); fresh.push(tr); }
         else if (+tr.dataset.n !== i) this.renumber(tr, i);
-        if (tr === cursor) cursor = cursor.nextSibling; else this.body.insertBefore(tr, cursor);
-      }
-      this.first = first; this.last = last;
-      this.spacers(n ? this.offs[first] : 0, n && last >= 0 ? this.offs[n] - this.offs[last + 1] : 0);
+        lay(tr);
+      }, this);
+      this.spacers();
       this.roving();
       /* the first rows at a width tell how tall a row is: read at once, so the scrollbar is right from the first picture */
-      if (fresh.length && !this.measuredRow && this.learn(this.heightsNow())) { this.offsets(); this.spacers(this.offs[first], last >= 0 ? this.offs[n] - this.offs[last + 1] : 0); }
+      if (fresh.length && !this.measuredRow && this.learn(this.heightsNow())) this.spacers();
       if (fresh.length && !this.soon) { this.soon = requestAnimationFrame(function () { self.soon = 0; self.schedule(); }); }   /* their heights are read once this picture is laid out, not before */
       if (fresh.length && this.onPaint) this.onPaint(fresh);
     },
-    spacers: function (a, b) {
-      a = Math.round(a) + 'px'; b = Math.round(b) + 'px';
-      if (this.top.firstChild.style.blockSize !== a) this.top.firstChild.style.blockSize = a;
-      if (this.bottom.firstChild.style.blockSize !== b) this.bottom.firstChild.style.blockSize = b;
+    /* the room of the rows that are not drawn: above and below the ones that are, and between them and a focused row far from them */
+    spacers: function () {
+      this.offsets();
+      var o = this.offs, a = this.first, z = this.last, f = this.far, up = f >= 0 && f < a, down = f > z;
+      var set = function (tr, from, to) { var css = tr.firstChild.style, v = Math.round(o[to]) - Math.round(o[from]) + 'px'; if (css.blockSize !== v) css.blockSize = v; };
+      set(this.top, 0, up ? f : a); set(this.bottom, (down ? f : z) + 1, this.items.length);
+      if (up) set(this.mid, f + 1, a); if (down) set(this.mid, z + 1, f);
     },
     renumber: function (tr, i) { tr.dataset.n = String(i); tr.setAttribute('aria-rowindex', i + 2); },
     /* ---------- one row ---------- */
@@ -679,7 +689,7 @@
       tr.dataset.n = String(n); tr.setAttribute('aria-rowindex', n + 2);
       if (it.t === 'g') {
         tr.className = 's4-table-group';
-        var collapsed = this.collapsed.has(it.key), firstField = vis.filter(function (c) { return c.kind === 'field'; })[0];
+        var collapsed = this.collapsed.has(it.key), firstField = vis.find(function (c) { return c.kind === 'field'; });
         tr.dataset.key = it.key; tr.tabIndex = -1;
         tr.innerHTML = vis.map(function (c) {
           var pin = self.c.style(c);
@@ -738,7 +748,7 @@
       return n ? this.W(['{what}, {n} hidden column left out', '{what}, {n} hidden columns left out'], { n: n, what: said }) : said;
     },
     name: function (row) {
-      var p = this.c.cols.filter(function (c) { return c.th.hasAttribute('data-primary'); })[0] || this.fields()[0];
+      var p = this.c.cols.find(function (c) { return c.th.hasAttribute('data-primary'); }) || this.fields()[0];
       return p ? String(row[p.field] == null ? '' : row[p.field]) : '';
     },
     detailId: function (id) { return (this.table.id || 's4t') + '-detail-' + String(id).replace(/[^\w-]/g, '_'); },
@@ -766,7 +776,7 @@
       var t = this.table, foot = t.tFoot;
       if (!this.hasTotals()) { if (foot && foot.hasAttribute('data-s4')) foot.remove(); return; }
       if (!foot) { foot = t.createTFoot(); foot.setAttribute('data-s4', ''); }
-      var vis = this.c.visible(), rows = this.rows, view = this.view, self = this, first = vis.filter(function (c) { return c.kind === 'field'; })[0], W = this.W, own = this.opts.noun, nouns = this.opts.nouns;
+      var vis = this.c.visible(), rows = this.rows, view = this.view, self = this, first = vis.find(function (c) { return c.kind === 'field'; }), W = this.W, own = this.opts.noun, nouns = this.opts.nouns;
       if (nouns && nouns.trim) nouns = { one: own || W('row'), other: nouns };
       foot.innerHTML = '<tr aria-rowindex="' + (this.items.length + 2) + '">' + vis.map(function (c) {
         var pin = self.c.style(c), agg = c.th.getAttribute('data-total');
@@ -905,15 +915,7 @@
       /* asked for by the app, the rows on screen are made afresh (what cell or row would write has changed); the table's own calls keep them (round 159) */
       if (!kept) slice(this.body.querySelectorAll('tr[data-id]')).forEach(function (tr) { this.afresh(tr, tr.dataset.id); }, this);
       var keep = this.curKey();
-      var old = this.heights, oldItems = this.items, oldKeys = {}, self = this;
-      oldItems.forEach(function (it, i) { oldKeys[self.keyOf(it)] = old[i]; });
-      this.compute();
-      this.heights = new Float64Array(this.items.length);
-      this.items.forEach(function (it, i) { var k = self.keyOf(it); self.heights[i] = k in oldKeys ? oldKeys[k] : self.est[it.t]; });
-      this.dirty = true;
-      if (keep) { var at = this.find(keep); if (at >= 0) this.current = at; }
-      this.table.setAttribute('aria-rowcount', this.items.length + 1 + (this.hasTotals() ? 1 : 0));
-      this.totals();
+      this.compute(); this.lengths(keep);
       this.paint();
     },
     /* ---------- editing ---------- */
@@ -1014,7 +1016,7 @@
       t.addEventListener('click', function (e) {
         var sortBtn = e.target.closest('.s4-table-sort');
         if (sortBtn && t.tHead.contains(sortBtn)) {
-          var th = sortBtn.closest('th[aria-sort]'), f = self.c.cols.filter(function (c) { return c.th === th; })[0]; if (!f) return;
+          var th = sortBtn.closest('th[aria-sort]'), f = self.c.cols.find(function (c) { return c.th === th; }); if (!f) return;
           var next = { none: 'ascending', ascending: 'descending', descending: 'none' }[th.getAttribute('aria-sort')] || 'ascending';
           self.sort(f.field, next);
           S4.util.emit(t, 's4-change', { type: 'sort', field: f.field, label: f.label, direction: next });
@@ -1397,7 +1399,7 @@ S4.register('table', 'table.s4-table', function (table) {
     if (!table.hasAttribute('aria-description')) S4.util.words(table).to(table, 'aria-description', 'Up and Down move between rows, Right reaches a row\'s controls. Space selects a row; Shift with Up, Down, Home, End or a click selects a range; Ctrl with a click adds or removes one; Ctrl+A selects every row; Escape clears.');
     var setup = function () {
       if (table._s4data) return;   /* a data table made before this ran keeps its own Tab stop */
-      var list = rows(), cur = list.filter(function (r) { return r.tabIndex === 0 && r.hasAttribute('data-s4-rove'); })[0] || list[0];
+      var list = rows(), cur = list.find(function (r) { return r.tabIndex === 0 && r.hasAttribute('data-s4-rove'); }) || list[0];
       list.forEach(function (r) { r.setAttribute('data-s4-rove', ''); paint(r); controls(r).forEach(function (x) { x.tabIndex = -1; }); });
       if (cur) rove(cur);
     };

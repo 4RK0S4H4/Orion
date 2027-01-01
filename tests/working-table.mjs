@@ -16,7 +16,8 @@
   12. dense rows for a mouse, tall ones for a finger; columns that fit a narrow window with every word whole and the naming column in view.
   14. copy and paste by the keys alone, as in Firefox and Safari;
   13. the README's list of methods, options and events is what the code has.
-   --browser=firefox|webkit runs the parts that need no DevTools protocol or touch: --only=1,2,3,4,9,10,14 (CI does).
+  15. what the last review before 3.0 found (round 162): a row with the focus far from the view is drawn alone; and the faults after it.
+   --browser=firefox|webkit runs the parts that need no DevTools protocol or touch: --only=1,2,3,4,9,10,14,15 (CI does).
    Usage: node tests/working-table.mjs [--only=<numbers>] [--shots=dir] */
 import { readFileSync, existsSync, statSync, mkdirSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -432,6 +433,40 @@ if (want(14)) {
   await at(p, 0, 'glaze').click(); await keys(p, 'Shift+ArrowRight', 'Shift+ArrowDown', 'Control+c'); await p.fill('#ta', ''); await p.focus('#ta'); await keys(p, 'Control+v');
   same((await p.inputValue('#ta')).trim(), 'Ash\tKiln 2\nIron\tKiln 3', 'and Ctrl+C on a block copies it'); await p.context().close();
 }
+if (want(15)) {
+  console.log('15. what the last review found');
+  const made = async (head, opts, attrs = '', n = 1200, wrap = '') => { const p = await open({ url: ORIGIN + '/blank' }); await p.evaluate(([head, opts, attrs, n, wrap]) => {
+    const m = document.querySelector('main'); m.innerHTML = `<div class="s4-table-wrap" style="--s4-table-max-height: 400px" ${wrap}><table class="s4-table" id="t" aria-label="Lots" ${attrs}><thead><tr>${head}</tr></thead></table></div>`; S4.init(m);
+    window.w = m.firstElementChild; window.t = S4.table(document.getElementById('t'), opts).setRows(Array.from({ length: n }, (x, i) => ({ id: 'r' + i, name: 'Lot ' + i, place: 'Shelf ' + i % 7, grams: i * 3 })));
+    window.state = () => { const a = document.activeElement, tr = a.closest('tr'), v = w.getBoundingClientRect(); return { rows: document.querySelectorAll('#t tbody tr[data-n]').length, at: tr && +tr.dataset.n, index: tr && +tr.getAttribute('aria-rowindex'), tag: a.tagName, order: [...document.querySelectorAll('#t tbody tr[data-n]')].every((x, i, l) => !i || +l[i - 1].dataset.n < +x.dataset.n), blank: [0.25, 0.5, 0.75].some((k) => !document.elementFromPoint(v.left + 60, v.top + v.height * k)?.closest('tr[data-n]')) }; };
+    /* where the drawn rows lie, and how long the whole is */
+    window.places = () => [[...document.querySelectorAll('#t tbody tr[data-n]')].filter((x) => Math.abs(x.offsetTop - w.scrollTop) < 600).map((x) => x.dataset.n + ':' + x.offsetTop).join(), w.scrollHeight];
+  }, [head, opts, attrs, n, wrap]); await Q.quiet(p); return p; };
+  const HEAD = '<th scope="col" data-field="name" data-primary>Lot</th><th scope="col" data-field="place">Place</th><th scope="col" data-field="grams" class="s4-num">Grams</th>', CHECK = '<th scope="col" data-check><label class="s4-checkbox"><input type="checkbox" aria-label="All"><span class="s4-checkbox-box"></span></label></th>';
+  const to = async (p, y) => { await p.evaluate((y) => { w.scrollTop = y; }, y); await Q.quiet(p); };
+  const cell = (p, n, c) => p.locator(`#t tbody tr[data-n="${n}"] > *`).nth(c);
+  for (const [what, attrs, kind] of [['rows that are picked', '', 'rows'], ['cells', 'data-cells', 'cells'], ['groups', 'data-group="place"', 'groups']]) {
+    let p = await made((kind === 'rows' ? CHECK : '') + HEAD, {}, attrs); await to(p, 5200); const bare = await p.evaluate(() => places()); await to(p, 0);
+    await cell(p, 3, 1).click(); await to(p, 5200); let s = await p.evaluate(() => state());
+    expect(s.at === 3 && s.index === 5 && s.rows <= 26 && s.order && !s.blank, `${what}: scrolled 100 rows away, the row with the focus is drawn by itself`, s); same(await p.evaluate(() => places()), bare, '  and nothing in view stands anywhere else for it');
+    await to(p, 40000); s = await p.evaluate(() => state()); expect(s.at === 3 && s.rows <= 26 && !s.blank, '  700 rows away too (the focus fell to the page)', s);
+    await keys(p, 'ArrowDown'); s = await p.evaluate(() => [state().at, document.activeElement.getBoundingClientRect().top - w.getBoundingClientRect().top]); expect(s[0] === 4 && s[1] >= 0 && s[1] < 400, '  the next Arrow goes on from it, and it is in view', s);
+    await p.evaluate(() => t.go(600)); await to(p, 0); s = await p.evaluate(() => state()); expect(s.at === 600 && s.rows <= 26 && s.order && !s.blank, '  below the view as well', s);
+    await p.context().close();
+  }
+  { let p = await made('<th scope="col" data-row-expand></th>' + HEAD, {}, ''); await cell(p, 9, 1).click(); await to(p, 9000); await p.evaluate(() => { t.expand('r2'); }); await Q.quiet(p); let s = await p.evaluate(() => state()); expect(s.at === 10 && s.index === 12 && s.rows <= 26, 'a row that opens above it moves its number, not the focus', s); await p.context().close();
+    p = await made(HEAD.replace('data-field="place"', 'data-field="place" data-edit'), {}, 'data-cells'); await cell(p, 2, 1).click(); await p.keyboard.type('Top'); await to(p, 15000); s = await p.evaluate(() => [state().at, document.activeElement.value]); same(s, [2, 'Top'], 'a cell being typed in, far away, keeps what was typed'); await keys(p, 'Enter'); same(await p.evaluate(() => t.rows[2].place), 'Top', '  and saves it');
+    const e0 = await p.evaluate(() => { const n = state().at; t.block({ id: 'r' + n, field: 'name' }, { id: 'r' + (n + 300), field: 'grams' }); w.scrollTop = 8000; return n; }); await Q.quiet(p); s = await p.evaluate(() => [...document.querySelectorAll('#t tbody tr[data-n]')].filter((x) => +x.dataset.n !== state().at).every((x) => x.querySelectorAll('[data-s4-in]').length === 3)); expect(s, 'a block over 300 rows is marked where it is drawn', e0); await p.context().close(); }
+  { const p = await open({ url: ORIGIN + '/components/filter/filter.html' }); await p.locator('[data-filter-panel]').first().click(); await Q.quiet(p);
+    const look = () => p.evaluate(() => { const a = document.activeElement, el = [...document.querySelectorAll('.s4-filter')].find((x) => x._s4filter.facetsEl), f = el._s4filter; window.f = f; const at = [...document.querySelectorAll('.s4-filter-facets input[type="checkbox"]')]; const wrong = [...document.querySelectorAll('.s4-filter-options')].some((ul) => { const field = ul.closest('[data-facet]').dataset.facet, rows = f.rows().filter((r) => f.matchesQ(r) && f.test(r, field)); return [...ul.querySelectorAll('input')].some((x) => { const n = rows.filter((r) => String(r[field]) === x.value).length, l = x.closest('label'), on = (f.state.f[field] || []).includes(x.value); return +l.querySelector('.s4-filter-option-count').textContent.replace(/\D/g, '') !== n || l.hasAttribute('data-zero') !== (!n && !on) || x.checked !== on; }); }); return { box: at.indexOf(a), same: a === window.was, tag: a.tagName, wrong, open: !!a.closest('dialog[open]') }; });
+    await p.evaluate(() => { const b = document.querySelectorAll('.s4-filter-facets input[type="checkbox"]'); b[0].closest('label').click(); window.was = b[0]; b[0].focus(); }); await Q.quiet(p); await look();
+    await p.evaluate(() => { window.n = 0; const c = f.counts; f.counts = function () { n++; return c.call(f); }; }); await p.locator('.s4-filter-facets label').nth(1).click(); await p.evaluate(() => { window.was = document.querySelectorAll('.s4-filter-facets input[type="checkbox"]')[1]; }); await Q.quiet(p); let s = await look();
+    expect(s.box === 1 && s.same && !s.wrong, 'a choice ticked in the filter’s panel keeps the focus, and every count is right', s); same(await p.evaluate(() => n), 1, '  the counts are written once, not twice');
+    await p.keyboard.press('Space'); await Q.quiet(p); const off = await p.evaluate(() => document.activeElement.checked); await p.keyboard.press('Space'); await Q.quiet(p); s = await look(); expect(s.box === 1 && !s.wrong && off === false && await p.evaluate(() => document.activeElement.checked === true), '  Space twice in a row takes it off and puts it back', [s, off]);
+    await p.evaluate(() => { const t = f.target, v = document.activeElement.value, d = document.activeElement.closest('[data-facet]').dataset.facet; window.v = v; t.setRows(t.rows.concat([Object.assign({}, t.rows[0], { [t.idKey]: 'new', [d]: '000 New' })])); }); await Q.quiet(p); s = await look(); expect(s.tag === 'INPUT' && !s.wrong && await p.evaluate(() => document.activeElement.value === v), '  a new choice comes in above it: the focus stays on the same words', s);
+    await p.keyboard.press('Escape'); await Q.quiet(p); expect(await p.evaluate(() => !document.querySelector('dialog[open]') && document.activeElement !== document.body), '  and Escape still closes the panel', await look()); await p.context().close(); }
+}
+
 if (want(13)) {
   console.log('13. the table’s one list of methods, options and events');
   const { tableProblems, tableDocs, treeReader } = await import('../scripts/api.mjs'), r = treeReader(), README = r.read('components/table/README.md');

@@ -18,9 +18,10 @@
   function copy(o) { return JSON.parse(JSON.stringify(o || {})); }
   function blank() { return { q: '', f: {}, sort: null }; }
   function same(a, b) { return JSON.stringify(clean(a)) === JSON.stringify(clean(b)); }
+  function on(v) { return Array.isArray(v) ? v.length : v && (v.min != null || v.max != null); }   /* a filter in force */
   function clean(s) {
     var o = { q: s.q || '', f: {}, sort: s.sort || null };
-    Object.keys(s.f || {}).sort().forEach(function (k) { var v = s.f[k]; if (Array.isArray(v) ? v.length : v && (v.min != null || v.max != null)) o.f[k] = Array.isArray(v) ? v.slice().sort() : v; });
+    Object.keys(s.f || {}).sort().forEach(function (k) { var v = s.f[k]; if (on(v)) o.f[k] = Array.isArray(v) ? v.slice().sort() : v; });
     return o;
   }
 
@@ -43,23 +44,23 @@
     this.parts();
     this.panelFacets();
     var fromUrl = this.readUrl();
-    if (fromUrl) { this.state = fromUrl.state; this.view = fromUrl.view || (this.views.filter(function (v) { return same(v.state, fromUrl.state); })[0] || {}).id || null; }
+    if (fromUrl) { this.state = fromUrl.state; this.view = fromUrl.view || (this.views.find(function (v) { return same(v.state, fromUrl.state); }) || {}).id || null; }
     else { var v = this.viewOf(this.view); this.state = copy(v ? v.state : blank()); }
     if (this.target && this.target.table) this.target.table.addEventListener('s4-change', function (e) {
-      if (e.detail.type === 'sort' && !self.applying) { self.state.sort = e.detail.direction === 'none' ? null : { field: e.detail.field, dir: e.detail.direction }; self.drawn = true; self.after(false); }   /* the table has drawn its new order: apply does not draw it again (issue 24) */
+      if (e.detail.type === 'sort' && !self.applying) { self.state.sort = e.detail.direction === 'none' ? null : { field: e.detail.field, dir: e.detail.direction }; self.drawn = true; self.after(); }   /* the table has drawn its new order: apply does not draw it again (issue 24) */
       if (e.detail.type === 'update' || e.detail.type === 'edit') self.counts();
       /* rows added, removed or put back by the app (decision 0076): the count line and the panel's counts follow the table */
       if (e.detail.type === 'view' && !self.applying) { self.counts(); self.announce(); }
     });
-    this.apply(false);
+    this.apply();
     S4.util.words(el, function () { if (self.worded) self.reword(); self.worded = true; });
   }
   Filter.prototype = {
     $: function (sel) { return this.el.querySelector(sel); },
     load: function () { if (!this.key) return {}; try { return JSON.parse(localStorage.getItem('s4-filter:' + this.key) || '{}'); } catch (e) { return {}; } },
     save: function () { if (!this.key) return; try { localStorage.setItem('s4-filter:' + this.key, JSON.stringify({ views: this.views.filter(function (v) { return !v.builtin; }), view: this.view })); } catch (e) {} },
-    viewOf: function (id) { return this.views.filter(function (v) { return v.id === id; })[0]; },
-    facet: function (f) { return this.facets.filter(function (x) { return x.field === f; })[0]; },
+    viewOf: function (id) { return this.views.find(function (v) { return v.id === id; }); },
+    facet: function (f) { return this.facets.find(function (x) { return x.field === f; }); },
     rows: function () { return this.target && this.target.rows || this.opts.rows || []; },
 
     /* a menu can outlive the filter it serves, or serve the next one: it is heard only while this one is in the page */
@@ -73,28 +74,29 @@
       if (this.countEl) { this.countEl.setAttribute('role', 'status'); this.countEl.setAttribute('aria-live', 'polite'); }
       this.search = this.$('.s4-filter-bar .s4-search input, .s4-filter-bar input[type="search"]');
       if (this.search) {
-        this.search.closest('.s4-search').addEventListener('s4-change', function () { if (self.search.value !== self.state.q) { self.state.q = self.search.value; self.after(true); } });
+        this.search.closest('.s4-search').addEventListener('s4-change', function () { if (self.search.value !== self.state.q) { self.state.q = self.search.value; self.after(); } });
       }
       /* Add Filter: a menu of the facets; choosing one opens the panel at that facet */
-      this.addMenu = el.querySelector('[data-filter-add]') && document.getElementById(el.querySelector('[data-filter-add]').getAttribute('data-menu'));
+      var opens = function (sel, a) { var b = self.$(sel); return b && document.getElementById(b.getAttribute(a || 'data-menu')); };   /* the menu (or panel) a button opens */
+      this.addMenu = opens('[data-filter-add]');
       if (this.addMenu) {
         this.drawAdd();
         this.hear(this.addMenu, function (e) { self.openPanel(e.detail.value); });
       }
-      this.panel = this.$('[data-filter-panel]') && document.getElementById(this.$('[data-filter-panel]').getAttribute('data-sheet'));
+      this.panel = opens('[data-filter-panel]', 'data-sheet');
       /* Sort: one menu, a radio per sortable column and the direction */
       this.sortBtn = this.$('[data-filter-sort]');
-      this.sortMenu = this.sortBtn && document.getElementById(this.sortBtn.getAttribute('data-menu'));
+      this.sortMenu = opens('[data-filter-sort]');
       if (this.sortMenu) this.hear(this.sortMenu, function (e) {
         var v = e.detail.value, cur = self.state.sort || {};
         if (v === 'ascending' || v === 'descending') self.state.sort = { field: cur.field || (self.sorts()[0] || {}).field, dir: v };
         else if (v === 'none') self.state.sort = null;
-        else self.state.sort = { field: v, dir: cur.dir || (self.sorts().filter(function (s) { return s.field === v; })[0] || {}).dir || 'ascending' };
-        self.after(false);
+        else self.state.sort = { field: v, dir: cur.dir || (self.sorts().find(function (s) { return s.field === v; }) || {}).dir || 'ascending' };
+        self.after();
       });
       /* View Options: save, update, rename, delete */
       this.viewBtn = this.$('[data-filter-views]');
-      this.viewMenu = this.viewBtn && document.getElementById(this.viewBtn.getAttribute('data-menu'));
+      this.viewMenu = opens('[data-filter-views]');
       if (this.viewMenu) {
         this.hear(this.viewMenu, function (e) { self.viewAction(e.detail.value); });
         this.viewBtn.addEventListener('click', function () { self.fillViewMenu(); }, true);
@@ -102,7 +104,7 @@
       if (this.viewsEl) {
         this.viewsEl.classList.add('s4-chip-set'); this.viewsEl.setAttribute('role', 'group');
         if (this.views[0].hidden) { this.viewsEl.setAttribute('data-select', 'single'); this.viewsEl.setAttribute('data-clearable', ''); }   /* a first view with hidden: true has no chip: none pressed is everything (decision 0070) */
-        this.viewsEl.addEventListener('click', function (e) { var c = e.target.closest('.s4-chip[data-view]'); if (!c) return; self.useView(c.getAttribute('aria-pressed') === 'false' && self.views[0].hidden ? self.views[0].id : c.dataset.view); });   /* chip.js has toggled it first: an unpressed chip means the quiet first view (everything) */
+        this.viewsEl.addEventListener('click', function (e) { var c = e.target.closest('.s4-chip[data-view]'); if (!c) return; self.viewsWere = 0; self.useView(c.getAttribute('aria-pressed') === 'false' && self.views[0].hidden ? self.views[0].id : c.dataset.view); });   /* chip.js has toggled it first: an unpressed chip means the quiet first view (everything) */
       }
       if (this.activeEl) {
         this.activeEl.classList.add('s4-chip-set'); this.activeEl.setAttribute('role', 'group');
@@ -151,8 +153,7 @@
         var head = '<h3 class="s4-filter-facet-title" id="' + id + '-h">' + esc(f.label) + '</h3>';
         if (f.type === 'range') {
           return '<section class="s4-filter-facet" data-facet="' + esc(f.field) + '" aria-labelledby="' + id + '-h">' + head + '<div class="s4-filter-range">' +
-            '<div class="s4-text-field s4-number-field"><label for="' + id + '-min"></label><input id="' + id + '-min" data-bound="min"' + (f.min != null ? ' data-min="' + f.min + '"' : '') + (f.max != null ? ' data-max="' + f.max + '"' : '') + (f.step ? ' data-step="' + f.step + '"' : '') + (f.grouping === false ? ' data-no-grouping' : '') + '></div>' +
-            '<div class="s4-text-field s4-number-field"><label for="' + id + '-max"></label><input id="' + id + '-max" data-bound="max"' + (f.min != null ? ' data-min="' + f.min + '"' : '') + (f.max != null ? ' data-max="' + f.max + '"' : '') + (f.step ? ' data-step="' + f.step + '"' : '') + (f.grouping === false ? ' data-no-grouping' : '') + '></div></div></section>';
+            ['min', 'max'].map(function (b) { return '<div class="s4-text-field s4-number-field"><label for="' + id + '-' + b + '"></label><input id="' + id + '-' + b + '" data-bound="' + b + '"' + (f.min != null ? ' data-min="' + f.min + '"' : '') + (f.max != null ? ' data-max="' + f.max + '"' : '') + (f.step ? ' data-step="' + f.step + '"' : '') + (f.grouping === false ? ' data-no-grouping' : '') + '></div>'; }).join('') + '</div></section>';
         }
         if (f.type === 'tags') {
           var opts = self.values(f).map(function (v) { return '<option>' + esc(v) + '</option>'; }).join('');
@@ -169,16 +170,16 @@
           if (!box.matches('input[type="checkbox"]')) return;
           var list = (self.state.f[f.field] || []).slice(), at = list.indexOf(box.value);
           if (box.checked && at < 0) list.push(box.value); if (!box.checked && at >= 0) list.splice(at, 1);
-          self.state.f[f.field] = list; self.after(false);
+          self.state.f[f.field] = list; self.after();
         }
       });
       host.addEventListener('s4-change', function (e) {
         var sec = e.target.closest('[data-facet]'); if (!sec) return;
         var f = self.facet(sec.dataset.facet);
-        if (f.type === 'tags' && e.detail && e.detail.values) { if (self.syncing) return; self.state.f[f.field] = e.detail.values.slice(); self.after(false); }
+        if (f.type === 'tags' && e.detail && e.detail.values) { if (self.syncing) return; self.state.f[f.field] = e.detail.values.slice(); self.after(); }
         if (f.type === 'range') {
           var num = function (b) { var inp = sec.querySelector('[data-bound="' + b + '"]'), v = S4.util.number(inp, inp.value); return isNaN(v) ? null : v; };
-          self.state.f[f.field] = { min: num('min'), max: num('max') }; self.after(false);
+          self.state.f[f.field] = { min: num('min'), max: num('max') }; self.after();
         }
       });
     },
@@ -212,12 +213,12 @@
       for (var i = 0; i < fs.length; i++) if (norm(r[fs[i]]).indexOf(q) >= 0) return true;
       return false;
     },
-    apply: function (pushUrl) {
-      var self = this, t = this.target;
+    apply: function () {
+      var self = this, t = this.target, sees = function (el) { return el && el.getClientRects().length; };
+      this.sees = sees(this.countEl); this.badge = this.$('[data-filter-panel] .s4-badge'); this.saw = sees(this.badge);   /* asked before anything is written: asked in between, the whole page is laid out once more */
       this.applying = true;
       if (t && t.filter) {
-        var active = Object.keys(this.state.f).some(function (k) { var v = self.state.f[k]; return Array.isArray(v) ? v.length : v && (v.min != null || v.max != null); });
-        t.pred = active ? function (r) { return self.test(r); } : null;
+        t.pred = Object.values(this.state.f).some(on) ? function (r) { return self.test(r); } : null;
         t.query = norm(this.state.q); t.searchFields = this.opts.searchFields || null;
         if (this.drawn) this.drawn = false;
         else if (this.state.sort) t.sort(this.state.sort.field, this.state.sort.dir);
@@ -225,14 +226,15 @@
       }
       this.applying = false;
       if (this.opts.onChange) this.opts.onChange(this.state);
+      this.applying = true;   /* the table draws as it is read below: its counts are written once, here */
       if (this.search && this.search.value !== this.state.q) { this.search.value = this.state.q; var clr = this.search.parentNode.querySelector('.s4-search-clear'); if (clr) clr.hidden = !this.state.q; }
       this.chips(); this.drawViews(); this.drawSort(); this.counts(); this.syncPanel();
       if (this.el.hasAttribute('data-url')) this.writeUrl();
-      this.announce();
+      this.announce(); this.applying = false;
       S4.util.emit(this.el, 's4-change', { value: copy(this.state), state: copy(this.state), count: t ? t.view.length : null, total: t ? t.rows.length : null, view: this.view });
     },
     /* after a change made here: the selected view stays selected while it still matches; otherwise no view is current */
-    after: function () { var v = this.viewOf(this.view); if (v && !same(v.state, this.state)) this.modified = true; else this.modified = false; this.apply(); },
+    after: function () { var v = this.viewOf(this.view); this.modified = !!v && !same(v.state, this.state); this.apply(); },
     clear: function () {
       var before = copy(this.state), self = this;
       this.state.f = {}; this.state.q = '';
@@ -260,7 +262,7 @@
       this.facets.forEach(function (f) {
         var v = self.state.f[f.field];
         if (Array.isArray(v)) v.forEach(function (x) { html += '<span class="s4-chip" data-type="input"><span class="s4-filter-chip-key">' + esc(f.label) + '</span>' + esc(self.label(f, x)) + '<button class="s4-chip-remove" type="button" data-field="' + esc(f.field) + '" data-value="' + esc(x) + '" aria-label="' + esc(W('Remove {name}', { name: f.label + ' ' + x })) + '"><span class="s4-icon" data-icon="close"></span></button></span>'; });
-        else if (v && (v.min != null || v.max != null)) {
+        else if (on(v)) {
           var text = v.min != null && v.max != null ? self.label(f, v.min) + '–' + self.label(f, v.max) : v.min != null ? W('From {value}', { value: String(self.label(f, v.min)) }) : W('Up to {value}', { value: String(self.label(f, v.max)) });
           html += '<span class="s4-chip" data-type="input"><span class="s4-filter-chip-key">' + esc(f.label) + '</span>' + esc(text) + '<button class="s4-chip-remove" type="button" data-field="' + esc(f.field) + '" aria-label="' + esc(W('Remove {name} range', { name: f.label })) + '"><span class="s4-icon" data-icon="close"></span></button></span>';
         }
@@ -269,23 +271,25 @@
       this.activeEl.innerHTML = html;
       this.activeEl.hidden = !html;
       S4.init(this.activeEl);
-      var badge = this.$('[data-filter-panel] .s4-badge'), n = Object.keys(clean(this.state).f).length;
-      if (badge) { badge.hidden = !n; S4.transition.roll(badge, n ? W('{n}', { n: n }) : ''); }
+      var badge = this.badge, n = Object.keys(clean(this.state).f).length;
+      if (badge) { badge.hidden = !n; S4.transition.roll(badge, n ? W('{n}', { n: n }) : '', this.saw); }
       var pb = this.$('[data-filter-panel]'); if (pb) pb.setAttribute('aria-label', n ? W('All Filters, {n} active', { n: n }) : W('All Filters'));
     },
     drawViews: function () {
       if (!this.viewsEl) return;
       var self = this;
-      this.viewsEl.innerHTML = this.views.filter(function (v) { return !v.hidden; }).map(function (v) {
+      var html = this.views.filter(function (v) { return !v.hidden; }).map(function (v) {
         var on = v.id === self.view;
         return '<button class="s4-chip" data-type="filter" type="button" data-view="' + esc(v.id) + '" aria-pressed="' + on + '">' + esc(v.name) + (on && self.modified ? '<span class="s4-filter-modified" aria-label="' + esc(self.W('changed')) + '"></span>' : '') + '</button>';
       }).join('');
+      if (this.viewsWere === html) return;   /* as they stand (a press on one clears this: the chip has turned itself) */
+      this.viewsEl.innerHTML = this.viewsWere = html;
       S4.init(this.viewsEl);
     },
     drawSort: function () {
       var s = this.state.sort, W = this.W, list = this.sorts();
       if (this.sortBtn) {
-        var lab = s ? (list.filter(function (x) { return x.field === s.field; })[0] || { label: s.field }).label : null;
+        var lab = s ? (list.find(function (x) { return x.field === s.field; }) || { label: s.field }).label : null;
         var txt = this.sortBtn.querySelector('.s4-filter-sort-label') || this.sortBtn;
         txt.textContent = lab ? lab : W('Sort');
         this.sortBtn.setAttribute('aria-label', lab ? W(s.dir === 'descending' ? 'Sort: {name}, descending' : 'Sort: {name}, ascending', { name: lab }) : W('Sort'));
@@ -307,10 +311,19 @@
         var ul = self.facetsEl.querySelector('[data-facet="' + f.field + '"] .s4-filter-options'); if (!ul) return;
         var n = {}, vals = self.values(f), chosen = self.state.f[f.field] || [];
         rows.forEach(function (r, i) { if (q[i] && self.test(r, f.field)) { var k = String(r[f.field]); n[k] = (n[k] || 0) + 1; } });
-        ul.innerHTML = vals.map(function (v) {
-          var on = chosen.indexOf(v) >= 0, c = n[v] || 0;
-          return '<li><label class="s4-list-item"' + (c || on ? '' : ' data-zero') + '><span class="s4-list-leading"><span class="s4-checkbox"><input type="checkbox" value="' + esc(v) + '"' + (on ? ' checked' : '') + '><span class="s4-checkbox-box"></span></span></span><span class="s4-list-content"><span class="s4-list-headline">' + esc(self.label(f, v)) + '</span></span><span class="s4-list-trailing"><span class="s4-filter-option-count">' + self.W('{n}', { n: c }) + '</span></span></label></li>';
-        }).join('');
+        /* written in place, so the choice just ticked keeps the focus; the list is made again only when the choices are others */
+        var boxes = ul.getElementsByTagName('input'), a = document.activeElement, at = [].indexOf.call(boxes, a), was = a.value;
+        if (boxes.length !== vals.length || vals.some(function (v, i) { return boxes[i].value !== String(v); })) {
+          ul.innerHTML = vals.map(function (v) {
+            return '<li><label class="s4-list-item"><span class="s4-list-leading"><span class="s4-checkbox"><input type="checkbox" value="' + esc(v) + '"><span class="s4-checkbox-box"></span></span></span><span class="s4-list-content"><span class="s4-list-headline"></span></span><span class="s4-list-trailing"><span class="s4-filter-option-count"></span></span></label></li>';
+          }).join('');
+          if (at >= 0) (boxes[vals.map(String).indexOf(was)] || boxes[Math.min(at, vals.length - 1)] || self.panel.querySelector('button')).focus({ preventScroll: true });
+        }
+        vals.forEach(function (v, i) {
+          var c = n[v] || 0, row = boxes[i].closest('label'), set = function (q, x) { q = row.querySelector(q); if (q.textContent !== x) q.textContent = x; };
+          boxes[i].checked = chosen.indexOf(String(v)) >= 0; row.toggleAttribute('data-zero', !c && !boxes[i].checked);
+          set('.s4-list-headline', String(self.label(f, v))); set('.s4-filter-option-count', self.W('{n}', { n: c }));
+        });
       });
     },
     syncPanel: function () {
@@ -338,7 +351,7 @@
       clearTimeout(this.sayT);
       var text = n === total ? W(this.nouns ? '{n} {noun}' : ['{n} record', '{n} records'], o) : W(this.nouns ? '{n} of {total} {noun}' : '{n} of {total} records', o);
       /* the number on screen changes at once; screen readers hear it when typing pauses */
-      this.countEl.setAttribute('aria-live', 'off'); S4.transition.roll(this.countEl, text);   /* it rolls (decision 0093) */
+      this.countEl.setAttribute('aria-live', 'off'); S4.transition.roll(this.countEl, text, this.sees);   /* it rolls (decision 0093) */
       this.sayT = setTimeout(function () { self.countEl.setAttribute('aria-live', 'polite'); self.countEl.textContent = ''; self.countEl.textContent = text; }, 450);
     },
     /* ---------- views ---------- */
@@ -350,7 +363,7 @@
     summary: function () {
       var self = this, parts = [];
       if (this.state.q) parts.push('“' + this.state.q + '”');
-      this.facets.forEach(function (f) { var v = self.state.f[f.field]; if (Array.isArray(v) && v.length) parts.push(v.length > 2 ? self.W('{n} {name}', { n: v.length, name: f.label }) : v.join(', ')); else if (v && !Array.isArray(v) && (v.min != null || v.max != null)) parts.push(f.label + ' ' + (v.min != null ? v.min : '') + '–' + (v.max != null ? v.max : '')); });
+      this.facets.forEach(function (f) { var v = self.state.f[f.field]; if (!on(v)) return; if (Array.isArray(v)) parts.push(v.length > 2 ? self.W('{n} {name}', { n: v.length, name: f.label }) : v.join(', ')); else parts.push(f.label + ' ' + (v.min != null ? v.min : '') + '–' + (v.max != null ? v.max : '')); });
       return parts.join(' · ').slice(0, 40) || this.W('My View');
     },
     fillViewMenu: function () {

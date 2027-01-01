@@ -16,7 +16,7 @@
   function barItems(bar) { return S4.util.all(bar, '.s4-menubar-item').filter(function (b) { return !b.disabled; }); }
   function menuOf(item) { return document.getElementById(item.dataset.menu); }
   function isOpen(m) { return !!m && (m.matches(':popover-open') || m.hasAttribute('data-open')) && !m._s4closing; }
-  function openOf(bar) { return barItems(bar).filter(function (i) { return isOpen(menuOf(i)); })[0] || null; }
+  function openOf(bar) { return barItems(bar).find(function (i) { return isOpen(menuOf(i)); }) || null; }
   function shown(bar) { return !!bar.getClientRects().length && getComputedStyle(bar).visibility !== 'hidden'; }
   function rove(bar, item) { barItems(bar).forEach(function (i) { i.tabIndex = i === item ? 0 : -1; }); }
   function openAt(bar, item, last) {
@@ -50,7 +50,7 @@
   function focusBar(bar) {
     if (!bar || !shown(bar)) return false;
     if (!bar.contains(document.activeElement)) before = document.activeElement;
-    var item = barItems(bar).filter(function (i) { return i.tabIndex === 0; })[0] || barItems(bar)[0];
+    var item = barItems(bar).find(function (i) { return i.tabIndex === 0; }) || barItems(bar)[0];
     if (item) item.focus();
     return true;
   }
@@ -94,7 +94,7 @@
       else if (e.key === 'Escape') { e.preventDefault(); leave(bar); return; }
       else if (e.key.length === 1 && /\S/.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) {
         typed = (Date.now() - typedAt > 600 ? '' : typed) + e.key.toLowerCase(); typedAt = Date.now();
-        to = list.filter(function (x) { return x.textContent.trim().toLowerCase().indexOf(typed) === 0; })[0] || null;
+        to = list.find(function (x) { return x.textContent.trim().toLowerCase().indexOf(typed) === 0; }) || null;
         if (!to) return;
       }
       if (!to) return;
@@ -140,7 +140,7 @@
     if (e.altKey && !e.ctrlKey && !e.metaKey && e.key.length === 1 && /[a-z]/i.test(e.code ? e.code.replace(/^Key/, '') : e.key)) {
       if (S4.util.typable(e.target) && document.documentElement.dataset.platform === 'mac') return;   /* ⌥ + a letter types a character on a Mac */
       var letter = (e.code && /^Key[A-Z]$/.test(e.code) ? e.code.slice(3) : e.key).toLowerCase();
-      var hit = barItems(bar).filter(function (x) { var k = (x.dataset.access || x.textContent.trim().charAt(0)).toLowerCase(); return k === letter; })[0];
+      var hit = barItems(bar).find(function (x) { var k = (x.dataset.access || x.textContent.trim().charAt(0)).toLowerCase(); return k === letter; });
       if (!hit) return;
       e.preventDefault();
       if (!bar.contains(document.activeElement)) before = document.activeElement;

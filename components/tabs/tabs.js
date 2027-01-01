@@ -66,7 +66,7 @@
     }
     texts();
     new MutationObserver(texts).observe(list, { childList: true, characterData: true, subtree: true });
-    var selected = all.filter(function (t) { return t.getAttribute('aria-selected') === 'true'; })[0] || all[0];
+    var selected = all.find(function (t) { return t.getAttribute('aria-selected') === 'true'; }) || all[0];
     all.forEach(function (t) {
       if (!t.id) t.id = 's4-tab-' + (++uid);
       if (!t.hasAttribute('role')) t.setAttribute('role', 'tab');

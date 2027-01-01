@@ -286,7 +286,7 @@
       else if (e.key.length === 1 && /\S/.test(e.key) && !mod && !e.altKey) {
         typed = (Date.now() - typedAt > 600 ? '' : typed) + e.key.toLowerCase(); typedAt = Date.now();
         var order = all.slice(i + (typed.length === 1 ? 1 : 0)).concat(all.slice(0, i + (typed.length === 1 ? 1 : 0)));
-        to = order.filter(function (x) { return labelText(x).toLowerCase().indexOf(typed) === 0; })[0];
+        to = order.find(function (x) { return labelText(x).toLowerCase().indexOf(typed) === 0; });
         if (!to) return;
         e.preventDefault(); focus(to); if (!many) select(to); return;
       } else return;

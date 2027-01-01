@@ -28,7 +28,7 @@
   /* shared axis lives in motion/motion.js (S4.transition.sharedAxis) */
 
   function views(app) { return S4.util.all(app, '.s4-view[data-view]'); }
-  function find(app, name) { return views(app).filter(function (v) { return v.dataset.view === name; })[0]; }
+  function find(app, name) { return views(app).find(function (v) { return v.dataset.view === name; }); }
 
   /* the view itself takes the focus (never a field in it, decision 0049): a region named by its title */
   function focusView(view) {
@@ -46,9 +46,9 @@
     ['s4-view', 's4-subpage'].forEach(function (c) { [].push.apply(all, app.getElementsByClassName(c)); });
     return all.filter(function (v) { return !v.parentElement.closest('.s4-view, .s4-subpage'); });
   }
-  function aim(app) { return stage(app).aim || screens(app).filter(function (v) { return !v.hidden; })[0] || null; }
+  function aim(app) { return stage(app).aim || screens(app).find(function (v) { return !v.hidden; }) || null; }
   /* the view the app is on: under any open page */
-  function base(app) { var p = app._s4pages, e = p && p.stack.filter(function (x) { return x.from; })[0]; return e ? e.from : aim(app); }
+  function base(app) { var p = app._s4pages, e = p && p.stack.find(function (x) { return x.from; }); return e ? e.from : aim(app); }
   function scroller(app) { return app.hasAttribute('data-window') && app.querySelector(':scope > .s4-app-body') || document.scrollingElement; }
   function scrollTo(app, y) { scroller(app).scrollTo({ top: y || 0, behavior: 'instant' }); }
   /* data-current on the shell names the view it is on, from the moment that view shows (decision 0138): an app's CSS styles by it,

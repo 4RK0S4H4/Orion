@@ -15,7 +15,7 @@ S4.register('list', '.s4-list[role="listbox"]', function (list) {
 
   var opts = options();
   opts.forEach(function (o) { if (!o.hasAttribute('aria-selected')) o.setAttribute('aria-selected', 'false'); });
-  var start = opts.filter(function (o) { return o.getAttribute('aria-selected') === 'true'; })[0] || enabled()[0];
+  var start = opts.find(function (o) { return o.getAttribute('aria-selected') === 'true'; }) || enabled()[0];
   opts.forEach(function (o) { o.tabIndex = o === start ? 0 : -1; });
 
   function focus(o) {

@@ -153,7 +153,7 @@
       d._s4closing = false;
       /* focus goes back to the opener; with none (opened by a shortcut with nothing focused) to what had focus; with neither
          to the main landmark, never <body> (decisions 0065 and 0069) */
-      var back = [from, d._s4prev].filter(function (x) { return x && x.isConnected && x.getClientRects().length && !x.closest('[hidden]'); })[0];
+      var back = [from, d._s4prev].find(function (x) { return x && x.isConnected && x.getClientRects().length && !x.closest('[hidden]'); });
       d._s4prev = null;
       if (back) back.focus({ preventScroll: true }); else { var a = document.activeElement; if (!a || a === document.body || d.contains(a)) S4.util.land(); }   /* a closed dialog can still hold focus for a moment */
       S4.util.emit(d, 's4-close', { value: value || '' });

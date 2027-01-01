@@ -331,7 +331,7 @@
     /* Decision 0069: where focus lands when what held it goes away with nothing to give it back to: the main landmark on
        screen, made focusable, never <body> (a ring for the keyboard only, app.css). Returns it, or null with no main. */
     land: function () {
-      var m = S4.util.all(document, 'main, [role="main"]').filter(function (x) { return x.getClientRects().length; })[0] || document.querySelector('.s4-view:not([hidden])');
+      var m = S4.util.all(document, 'main, [role="main"]').find(function (x) { return x.getClientRects().length; }) || document.querySelector('.s4-view:not([hidden])');
       if (!m) return null;
       if (!m.hasAttribute('tabindex')) m.setAttribute('tabindex', '-1');
       m.focus({ preventScroll: true });
@@ -343,7 +343,7 @@
        focus is somewhere already */
     back: function (list) {
       var a = document.activeElement; if (a && a !== document.body) return;
-      var to = list.filter(function (x) { return x && x.isConnected && x.getClientRects().length && !x.closest('[hidden]'); })[0];
+      var to = list.find(function (x) { return x && x.isConnected && x.getClientRects().length && !x.closest('[hidden]'); });
       if (to) to.focus({ preventScroll: true }); else S4.util.land();
     },
     release: function (box, to) {

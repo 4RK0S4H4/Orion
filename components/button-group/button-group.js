@@ -32,7 +32,7 @@ S4.buttonGroup = {
     var stop = function (current) {
       if (!roving) return;
       var list = enabled();
-      var target = current && list.indexOf(current) >= 0 ? current : (pressed().filter(function (b) { return list.indexOf(b) >= 0; })[0] || list[0]);
+      var target = current && list.indexOf(current) >= 0 ? current : (pressed().find(function (b) { return list.indexOf(b) >= 0; }) || list[0]);
       items().forEach(function (b) { b.tabIndex = b === target ? 0 : -1; });
     };
     stop();

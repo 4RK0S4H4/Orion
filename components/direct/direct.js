@@ -259,7 +259,7 @@
       if (row.hasAttribute('data-swiped')) swipeSet(row, false);
       /* the action removed its row (or hid it) and took focus with it: the next row, else the one before, else the list (decision 0076) */
       var ae = document.activeElement; if (!ae || ae === document.body || !ae.isConnected) {
-        var to = near.filter(function (r) { return r.isConnected && r.getClientRects().length; })[0];
+        var to = near.find(function (r) { return r.isConnected && r.getClientRects().length; });
         var target = to && (to.querySelector(':scope > .s4-list-item, :scope > [data-swipe-face]') || to);
         if (target && target.tabIndex < 0 && !target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
         if (target) target.focus({ preventScroll: true }); else S4.util.land();

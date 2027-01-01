@@ -18,7 +18,7 @@
     });
     var stop = function (current) {
       var list = enabled();
-      var t = current && list.indexOf(current) >= 0 ? current : (list.filter(function (b) { return b.getAttribute('aria-pressed') === 'true'; })[0] || list[0]);
+      var t = current && list.indexOf(current) >= 0 ? current : (list.find(function (b) { return b.getAttribute('aria-pressed') === 'true'; }) || list[0]);
       items().forEach(function (b) { b.tabIndex = b === t ? 0 : -1; });
     };
     var select = function (seed) {
@@ -44,7 +44,7 @@
     if (theme) {
       select(S4.theme().seed);
       S4.util.live(g, function (signal) { document.addEventListener('s4-theme', function (e) { select((e.detail || S4.theme()).seed); }, { signal: signal }); });
-    } else { stop(); showName(items().filter(function (b) { return b.getAttribute('aria-pressed') === 'true'; })[0] || null); }
+    } else { stop(); showName(items().find(function (b) { return b.getAttribute('aria-pressed') === 'true'; }) || null); }
 
     g.addEventListener('click', function (e) {
       var b = e.target.closest('.s4-swatch');

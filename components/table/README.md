@@ -125,7 +125,8 @@ scroll position once, draws, then measures the new rows together (no reading ins
 page (10,000 rows, Chromium in this sandbox): first draw of the data 25 ms, sorting 10,000 rows 43 ms, about 20 rows in
 the page at any time (under 830 elements in the table while scrolling from top to bottom), a smooth scroll at 60 frames a
 second with the median frame at 16.7 ms. Every drawn row carries `aria-rowindex`; the table carries `aria-rowcount`, so a
-screen reader says "row 4,812 of 5,002".
+screen reader says "row 4,812 of 5,002". The row with the focus stays drawn wherever the table is scrolled to, by itself, with a third
+spacer between it and the view, so the keyboard goes on from it and a scroll after a click costs no more than one before it (round 162).
 
 **Keyboard (data tables, the WAI-ARIA grid pattern, decision 0065):** two Tab stops, the header and the body, and Tab
 leaves the table for the next control. **Header:** Left and Right move through every header control (Select All, each

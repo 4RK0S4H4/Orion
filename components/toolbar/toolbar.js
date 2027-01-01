@@ -13,7 +13,7 @@
     };
     function rove(active) { items().forEach(function (el) { el.tabIndex = el === active ? 0 : -1; }); }
     var list = items();
-    rove(list.filter(function (el) { return el.tabIndex === 0 && el.hasAttribute('tabindex'); })[0] || list[0]);
+    rove(list.find(function (el) { return el.tabIndex === 0 && el.hasAttribute('tabindex'); }) || list[0]);
 
     bar.addEventListener('focusin', function (e) { if (items().indexOf(e.target) >= 0) rove(e.target); });
     bar.addEventListener('keydown', function (e) {

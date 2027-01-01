@@ -94,7 +94,7 @@
       if (keep && !quiet) { var b = box(), h = rowsIn(b[0], b[1]).length, w = b[3] - b[2] + 1; S4.util.say(h * w > 1 ? W('{cells} selected, {rows} by {columns}', { cells: many(h * w, CELLS), rows: many(h, ROWS), columns: many(w, COLS) }) : W('1 cell selected')); }
     }
     d.go = function (n) {   /* from the header, the selection, or keepPlace: the same column, or the one whose header had the focus */
-      var a = document.activeElement, th = a && a.closest('thead th'); if (th) cc = c.cols.filter(function (x) { return x.th === th; })[0] || cc;
+      var a = document.activeElement, th = a && a.closest('thead th'); if (th) cc = c.cols.find(function (x) { return x.th === th; }) || cc;
       go(n, at());
     };
     d.keepPlace = function () { if (d.items.length) go(d.current, at()); else S4.util.land(); };
@@ -576,7 +576,7 @@
       });
     }
     var need = 0; cols.cols.forEach(function (c) { c.least = c.word ? Math.min(c.word, c.width) : c.width; if (!c.hidden && !(c.prio && !c.keep)) need += c.least; });
-    var first = cols.cols.filter(function (c) { return c.kind === 'field' && !c.hidden; })[0], hold = need > room + 1 && first && first.th.hasAttribute('data-primary');
+    var first = cols.cols.find(function (c) { return c.kind === 'field' && !c.hidden; }), hold = need > room + 1 && first && first.th.hasAttribute('data-primary');
     if (first && (hold ? !first.pin : first.held)) { first.held = hold; first.pin = hold ? 'start' : ''; cols.pinSort(); cols.headerOrder(); if (cols.onChange) cols.onChange('fold'); }
   };
   /* columns that are not on screen are never a secret: "2 Columns Hidden" stands under the table and opens the Columns menu (the app's

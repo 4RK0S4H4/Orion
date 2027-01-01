@@ -985,6 +985,7 @@ Do, then offer Undo, instead of "Are you sure?".
 - More than about 50 rows, or rows from data: `S4.table(el, opts).setRows(rows)` (virtual rows, a real `<table>`, the
   identifying column `data-pin`ned; `data-resizable`, `data-key`, `data-column-menu` for daily tools; `data-edit` only for
   short values, with Undo).
+- Only the rows in view are drawn, and the one with the focus, alone, however far it is scrolled away (`test:table`, part 15). [round 162]
 - Data tables are the grid pattern: one Tab stop for the header and one for the body. They say their header keys (Up from
   the first row, then arrows) in an `aria-description` and a `p.s4-table-hint`; keep both. On a touch screen the hint shows
   after the first navigation key.
