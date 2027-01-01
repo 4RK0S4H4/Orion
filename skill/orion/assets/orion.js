@@ -1866,7 +1866,7 @@
     var toggle = kind === 'toggle';
     lg.setAttribute('data-kind', kind || ''); lg.toggleAttribute('data-toggle', toggle);
     if (toggle) S4.util.words(el).to(lg, 'aria-label', 'Series shown'); else lg.removeAttribute('aria-label');
-    var was = lg.contains(document.activeElement) && document.activeElement.getAttribute('data-series');
+    var was = lg.contains(document.activeElement) && document.activeElement.dataset.series;
     lg.textContent = '';
     items.forEach(function (it) {
       var li = h('li', '', null, lg), on = li;
@@ -1881,7 +1881,7 @@
       lg._s4wired = true;
       lg.addEventListener('click', function (e) {
         var b = e.target.closest('.s4-chart-series'); if (!b) return;
-        var off = el._s4off = el._s4off || {}, name = b.getAttribute('data-series');
+        var off = el._s4off = el._s4off || {}, name = b.dataset.series;
         if (!off[name] && lg.querySelectorAll('[aria-pressed="true"]').length <= 1) return;   /* one series always stays */
         off[name] = !off[name];
         b.focus(); draw(el);
@@ -1965,7 +1965,7 @@
     }
     if ((type === 'donut' || type === 'histogram') && all.length > 1) { all = all.slice(0, 1); said.push(m.W(all[0].name ? 'Shows {name} only. The table has them all.' : 'Shows the first series only. The table has them all.', all[0])); warn(el, type + ' draws one series'); }
     var S = all.filter(function (s) { return !off[s.name]; }); if (!S.length) S = all.slice(0, 1);
-    var n = S.length, many = all.length > 1, count = m.count, toggle = el.getAttribute('data-legend') === 'toggle' && many && type !== 'heat';
+    var n = S.length, many = all.length > 1, count = m.count, toggle = el.dataset.legend === 'toggle' && many && type !== 'heat';
 
     el.toggleAttribute('data-side', side);
     var rolls = [], nums = el._s4nums || {}, news = el._s4nums = {};
@@ -2016,7 +2016,7 @@
         var mid = ((a0 + a1) / 2) * Math.PI / 180;
         hits.push({ ax: cx + R * Math.cos(mid), ay: cy + R * Math.sin(mid), from: a0 + 90, to: a1 + 90, head: p.name, rows: function () { return [{ value: fmt(p.v) + ' · ' + share(p), key: p.ci + 1 }]; }, hot: function () { path(d, 's4-chart-arc', p.ci, hot); } });
       });
-      figure('total', cx, cy, short(sum), 'centre', true); figure('under', cx, cy, el.getAttribute('data-total-label') || m.W('Total'), 'under');
+      figure('total', cx, cy, short(sum), 'centre', true); figure('under', cx, cy, el.dataset.totalLabel || m.W('Total'), 'under');
       legend(el, parts.map(function (p) { return { name: p.name, key: p.ci + 1, values: p.v == null ? [m.none, ''] : [fmt(p.v), share(p)] }; }), 'parts');
       words = [parts.map(function (p) { return p.name + ' ' + fmt(p.v) + (p.v == null ? '' : ' (' + share(p) + ')'); }).join(', ')];
       sheet = function () { return { heads: ['', s.name || m.W('Value')].concat(m.series.slice(1).map(function (o) { return o.name; })), rows: m.labels.map(function (l, i) { return [m.text(i)].concat(m.series.map(function (o) { return o.values[i] == null ? null : fmt(o.values[i]); })); }) }; };
@@ -2039,7 +2039,7 @@
 
     /* ---- lines, areas and columns ---- */
     function upstanding() {
-      var lim = limits(), fit = type === 'line' && el.getAttribute('data-base') === 'fit', dom = domain(fit ? lim[0] : Math.min(0, lim[0]), fit ? lim[1] : Math.max(0, lim[1]));
+      var lim = limits(), fit = type === 'line' && el.dataset.base === 'fit', dom = domain(fit ? lim[0] : Math.min(0, lim[0]), fit ? lim[1] : Math.max(0, lim[1]));
       var g = canvas(dom, whole(m)), Y = g.Y, ts = m.t, to = ts && along(ts), ps = ts && ts.map(to), t0 = ts && ps[0], t1 = ts && ps[count - 1], X, band;
       /* how much room the end needs: the last value of one series, or the names of a few whose ends stand apart */
       var last = S.map(function (s) { for (var i = count - 1; i >= 0; i--) if (s.values[i] != null) return i; return -1; }), endLabels = null, solo = line && n === 1;
@@ -2127,7 +2127,7 @@
     function canvas(dom, ints, wide) {
       H = Math.round(clamp(W * 0.5, 176, 264));
       var tk = ticks(dom[0], dom[1], H > 220 ? 4 : 3, ints), tall = 0;
-      if (el.getAttribute('data-base') === 'fit' && type === 'line') { tk = tk.filter(function (t) { return t > dom[0] - (tk[1] - tk[0]) && t < dom[1] + (tk[1] - tk[0]); }); }
+      if (el.dataset.base === 'fit' && type === 'line') { tk = tk.filter(function (t) { return t > dom[0] - (tk[1] - tk[0]) && t < dom[1] + (tk[1] - tk[0]); }); }
       var yr = refs('y'), side = yr.map(function (r) { return { s: r.name || '', v: refText(r, short), y: 0, r: r }; });
       var g = { lo: tk[0], hi: tk[tk.length - 1], left: Math.ceil(max(tk.map(function (t) { return tw(short(t)); }))) + 10, right: line || wide ? 6 : 2, top: 20, bottom: H - 24 };
       var xr = refs('x'); if (xr.length) g.top += 16;
@@ -2201,11 +2201,11 @@
 
     /* ---- how often: raw numbers sorted into even steps ---- */
     function histogram() {
-      var v = values[0], gone = S[0].values.length - v.length, lo = min(v), hi = max(v), ints = v.every(function (x) { return x % 1 === 0; }), step = nice((hi - lo || 1) / (+el.getAttribute('data-bins') || clamp(Math.sqrt(v.length), 5, W < 400 ? 14 : 24)), ints);
+      var v = values[0], gone = S[0].values.length - v.length, lo = min(v), hi = max(v), ints = v.every(function (x) { return x % 1 === 0; }), step = nice((hi - lo || 1) / (+el.dataset.bins || clamp(Math.sqrt(v.length), 5, W < 400 ? 14 : 24)), ints);
       var b0 = Math.floor(lo / step + 1e-9), k = Math.max(1, Math.floor(hi / step + 1e-9) - b0 + (hi / step % 1 || hi === lo || ints ? 1 : 0)), counts = []; for (var i = 0; i < k; i++) counts.push(0);
       v.forEach(function (x) { counts[clamp(Math.floor(x / step + 1e-9) - b0, 0, k - 1)]++; });
       var edge = function (i) { return +((b0 + i) * step).toPrecision(12); }, each = ints && step === 1, range = function (i) { return each ? fmt(edge(i)) : fmt(edge(i)) + ' – ' + fmt(edge(i + 1)); }, cf = numbers(el), g;
-      short = numbers(el, '', true); var dom = domain(0, max(counts)); g = canvas(dom, true); var sx = numbers(el, el.getAttribute('data-format'), true);
+      short = numbers(el, '', true); var dom = domain(0, max(counts)); g = canvas(dom, true); var sx = numbers(el, el.dataset.format, true);
       var pw = W - g.left - g.right, w = pw / k, X = function (x) { return g.left + (x / step - b0) * w; };
       g.axis(each ? thinned(k, function (i) { return { x: g.left + (i + 0.5) * w, s: sx(edge(i)) }; }, tw, W) : thinned(k + 1, function (i) { return { x: g.left + i * w, s: sx(edge(i)) }; }, tw, W));
       short = sx; g.refs(function (x) { return typeof x === 'number' ? clamp(X(x) + (each ? w / 2 : 0), g.left, W - g.right) : null; });
@@ -2222,7 +2222,7 @@
 
     /* ---- two numbers for each thing: how they go together ---- */
     function scatter() {
-      var xn = el.getAttribute('data-x-name') || 'X', yn = el.getAttribute('data-name') || el.getAttribute('data-y-name') || 'Y', xf = el.getAttribute('data-x-format'), fx = numbers(el, xf), sx = numbers(el, xf, true), pts = [], gone = 0, rowsAll = [];
+      var xn = el.dataset.xName || 'X', yn = el.dataset.name || el.dataset.yName || 'Y', xf = el.dataset.xFormat, fx = numbers(el, xf), sx = numbers(el, xf, true), pts = [], gone = 0, rowsAll = [];
       m.series.forEach(function (s) { (s.points || []).forEach(function (p) { var o = Array.isArray(p) ? { x: p[0], y: p[1], label: p[2] } : p, q = { s: s, x: num(o.x), y: num(o.y), label: o.label || '' }; rowsAll.push(q); if (q.x == null || q.y == null) gone++; else if (S.indexOf(s) >= 0) pts.push(q); }); });
       sheet = function () { var titled = rowsAll.some(function (q) { return q.label; }); return { heads: [''].concat(many ? [m.W('Series')] : [], [xn, yn]), rows: rowsAll.map(function (q, i) { return [titled ? q.label : String(i + 1)].concat(many ? [q.s.name] : [], [q.x == null ? null : fx(q.x), q.y == null ? null : fmt(q.y)]); }) }; };
       named(1, 1);
@@ -2328,16 +2328,16 @@
   function day(d) { return d.toISOString().slice(0, 10); }
   function rangeOf(ctl, value) {
     if (value === 'custom') {
-      var a = ctl.querySelector('.s4-chart-range-custom input[type="date"][data-range-end]'), b = a && document.getElementById(a.getAttribute('data-range-end'));
+      var a = ctl.querySelector('.s4-chart-range-custom input[type="date"][data-range-end]'), b = a && document.getElementById(a.dataset.rangeEnd);
       if (!a || !a.value) return null;
       var to = b && b.value || a.value;
       return { from: a.value, to: to, days: Math.round((new Date(to) - new Date(a.value)) / D1) + 1, value: value };
     }
-    var n = +value || 30, end = new Date(ctl.getAttribute('data-today') || Date.now());
+    var n = +value || 30, end = new Date(ctl.dataset.today || Date.now());
     return { from: day(new Date(end - (n - 1) * D1)), to: day(end), days: n, value: value };
   }
   S4.register('chart-range', '.s4-chart-range', function (ctl) {
-    var custom = ctl.querySelector('.s4-chart-range-custom'), target = ctl.getAttribute('data-for') && document.querySelector(ctl.getAttribute('data-for'));
+    var custom = ctl.querySelector('.s4-chart-range-custom'), target = ctl.dataset.for && document.querySelector(ctl.dataset.for);
     var send = function (r) { if (!r) return; S4.util.emit(ctl, 's4-range', r); if (target) S4.util.emit(target, 's4-range', r); };
     ctl.addEventListener('s4-change', function (e) {
       if (!e.target.matches('.s4-button-group')) return;
@@ -2874,7 +2874,7 @@ S4.register('fab', '.s4-fab-label', function (label) {
       if (app && S4.pages) {
         /* inside an app: the same chrome and Back as a pushed page */
         if (on && !fromHistory) {
-          split._s4title = S4.pages.sub(app, { title: split.getAttribute('data-detail-title') || '', close: function () { set(split, false, true); } });
+          split._s4title = S4.pages.sub(app, { title: split.dataset.detailTitle || '', close: function () { set(split, false, true); } });
           /* one Back: with the bar's on screen, the pane's own steps aside (round 159) */
           split.toggleAttribute('data-s4-back', [].some.call(app.querySelectorAll('.s4-app-bar-back'), function (b) { return b.getClientRects().length; }));
         }
@@ -2888,10 +2888,10 @@ S4.register('fab', '.s4-fab-label', function (label) {
   }
   /* ---------- resizable panes ---------- */
   var MIN = 200;
-  function side(split) { return split.getAttribute('data-layout') === 'supporting' ? '--s4-split-support' : '--s4-split-list'; }
+  function side(split) { return split.dataset.layout === 'supporting' ? '--s4-split-support' : '--s4-split-list'; }
   function limits(split) { var w = split.getBoundingClientRect().width; return { min: Math.min(MIN, w / 3), max: Math.max(MIN, w * 0.6) }; }
-  function store(split, v) { var k = split.getAttribute('data-resize-key'); if (!k) return; try { if (v === undefined) return JSON.parse(localStorage.getItem('s4-split:' + k) || 'null'); localStorage.setItem('s4-split:' + k, JSON.stringify(v)); } catch (e) {} return null; }
-  function current(split) { var p = split.getAttribute('data-layout') === 'supporting' ? split.querySelector(':scope > .s4-split-pane:last-child') : split.querySelector(':scope > .s4-split-pane'); return p ? p.getBoundingClientRect().width : 0; }
+  function store(split, v) { var k = split.dataset.resizeKey; if (!k) return; try { if (v === undefined) return JSON.parse(localStorage.getItem('s4-split:' + k) || 'null'); localStorage.setItem('s4-split:' + k, JSON.stringify(v)); } catch (e) {} return null; }
+  function current(split) { var p = split.dataset.layout === 'supporting' ? split.querySelector(':scope > .s4-split-pane:last-child') : split.querySelector(':scope > .s4-split-pane'); return p ? p.getBoundingClientRect().width : 0; }
   function sync(split) {
     var g = split.querySelector(':scope > .s4-split-grip'); if (!g) return;
     var l = limits(split), collapsed = split.hasAttribute('data-collapsed');
@@ -2918,11 +2918,11 @@ S4.register('fab', '.s4-fab-label', function (label) {
   function resizable(split) {
     var panes = split.querySelectorAll(':scope > .s4-split-pane'); if (panes.length < 2) return;
     var g = S4.util.own(S4.util.el('div', 's4-split-grip')); g.tabIndex = 0;
-    if (split.getAttribute('data-resize-label')) g.setAttribute('aria-label', split.getAttribute('data-resize-label')); else S4.util.words(split).to(g, 'aria-label', 'Resize panes');
+    if (split.dataset.resizeLabel) g.setAttribute('aria-label', split.dataset.resizeLabel); else S4.util.words(split).to(g, 'aria-label', 'Resize panes');
     split.insertBefore(g, panes[1]);
     var saved = store(split);
     if (saved && saved.size) { split.style.setProperty(side(split), saved.size + 'px'); split._s4size = saved.size; if (saved.collapsed) split.setAttribute('data-collapsed', ''); }
-    var supporting = split.getAttribute('data-layout') === 'supporting';
+    var supporting = split.dataset.layout === 'supporting';
     S4.util.grip(g, function () {
       var rtl = S4.util.rtl(split);
       return function (ev) {
@@ -3951,12 +3951,9 @@ S4.register('nav-rail', '.s4-nav-rail', function (rail) {
   function openContext(host, x, y) {
     var menu = document.getElementById(host.dataset.contextMenu);
     if (!menu || !S4.menu) return false;
-    var point = { getBoundingClientRect: function () { return { left: x, right: x, top: y, bottom: y, width: 0, height: 0 }; },
-      setAttribute: function () {}, focus: function () { if (host.focus) host.focus({ preventScroll: true }); }, contains: function () { return false; } };
     menu.contextTarget = host;
     S4.util.emit(menu, 's4-context', { target: host, x: x, y: y });
-    S4.menu.close(menu, false);
-    requestAnimationFrame(function () { S4.menu.open(menu, point); });
+    S4.menu.at(menu, x, y, host);
     return true;
   }
   document.addEventListener('contextmenu', function (e) {
@@ -5495,7 +5492,7 @@ S4.register('accordion', '.s4-accordion', function (acc) {
   function parts(el) { return S4.util.all(el, ':scope > [data-when]'); }
   function skeleton(part) {
     if (part.children.length || !part.hasAttribute('data-rows')) return;
-    var n = Math.max(1, +part.getAttribute('data-rows') || 3), html = '';
+    var n = Math.max(1, +part.dataset.rows || 3), html = '';
     for (var i = 0; i < n; i++) html += '<div class="s4-states-row"><div class="s4-skeleton" data-shape="circle"></div><div class="s4-states-lines"><div class="s4-skeleton" data-shape="text"></div><div class="s4-skeleton" data-shape="text"></div></div></div>';
     part.innerHTML = html; part.setAttribute('aria-hidden', 'true');
   }
@@ -5504,7 +5501,7 @@ S4.register('accordion', '.s4-accordion', function (acc) {
     el._s4state = state; el.setAttribute('data-state', state);
     if (state === 'loading') el.setAttribute('aria-busy', 'true'); else el.removeAttribute('aria-busy');
     parts(el).forEach(function (p) {
-      var on = (' ' + p.getAttribute('data-when') + ' ').indexOf(' ' + state + ' ') >= 0, was = !p.hidden;
+      var on = (' ' + p.dataset.when + ' ').indexOf(' ' + state + ' ') >= 0, was = !p.hidden;
       if (on) skeleton(p);
       p.hidden = !on;
       if (on && !was && animate) S4.transition.fade(p, true);
@@ -5533,10 +5530,10 @@ S4.register('accordion', '.s4-accordion', function (acc) {
 
   S4.register('states', '.s4-states', function (el) {
     if (!el.hasAttribute('aria-live')) el.setAttribute('aria-live', 'polite');
-    el._s4base = el.getAttribute('data-state') || 'ready';
+    el._s4base = el.dataset.state || 'ready';
     apply(el, el._s4base, false);
     el.addEventListener('click', function (e) { var r = e.target.closest('[data-retry]'); if (r && el.contains(r)) S4.util.emit(el, 's4-retry', {}); });
-    if (el.getAttribute('data-offline') === 'auto' && navigator.onLine === false) apply(el, 'offline', false);
+    if (el.dataset.offline === 'auto' && navigator.onLine === false) apply(el, 'offline', false);
   });
 })();
 
@@ -5576,7 +5573,7 @@ S4.register('accordion', '.s4-accordion', function (acc) {
     movers.forEach(function (x, i) { var r = resting(x), dx = was[i].left - r.left, dy = was[i].top - r.top; if (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5) S4.transition.move(x, dx, dy); });
   }
   function groupLists(list) {
-    var g = list.getAttribute('data-reorder-group');
+    var g = list.dataset.reorderGroup;
     return g ? S4.util.all(document, '[data-reorder][data-reorder-group="' + g + '"]') : [list];
   }
   /* where an element sits in the layout, ignoring a glide it may be in the middle of (so rows that are still making
@@ -5596,7 +5593,7 @@ S4.register('accordion', '.s4-accordion', function (acc) {
        stand-in that travels through the lists; the item joins it when you let go. */
     var gap = document.createElement(item.tagName === 'LI' ? 'li' : 'div');
     gap.className = 's4-reorder-gap'; gap.setAttribute('aria-hidden', 'true');
-    gap.style.blockSize = r0.height + 'px'; gap.style.inlineSize = list.getAttribute('data-reorder') === 'horizontal' ? r0.width + 'px' : '';
+    gap.style.blockSize = r0.height + 'px'; gap.style.inlineSize = list.dataset.reorder === 'horizontal' ? r0.width + 'px' : '';
     item.parentElement.insertBefore(gap, item.nextSibling);
     var keep = item.getAttribute('style');
     item.style.position = 'fixed'; item.style.left = '0'; item.style.top = '0'; item.style.margin = '0'; item.style.boxSizing = 'border-box';
@@ -5614,7 +5611,7 @@ S4.register('accordion', '.s4-accordion', function (acc) {
       /* the list under the pointer (or the nearest one sideways), then the slot by the middles of its items */
       var best = null, bd = Infinity;
       lists.forEach(function (l) { var r = l.getBoundingClientRect(), dx = x < r.left ? r.left - x : x > r.right ? x - r.right : 0, dy = y < r.top ? r.top - y : y > r.bottom ? y - r.bottom : 0, d = dx * 3 + dy; if (d < bd) { bd = d; best = l; } });
-      var horizontal = best.getAttribute('data-reorder') === 'horizontal', before = null;
+      var horizontal = best.dataset.reorder === 'horizontal', before = null;
       /* the item's own middle decides, so it trades places when it is half way over a neighbour */
       var cx = x - grabX + r0.width / 2, cy = y - grabY + r0.height / 2;
       others(best).some(function (k) {
@@ -5722,7 +5719,7 @@ S4.register('accordion', '.s4-accordion', function (acc) {
     }
     if (!held) return;
     var cur = item.parentElement, all = kids(cur), i = all.indexOf(item), lists = groupLists(cur), li = lists.indexOf(cur);
-    var horizontal = cur.getAttribute('data-reorder') === 'horizontal', rtl = S4.util.rtl(cur), left = rtl ? 'ArrowRight' : 'ArrowLeft', right = rtl ? 'ArrowLeft' : 'ArrowRight', prevKey = horizontal ? left : 'ArrowUp', nextKey = horizontal ? right : 'ArrowDown';   /* left and right as the lists are read */
+    var horizontal = cur.dataset.reorder === 'horizontal', rtl = S4.util.rtl(cur), left = rtl ? 'ArrowRight' : 'ArrowLeft', right = rtl ? 'ArrowLeft' : 'ArrowRight', prevKey = horizontal ? left : 'ArrowUp', nextKey = horizontal ? right : 'ArrowDown';   /* left and right as the lists are read */
     if (e.key === 'Escape') { e.preventDefault(); h.setAttribute('aria-pressed', 'false'); if (h._s4home) place(item, h._s4home.list, h._s4home.next && h._s4home.next.parentElement === h._s4home.list ? h._s4home.next : null); h.focus(); say(W(h)('Move cancelled')); return; }
     var to = null, toList = cur;
     if (e.key === prevKey && i > 0) to = i - 1;
@@ -5820,7 +5817,7 @@ S4.register('accordion', '.s4-accordion', function (acc) {
   function sItems(el) { return S4.util.all(el, ':scope > li, :scope > [data-select-item], :scope > tr').filter(function (x) { return !x.matches('.s4-list-subheader'); }); }
   function shown(el) { return sItems(el).filter(function (x) { return !x.hidden && x.getClientRects().length; }); }
   function picked(el) { return sItems(el).filter(function (x) { return x.hasAttribute('data-picked'); }); }
-  function bar(el) { var s = el.getAttribute('data-selection-bar'); return s ? document.querySelector(s) : null; }
+  function bar(el) { var s = el.dataset.selectionBar; return s ? document.querySelector(s) : null; }
   function face(item) { return item.querySelector(':scope > .s4-list-item, :scope > [data-swipe-face], :scope > button, :scope > a[href]') || item.querySelector('button, a[href], [tabindex]') || item; }
   function sync(el) {
     var items = picked(el), n = items.length, b = bar(el);
@@ -6104,8 +6101,8 @@ S4.register('accordion', '.s4-accordion', function (acc) {
       if (cue && (start || end)) {
         /* the fades sit inside the pinned columns: their widths, and the height they cover (on the cue, not the wrap: a
            property the wrap hands down restyled every cell) */
-        var t = w.querySelector('table'), head = t && t.tHead && t.tHead.rows[t.tHead.rows.length - 1], ps = 0, pe = 0;
-        if (head) slice(head.cells).forEach(function (th) { if (th.hidden || !th.hasAttribute('data-pin')) return; var wd = th.getBoundingClientRect().width; if (th.getAttribute('data-pin') === 'end') pe += wd; else ps += wd; });
+        var t = w.querySelector('table'), head = t && headOf(t), ps = 0, pe = 0;
+        if (head) slice(head.cells).forEach(function (th) { if (th.hidden || !th.hasAttribute('data-pin')) return; var wd = th.getBoundingClientRect().width; if (th.dataset.pin === 'end') pe += wd; else ps += wd; });
         css = '--_cue-start:' + ps + 'px;--_cue-end:' + pe + 'px;--_cue-h:' + Math.min(w.clientHeight, t ? t.getBoundingClientRect().height : w.clientHeight) + 'px';
       }
       return function () {
@@ -6128,6 +6125,8 @@ S4.register('accordion', '.s4-accordion', function (acc) {
     ['focusin', 'focusout', 'keydown', 'keyup', 'pointerup'].forEach(function (n) { wrap.addEventListener(n, see); });
   }
   /* right-aligned figures: .s4-num (the documented class) or .num (the older name, still read) */
+  function headOf(table) { return table.tHead && table.tHead.rows[table.tHead.rows.length - 1]; }   /* the header row that names the columns */
+  function way(el, k) { var d = rtl(el) ? -1 : 1; return k === 'ArrowRight' ? d : k === 'ArrowLeft' ? -d : 0; }   /* an arrow key along the line: 1 on, -1 back, 0 neither */
   function isNum(el) { return el.classList.contains('s4-num') || el.classList.contains('num'); }
   S4.tableIsNum = isNum;
   /* icons drawn into row markup directly (rows come and go while scrolling; the page-wide icon pass never has to visit them) */
@@ -6169,17 +6168,17 @@ S4.register('accordion', '.s4-accordion', function (acc) {
   function Columns(table) {
     var self = this;
     this.table = table; this.wrap = wrapOf(table); this.W = S4.util.words(table);
-    this.key = table.getAttribute('data-key');
+    this.key = table.dataset.key;
     this.resizable = table.hasAttribute('data-resizable');
     var saved = store(this.key) || {};
     this.saved = saved;
-    var row = table.tHead && table.tHead.rows[table.tHead.rows.length - 1];
+    var row = headOf(table);
     this.cols = row ? slice(row.cells).map(function (th, i) {
       var kind = th.hasAttribute('data-check') ? 'check' : th.hasAttribute('data-row-expand') ? 'expand' : th.hasAttribute('data-row-actions') ? 'actions' : 'field';
-      var field = th.getAttribute('data-field') || (kind === 'field' ? 'c' + i : kind);
-      var label = (th.getAttribute('data-label') || th.textContent).trim();
-      var prio = kind === 'field' && th.hasAttribute('data-priority') ? Math.max(1, parseInt(th.getAttribute('data-priority'), 10) || 1) : 0;
-      return { th: th, kind: kind, field: field, label: label, index: i, pin: th.getAttribute('data-pin') === 'end' ? 'end' : th.hasAttribute('data-pin') ? 'start' : '', hidden: th.hidden, width: 0, prio: prio, folded: false, keep: false };
+      var field = th.dataset.field || (kind === 'field' ? 'c' + i : kind);
+      var label = (th.dataset.label || th.textContent).trim();
+      var prio = kind === 'field' && th.hasAttribute('data-priority') ? Math.max(1, parseInt(th.dataset.priority, 10) || 1) : 0;
+      return { th: th, kind: kind, field: field, label: label, index: i, pin: th.dataset.pin === 'end' ? 'end' : th.hasAttribute('data-pin') ? 'start' : '', hidden: th.hidden, width: 0, prio: prio, folded: false, keep: false };
     }) : [];
     /* the order, pins and hidden columns saved last time */
     if (saved.order) {
@@ -6271,8 +6270,7 @@ S4.register('accordion', '.s4-accordion', function (acc) {
       if (!room) return;   /* not on screen (a view not shown yet): measure when it shows (the wrap's ResizeObserver) */
       if (t._s4data ? !t._s4data.sized : !this.measured && !t.querySelector('tbody td')) return;   /* never from a header alone: a data table takes its first widths from its data, any other from its rows, whenever they come */
       if (!this.measured) {
-        var w = chose || vis.map(function (c) { return c.width || c.th.getBoundingClientRect().width; });
-        vis.forEach(function (c, i) { c.auto = !c.width; c.width = Math.max(self.min(c), Math.ceil(w[i]));   /* never round a column below its text: the last letter would wrap */ });
+                vis.forEach(function (c, i) { c.auto = !c.width; c.width = Math.max(self.min(c), Math.ceil(chose[i]));   /* never round a column below its text: the last letter would wrap */ });
         this.measured = true;
       }
       if (S4.tableFit && t.hasAttribute('data-fit-columns')) S4.tableFit(this, room);
@@ -6431,11 +6429,12 @@ S4.register('accordion', '.s4-accordion', function (acc) {
     if (typeof a === 'number' && typeof b === 'number') return a - b;
     return by(String(a), String(b));
   }
+  function filled(vs) { return vs.filter(function (v) { return v !== '' && v != null; }); }
   var AGG = {
     sum: function (vs) { return vs.reduce(function (a, v) { return a + (+v || 0); }, 0); },
-    avg: function (vs) { var n = vs.filter(function (v) { return v !== '' && v != null; }); return n.length ? AGG.sum(n) / n.length : null; },
-    min: function (vs) { var n = vs.filter(function (v) { return v !== '' && v != null; }); return n.length ? Math.min.apply(null, n) : null; },
-    max: function (vs) { var n = vs.filter(function (v) { return v !== '' && v != null; }); return n.length ? Math.max.apply(null, n) : null; },
+    avg: function (vs) { var n = filled(vs); return n.length ? AGG.sum(n) / n.length : null; },
+    min: function (vs) { var n = filled(vs); return n.length ? Math.min.apply(null, n) : null; },
+    max: function (vs) { var n = filled(vs); return n.length ? Math.max.apply(null, n) : null; },
     count: function (vs) { return vs.length; }
   };
 
@@ -6456,7 +6455,7 @@ S4.register('accordion', '.s4-accordion', function (acc) {
     this.rows = []; this.view = []; this.items = [];
     this.expanded = new Set(); this.collapsed = new Set();
     this.selectModel();
-    this.sortBy = null; this.pred = null; this.query = ''; this.groupBy = this.opts.group || table.getAttribute('data-group') || null;
+    this.sortBy = null; this.pred = null; this.query = ''; this.groupBy = this.opts.group || table.dataset.group || null;
     this.rendered = new Map(); this.current = 0; this.known = {};   /* known: each drawn item's height, by its key */
     this.body = table.tBodies[0] || table.appendChild(document.createElement('tbody'));
     this.body.textContent = '';
@@ -6473,10 +6472,10 @@ S4.register('accordion', '.s4-accordion', function (acc) {
       }).observe(this.wrap);
       S4.util.onLayoutChange(function () { self.rowH = 0; self.known = {}; self.sure = self.measuredRow = false; self.headH = null; self.schedule(); }, table);   /* a density, a type size, a face */
     }
-    var head = table.tHead && table.tHead.rows[table.tHead.rows.length - 1];
+    var head = headOf(table);
     if (head) head.setAttribute('aria-rowindex', '1');
-    this.menu = this.opts.rowMenu || (table.getAttribute('data-row-menu') && document.querySelector(table.getAttribute('data-row-menu')));
-    this.bar = table.getAttribute('data-selection-bar') && document.querySelector(table.getAttribute('data-selection-bar'));
+    this.menu = this.opts.rowMenu || (table.dataset.rowMenu && document.querySelector(table.dataset.rowMenu));
+    this.bar = table.dataset.selectionBar && document.querySelector(table.dataset.selectionBar);
     if (!table.hasAttribute('role')) table.setAttribute('role', 'grid');   /* the grid pattern (decision 0065): one Tab stop, arrows move */
     if (this.multi()) { table.setAttribute('aria-multiselectable', 'true'); table.setAttribute('data-s4-multiselect', ''); }
     if (table.hasAttribute('data-cells')) { if (S4.cells) S4.cells(this); else console.warn('Orion: data-cells needs the cells pack (orion.cells.min.js) before the table is made'); }   /* decision 0146 */
@@ -6497,7 +6496,7 @@ S4.register('accordion', '.s4-accordion', function (acc) {
   /* what a change left to draw is drawn before anything of it is read (ask(), below) */
   function lazy(name) { Object.defineProperty(Data.prototype, name, { get: function () { this.now(); return this['_' + name]; }, set: function (v) { this['_' + name] = v; } }); }
   Data.prototype = {
-    fmt: function (c, agg) { return formatter(agg === 'count' ? 'integer' : c.th.getAttribute('data-format'), this.table); },
+    fmt: function (c, agg) { return formatter(agg === 'count' ? 'integer' : c.th.dataset.format, this.table); },
     typing: function () { var a = document.activeElement; return a && a.matches('.s4-table-input') && this.table.contains(a) ? a : null; },
     spacer: function () { var tr = S4.util.el('tr', 's4-table-spacer'); tr.setAttribute('aria-hidden', 'true'); tr.innerHTML = '<td colspan="99"></td>'; return tr; },
     id: function (row, i) { return row[this.idKey] != null ? String(row[this.idKey]) : String(i); },
@@ -6515,7 +6514,7 @@ S4.register('accordion', '.s4-accordion', function (acc) {
         var data = custom ? drawnWidth(self.table, c.th, sample.map(function (r) { return custom(r[c.field], r); })) - pad : textWidth(sample.map(function (r) { return f(r[c.field]); }), self.table) + (edit ? 16 - self.c.slim() : 0);
         var touch = matchMedia('(hover: none)').matches;
         var head = textWidth([c.label], c.th) + (c.th.hasAttribute('aria-sort') ? 24 : 0) + (touch && self.table.hasAttribute('data-column-menu') ? 36 : 0);
-        var agg = c.th.getAttribute('data-total'); if (agg && AGG[agg]) head = Math.max(head, textWidth([self.fmt(c, agg)(AGG[agg](self.rows.map(function (r) { return r[c.field]; }))).replace(/\p{Nd}/gu, function (c) { return c > '9' ? c : '0'; })], c.th));   /* the total (tabular figures, all as wide as a 0) is the widest figure of its column (it was cut: “$672,4…”) */
+        var agg = c.th.dataset.total; if (agg && AGG[agg]) head = Math.max(head, textWidth([self.fmt(c, agg)(AGG[agg](self.rows.map(function (r) { return r[c.field]; }))).replace(/\p{Nd}/gu, function (c) { return c > '9' ? c : '0'; })], c.th));   /* the total (tabular figures, all as wide as a 0) is the widest figure of its column (it was cut: “$672,4…”) */
         c.width = Math.round(Math.min(320, Math.max(self.c.min(c), data, head) + pad));
       });
       this.c.measured = true; this.sized = true;
@@ -6583,11 +6582,16 @@ S4.register('accordion', '.s4-accordion', function (acc) {
       var keep = this.keepKey !== undefined ? this.keepKey : this.curKey(); this.keepKey = undefined;
       if (!this.same) this.compute();
       this.lengths(keep);
-      this.rendered.forEach(function (tr) { tr.remove(); }); this.rendered.clear();
+      /* the row with the focus has it again afterwards, wherever it is by then; when it is gone, the row in its place (round 162) */
+      var was = this.focusedRow(), spot = was && this.focusSpot(document.activeElement, was), held;
+      this.rendered.forEach(function (tr, key) { if (tr === was) held = key; tr.remove(); }); this.rendered.clear();
+      this.held = held;
       this.syncAll();
       /* where it was scrolled to when last seen (nothing is read after all this is written), but no lower than the new end */
       this.offsets();
-      if (this.headH == null) this.paint(); else if (this.wrap) this.put(Math.max(0, Math.min(this.y || 0, this.offs[this.items.length] + this.headH - this.viewport)), this.viewport || innerHeight, this.headH, 1);
+      if (this.headH == null) this.paint(); else if (this.wrap) this.put(this.still = Math.max(0, Math.min(this.y || 0, this.offs[this.items.length] + this.headH - this.viewport)), this.viewport || innerHeight, this.headH);
+      this.held = 0;
+      if (held) { var now = this.rendered.get(held); if (now) this.focusBack(now, spot); else this.keepPlace(); }
       this.announce();
       if (columns !== true) S4.util.emit(this.table, 's4-change', { type: 'view', count: this.view.length, total: this.rows.length });
     },
@@ -6618,7 +6622,7 @@ S4.register('accordion', '.s4-accordion', function (acc) {
         var cur = S4.states.get(this.states);
         if (!((cur === 'error' || cur === 'offline') && this._s4loaded === this.rows)) {
           this._s4loaded = this.rows;
-          var parts = this.states.querySelectorAll(':scope > [data-when]'), has = function (n) { return slice(parts).some(function (p) { return (' ' + p.getAttribute('data-when') + ' ').indexOf(' ' + n + ' ') >= 0; }); };
+          var parts = this.states.querySelectorAll(':scope > [data-when]'), has = function (n) { return slice(parts).some(function (p) { return (' ' + p.dataset.when + ' ').indexOf(' ' + n + ' ') >= 0; }); };
           var next = !this.rows.length ? 'empty' : !this.view.length && has('no-results') ? 'no-results' : 'ready';
           if (cur !== next) S4.states.set(this.states, next);
         }
@@ -6629,7 +6633,7 @@ S4.register('accordion', '.s4-accordion', function (acc) {
       var vis = this.c.visible();
       host.querySelectorAll('[data-table-skeleton]').forEach(function (part) {
         if (part.children.length) return;
-        var n = Math.max(1, +part.getAttribute('data-table-skeleton') || 6), cols = vis.filter(function (c) { return c.kind === 'field'; }).slice(0, 6), html = '<div class="s4-table-skeleton-head">' + cols.map(function () { return '<span class="s4-skeleton" data-shape="text"></span>'; }).join('') + '</div>';
+        var n = Math.max(1, +part.dataset.tableSkeleton || 6), cols = vis.filter(function (c) { return c.kind === 'field'; }).slice(0, 6), html = '<div class="s4-table-skeleton-head">' + cols.map(function () { return '<span class="s4-skeleton" data-shape="text"></span>'; }).join('') + '</div>';
         for (var i = 0; i < n; i++) html += '<div class="s4-table-skeleton-row">' + cols.map(function (c, k) { return '<span class="s4-skeleton" data-shape="text" data-w="' + [72, 88, 56, 64, 80, 48][(i + k) % 6] + '"></span>'; }).join('') + '</div>';
         part.classList.add('s4-table-skeleton'); part.style.setProperty('--_cols', String(cols.length));
         part.innerHTML = html; part.setAttribute('aria-hidden', 'true');
@@ -6680,15 +6684,15 @@ S4.register('accordion', '.s4-accordion', function (acc) {
       this.dirty = true;
       return true;
     },
-    /* the rows around top, h tall, with six more to each side: writes only. bare: without the six, which come a frame later (a table drawn afresh answers sooner) */
-    put: function (top, h, headH, bare) {
+    /* the rows around top, h tall, with six more to each side: writes only. A table drawn afresh answers sooner with two, until it is scrolled */
+    put: function (top, h, headH) {
       var self = this; this.offsets();
-      var n = this.items.length, y0 = Math.max(0, top - headH), over = bare ? 0 : 6;
+      var n = this.items.length, y0 = Math.max(0, top - headH), over = top === this.still ? 2 : 6;
       var first = n ? Math.max(0, this.at(y0) - over) : 0, last = n ? Math.min(n - 1, this.at(y0 + h) + over) : -1;
       /* the row with the focus stays drawn however far it is scrolled away, by itself, so the keyboard never loses its place;
          what lies between it and the view is one spacer, as above and below (it used to be up to 200 rows: a scroll after a click crawled) */
       var a = document.activeElement, f = -1, want = new Map(), add = function (i) { want.set(self.keyOf(self.items[i]), i); };
-      this.rendered.forEach(function (tr, key) { if (tr.contains(a)) { f = +tr.dataset.n; if (!self.items[f] || self.keyOf(self.items[f]) !== key) f = self.find(key); } });   /* rows may have come or gone above it */
+      this.rendered.forEach(function (tr, key) { if (tr.contains(a)) { f = +tr.dataset.n; if (!self.items[f] || self.keyOf(self.items[f]) !== key) f = self.find(key); } }); if (this.held) f = this.find(this.held);   /* rows may have come or gone above it */
       this.first = first; this.last = last; if (f >= first && f <= last) f = -1; this.far = f;
       if (f >= 0 && f < first) add(f);
       for (var i = first; i <= last; i++) add(i);
@@ -6730,7 +6734,7 @@ S4.register('accordion', '.s4-accordion', function (acc) {
         tr.innerHTML = vis.map(function (c) {
           var pin = self.c.style(c);
           if (c === firstField) return '<th scope="rowgroup"' + pin + '><button type="button" class="s4-table-group-toggle" aria-expanded="' + !collapsed + '" tabindex="-1">' + icon('chevron-down') + '<span class="s4-table-group-name">' + esc(it.key) + '</span><span class="s4-table-group-count">' + self.W('{n}', { n: it.list.length }) + '</span></button></th>';
-          var agg = c.th.getAttribute('data-total');
+          var agg = c.th.dataset.total;
           if (agg && AGG[agg] && c.kind === 'field') { var vals = it.list.map(function (i) { return self.rows[i][c.field]; }); return '<td class="s4-num"' + pin + ' data-label="' + esc(c.label) + '">' + esc(self.fmt(c, agg)(AGG[agg](vals))) + '</td>'; }
           return '<td' + pin + ' data-label=""></td>';
         }).join('');
@@ -6795,7 +6799,7 @@ S4.register('accordion', '.s4-accordion', function (acc) {
       if (c.kind === 'actions') return '<td data-row-actions data-label=""' + pin + '><button type="button" class="s4-icon-button s4-table-row-menu" data-size="xs" tabindex="-1" aria-haspopup="menu" aria-expanded="false"' + (this.menu ? ' aria-controls="' + this.menu.id + '"' : '') + ' aria-label="' + esc(W('Actions for {name}', { name: name })) + '">' + icon('more-vert') + '</button></td>';
       var v = row[c.field], th = c.th, cls = isNum(th) ? ' class="s4-num"' : '';
       var attrs = cls + pin + ' data-label="' + esc(c.label) + '"' + (th.hasAttribute('data-primary') ? ' data-primary' : '') + (th.hasAttribute('data-wrap') ? ' data-wrap' : '') + (this.cellAttrs ? this.cellAttrs(c) : '');
-      var edit = th.getAttribute('data-edit');
+      var edit = th.dataset.edit;
       if (edit != null && !this.cellAttrs) {
         var shown = this.typed(v);
         return '<td' + attrs + ' data-edit tabindex="-1"><input class="s4-table-input" tabindex="-1" autocomplete="off"' + (edit === 'number' ? ' inputmode="decimal"' : '') + ' aria-label="' + esc(W('{a}, {b}', { a: c.label, b: name })) + '" value="' + esc(shown) + '"></td>';
@@ -6815,7 +6819,7 @@ S4.register('accordion', '.s4-accordion', function (acc) {
       var vis = this.c.visible(), rows = this.rows, view = this.view, self = this, first = vis.find(function (c) { return c.kind === 'field'; }), W = this.W, own = this.opts.noun, nouns = this.opts.nouns;
       if (nouns && nouns.trim) nouns = { one: own || W('row'), other: nouns };
       foot.innerHTML = '<tr aria-rowindex="' + (this.items.length + 2) + '">' + vis.map(function (c) {
-        var pin = self.c.style(c), agg = c.th.getAttribute('data-total');
+        var pin = self.c.style(c), agg = c.th.dataset.total;
         if (c === first) return '<th scope="row"' + pin + '>' + esc(W('Total')) + ' <span class="s4-table-foot-count">' + esc(nouns || own ? W('{n} {noun}', { n: view.length, noun: W.title(W.form(nouns || { one: own, other: own }, view.length)) }) : W(['{n} Row', '{n} Rows'], { n: view.length })) + '</span></th>';
         if (agg && AGG[agg]) { var v = AGG[agg](view.map(function (i) { return rows[i][c.field]; })); return '<td class="s4-num"' + pin + ' data-label="' + esc(agg === 'avg' ? W('Average {name}', { name: c.label }) : agg === 'count' ? W('Count of {name}', { name: c.label }) : c.label) + '">' + esc(self.fmt(c, agg)(v)) + '</td>'; }
         return '<td' + pin + ' data-label=""></td>';
@@ -6990,21 +6994,19 @@ S4.register('accordion', '.s4-accordion', function (acc) {
        removal), so restore(rows) puts them back in place; Undo never moves a record to the end. */
     remove: function (ids) {
       var gone = {}; (ids || []).forEach(function (id) { gone[String(id)] = true; });
-      var self = this, removed = [], at = [], had = this.focusedRow();
+      var self = this, removed = [], at = [];
       this.keepKey = this.curKey();   /* before the rows change under the items */
       this.rows = this.rows.filter(function (r, i) { var g = gone[self.id(r, i)]; if (g) { removed.push(r); at.push(i); } return !g; });
       ids.forEach(function (id) { self.selected.delete(String(id)); self.expanded.delete(String(id)); });
       this.setRows(this.rows); this.selectionChanged();
       removed.at = at;
-      if (had && (document.activeElement === document.body || !document.body.contains(document.activeElement))) this.keepPlace();
       return removed;
     },
     /* the rows come back where they were (rows from remove(), or { row, index } pairs); focus stays where it is */
     restore: function (removed, atList) {
       var at = atList || removed.at || [], rows = this.rows.slice();
       removed.forEach(function (r, k) { var i = at[k]; if (i == null || i > rows.length) i = rows.length; rows.splice(i, 0, r); });
-      var had = this.focusedRow(); this.setRows(rows); this.selectionChanged();
-      if (had && (document.activeElement === document.body || !document.body.contains(document.activeElement))) this.keepPlace();
+      this.setRows(rows); this.selectionChanged();
       return this;
     },
     focusedRow: function () { var a = document.activeElement; return a && this.table.contains(a) ? a.closest('tbody tr') : null; },
@@ -7020,13 +7022,13 @@ S4.register('accordion', '.s4-accordion', function (acc) {
       var own = this.opts.parse && this.opts.parse[c.field], th = c.th, W = this.W, no = function (why, n) { return { refuse: W(why, { name: c.label, n: n }) }; };
       if (raw === '' && th.hasAttribute('data-required')) return no(/* words */ '{name} can’t be empty');
       if (own) { var v = own(raw, row); return v && v.refuse ? v : { value: v }; }
-      if (th.getAttribute('data-edit') !== 'number') return { value: raw };
+      if (th.dataset.edit !== 'number') return { value: raw };
       if (raw === '') return { value: null };
-      var n = S4.util.number(this.table, raw), min = th.getAttribute('data-min'), max = th.getAttribute('data-max');
+      var n = S4.util.number(this.table, raw), min = th.dataset.min, max = th.dataset.max;
       if (isNaN(n)) return no(/* words */ '{name} needs a number');
-      if (th.getAttribute('data-format') === 'integer' && n % 1) return no(/* words */ '{name} needs a whole number');
-      if (min !== null && n < +min) return no(/* words */ '{name} can’t be less than {n}', +min);
-      if (max !== null && n > +max) return no(/* words */ '{name} can’t be more than {n}', +max);
+      if (th.dataset.format === 'integer' && n % 1) return no(/* words */ '{name} needs a whole number');
+      if (min != null && n < +min) return no(/* words */ '{name} can’t be less than {n}', +min);
+      if (max != null && n > +max) return no(/* words */ '{name} can’t be more than {n}', +max);
       return { value: n };
     },
     commit: function (input) {
@@ -7047,6 +7049,11 @@ S4.register('accordion', '.s4-accordion', function (acc) {
       S4.snackbar({ el: this.table, text: W('{name} changed', { name: c.label }), undo: put(before, val, true), redo: put(val, before) });
     },
     /* ---------- events ---------- */
+    flip: function (n, key) {   /* a group opened or closed by the person */
+      if (!this.collapsed.delete(key)) this.collapsed.add(key);
+      this.current = n; this.redraw(1); var row = this.row(n); if (row) row.focus({ preventScroll: true });
+    },
+    menuFor: function (it) { this.menuRow = this.rows[it.i]; this.menuId = this.id(this.menuRow, it.i); },   /* the row the row menu is about */
     wire: function () {
       var self = this, t = this.table;
       t.addEventListener('click', function (e) {
@@ -7060,13 +7067,13 @@ S4.register('accordion', '.s4-accordion', function (acc) {
         }
         var tr = e.target.closest('tbody tr'); if (!tr || !self.body.contains(tr)) return;
         var n = +tr.dataset.n, it = self.items[n]; if (!it) return;
-        if (it.t === 'g') { var k = it.key; if (self.collapsed.has(k)) self.collapsed.delete(k); else self.collapsed.add(k); self.current = n; self.redraw(1); var g = self.row(n); if (g) g.focus({ preventScroll: true }); return; }
+        if (it.t === 'g') { self.flip(n, it.key); return; }
         if (it.t !== 'r') return;
         self.current = n; self.roving();
         var id = self.id(self.rows[it.i], it.i);
         var exp = e.target.closest('.s4-table-expand'); if (exp) { self.expand(id); return; }
         var menuBtn = e.target.closest('.s4-table-row-menu');
-        if (menuBtn && self.menu) { self.menuRow = self.rows[it.i]; self.menuId = id; if (self.menu.matches(':popover-open') && self.menu._s4anchor === menuBtn) S4.menu.close(self.menu); else S4.menu.open(self.menu, menuBtn); return; }
+        if (menuBtn && self.menu) { self.menuFor(it); if (self.menu.matches(':popover-open') && self.menu._s4anchor === menuBtn) S4.menu.close(self.menu); else S4.menu.open(self.menu, menuBtn); return; }
         /* a row's own checkbox adds or removes that row (Shift: the range from the anchor), never clearing the others; it takes
            focus, as a click on its label gave it (GitHub #18: the click now lands on the box itself, and a Shift+click's
            mousedown takes no focus, so its row would not be the focused one) */
@@ -7083,7 +7090,15 @@ S4.register('accordion', '.s4-accordion', function (acc) {
         }
         self.activate(tr);
       });
-      t.addEventListener('pointerdown', function (e) { self.pointer = e.pointerType; }, true);
+      t.addEventListener('pointerdown', function (e) { self.pointer = e.pointerType; self.marked = !getSelection().isCollapsed; }, true);
+      /* a right-click opens the row's own menu where it was pressed (round 162); the browser's stays over a link, a field and text that was
+         already selected (a Mac selects the word under a right-click by itself), and a finger has the button */
+      t.addEventListener('contextmenu', function (e) {
+        var tr = e.target.closest('tbody tr[data-n]'), n = tr && +tr.dataset.n, it = tr && self.items[n];
+        if (!self.menu || !it || it.t !== 'r' || e.defaultPrevented || self.pointer === 'touch' || e.target.closest('a[href], input:not([type="checkbox"]), select, textarea, [contenteditable], [data-context-menu]') || (self.marked && getSelection().containsNode(e.target, true))) return;
+        e.preventDefault(); self.current = n; self.roving(); self.menuFor(it);
+        S4.menu.at(self.menu, e.clientX, e.clientY, document.activeElement);
+      });
       t.addEventListener('dblclick', function (e) {
         var tr = e.target.closest('tbody tr'); if (!tr || !self.body.contains(tr) || !self.multi() || self.pointer === 'touch') return;
         if (e.target.closest('a, button, input, label, select, textarea, [data-check]')) return;
@@ -7124,15 +7139,14 @@ S4.register('accordion', '.s4-accordion', function (acc) {
       var self = this, a = document.activeElement, tr = a && a.closest && a.closest('tbody tr[data-n]');
       if (!tr || !this.body.contains(tr)) return;
       var n = +tr.dataset.n, it = this.items[n], onRow = a === tr, page = this.pageSize();
-      var dir = rtl(this.table) ? -1 : 1, k = e.key;
+      var k = e.key, along = way(this.table, k), down = { ArrowDown: 1, ArrowUp: -1, PageDown: page, PageUp: -page }[k];
       if (k === 'ArrowUp' && !e.shiftKey && !e.ctrlKey && !e.metaKey && n === 0 && this.headTo()) { e.preventDefault(); return; }
       if (k === 'Escape' && !onRow) { e.preventDefault(); e.stopPropagation(); tr.focus({ preventScroll: true }); return; }
       /* selecting several (decision 0078): Shift with Up, Down, PageUp, PageDown, Home or End extends the rows from the anchor,
          from the row or from a cell (Orion selects rows, never cell ranges); Ctrl with them moves without selecting; Space
          and Shift+Space on the row; Ctrl+A every row shown; Escape clears. Plain Home and End stay the row's start and end. */
       if (this.multi() && (k !== ' ' || onRow) && this.sel.keydown(e, n)) return;
-      if (k === 'ArrowDown' || k === 'ArrowUp') { e.preventDefault(); this.go(n + (k === 'ArrowDown' ? 1 : -1)); return; }
-      if (k === 'PageDown' || k === 'PageUp') { e.preventDefault(); this.go(n + (k === 'PageDown' ? page : -page)); return; }
+      if (down) { e.preventDefault(); this.go(n + down); return; }
       /* Ctrl+Home and Ctrl+End: the first and last row; Home and End: the start and end of this row (the grid pattern) */
       if ((k === 'Home' || k === 'End') && (e.ctrlKey || e.metaKey || it.t !== 'r')) { e.preventDefault(); this.go(k === 'Home' ? 0 : this.items.length - 1); return; }
       if (k === 'Home' || k === 'End') {
@@ -7141,17 +7155,12 @@ S4.register('accordion', '.s4-accordion', function (acc) {
         to.focus({ preventScroll: true }); this.scrollCell(to === tr ? tr.cells[0] : to); return;
       }
       if (it.t === 'g') {
-        if (k === 'Enter' || k === ' ' || (k === 'ArrowRight') === (dir > 0) && (k === 'ArrowRight' || k === 'ArrowLeft')) {
-          var key = it.key, open = !this.collapsed.has(key), want = k === 'Enter' || k === ' ' ? !open : (k === 'ArrowRight') === (dir > 0);
-          e.preventDefault(); if (want !== open) { if (want) this.collapsed.delete(key); else this.collapsed.add(key); this.redraw(1); var g = this.row(n); if (g) g.focus({ preventScroll: true }); }
-        }
+        if (along || k === 'Enter' || k === ' ') { e.preventDefault(); if (!along || along > 0 === this.collapsed.has(it.key)) this.flip(n, it.key); }
         return;
       }
       if (it.t !== 'r') return;
       var ts = this.targets(tr), ti = ts.indexOf(a.closest('td[data-edit]') || a);
-      var fwd = (k === 'ArrowRight' && dir > 0) || (k === 'ArrowLeft' && dir < 0), back = (k === 'ArrowLeft' && dir > 0) || (k === 'ArrowRight' && dir < 0);
-      if (fwd && ts.length) { e.preventDefault(); var nx = ts[Math.min(ts.length - 1, ti + 1)]; nx.focus({ preventScroll: true }); this.scrollCell(nx); return; }
-      if (back) { e.preventDefault(); if (ti <= 0) { tr.focus({ preventScroll: true }); this.scrollCell(tr.cells[0]); } else { ts[ti - 1].focus({ preventScroll: true }); this.scrollCell(ts[ti - 1]); } return; }
+      if (along < 0 || along && ts.length) { e.preventDefault(); var x = ts[Math.min(ts.length - 1, ti + along)] || tr; if (along < 0 && ti < 1) x = tr; x.focus({ preventScroll: true }); this.scrollCell(x === tr ? tr.cells[0] : x); return; }
       if (onRow) {
         var id = this.id(this.rows[it.i], it.i);
         if (k === 'Enter') { e.preventDefault(); this.activate(tr); return; }
@@ -7160,20 +7169,17 @@ S4.register('accordion', '.s4-accordion', function (acc) {
       }
       /* a cell that edits: Enter puts the cursor in it (a key press is the person asking, decision 0049) */
       if (a.matches('td[data-edit]') && (k === 'Enter' || k === 'F2')) { e.preventDefault(); var inp = a.querySelector('input'); inp.defaultValue = inp.value; inp.focus({ preventScroll: true }); inp.select(); return; }
-      if (a.matches('td[data-edit], button') && k === 'Enter' && a.tagName === 'BUTTON') return;   /* buttons press themselves */
     },
     scrollCell: function (el) {
       var w = this.wrap, r = el.getBoundingClientRect(), wr = w.getBoundingClientRect();
-      var pinS = 0, pinE = 0;
-      this.table.querySelectorAll('thead th[data-pin="start"]').forEach(function (th) { pinS += th.getBoundingClientRect().width; });
-      this.table.querySelectorAll('thead th[data-pin="end"]').forEach(function (th) { pinE += th.getBoundingClientRect().width; });
+      var held = function (side) { var n = 0; t.querySelectorAll('thead th[data-pin="' + side + '"]').forEach(function (th) { n += th.getBoundingClientRect().width; }); return n; }, t = this.table, pinS = held('start'), pinE = held('end');
       if (el.closest('[data-pin]')) return;
       var ltr = !rtl(w), left = ltr ? wr.left + pinS : wr.left + pinE, right = ltr ? wr.right - pinE : wr.right - pinS;
       if (r.left < left) w.scrollLeft -= left - r.left; else if (r.right > right) w.scrollLeft += r.right - right;
     },
     /* ---------- the header: one Tab stop, arrows move along it (WAI-ARIA grid) ---------- */
     headTargets: function () {
-      var row = this.table.tHead && this.table.tHead.rows[this.table.tHead.rows.length - 1]; if (!row) return [];
+      var row = headOf(this.table); if (!row) return [];
       return slice(row.querySelectorAll('input, button, a[href], .s4-table-grip')).filter(function (x) { return !x.disabled && !x.closest('th[hidden]') && x.getClientRects().length; });
     },
     /* the grid's header keys are not on screen anywhere, so they are said: aria-description on the table for a screen reader,
@@ -7185,7 +7191,7 @@ S4.register('accordion', '.s4-accordion', function (acc) {
       var t = this.table, W = this.W;
       var many = this.multi();
       if (!t.hasAttribute('aria-description')) W.to(t, 'aria-description', many ? 'Arrow keys move between rows and cells. Space selects a row; Shift with Up, Down, Home, End or a click selects a range; Ctrl with a click adds or removes one, with the arrows moves without selecting; Ctrl+A selects every row shown; Escape clears. Up from the first row reaches the column headers: Left and Right move between each column\'s sort, options and resize controls, and Down returns to the rows.' : 'Arrow keys move between rows and cells. Up from the first row reaches the column headers: Left and Right move between each column\'s sort, options and resize controls, and Down returns to the rows.');
-      if (t.getAttribute('data-hint') === 'off' || !this.wrap || this.under('.s4-table-hint')) return;
+      if (t.dataset.hint === 'off' || !this.wrap || this.under('.s4-table-hint')) return;
       var h = S4.util.el('p', 's4-table-hint'); h.setAttribute('aria-hidden', 'true');
       W.to(h, '', many ? 'Shift with the arrows or a click selects a range, Ctrl adds one, Ctrl+A selects all. Up from the first row reaches the column headers: Left and Right choose sort, options or resize, Down comes back.' : 'Up from the first row reaches the column headers: Left and Right choose sort, options or resize, Down comes back.');
       var wrap = this.wrap, self = this;
@@ -7217,9 +7223,8 @@ S4.register('accordion', '.s4-accordion', function (acc) {
       head.addEventListener('keydown', function (e) {
         if (e.defaultPrevented || e.altKey) return;
         var ts = self.headTargets(), i = ts.indexOf(document.activeElement); if (i < 0) return;
-        var dir = rtl(t) ? -1 : 1, k = e.key, to = null;
-        if (k === 'ArrowRight') to = ts[Math.min(ts.length - 1, i + dir)] || ts[i];
-        else if (k === 'ArrowLeft') to = ts[Math.max(0, i - dir)] || ts[i];
+        var k = e.key, along = way(t, k), to;
+        if (along) to = ts[i + along] || ts[i];
         else if (k === 'Home') to = ts[0];
         else if (k === 'End') to = ts[ts.length - 1];
         else if (k === 'ArrowDown' && !document.activeElement.matches('[aria-haspopup], [data-menu]')) { e.preventDefault(); if (self.items.length) self.go(self.current); return; }
@@ -7294,7 +7299,6 @@ S4.register('accordion', '.s4-accordion', function (acc) {
         item('pin', W(c.pin ? 'Unpin Column' : 'Pin Column'), 'pin') + item('fit', W('Fit to Content'), 'columns') +
         item('left', W('Move Left'), ltr ? 'chevron-left' : 'chevron-right', ltr ? i <= 0 : i >= fs.length - 1) + item('right', W('Move Right'), ltr ? 'chevron-right' : 'chevron-left', ltr ? i >= fs.length - 1 : i <= 0) +
         '<hr class="s4-menu-divider">' + item('hide', W('Hide Column'), 'hidden', fs.length <= 1);
-      m.querySelectorAll('.s4-menu-item').forEach(function (b) { b.tabIndex = -1; });
     },
     say: function (text) {
       var live = this.live; if (!live) { live = this.live = S4.util.own(document.createElement('span')); live.className = 's4-visually-hidden'; live.setAttribute('role', 'status'); this.table.parentNode.insertBefore(live, this.table); }
@@ -7347,7 +7351,7 @@ S4.register('table', 'table.s4-table', function (table) {
       slice(tr.cells).forEach(function (cell) {
         var th = cols[c]; c += cell.colSpan || 1;
         if (!th || th.hasAttribute('data-check') || cell.hasAttribute('data-check')) return;
-        if ((!cell.hasAttribute('data-label') || cell._s4l === cell.getAttribute('data-label')) && (cell.colSpan || 1) === 1) { var l = th.textContent.trim(); if (cell._s4l !== l) cell.setAttribute('data-label', cell._s4l = l); }   /* not where the page wrote its own; again when the header's words change */
+        if ((!cell.hasAttribute('data-label') || cell._s4l === cell.dataset.label) && (cell.colSpan || 1) === 1) { var l = th.textContent.trim(); if (cell._s4l !== l) cell.setAttribute('data-label', cell._s4l = l); }   /* not where the page wrote its own; again when the header's words change */
         if (th.hasAttribute('data-primary')) cell.setAttribute('data-primary', '');
         if (isNum(th) && (cell.colSpan || 1) === 1) cell.classList.add('s4-num');
       });
@@ -7359,7 +7363,7 @@ S4.register('table', 'table.s4-table', function (table) {
   var NUM = /^[\s(+\-−]*(?:[A-Z]*\p{Sc}[A-Z]*|\P{Nd}+\u00a0)?[\s(+\-−]*(\d(?:[\d,.٫٬\s\u2019']*[\d.,])?)[%٪\s]*(?:[A-Z]*\p{Sc}[A-Z]*|\u00a0\P{Nd}+)?\)?$/u;
   function key(cell) {
     if (!cell) return { n: null, s: '' };
-    var own = cell.getAttribute('data-value'), raw = own ?? S4.util.digits(cell.textContent).trim(), m = own == null && NUM.exec(raw);
+    var own = cell.dataset.value, raw = own ?? S4.util.digits(cell.textContent).trim(), m = own == null && NUM.exec(raw);
     var n = own ? +own : m ? S4.util.number(table, m[1].replace(/[\u2019']/g, '')) * (/^\P{Nd}*[(\-−]/u.test(raw) ? -1 : 1) : NaN;
     return { n: isNaN(n) ? null : n, s: raw };
   }
@@ -7732,13 +7736,13 @@ S4.register('table', 'table.s4-table', function (table) {
     function words(x, row) {   /* the text an edit starts from */
       var own = d.opts.text && d.opts.text[x.field], v = row[x.field];
       if (own) return str(own(v, row));
-      return x.th.getAttribute('data-edit') === 'number' ? d.typed(v) : str(v);
+      return x.th.dataset.edit === 'number' ? d.typed(v) : str(v);
     }
     function read(x, text, row) {
       text = String(text).trim();
-      if (x.th.getAttribute('data-edit') === 'number' && !(d.opts.parse && d.opts.parse[x.field]) && text) {
+      if (x.th.dataset.edit === 'number' && !(d.opts.parse && d.opts.parse[x.field]) && text) {
         /* as the page's language and the column's own format write it: 1.234,5 in German, $1,240.00, 25%, a true minus */
-        var f = x.th.getAttribute('data-format') || '', raw = S4.util.digits(text).replace(/\u2212/g, '-');
+        var f = x.th.dataset.format || '', raw = S4.util.digits(text).replace(/\u2212/g, '-');
         if (/^currency/.test(f)) raw = raw.replace(/[A-Z]{0,3}\s?\p{Sc}|\b[A-Z]{3}\b/u, '');
         var pc = f === 'percent' && /[%٪]\s*$/.test(raw); if (pc) raw = raw.replace(/[%٪]/, '');
         var got = d.read(x, raw.trim(), row); if (pc && got.value != null) got.value = +(got.value / 100).toPrecision(12);
@@ -7762,7 +7766,7 @@ S4.register('table', 'table.s4-table', function (table) {
     function edit(text, all) {
       var n = d.current, id = idOf(n), v = at(), td = cellAt(n, v); if (id == null || !edits(cc) || !td) return false;
       var row = d.rows[item(n).i], b = typed(id, cc), start = b ? b.text : words(cc, row), input = S4.util.el('input', 's4-cell-input'); input.autocomplete = 'off'; input.spellcheck = false; input.tabIndex = -1;
-      if (cc.th.getAttribute('data-edit') === 'number') input.inputMode = 'decimal';
+      if (cc.th.dataset.edit === 'number') input.inputMode = 'decimal';
       input.setAttribute('aria-label', W('{a}, {b}', { a: cc.label, b: d.name(row) })); input.setAttribute('enterkeyhint', 'done');
       input.value = text != null ? text : start;
       ed = { id: id, c: cc, input: input, start: start }; from = null;
@@ -8154,9 +8158,9 @@ S4.register('table', 'table.s4-table', function (table) {
     var W = this.W = S4.util.words(el);
     this.el = el; this.opts = opts || {}; el._s4filter = this;
     this.id = el.id || (el.id = 's4-filter-' + (++uid));
-    this.target = this.opts.table || (el.getAttribute('data-for') && S4.table(document.querySelector(el.getAttribute('data-for'))));
+    this.target = this.opts.table || (el.dataset.for && S4.table(document.querySelector(el.dataset.for)));
     this.facets = this.opts.facets || [];
-    this.key = el.getAttribute('data-key');
+    this.key = el.dataset.key;
     /* what a row is called: noun and nouns, or nouns with every form the language has ({ one, few, many, other }) */
     this.nouns = this.opts.nouns && !this.opts.nouns.trim ? this.opts.nouns : this.opts.noun || this.opts.nouns ? { one: this.opts.noun || W('record'), other: this.opts.nouns || W('records') } : null;
     this.state = blank();
@@ -8809,12 +8813,12 @@ S4.register('table', 'table.s4-table', function (table) {
    data-here on the list sets the words for the marker (default "you are here"), data-done those for a finished step. */
 (function () {
   function sync(list) {
-    var here = list.getAttribute('data-here'), done = list.getAttribute('data-done'), W = S4.util.words(list);
+    var here = list.dataset.here, done = list.dataset.done, W = S4.util.words(list);
     if (!list.hasAttribute('role')) list.setAttribute('role', 'list');
     [].forEach.call(list.children, function (li) {
-      var state = li.getAttribute('data-state'), mark = li.querySelector(':scope > .s4-milestones-here'), label = li.getAttribute('data-label');
+      var state = li.dataset.state, mark = li.querySelector(':scope > .s4-milestones-here'), label = li.dataset.label;
       if (state === 'current') {
-        var v = Math.min(1, Math.max(0, +li.getAttribute('data-value') || 0));
+        var v = Math.min(1, Math.max(0, +li.dataset.value || 0));
         li.style.setProperty('--_value', String(v));
         if (v < 0.04) li.setAttribute('data-at', 'start'); else if (v > 0.96) li.setAttribute('data-at', 'end'); else li.removeAttribute('data-at');
         if (!mark) li.insertAdjacentHTML('beforeend', '<span class="s4-milestones-here" aria-hidden="true"></span>');
@@ -8890,14 +8894,14 @@ S4.register('table', 'table.s4-table', function (table) {
    S4.month.set / select: README.md. */
 (function () {
   /* the day a week starts on: the app's (0 or 1), else the language's */
-  function first_(el) { var v = el.getAttribute('data-week-start'); return v ? +v === 1 ? 1 : 0 : S4.util.weekStart(el); }
+  function first_(el) { var v = el.dataset.weekStart; return v ? +v === 1 ? 1 : 0 : S4.util.weekStart(el); }
   function pad(n) { return (n < 10 ? '0' : '') + n; }
   function iso(t) { return t.getFullYear() + '-' + pad(t.getMonth() + 1) + '-' + pad(t.getDate()); }
   function parse(v) { var m = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(v || ''); return m ? new Date(+m[1], m[2] - 1, +m[3]) : null; }
-  function weekOf(el, start) { var t = parse(el.getAttribute('data-week')) || parse(el.getAttribute('data-today')) || new Date(); return new Date(t.getFullYear(), t.getMonth(), t.getDate() - (t.getDay() - start + 7) % 7); }
+  function weekOf(el, start) { var t = parse(el.dataset.week) || parse(el.dataset.today) || new Date(); return new Date(t.getFullYear(), t.getMonth(), t.getDate() - (t.getDay() - start + 7) % 7); }
   function json(el, name) { try { return JSON.parse(el.getAttribute(name) || '{}') || {}; } catch (e) { return {}; } }
   function ym(el) {
-    var m = /^(\d{4})-(\d{1,2})/.exec(el.getAttribute('data-month') || ''), now = new Date();
+    var m = /^(\d{4})-(\d{1,2})/.exec(el.dataset.month || ''), now = new Date();
     return m ? { y: +m[1], m: +m[2] - 1 } : { y: now.getFullYear(), m: now.getMonth() };
   }
   function range(el, a, b) { return S4.util.intl(el, 'DateTimeFormat', { month: 'long', day: 'numeric', calendar: 'gregory' }).formatRange(a, b); }
@@ -8905,12 +8909,12 @@ S4.register('table', 'table.s4-table', function (table) {
 
   function draw(el, dir) {
     var at = ym(el), marks = json(el, 'data-marks'), labels = json(el, 'data-mark-labels'), start = first_(el), W = S4.util.words(el);
-    var today = el.getAttribute('data-today') || iso(new Date()), week = el.hasAttribute('data-week'), icons = json(el, 'data-icons');
+    var today = el.dataset.today || iso(new Date()), week = el.hasAttribute('data-week'), icons = json(el, 'data-icons');
     var first = week ? weekOf(el, start) : new Date(at.y, at.m, 1), days = week ? 7 : new Date(at.y, at.m + 1, 0).getDate(), lead = week ? 0 : (first.getDay() - start + 7) % 7;
     function day(d) { return new Date(first.getFullYear(), first.getMonth(), first.getDate() + d - 1); }
-    var picked = el.getAttribute('data-selected') || '', html = '', i;
+    var picked = el.dataset.selected || '', html = '', i;
     /* days that can't be picked (decision 0133): listed dates, weekdays (0 Sunday), and days outside a full-date data-min / data-max */
-    var lo = el.getAttribute('data-min') || '', hi = el.getAttribute('data-max') || '', offDates = ' ' + (el.getAttribute('data-disabled') || '') + ' ', offDays = el.getAttribute('data-disabled-days') || '';
+    var lo = el.dataset.min || '', hi = el.dataset.max || '', offDates = ' ' + (el.dataset.disabled || '') + ' ', offDays = el.dataset.disabledDays || '';
     function off(t, date) { return offDates.indexOf(' ' + date + ' ') >= 0 || offDays.indexOf(t.getDay()) >= 0 || (lo.length > 7 && date < lo) || (hi.length > 7 && date > hi); }
     if (!el.querySelector(':scope > .s4-month-head')) {
       el.innerHTML = '<div class="s4-month-head"><h3 class="s4-month-title" aria-live="polite"></h3>' +
@@ -8920,8 +8924,8 @@ S4.register('table', 'table.s4-table', function (table) {
       if (!el.hasAttribute('role')) el.setAttribute('role', 'group');
     }
     var prev = el.querySelector('[data-month-step="-1"]'), next = el.querySelector('[data-month-step="1"]'), key = at.y + '-' + pad(at.m + 1);
-    prev.setAttribute('aria-label', el.getAttribute('data-label-previous') || W(week ? 'Previous Week' : 'Previous Month'));
-    next.setAttribute('aria-label', el.getAttribute('data-label-next') || W(week ? 'Next Week' : 'Next Month'));
+    prev.setAttribute('aria-label', el.dataset.labelPrevious || W(week ? 'Previous Week' : 'Previous Month'));
+    next.setAttribute('aria-label', el.dataset.labelNext || W(week ? 'Next Week' : 'Next Month'));
     prev.disabled = !!lo && key <= lo.slice(0, 7);
     next.disabled = !!hi && key >= hi.slice(0, 7);
     S4.transition.swap(el.querySelector('.s4-month-title'), week ? range(el, first, day(7)) : fmt(el, { month: 'long', year: 'numeric' }, first));
@@ -8964,7 +8968,7 @@ S4.register('table', 'table.s4-table', function (table) {
   }
   function select(el, date) {
     if (date) el.setAttribute('data-selected', date); else el.removeAttribute('data-selected');
-    S4.util.all(el, '.s4-month-day').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-date') === date); });
+    S4.util.all(el, '.s4-month-day').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.date === date); });
   }
 
   S4.month = S4.month || {
@@ -8985,12 +8989,12 @@ S4.register('table', 'table.s4-table', function (table) {
     S4.util.words(el, function () { draw(el); });
     el.addEventListener('click', function (e) {
       var nav = e.target.closest('[data-month-step]'), day = e.target.closest('.s4-month-day');
-      if (nav && el.contains(nav)) { step(el, +nav.getAttribute('data-month-step')); return; }
+      if (nav && el.contains(nav)) { step(el, +nav.dataset.monthStep); return; }
       if (!day || !el.contains(day)) return;
-      var date = day.getAttribute('data-date'), on = day.getAttribute('aria-pressed') !== 'true';
+      var date = day.dataset.date, on = day.getAttribute('aria-pressed') !== 'true';
       if (day.getAttribute('aria-disabled') === 'true' || (!on && el.hasAttribute('data-pick'))) return;   /* a picked day stays picked (data-pick) */
       select(el, on ? date : '');
-      var to = on ? date : null, marks = on ? (day.getAttribute('data-marks') || '').split(/\s+/).filter(Boolean) : [];
+      var to = on ? date : null, marks = on ? (day.dataset.marks || '').split(/\s+/).filter(Boolean) : [];
       S4.util.emit(el, 's4-change', { value: to, marks: marks });
       S4.util.emit(el, 's4-select', { date: to, marks: marks });   /* its name until 3.0 (decision 0151) */
     });
@@ -11008,12 +11012,12 @@ S4.register('table', 'table.s4-table', function (table) {
     zone.addEventListener('drop', function (e) { e.preventDefault(); depth = 0; f.removeAttribute('data-over'); add(e.dataTransfer.files); });
     /* errors from .s4-form land on the input (it has no field around it): show them on the upload */
     new MutationObserver(function () {
-      var m = input.getAttribute('data-error');
+      var m = input.dataset.error;
       if (m) { f.setAttribute('data-error', m); if (sup) sup.textContent = m; } else if (f.hasAttribute('data-error') && variant !== 'avatar') { f.removeAttribute('data-error'); if (sup) sup.textContent = helper; }
     }).observe(input, { attributes: true, attributeFilter: ['data-error'] });
     new MutationObserver(function () { zone.disabled = input.disabled; f.toggleAttribute('data-disabled', input.disabled); }).observe(input, { attributes: true, attributeFilter: ['disabled'] });
     zone.disabled = input.disabled; f.toggleAttribute('data-disabled', input.disabled);
-    if (f.getAttribute('data-error') && sup) sup.textContent = f.getAttribute('data-error');   /* an error set in the markup */
+    if (f.dataset.error && sup) sup.textContent = f.dataset.error;   /* an error set in the markup */
     /* an avatar's Remove Photo button, if the page has one */
     var rmPhoto = f.querySelector('[data-upload-remove]');
     if (rmPhoto) rmPhoto.addEventListener('click', function () { entries.slice().forEach(function (e) { remove(e, true); }); setPhoto(null); changed(); say(W('Photo removed.')); });
@@ -12020,7 +12024,7 @@ S4.register('slider', '.s4-slider', function (s) {
     var items = function () { return S4.util.all(g, '.s4-swatch'); };
     var enabled = function () { return items().filter(function (b) { return !b.disabled; }); };
     items().forEach(function (b) {
-      var seed = b.getAttribute('data-seed') || '#000000';
+      var seed = b.dataset.seed || '#000000';
       if (!b.style.getPropertyValue('--s4-swatch-color')) b.style.setProperty('--s4-swatch-color', seed);
       if (!b.hasAttribute('aria-pressed')) b.setAttribute('aria-pressed', 'false');
       if (!b.querySelector('.s4-swatch-check')) { var k = S4.util.el('span', 's4-swatch-check'); k.setAttribute('aria-hidden', 'true'); b.appendChild(k); }
@@ -12032,7 +12036,7 @@ S4.register('slider', '.s4-slider', function (s) {
     };
     var select = function (seed) {
       var hit = null;
-      items().forEach(function (b) { var on = norm(b.getAttribute('data-seed')) === norm(seed); if (on && !hit) hit = b; });
+      items().forEach(function (b) { var on = norm(b.dataset.seed) === norm(seed); if (on && !hit) hit = b; });
       items().forEach(function (b) { b.setAttribute('aria-pressed', b === hit ? 'true' : 'false'); });
       if (document.activeElement && g.contains(document.activeElement)) stop(document.activeElement); else stop();
       showName(hit);
@@ -12042,7 +12046,7 @@ S4.register('slider', '.s4-slider', function (s) {
     var nameEl = null;
     function showName(hit) {
       if (!g.hasAttribute('data-show-name')) return;
-      var id = g.getAttribute('data-show-name');
+      var id = g.dataset.showName;
       if (!nameEl) {
         nameEl = id && document.getElementById(id);
         if (!nameEl) { nameEl = S4.util.own(S4.util.el('span', 's4-swatches-name')); nameEl.setAttribute('aria-hidden', 'true'); g.appendChild(nameEl); }
@@ -12058,7 +12062,7 @@ S4.register('slider', '.s4-slider', function (s) {
     g.addEventListener('click', function (e) {
       var b = e.target.closest('.s4-swatch');
       if (!b || !g.contains(b) || b.disabled) return;
-      var seed = norm(b.getAttribute('data-seed'));
+      var seed = norm(b.dataset.seed);
       var was = b.getAttribute('aria-pressed') === 'true';
       select(seed); stop(b);
       if (was) return;
@@ -12686,6 +12690,16 @@ S4.register('banner', '.s4-banner [data-dismiss]', function (btn) {
     S4.util.emit(menu, 's4-close', {});
   }
   S4.menu = { open: open, close: close };
+  /* app only */
+  /* at a point of the window (a right-click): focus goes back to el. A frame later, when the press that asked is over */
+  S4.menu.at = function (menu, x, y, el) {
+    close(menu, false);
+    requestAnimationFrame(function () {
+      open(menu, { getBoundingClientRect: function () { return new DOMRect(x, y, 0, 0); }, setAttribute: function () {}, contains: function () { return false; },
+        focus: function () { if (el && el.focus) el.focus({ preventScroll: true }); } });
+    });
+  };
+  /* end of app only */
 
   /* submenus: the item names its menu with data-submenu="id" */
   function openSub(item, focusFirst) {

@@ -276,7 +276,7 @@
     var toggle = kind === 'toggle';
     lg.setAttribute('data-kind', kind || ''); lg.toggleAttribute('data-toggle', toggle);
     if (toggle) S4.util.words(el).to(lg, 'aria-label', 'Series shown'); else lg.removeAttribute('aria-label');
-    var was = lg.contains(document.activeElement) && document.activeElement.getAttribute('data-series');
+    var was = lg.contains(document.activeElement) && document.activeElement.dataset.series;
     lg.textContent = '';
     items.forEach(function (it) {
       var li = h('li', '', null, lg), on = li;
@@ -291,7 +291,7 @@
       lg._s4wired = true;
       lg.addEventListener('click', function (e) {
         var b = e.target.closest('.s4-chart-series'); if (!b) return;
-        var off = el._s4off = el._s4off || {}, name = b.getAttribute('data-series');
+        var off = el._s4off = el._s4off || {}, name = b.dataset.series;
         if (!off[name] && lg.querySelectorAll('[aria-pressed="true"]').length <= 1) return;   /* one series always stays */
         off[name] = !off[name];
         b.focus(); draw(el);
@@ -375,7 +375,7 @@
     }
     if ((type === 'donut' || type === 'histogram') && all.length > 1) { all = all.slice(0, 1); said.push(m.W(all[0].name ? 'Shows {name} only. The table has them all.' : 'Shows the first series only. The table has them all.', all[0])); warn(el, type + ' draws one series'); }
     var S = all.filter(function (s) { return !off[s.name]; }); if (!S.length) S = all.slice(0, 1);
-    var n = S.length, many = all.length > 1, count = m.count, toggle = el.getAttribute('data-legend') === 'toggle' && many && type !== 'heat';
+    var n = S.length, many = all.length > 1, count = m.count, toggle = el.dataset.legend === 'toggle' && many && type !== 'heat';
 
     el.toggleAttribute('data-side', side);
     var rolls = [], nums = el._s4nums || {}, news = el._s4nums = {};
@@ -426,7 +426,7 @@
         var mid = ((a0 + a1) / 2) * Math.PI / 180;
         hits.push({ ax: cx + R * Math.cos(mid), ay: cy + R * Math.sin(mid), from: a0 + 90, to: a1 + 90, head: p.name, rows: function () { return [{ value: fmt(p.v) + ' · ' + share(p), key: p.ci + 1 }]; }, hot: function () { path(d, 's4-chart-arc', p.ci, hot); } });
       });
-      figure('total', cx, cy, short(sum), 'centre', true); figure('under', cx, cy, el.getAttribute('data-total-label') || m.W('Total'), 'under');
+      figure('total', cx, cy, short(sum), 'centre', true); figure('under', cx, cy, el.dataset.totalLabel || m.W('Total'), 'under');
       legend(el, parts.map(function (p) { return { name: p.name, key: p.ci + 1, values: p.v == null ? [m.none, ''] : [fmt(p.v), share(p)] }; }), 'parts');
       words = [parts.map(function (p) { return p.name + ' ' + fmt(p.v) + (p.v == null ? '' : ' (' + share(p) + ')'); }).join(', ')];
       sheet = function () { return { heads: ['', s.name || m.W('Value')].concat(m.series.slice(1).map(function (o) { return o.name; })), rows: m.labels.map(function (l, i) { return [m.text(i)].concat(m.series.map(function (o) { return o.values[i] == null ? null : fmt(o.values[i]); })); }) }; };
@@ -449,7 +449,7 @@
 
     /* ---- lines, areas and columns ---- */
     function upstanding() {
-      var lim = limits(), fit = type === 'line' && el.getAttribute('data-base') === 'fit', dom = domain(fit ? lim[0] : Math.min(0, lim[0]), fit ? lim[1] : Math.max(0, lim[1]));
+      var lim = limits(), fit = type === 'line' && el.dataset.base === 'fit', dom = domain(fit ? lim[0] : Math.min(0, lim[0]), fit ? lim[1] : Math.max(0, lim[1]));
       var g = canvas(dom, whole(m)), Y = g.Y, ts = m.t, to = ts && along(ts), ps = ts && ts.map(to), t0 = ts && ps[0], t1 = ts && ps[count - 1], X, band;
       /* how much room the end needs: the last value of one series, or the names of a few whose ends stand apart */
       var last = S.map(function (s) { for (var i = count - 1; i >= 0; i--) if (s.values[i] != null) return i; return -1; }), endLabels = null, solo = line && n === 1;
@@ -537,7 +537,7 @@
     function canvas(dom, ints, wide) {
       H = Math.round(clamp(W * 0.5, 176, 264));
       var tk = ticks(dom[0], dom[1], H > 220 ? 4 : 3, ints), tall = 0;
-      if (el.getAttribute('data-base') === 'fit' && type === 'line') { tk = tk.filter(function (t) { return t > dom[0] - (tk[1] - tk[0]) && t < dom[1] + (tk[1] - tk[0]); }); }
+      if (el.dataset.base === 'fit' && type === 'line') { tk = tk.filter(function (t) { return t > dom[0] - (tk[1] - tk[0]) && t < dom[1] + (tk[1] - tk[0]); }); }
       var yr = refs('y'), side = yr.map(function (r) { return { s: r.name || '', v: refText(r, short), y: 0, r: r }; });
       var g = { lo: tk[0], hi: tk[tk.length - 1], left: Math.ceil(max(tk.map(function (t) { return tw(short(t)); }))) + 10, right: line || wide ? 6 : 2, top: 20, bottom: H - 24 };
       var xr = refs('x'); if (xr.length) g.top += 16;
@@ -611,11 +611,11 @@
 
     /* ---- how often: raw numbers sorted into even steps ---- */
     function histogram() {
-      var v = values[0], gone = S[0].values.length - v.length, lo = min(v), hi = max(v), ints = v.every(function (x) { return x % 1 === 0; }), step = nice((hi - lo || 1) / (+el.getAttribute('data-bins') || clamp(Math.sqrt(v.length), 5, W < 400 ? 14 : 24)), ints);
+      var v = values[0], gone = S[0].values.length - v.length, lo = min(v), hi = max(v), ints = v.every(function (x) { return x % 1 === 0; }), step = nice((hi - lo || 1) / (+el.dataset.bins || clamp(Math.sqrt(v.length), 5, W < 400 ? 14 : 24)), ints);
       var b0 = Math.floor(lo / step + 1e-9), k = Math.max(1, Math.floor(hi / step + 1e-9) - b0 + (hi / step % 1 || hi === lo || ints ? 1 : 0)), counts = []; for (var i = 0; i < k; i++) counts.push(0);
       v.forEach(function (x) { counts[clamp(Math.floor(x / step + 1e-9) - b0, 0, k - 1)]++; });
       var edge = function (i) { return +((b0 + i) * step).toPrecision(12); }, each = ints && step === 1, range = function (i) { return each ? fmt(edge(i)) : fmt(edge(i)) + ' – ' + fmt(edge(i + 1)); }, cf = numbers(el), g;
-      short = numbers(el, '', true); var dom = domain(0, max(counts)); g = canvas(dom, true); var sx = numbers(el, el.getAttribute('data-format'), true);
+      short = numbers(el, '', true); var dom = domain(0, max(counts)); g = canvas(dom, true); var sx = numbers(el, el.dataset.format, true);
       var pw = W - g.left - g.right, w = pw / k, X = function (x) { return g.left + (x / step - b0) * w; };
       g.axis(each ? thinned(k, function (i) { return { x: g.left + (i + 0.5) * w, s: sx(edge(i)) }; }, tw, W) : thinned(k + 1, function (i) { return { x: g.left + i * w, s: sx(edge(i)) }; }, tw, W));
       short = sx; g.refs(function (x) { return typeof x === 'number' ? clamp(X(x) + (each ? w / 2 : 0), g.left, W - g.right) : null; });
@@ -632,7 +632,7 @@
 
     /* ---- two numbers for each thing: how they go together ---- */
     function scatter() {
-      var xn = el.getAttribute('data-x-name') || 'X', yn = el.getAttribute('data-name') || el.getAttribute('data-y-name') || 'Y', xf = el.getAttribute('data-x-format'), fx = numbers(el, xf), sx = numbers(el, xf, true), pts = [], gone = 0, rowsAll = [];
+      var xn = el.dataset.xName || 'X', yn = el.dataset.name || el.dataset.yName || 'Y', xf = el.dataset.xFormat, fx = numbers(el, xf), sx = numbers(el, xf, true), pts = [], gone = 0, rowsAll = [];
       m.series.forEach(function (s) { (s.points || []).forEach(function (p) { var o = Array.isArray(p) ? { x: p[0], y: p[1], label: p[2] } : p, q = { s: s, x: num(o.x), y: num(o.y), label: o.label || '' }; rowsAll.push(q); if (q.x == null || q.y == null) gone++; else if (S.indexOf(s) >= 0) pts.push(q); }); });
       sheet = function () { var titled = rowsAll.some(function (q) { return q.label; }); return { heads: [''].concat(many ? [m.W('Series')] : [], [xn, yn]), rows: rowsAll.map(function (q, i) { return [titled ? q.label : String(i + 1)].concat(many ? [q.s.name] : [], [q.x == null ? null : fx(q.x), q.y == null ? null : fmt(q.y)]); }) }; };
       named(1, 1);
@@ -738,16 +738,16 @@
   function day(d) { return d.toISOString().slice(0, 10); }
   function rangeOf(ctl, value) {
     if (value === 'custom') {
-      var a = ctl.querySelector('.s4-chart-range-custom input[type="date"][data-range-end]'), b = a && document.getElementById(a.getAttribute('data-range-end'));
+      var a = ctl.querySelector('.s4-chart-range-custom input[type="date"][data-range-end]'), b = a && document.getElementById(a.dataset.rangeEnd);
       if (!a || !a.value) return null;
       var to = b && b.value || a.value;
       return { from: a.value, to: to, days: Math.round((new Date(to) - new Date(a.value)) / D1) + 1, value: value };
     }
-    var n = +value || 30, end = new Date(ctl.getAttribute('data-today') || Date.now());
+    var n = +value || 30, end = new Date(ctl.dataset.today || Date.now());
     return { from: day(new Date(end - (n - 1) * D1)), to: day(end), days: n, value: value };
   }
   S4.register('chart-range', '.s4-chart-range', function (ctl) {
-    var custom = ctl.querySelector('.s4-chart-range-custom'), target = ctl.getAttribute('data-for') && document.querySelector(ctl.getAttribute('data-for'));
+    var custom = ctl.querySelector('.s4-chart-range-custom'), target = ctl.dataset.for && document.querySelector(ctl.dataset.for);
     var send = function (r) { if (!r) return; S4.util.emit(ctl, 's4-range', r); if (target) S4.util.emit(target, 's4-range', r); };
     ctl.addEventListener('s4-change', function (e) {
       if (!e.target.matches('.s4-button-group')) return;

@@ -76,12 +76,9 @@
   function openContext(host, x, y) {
     var menu = document.getElementById(host.dataset.contextMenu);
     if (!menu || !S4.menu) return false;
-    var point = { getBoundingClientRect: function () { return { left: x, right: x, top: y, bottom: y, width: 0, height: 0 }; },
-      setAttribute: function () {}, focus: function () { if (host.focus) host.focus({ preventScroll: true }); }, contains: function () { return false; } };
     menu.contextTarget = host;
     S4.util.emit(menu, 's4-context', { target: host, x: x, y: y });
-    S4.menu.close(menu, false);
-    requestAnimationFrame(function () { S4.menu.open(menu, point); });
+    S4.menu.at(menu, x, y, host);
     return true;
   }
   document.addEventListener('contextmenu', function (e) {

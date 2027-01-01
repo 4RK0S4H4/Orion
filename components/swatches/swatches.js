@@ -11,7 +11,7 @@
     var items = function () { return S4.util.all(g, '.s4-swatch'); };
     var enabled = function () { return items().filter(function (b) { return !b.disabled; }); };
     items().forEach(function (b) {
-      var seed = b.getAttribute('data-seed') || '#000000';
+      var seed = b.dataset.seed || '#000000';
       if (!b.style.getPropertyValue('--s4-swatch-color')) b.style.setProperty('--s4-swatch-color', seed);
       if (!b.hasAttribute('aria-pressed')) b.setAttribute('aria-pressed', 'false');
       if (!b.querySelector('.s4-swatch-check')) { var k = S4.util.el('span', 's4-swatch-check'); k.setAttribute('aria-hidden', 'true'); b.appendChild(k); }
@@ -23,7 +23,7 @@
     };
     var select = function (seed) {
       var hit = null;
-      items().forEach(function (b) { var on = norm(b.getAttribute('data-seed')) === norm(seed); if (on && !hit) hit = b; });
+      items().forEach(function (b) { var on = norm(b.dataset.seed) === norm(seed); if (on && !hit) hit = b; });
       items().forEach(function (b) { b.setAttribute('aria-pressed', b === hit ? 'true' : 'false'); });
       if (document.activeElement && g.contains(document.activeElement)) stop(document.activeElement); else stop();
       showName(hit);
@@ -33,7 +33,7 @@
     var nameEl = null;
     function showName(hit) {
       if (!g.hasAttribute('data-show-name')) return;
-      var id = g.getAttribute('data-show-name');
+      var id = g.dataset.showName;
       if (!nameEl) {
         nameEl = id && document.getElementById(id);
         if (!nameEl) { nameEl = S4.util.own(S4.util.el('span', 's4-swatches-name')); nameEl.setAttribute('aria-hidden', 'true'); g.appendChild(nameEl); }
@@ -49,7 +49,7 @@
     g.addEventListener('click', function (e) {
       var b = e.target.closest('.s4-swatch');
       if (!b || !g.contains(b) || b.disabled) return;
-      var seed = norm(b.getAttribute('data-seed'));
+      var seed = norm(b.dataset.seed);
       var was = b.getAttribute('aria-pressed') === 'true';
       select(seed); stop(b);
       if (was) return;

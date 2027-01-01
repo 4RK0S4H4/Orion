@@ -216,13 +216,13 @@
     function words(x, row) {   /* the text an edit starts from */
       var own = d.opts.text && d.opts.text[x.field], v = row[x.field];
       if (own) return str(own(v, row));
-      return x.th.getAttribute('data-edit') === 'number' ? d.typed(v) : str(v);
+      return x.th.dataset.edit === 'number' ? d.typed(v) : str(v);
     }
     function read(x, text, row) {
       text = String(text).trim();
-      if (x.th.getAttribute('data-edit') === 'number' && !(d.opts.parse && d.opts.parse[x.field]) && text) {
+      if (x.th.dataset.edit === 'number' && !(d.opts.parse && d.opts.parse[x.field]) && text) {
         /* as the page's language and the column's own format write it: 1.234,5 in German, $1,240.00, 25%, a true minus */
-        var f = x.th.getAttribute('data-format') || '', raw = S4.util.digits(text).replace(/\u2212/g, '-');
+        var f = x.th.dataset.format || '', raw = S4.util.digits(text).replace(/\u2212/g, '-');
         if (/^currency/.test(f)) raw = raw.replace(/[A-Z]{0,3}\s?\p{Sc}|\b[A-Z]{3}\b/u, '');
         var pc = f === 'percent' && /[%٪]\s*$/.test(raw); if (pc) raw = raw.replace(/[%٪]/, '');
         var got = d.read(x, raw.trim(), row); if (pc && got.value != null) got.value = +(got.value / 100).toPrecision(12);
@@ -246,7 +246,7 @@
     function edit(text, all) {
       var n = d.current, id = idOf(n), v = at(), td = cellAt(n, v); if (id == null || !edits(cc) || !td) return false;
       var row = d.rows[item(n).i], b = typed(id, cc), start = b ? b.text : words(cc, row), input = S4.util.el('input', 's4-cell-input'); input.autocomplete = 'off'; input.spellcheck = false; input.tabIndex = -1;
-      if (cc.th.getAttribute('data-edit') === 'number') input.inputMode = 'decimal';
+      if (cc.th.dataset.edit === 'number') input.inputMode = 'decimal';
       input.setAttribute('aria-label', W('{a}, {b}', { a: cc.label, b: d.name(row) })); input.setAttribute('enterkeyhint', 'done');
       input.value = text != null ? text : start;
       ed = { id: id, c: cc, input: input, start: start }; from = null;

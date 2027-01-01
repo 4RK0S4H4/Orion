@@ -33,7 +33,7 @@
     movers.forEach(function (x, i) { var r = resting(x), dx = was[i].left - r.left, dy = was[i].top - r.top; if (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5) S4.transition.move(x, dx, dy); });
   }
   function groupLists(list) {
-    var g = list.getAttribute('data-reorder-group');
+    var g = list.dataset.reorderGroup;
     return g ? S4.util.all(document, '[data-reorder][data-reorder-group="' + g + '"]') : [list];
   }
   /* where an element sits in the layout, ignoring a glide it may be in the middle of (so rows that are still making
@@ -53,7 +53,7 @@
        stand-in that travels through the lists; the item joins it when you let go. */
     var gap = document.createElement(item.tagName === 'LI' ? 'li' : 'div');
     gap.className = 's4-reorder-gap'; gap.setAttribute('aria-hidden', 'true');
-    gap.style.blockSize = r0.height + 'px'; gap.style.inlineSize = list.getAttribute('data-reorder') === 'horizontal' ? r0.width + 'px' : '';
+    gap.style.blockSize = r0.height + 'px'; gap.style.inlineSize = list.dataset.reorder === 'horizontal' ? r0.width + 'px' : '';
     item.parentElement.insertBefore(gap, item.nextSibling);
     var keep = item.getAttribute('style');
     item.style.position = 'fixed'; item.style.left = '0'; item.style.top = '0'; item.style.margin = '0'; item.style.boxSizing = 'border-box';
@@ -71,7 +71,7 @@
       /* the list under the pointer (or the nearest one sideways), then the slot by the middles of its items */
       var best = null, bd = Infinity;
       lists.forEach(function (l) { var r = l.getBoundingClientRect(), dx = x < r.left ? r.left - x : x > r.right ? x - r.right : 0, dy = y < r.top ? r.top - y : y > r.bottom ? y - r.bottom : 0, d = dx * 3 + dy; if (d < bd) { bd = d; best = l; } });
-      var horizontal = best.getAttribute('data-reorder') === 'horizontal', before = null;
+      var horizontal = best.dataset.reorder === 'horizontal', before = null;
       /* the item's own middle decides, so it trades places when it is half way over a neighbour */
       var cx = x - grabX + r0.width / 2, cy = y - grabY + r0.height / 2;
       others(best).some(function (k) {
@@ -179,7 +179,7 @@
     }
     if (!held) return;
     var cur = item.parentElement, all = kids(cur), i = all.indexOf(item), lists = groupLists(cur), li = lists.indexOf(cur);
-    var horizontal = cur.getAttribute('data-reorder') === 'horizontal', rtl = S4.util.rtl(cur), left = rtl ? 'ArrowRight' : 'ArrowLeft', right = rtl ? 'ArrowLeft' : 'ArrowRight', prevKey = horizontal ? left : 'ArrowUp', nextKey = horizontal ? right : 'ArrowDown';   /* left and right as the lists are read */
+    var horizontal = cur.dataset.reorder === 'horizontal', rtl = S4.util.rtl(cur), left = rtl ? 'ArrowRight' : 'ArrowLeft', right = rtl ? 'ArrowLeft' : 'ArrowRight', prevKey = horizontal ? left : 'ArrowUp', nextKey = horizontal ? right : 'ArrowDown';   /* left and right as the lists are read */
     if (e.key === 'Escape') { e.preventDefault(); h.setAttribute('aria-pressed', 'false'); if (h._s4home) place(item, h._s4home.list, h._s4home.next && h._s4home.next.parentElement === h._s4home.list ? h._s4home.next : null); h.focus(); say(W(h)('Move cancelled')); return; }
     var to = null, toList = cur;
     if (e.key === prevKey && i > 0) to = i - 1;
@@ -277,7 +277,7 @@
   function sItems(el) { return S4.util.all(el, ':scope > li, :scope > [data-select-item], :scope > tr').filter(function (x) { return !x.matches('.s4-list-subheader'); }); }
   function shown(el) { return sItems(el).filter(function (x) { return !x.hidden && x.getClientRects().length; }); }
   function picked(el) { return sItems(el).filter(function (x) { return x.hasAttribute('data-picked'); }); }
-  function bar(el) { var s = el.getAttribute('data-selection-bar'); return s ? document.querySelector(s) : null; }
+  function bar(el) { var s = el.dataset.selectionBar; return s ? document.querySelector(s) : null; }
   function face(item) { return item.querySelector(':scope > .s4-list-item, :scope > [data-swipe-face], :scope > button, :scope > a[href]') || item.querySelector('button, a[href], [tabindex]') || item; }
   function sync(el) {
     var items = picked(el), n = items.length, b = bar(el);

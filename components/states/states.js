@@ -19,7 +19,7 @@
   function parts(el) { return S4.util.all(el, ':scope > [data-when]'); }
   function skeleton(part) {
     if (part.children.length || !part.hasAttribute('data-rows')) return;
-    var n = Math.max(1, +part.getAttribute('data-rows') || 3), html = '';
+    var n = Math.max(1, +part.dataset.rows || 3), html = '';
     for (var i = 0; i < n; i++) html += '<div class="s4-states-row"><div class="s4-skeleton" data-shape="circle"></div><div class="s4-states-lines"><div class="s4-skeleton" data-shape="text"></div><div class="s4-skeleton" data-shape="text"></div></div></div>';
     part.innerHTML = html; part.setAttribute('aria-hidden', 'true');
   }
@@ -28,7 +28,7 @@
     el._s4state = state; el.setAttribute('data-state', state);
     if (state === 'loading') el.setAttribute('aria-busy', 'true'); else el.removeAttribute('aria-busy');
     parts(el).forEach(function (p) {
-      var on = (' ' + p.getAttribute('data-when') + ' ').indexOf(' ' + state + ' ') >= 0, was = !p.hidden;
+      var on = (' ' + p.dataset.when + ' ').indexOf(' ' + state + ' ') >= 0, was = !p.hidden;
       if (on) skeleton(p);
       p.hidden = !on;
       if (on && !was && animate) S4.transition.fade(p, true);
@@ -57,9 +57,9 @@
 
   S4.register('states', '.s4-states', function (el) {
     if (!el.hasAttribute('aria-live')) el.setAttribute('aria-live', 'polite');
-    el._s4base = el.getAttribute('data-state') || 'ready';
+    el._s4base = el.dataset.state || 'ready';
     apply(el, el._s4base, false);
     el.addEventListener('click', function (e) { var r = e.target.closest('[data-retry]'); if (r && el.contains(r)) S4.util.emit(el, 's4-retry', {}); });
-    if (el.getAttribute('data-offline') === 'auto' && navigator.onLine === false) apply(el, 'offline', false);
+    if (el.dataset.offline === 'auto' && navigator.onLine === false) apply(el, 'offline', false);
   });
 })();

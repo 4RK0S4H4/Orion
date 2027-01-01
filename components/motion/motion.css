@@ -89,7 +89,13 @@
      the cause's side; the content never scales. At rest the attribute is gone and the surface draws its own glass, the
      same pixels, so every rule of glass.css (0088, solid glass, the guarantee) holds as before. */
   [data-s4-emerge] { isolation: isolate; }
+  /* kept from everything else inside: a surface of 300 parts does not have every one of them styled again (round 162) */
+  @property --_emerge-bg { syntax: "*"; inherits: false; }
+  @property --_emerge-line { syntax: "*"; inherits: false; }
+  @property --_emerge-filter { syntax: "*"; inherits: false; }
+  @property --_emerge-origin { syntax: "*"; inherits: false; }
   [data-s4-emerge]::after {
+    --_emerge-bg: inherit; --_emerge-line: inherit; --_emerge-filter: inherit; --_emerge-origin: inherit;
     content: "";
     position: absolute;
     inset: 0;

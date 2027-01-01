@@ -32,7 +32,7 @@
       if (app && S4.pages) {
         /* inside an app: the same chrome and Back as a pushed page */
         if (on && !fromHistory) {
-          split._s4title = S4.pages.sub(app, { title: split.getAttribute('data-detail-title') || '', close: function () { set(split, false, true); } });
+          split._s4title = S4.pages.sub(app, { title: split.dataset.detailTitle || '', close: function () { set(split, false, true); } });
           /* one Back: with the bar's on screen, the pane's own steps aside (round 159) */
           split.toggleAttribute('data-s4-back', [].some.call(app.querySelectorAll('.s4-app-bar-back'), function (b) { return b.getClientRects().length; }));
         }
@@ -46,10 +46,10 @@
   }
   /* ---------- resizable panes ---------- */
   var MIN = 200;
-  function side(split) { return split.getAttribute('data-layout') === 'supporting' ? '--s4-split-support' : '--s4-split-list'; }
+  function side(split) { return split.dataset.layout === 'supporting' ? '--s4-split-support' : '--s4-split-list'; }
   function limits(split) { var w = split.getBoundingClientRect().width; return { min: Math.min(MIN, w / 3), max: Math.max(MIN, w * 0.6) }; }
-  function store(split, v) { var k = split.getAttribute('data-resize-key'); if (!k) return; try { if (v === undefined) return JSON.parse(localStorage.getItem('s4-split:' + k) || 'null'); localStorage.setItem('s4-split:' + k, JSON.stringify(v)); } catch (e) {} return null; }
-  function current(split) { var p = split.getAttribute('data-layout') === 'supporting' ? split.querySelector(':scope > .s4-split-pane:last-child') : split.querySelector(':scope > .s4-split-pane'); return p ? p.getBoundingClientRect().width : 0; }
+  function store(split, v) { var k = split.dataset.resizeKey; if (!k) return; try { if (v === undefined) return JSON.parse(localStorage.getItem('s4-split:' + k) || 'null'); localStorage.setItem('s4-split:' + k, JSON.stringify(v)); } catch (e) {} return null; }
+  function current(split) { var p = split.dataset.layout === 'supporting' ? split.querySelector(':scope > .s4-split-pane:last-child') : split.querySelector(':scope > .s4-split-pane'); return p ? p.getBoundingClientRect().width : 0; }
   function sync(split) {
     var g = split.querySelector(':scope > .s4-split-grip'); if (!g) return;
     var l = limits(split), collapsed = split.hasAttribute('data-collapsed');
@@ -76,11 +76,11 @@
   function resizable(split) {
     var panes = split.querySelectorAll(':scope > .s4-split-pane'); if (panes.length < 2) return;
     var g = S4.util.own(S4.util.el('div', 's4-split-grip')); g.tabIndex = 0;
-    if (split.getAttribute('data-resize-label')) g.setAttribute('aria-label', split.getAttribute('data-resize-label')); else S4.util.words(split).to(g, 'aria-label', 'Resize panes');
+    if (split.dataset.resizeLabel) g.setAttribute('aria-label', split.dataset.resizeLabel); else S4.util.words(split).to(g, 'aria-label', 'Resize panes');
     split.insertBefore(g, panes[1]);
     var saved = store(split);
     if (saved && saved.size) { split.style.setProperty(side(split), saved.size + 'px'); split._s4size = saved.size; if (saved.collapsed) split.setAttribute('data-collapsed', ''); }
-    var supporting = split.getAttribute('data-layout') === 'supporting';
+    var supporting = split.dataset.layout === 'supporting';
     S4.util.grip(g, function () {
       var rtl = S4.util.rtl(split);
       return function (ev) {

@@ -16,7 +16,10 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
 - **Fixed: beside a detail, rows that were only picked looked like the open row.** The open one is inverted, picked ones are quieter, in tables and lists. Where several can be picked, mark the open row with `aria-current="true"`.
 - **A table fills its workspace pane:** `data-fill-view` on the pane and on the table's wrap, as in a view. It used to stop at 10 rows with half the pane empty.
 - **Fixed: in dense rows what you type into stood 8 to the side of its header.** They line up now.
-- **A table drawn afresh** (a filter, a sort, a search) draws the rows in view first and the few spare ones a frame later.
+- **A right-click on a row opens its row menu** where the pointer is, with or without the button column. Over a link, a field or selected text the browser's own menu stays, and a finger keeps the button. New: `S4.menu.at(menu, x, y, el)`.
+- **Fixed: rows set again (`setRows`, a sort, a filter) dropped the focus to the page** when it was on a row. It stays on that row, or goes to the one in its place.
+- **Menus, panels and the command palette open sooner** with much in them: what is inside is no longer styled twice. The palette's first opening in the desktop template on a phone-slow processor is about a tenth quicker.
+- **A table drawn afresh** (a filter, a sort, a search) draws the rows in view and two spare ones; the other spare ones come when it is scrolled.
 
 ### The skill (round 159, decision 0152)
 

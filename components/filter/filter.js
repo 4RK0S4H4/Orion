@@ -30,9 +30,9 @@
     var W = this.W = S4.util.words(el);
     this.el = el; this.opts = opts || {}; el._s4filter = this;
     this.id = el.id || (el.id = 's4-filter-' + (++uid));
-    this.target = this.opts.table || (el.getAttribute('data-for') && S4.table(document.querySelector(el.getAttribute('data-for'))));
+    this.target = this.opts.table || (el.dataset.for && S4.table(document.querySelector(el.dataset.for)));
     this.facets = this.opts.facets || [];
-    this.key = el.getAttribute('data-key');
+    this.key = el.dataset.key;
     /* what a row is called: noun and nouns, or nouns with every form the language has ({ one, few, many, other }) */
     this.nouns = this.opts.nouns && !this.opts.nouns.trim ? this.opts.nouns : this.opts.noun || this.opts.nouns ? { one: this.opts.noun || W('record'), other: this.opts.nouns || W('records') } : null;
     this.state = blank();

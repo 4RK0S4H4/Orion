@@ -1399,6 +1399,16 @@ if (!SKILL) {
   say(!wrong.length, `the top bar's, or the pane's own where no bar shows one; none from 840; a button that steps aside leaves no row and takes no focus${wrong.length ? ' (' + wrong.join(' | ') + ')' : ''}`);
 }
 
+{
+  console.log('round 162: a surface that comes in keeps how it comes to itself');
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } }), page = await ctx.newPage();
+  await page.goto(`${ORIGIN}/templates/desktop-app.html`, { waitUntil: 'load' }); await Q.ready(page);
+  /* what its glass layer reads is not handed down: 300 parts inside were styled again for it at every opening */
+  const s = await page.evaluate(() => { S4.palette.open(); const d = document.querySelector('.s4-palette'), names = [...d.style].filter((n) => n.startsWith('--_')), part = getComputedStyle(d.querySelector('.s4-list-item')), glass = getComputedStyle(d, '::after'); return { names: names.length, down: names.filter((n) => part.getPropertyValue(n).trim()), glass: glass.backgroundColor, line: glass.boxShadow }; });
+  say(s.names >= 3 && !s.down.length && !/^rgba\(0, 0, 0, 0\)$|^transparent$/.test(s.glass) && s.line !== 'none', `the palette's glass layer has its color and line, and its rows are given none of it (${JSON.stringify(s)})`);
+  await ctx.close();
+}
+
 await browser.close(); server.close();
 if (fails.length) { console.error(`\n${fails.length} failed:\n- ${fails.join('\n- ')}`); process.exit(1); }
 console.log('\nregress: ok');

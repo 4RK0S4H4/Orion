@@ -125,6 +125,7 @@
   "expand.open": "(panel: string | Element, options?: { from?: Element | null }) => Promise<boolean>",
   "expand.close": "(panel: string | Element, value?: string) => Promise<boolean>",
   "expand.toggle": "(panel: string | Element, options?: { from?: Element | null }) => Promise<boolean>",
+  "menu.at": "(menu: Element, x: number, y: number, el?: Element | null) => void",
   "menu.open": "(menu: Element, anchor: Element | { getBoundingClientRect(): DOMRect }) => void",
   "menu.close": "(menu: Element, focusBack?: boolean) => void",
   "tooltip.show": "(element: Element, words: string, options?: { icon?: string; ms?: number }) => void",

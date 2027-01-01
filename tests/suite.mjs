@@ -861,9 +861,9 @@ async function use(page, add, phone) {
       if (info.count !== info.items + 1 + info.foot) add(`data table: aria-rowcount is ${info.count}, the rows are ${info.items + 1 + info.foot}`);
       if (!info.indexed) add('data table: a drawn row has no aria-rowindex');
       if (info.total > 200 && info.drawn > 120) add(`data table: ${info.drawn} rows are in the page for ${info.total} (rows off screen must not be drawn)`);
-      /* scrolling far keeps the page small and the row numbers right */
+      /* scrolling far keeps the page small and the row numbers right (the row with the focus stays, alone, wherever it is: round 162) */
       if (info.total > 200) {
-        const far = await t.evaluate(async (x) => { const w = x.closest('.s4-table-wrap'); w.scrollTop = w.scrollHeight / 2; x._s4data.paint(); await new Promise((r) => requestAnimationFrame(r)); const rows = [...x.tBodies[0].rows].filter((r) => !r.classList.contains('s4-table-spacer')); const out = { drawn: rows.length, first: +rows[0].getAttribute('aria-rowindex') }; w.scrollTop = 0; x._s4data.paint(); return out; });
+        const far = await t.evaluate(async (x) => { const w = x.closest('.s4-table-wrap'); w.scrollTop = w.scrollHeight / 2; x._s4data.paint(); await new Promise((r) => requestAnimationFrame(r)); const rows = [...x.tBodies[0].rows].filter((r) => !r.classList.contains('s4-table-spacer') && !r.contains(document.activeElement)); const out = { drawn: rows.length, first: +rows[0].getAttribute('aria-rowindex') }; w.scrollTop = 0; x._s4data.paint(); return out; });
         if (far.drawn > 120 || far.first < 20) add(`data table: after scrolling halfway ${far.drawn} rows are drawn, the first is row ${far.first}`);
       }
       /* sort from the header */

@@ -4,12 +4,12 @@
    data-here on the list sets the words for the marker (default "you are here"), data-done those for a finished step. */
 (function () {
   function sync(list) {
-    var here = list.getAttribute('data-here'), done = list.getAttribute('data-done'), W = S4.util.words(list);
+    var here = list.dataset.here, done = list.dataset.done, W = S4.util.words(list);
     if (!list.hasAttribute('role')) list.setAttribute('role', 'list');
     [].forEach.call(list.children, function (li) {
-      var state = li.getAttribute('data-state'), mark = li.querySelector(':scope > .s4-milestones-here'), label = li.getAttribute('data-label');
+      var state = li.dataset.state, mark = li.querySelector(':scope > .s4-milestones-here'), label = li.dataset.label;
       if (state === 'current') {
-        var v = Math.min(1, Math.max(0, +li.getAttribute('data-value') || 0));
+        var v = Math.min(1, Math.max(0, +li.dataset.value || 0));
         li.style.setProperty('--_value', String(v));
         if (v < 0.04) li.setAttribute('data-at', 'start'); else if (v > 0.96) li.setAttribute('data-at', 'end'); else li.removeAttribute('data-at');
         if (!mark) li.insertAdjacentHTML('beforeend', '<span class="s4-milestones-here" aria-hidden="true"></span>');

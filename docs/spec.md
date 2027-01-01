@@ -1191,12 +1191,13 @@ purpose. Everything below lives in `base.css` (core, site and tokens bundles) un
     adds `mobile-web-app-capable`, `apple-mobile-web-app-capable` and `apple-mobile-web-app-status-bar-style: default`
     (`references/setup.md`). `core.js` keeps `theme-color` in step with the page's color.
   - **Desktop:** the Electron example shows the system's edit menu (spelling, Cut, Copy, Paste) on a field or a selection;
-    `data-context-menu` owns the menu on app objects.
+    `data-context-menu` owns the menu on app objects, and a data table's row menu its rows: a right-click opens it at the pointer,
+    never over a link, a field or text that is selected, nor for a finger, which has the button [round 162].
   - Already owned before 0127: the select's list, the date picker, time, color and file triggers, checkboxes, radios,
     switches and sliders, the focus ring, placeholders, `::backdrop`, popovers, progress and meters as Orion parts, print,
     `color-scheme`, horizontal rows that hide their scrollbar behind an edge fade (0104, 0105).
 - **Native on purpose** (don't "fix" these): the overlay scroll indicators of iOS and macOS, and Safari's own scrollbars (0134); a touch screen's scrollbars; scroll momentum, rubber-band and
-  pull-to-refresh on the window (0101); the browser's context menu outside `data-context-menu`; the OS file chooser and the
+  pull-to-refresh on the window (0101); the browser's context menu outside `data-context-menu` and a table's row menu; the OS file chooser and the
   camera sheet; the iOS keyboard and its accessory bar (`inputmode` and `enterkeyhint` are the levers); the spelling and
   grammar underline; iOS text selection handles and the long-press callout outside direct manipulation; the drag ghost in
   content; the native `<select>` and date input underneath Orion's menus and calendars (forms, screen readers); the iOS date

@@ -346,6 +346,7 @@ export interface S4Api {
   };
   jumpPill: (pill: Element, show?: boolean) => void;
   menu: {
+    at: (menu: Element, x: number, y: number, el?: Element | null) => void;
     open: (menu: Element, anchor: Element | { getBoundingClientRect(): DOMRect }) => void;
     close: (menu: Element, focusBack?: boolean) => void;
   };

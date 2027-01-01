@@ -908,7 +908,7 @@ the map itself is the app's (`patterns.md`, "Pieces an app makes")
 ```
 one of several: `role="menuitemradio" aria-checked` · `data-align="end"` · `data-submenu`
 
-`S4.menu.open(menu, anchor)`, `S4.menu.close(menu, focusBack?)`; sends `s4-select` { value, item }
+`S4.menu.open(menu, anchor)`, `S4.menu.close(menu, focusBack?)`, `S4.menu.at(menu, x, y, el?)`; sends `s4-select` { value, item }
 
 ### dialog
 

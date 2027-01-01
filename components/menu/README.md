@@ -25,7 +25,7 @@ A short list of choices opened from a button. **Emerges** out of the side of its
 | `data-submenu="menu-id"` on an item | Opens that menu beside it (click, Enter, Space, the arrow toward it, or resting the pointer on it); the arrow back or Escape closes only the submenu, choosing in it closes them all. Add a trailing `<span class="s4-icon s4-menu-item-sub" data-icon="chevron-right"></span>` |
 | Built from commands | `S4.commands.menu('id', [...])` writes a whole menu (icons, check and radio items, shortcuts, submenus) from the app's [commands](../commands/) |
 | Events, on the menu | `s4-select { value, item }` when an item or a radio item (`menuitemradio`) is chosen, and the menu closes; `s4-change { value, checked, item }` when a checkbox item (`menuitemcheckbox`) is switched, and the menu stays open so several can be set (decision 0141, GitHub #49); `s4-open`, `s4-close`. `value` is the item's `value`, `data-value` or words |
-| JS | `S4.menu.open(menu, anchor)`, `S4.menu.close(menu)`, `S4.position(popup, anchor, { align, gap })` |
+| JS | `S4.menu.open(menu, anchor)`, `S4.menu.close(menu)`, `S4.menu.at(menu, x, y, el)` (at a point of the window, for a right-click; the focus goes back to `el`; not in the site bundle), `S4.position(popup, anchor, { align, gap })` |
 
 **Scrolling:** an open menu stays on its opener while the page or any scroller scrolls and while the window resizes (core's
 `S4.position` places every open layer again, once a frame); when the opener leaves the screen the menu closes, focus back on it
@@ -42,5 +42,5 @@ opener; Tab closes (a submenu and its parents together). Submenu items say `aria
 <button class="s4-button" data-variant="tonal" type="button" data-menu="more">More</button>
 <div class="s4-menu" id="more" aria-label="More"><button class="s4-menu-item" type="button" value="share"><span class="s4-icon" data-icon="share"></span>Share</button><hr class="s4-menu-divider"><button class="s4-menu-item" type="button" value="delete" data-color="error">Delete</button></div>
 ~ one of several: `role="menuitemradio" aria-checked` · `data-align="end"` · `data-submenu`
-> S4.menu.open S4.menu.close s4-select
+> S4.menu.open S4.menu.close S4.menu.at s4-select
 -->

@@ -59,6 +59,16 @@
     S4.util.emit(menu, 's4-close', {});
   }
   S4.menu = { open: open, close: close };
+  /* app only */
+  /* at a point of the window (a right-click): focus goes back to el. A frame later, when the press that asked is over */
+  S4.menu.at = function (menu, x, y, el) {
+    close(menu, false);
+    requestAnimationFrame(function () {
+      open(menu, { getBoundingClientRect: function () { return new DOMRect(x, y, 0, 0); }, setAttribute: function () {}, contains: function () { return false; },
+        focus: function () { if (el && el.focus) el.focus({ preventScroll: true }); } });
+    });
+  };
+  /* end of app only */
 
   /* submenus: the item names its menu with data-submenu="id" */
   function openSub(item, focusFirst) {

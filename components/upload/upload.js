@@ -247,12 +247,12 @@
     zone.addEventListener('drop', function (e) { e.preventDefault(); depth = 0; f.removeAttribute('data-over'); add(e.dataTransfer.files); });
     /* errors from .s4-form land on the input (it has no field around it): show them on the upload */
     new MutationObserver(function () {
-      var m = input.getAttribute('data-error');
+      var m = input.dataset.error;
       if (m) { f.setAttribute('data-error', m); if (sup) sup.textContent = m; } else if (f.hasAttribute('data-error') && variant !== 'avatar') { f.removeAttribute('data-error'); if (sup) sup.textContent = helper; }
     }).observe(input, { attributes: true, attributeFilter: ['data-error'] });
     new MutationObserver(function () { zone.disabled = input.disabled; f.toggleAttribute('data-disabled', input.disabled); }).observe(input, { attributes: true, attributeFilter: ['disabled'] });
     zone.disabled = input.disabled; f.toggleAttribute('data-disabled', input.disabled);
-    if (f.getAttribute('data-error') && sup) sup.textContent = f.getAttribute('data-error');   /* an error set in the markup */
+    if (f.dataset.error && sup) sup.textContent = f.dataset.error;   /* an error set in the markup */
     /* an avatar's Remove Photo button, if the page has one */
     var rmPhoto = f.querySelector('[data-upload-remove]');
     if (rmPhoto) rmPhoto.addEventListener('click', function () { entries.slice().forEach(function (e) { remove(e, true); }); setPhoto(null); changed(); say(W('Photo removed.')); });

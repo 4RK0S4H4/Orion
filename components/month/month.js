@@ -2,14 +2,14 @@
    S4.month.set / select: README.md. */
 (function () {
   /* the day a week starts on: the app's (0 or 1), else the language's */
-  function first_(el) { var v = el.getAttribute('data-week-start'); return v ? +v === 1 ? 1 : 0 : S4.util.weekStart(el); }
+  function first_(el) { var v = el.dataset.weekStart; return v ? +v === 1 ? 1 : 0 : S4.util.weekStart(el); }
   function pad(n) { return (n < 10 ? '0' : '') + n; }
   function iso(t) { return t.getFullYear() + '-' + pad(t.getMonth() + 1) + '-' + pad(t.getDate()); }
   function parse(v) { var m = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(v || ''); return m ? new Date(+m[1], m[2] - 1, +m[3]) : null; }
-  function weekOf(el, start) { var t = parse(el.getAttribute('data-week')) || parse(el.getAttribute('data-today')) || new Date(); return new Date(t.getFullYear(), t.getMonth(), t.getDate() - (t.getDay() - start + 7) % 7); }
+  function weekOf(el, start) { var t = parse(el.dataset.week) || parse(el.dataset.today) || new Date(); return new Date(t.getFullYear(), t.getMonth(), t.getDate() - (t.getDay() - start + 7) % 7); }
   function json(el, name) { try { return JSON.parse(el.getAttribute(name) || '{}') || {}; } catch (e) { return {}; } }
   function ym(el) {
-    var m = /^(\d{4})-(\d{1,2})/.exec(el.getAttribute('data-month') || ''), now = new Date();
+    var m = /^(\d{4})-(\d{1,2})/.exec(el.dataset.month || ''), now = new Date();
     return m ? { y: +m[1], m: +m[2] - 1 } : { y: now.getFullYear(), m: now.getMonth() };
   }
   function range(el, a, b) { return S4.util.intl(el, 'DateTimeFormat', { month: 'long', day: 'numeric', calendar: 'gregory' }).formatRange(a, b); }
@@ -17,12 +17,12 @@
 
   function draw(el, dir) {
     var at = ym(el), marks = json(el, 'data-marks'), labels = json(el, 'data-mark-labels'), start = first_(el), W = S4.util.words(el);
-    var today = el.getAttribute('data-today') || iso(new Date()), week = el.hasAttribute('data-week'), icons = json(el, 'data-icons');
+    var today = el.dataset.today || iso(new Date()), week = el.hasAttribute('data-week'), icons = json(el, 'data-icons');
     var first = week ? weekOf(el, start) : new Date(at.y, at.m, 1), days = week ? 7 : new Date(at.y, at.m + 1, 0).getDate(), lead = week ? 0 : (first.getDay() - start + 7) % 7;
     function day(d) { return new Date(first.getFullYear(), first.getMonth(), first.getDate() + d - 1); }
-    var picked = el.getAttribute('data-selected') || '', html = '', i;
+    var picked = el.dataset.selected || '', html = '', i;
     /* days that can't be picked (decision 0133): listed dates, weekdays (0 Sunday), and days outside a full-date data-min / data-max */
-    var lo = el.getAttribute('data-min') || '', hi = el.getAttribute('data-max') || '', offDates = ' ' + (el.getAttribute('data-disabled') || '') + ' ', offDays = el.getAttribute('data-disabled-days') || '';
+    var lo = el.dataset.min || '', hi = el.dataset.max || '', offDates = ' ' + (el.dataset.disabled || '') + ' ', offDays = el.dataset.disabledDays || '';
     function off(t, date) { return offDates.indexOf(' ' + date + ' ') >= 0 || offDays.indexOf(t.getDay()) >= 0 || (lo.length > 7 && date < lo) || (hi.length > 7 && date > hi); }
     if (!el.querySelector(':scope > .s4-month-head')) {
       el.innerHTML = '<div class="s4-month-head"><h3 class="s4-month-title" aria-live="polite"></h3>' +
@@ -32,8 +32,8 @@
       if (!el.hasAttribute('role')) el.setAttribute('role', 'group');
     }
     var prev = el.querySelector('[data-month-step="-1"]'), next = el.querySelector('[data-month-step="1"]'), key = at.y + '-' + pad(at.m + 1);
-    prev.setAttribute('aria-label', el.getAttribute('data-label-previous') || W(week ? 'Previous Week' : 'Previous Month'));
-    next.setAttribute('aria-label', el.getAttribute('data-label-next') || W(week ? 'Next Week' : 'Next Month'));
+    prev.setAttribute('aria-label', el.dataset.labelPrevious || W(week ? 'Previous Week' : 'Previous Month'));
+    next.setAttribute('aria-label', el.dataset.labelNext || W(week ? 'Next Week' : 'Next Month'));
     prev.disabled = !!lo && key <= lo.slice(0, 7);
     next.disabled = !!hi && key >= hi.slice(0, 7);
     S4.transition.swap(el.querySelector('.s4-month-title'), week ? range(el, first, day(7)) : fmt(el, { month: 'long', year: 'numeric' }, first));
@@ -76,7 +76,7 @@
   }
   function select(el, date) {
     if (date) el.setAttribute('data-selected', date); else el.removeAttribute('data-selected');
-    S4.util.all(el, '.s4-month-day').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-date') === date); });
+    S4.util.all(el, '.s4-month-day').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.date === date); });
   }
 
   S4.month = S4.month || {
@@ -97,12 +97,12 @@
     S4.util.words(el, function () { draw(el); });
     el.addEventListener('click', function (e) {
       var nav = e.target.closest('[data-month-step]'), day = e.target.closest('.s4-month-day');
-      if (nav && el.contains(nav)) { step(el, +nav.getAttribute('data-month-step')); return; }
+      if (nav && el.contains(nav)) { step(el, +nav.dataset.monthStep); return; }
       if (!day || !el.contains(day)) return;
-      var date = day.getAttribute('data-date'), on = day.getAttribute('aria-pressed') !== 'true';
+      var date = day.dataset.date, on = day.getAttribute('aria-pressed') !== 'true';
       if (day.getAttribute('aria-disabled') === 'true' || (!on && el.hasAttribute('data-pick'))) return;   /* a picked day stays picked (data-pick) */
       select(el, on ? date : '');
-      var to = on ? date : null, marks = on ? (day.getAttribute('data-marks') || '').split(/\s+/).filter(Boolean) : [];
+      var to = on ? date : null, marks = on ? (day.dataset.marks || '').split(/\s+/).filter(Boolean) : [];
       S4.util.emit(el, 's4-change', { value: to, marks: marks });
       S4.util.emit(el, 's4-select', { date: to, marks: marks });   /* its name until 3.0 (decision 0151) */
     });
