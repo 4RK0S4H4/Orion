@@ -2305,7 +2305,7 @@ optional change or note. The loudest thing on a dashboard should be the numbers,
 | `.s4-stat-meta` | body-small, on-surface-variant; holds a `.s4-status` for the change | — |
 | `data-size="small"` | value on headline-small, for dense dashboards | — |
 | `data-size="hero"` | value on display-medium: the one number the screen exists for (cash on hand, a calculator's result). One a screen; the layout pass lets it outrank the page title | — |
-| `.s4-stat-row` | as many stats per row as fit, at least two on a phone; `--s4-stat-min` sets the column floor | 160 |
+| `.s4-stat-row` | as many stats per row as fit, two on a phone unless a figure needs more width: the row wraps before it cuts a number; `--s4-stat-min` sets the column floor | 160 |
 
 **Changing values (decision 0093):** a value that changes while it is on screen rolls: `S4.transition.roll(valueEl, '$4,210')` rolls only the digits that change; if the words around the number change it cross-fades instead. A full data refresh may set values at once.
 

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Repairs</title>
+<!-- Known-good fixture (round 162): one filled action, and the chip of the filter's own views in the neutral pick's fill. It says which view
+     you are in; tests/checker.mjs expects no message about two filled actions. -->
+<link rel="stylesheet" href="../../components/orion.css">
+</head>
+<body>
+<main style="padding: 16px; display: grid; gap: 16px">
+  <h1 class="s4-headline-small" style="margin: 0">Repairs</h1>
+  <div class="s4-filter" id="filter" data-for="#repairs" aria-label="Filter repairs">
+    <div class="s4-filter-views" aria-label="Saved Views" style="min-block-size: 32px"></div>
+    <div class="s4-filter-bar"><div class="s4-search" role="search"><span class="s4-icon" data-icon="search"></span><input class="s4-search-input" type="search" aria-label="Search repairs"></div></div>
+  </div>
+  <div class="s4-table-wrap"><table class="s4-table" id="repairs" aria-label="Repairs"><thead><tr><th scope="col" data-field="street" data-primary>Street</th><th scope="col" data-field="state">State</th></tr></thead></table></div>
+  <div><button class="s4-button" type="button">Mark Repaired</button></div>
+</main>
+<script src="../../components/assets/icons.js"></script>
+<script src="../../components/orion.js"></script>
+<script>
+  S4.ready.then(function () {
+    S4.theme({ seed: '#a33a12' });
+    var t = S4.table(document.getElementById('repairs'), { id: 'id', noun: 'repair', nouns: 'repairs' });
+    t.setRows([{ id: 1, street: 'Mill Lane', state: 'Blocked' }, { id: 2, street: 'High Street', state: 'Planned' }]);
+    S4.filter(document.getElementById('filter'), { noun: 'repair', nouns: 'repairs', views: [{ id: 'all', name: 'All Repairs' }, { id: 'blocked', name: 'Blocked', state: { q: 'Blocked' } }] });
+  });
+</script>
+</body>
+</html>

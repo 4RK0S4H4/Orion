@@ -14,6 +14,16 @@ All notable changes to Orion are recorded here. The format follows [Keep a Chang
   `characters/<name>.css` by address, and the upgrade moves such an address. `check:api` runs a release for a version that isn't there and looks for every file a stylesheet loads.
 - **A second upgrade keeps what was still open.** The new `orion-upgrade.md` took the place of the last, with its open items, ticks and notes. Open items now go on in the new
   one, marked, with the notes under them; the last report stands whole at the end. Removals have a box to tick too.
+- **Fixed: a workspace's bar could have two chosen tabs** when a small window put two panes' tabs in one bar. It has one, and so has each bar when there is room again.
+- **Fixed: a stat row cut a number in two** ("£616,73" over "4") at 390. The row wraps first. It is a flex row now, no longer a grid, so a last stat alone in its line takes the
+  line; an app that gave the row its own columns adds `display: grid` (the upgrade names the place).
+- **`S4.util.esc(text)`** is public: what people typed, made safe to write into markup. The Workspace template used a private name for it, and the build refuses private names in templates.
+- **The skill** says where a filter bar goes beside a detail (in the table's pane, so a phone doesn't keep it over the open record), and that a plain heading keeps the browser's space.
+- **The page checker** holds the page's own time while it looks at a motion, so a live log or a clock is no longer a fault of the menu. The neutral chip of a filter's saved view is no second filled action.
+- **`npm run test:use`** uses six templates for a while, at 390 and 1280, and looks after every step: the focus, the chosen tab of each bar, what sticks out of its box, motion that doesn't end,
+  the console, and the number of elements and listeners from round to round.
+- **Fixed, found by it: the focus fell to `<body>`** when a window made narrower hid what had it (the rail, a list whose detail is open). It goes to the same place in the bar, or to main.
+- **Fixed, found by it: in the List and Detail and the Kanban template** the first place's link took the focus to `<body>`: an element had the same id as the view. The page checker fails that now.
 
 ### The skill (round 159, decision 0152)
 

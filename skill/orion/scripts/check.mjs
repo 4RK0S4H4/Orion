@@ -372,14 +372,16 @@ function audit() {
      to be pressed (buttons and FABs drawn in the primary color, pressed chips), each against its own scope's primary.
      A site header's action is the hero's action kept in reach as the page scrolls (one job), so it is not counted. */
   const onScreen = (e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth; };
+  /* the chip of a filter's own views says which view you are in, in the neutral pick's fill: a place, not an action (round 162). One in the accent
+     still counts, and so does any other pressed chip */
   const loudFills = [...document.querySelectorAll('.s4-button, .s4-fab, .s4-chip[aria-pressed="true"]')].filter((b) => {
     if (hidden(b) || !b.getClientRects().length || !onScreen(b) || b.closest('dialog, [popover], .s4-menu, .s4-button-group, .s4-sheet, .s4-site-header')) return false;
     /* a pressed chip counts in any strong fill (accent, or the inverted neutral a selected chip has since decision 0105): quieter
        than the main action but still a pressed chip at rest (decision 0070) */
-    const roles = b.matches('.s4-chip') ? ['primary', 'primary-container', 'secondary-container', 'inverse-surface'] : ['primary'];
+    const view = b.matches('.s4-filter-views > .s4-chip[data-view]'), roles = b.matches('.s4-chip') ? ['primary', 'primary-container', 'secondary-container', 'inverse-surface'] : ['primary'];
     const probe = document.createElement('i'); b.parentElement.appendChild(probe);
     const fills = roles.map((r) => { probe.style.cssText = `position:absolute;background:var(--md-sys-color-${r})`; return getComputedStyle(probe).backgroundColor; }); probe.remove();
-    return fills.includes(getComputedStyle(b).backgroundColor);
+    const fill = getComputedStyle(b).backgroundColor; return fills.includes(fill) && !(view && fill === fills[3]);
   });
   /* quieter accents (decision 0085): the actions beside the filled main action, in its own row or bar, take
      data-color="neutral" (or error); an accent tonal, elevated or text button there is a second accent job */
@@ -402,6 +404,10 @@ function audit() {
   }
   /* no pressed "All" chip (decision 0070; round 125: blog.html taught it): a chip set that narrows a collection has no chip
      for everything; with data-select="single" data-clearable, none pressed is everything */
+  /* a view's link and something else with that id (round 162): the browser follows #queue to the element, so the page jumps there and the focus goes
+     with it, or to <body> */
+  issues.viewId = [...new Set([...document.querySelectorAll('.s4-nav-item[data-view][href^="#"]')].map((a) => a.hash.slice(1)))].map((id) => id && document.getElementById(id)).filter((e) => e && !e.matches('.s4-view'))
+    .map((e) => `id="${e.id}" on ${path(e)} is also the name of a view`);
   issues.allChip = [...document.querySelectorAll('.s4-chip-set .s4-chip[aria-pressed="true"]')].filter((c) => /^(all|everything|any|show all)$/i.test(c.textContent.trim()))
     .map((c) => `a pressed "${c.textContent.trim()}" chip in ${path(c.parentElement)}`);
   if (loudFills.length > 1) issues.screenFilled = [`${loudFills.length} accent fills: ${loudFills.map((b) => '"' + b.textContent.trim().slice(0, 30) + '"').join(', ')}`];
@@ -610,6 +616,7 @@ async function lookClosely(v, url, label, lean, browser, barsBrowser) {
     (r.nav || []).forEach((x) => errors.add(`${at} ${x}: the highlight is a rounded rectangle that holds the icon and the label (nav-bar.css; never give .s4-nav-pill its own corner)`));
     (r.loud || []).forEach((x) => errors.add(`${at} ${x}: a status is a tint (no data-tone, or success, warning, info, error; the accent tones draw as a wash); only the state that needs action now is warm`));
     (r.rows || []).forEach((x) => errors.add(`${at} ${x}`));   /* one selection language: rows in the strong neutral, filling in with State (decision 0124) */
+    (r.viewId || []).forEach((x) => errors.add(`${at} ${x}: its link (#…) takes the page and the focus to that element instead of the view; give the element another id`));
     (r.allChip || []).forEach((x) => errors.add(`${at} ${x}: no chip for everything (decision 0070); give the set data-select="single" data-clearable, where none pressed is everything and pressing the pressed chip clears it`));
     r.filled.forEach((x) => warnings.add(`more than one filled button in an area: ${x}`));
     (r.screenSelected || []).forEach((x) => warnings.add(`${at} more than one accent selection on one screen at rest (decisions 0070, 0082: the navigation's selection is the one accent selection; others are neutral, as the Ink Track is): ${x}`));

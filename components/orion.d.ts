@@ -492,6 +492,7 @@ export interface S4Api {
     css: (property: string, element?: Element) => string;
     digits: (text: string) => string;
     emit: (target: EventTarget, name: string, detail?: unknown) => void;
+    esc: (text: unknown) => string;
     follow: (input: Element, run: () => void, property?: string) => void;
     inkCopies: (layers: Element[], items: () => Element[]) => (x: number, y: number, later?: boolean) => void | (() => void);
     intl: (element: Element | Lang | null | undefined, kind: 'NumberFormat' | 'DateTimeFormat' | 'ListFormat' | 'RelativeTimeFormat' | 'PluralRules' | 'Collator' | 'DisplayNames' | (string & {}), options?: object) => any;

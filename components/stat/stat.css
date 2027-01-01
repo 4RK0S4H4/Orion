@@ -8,8 +8,7 @@
    headline-small for dense dashboards; data-size="hero" raises the one number a screen exists for to display-medium
    (one a screen, decision 0060). Put stats in a pane, a card or an .s4-stat-row (wraps, 2 per row on phones). */
 @layer s4.components {
-  .s4-stat { display: flex; flex-direction: column; gap: var(--s4-space-1); min-inline-size: 0; }
-  .s4-stat :where(.s4-stat-label, .s4-stat-value, .s4-stat-meta) { overflow-wrap: anywhere; }
+  .s4-stat { display: flex; flex-direction: column; gap: var(--s4-space-1); max-inline-size: 100%; overflow-wrap: anywhere; }
   .s4-stat-label {
     color: var(--md-sys-color-on-surface-variant);
     font-family: var(--md-sys-typescale-label-large-font);
@@ -26,17 +25,15 @@
     letter-spacing: var(--md-sys-typescale-display-small-tracking);
     font-weight: var(--md-sys-typescale-emphasized-display-small-weight);
     font-variant-numeric: tabular-nums;
-    overflow-wrap: break-word;
+    overflow-wrap: break-word;   /* a word too, but a figure only when the whole row is too narrow for it */
   }
   .s4-stat[data-size="small"] .s4-stat-value {
-    font-family: var(--md-sys-typescale-headline-small-font);
     font-size: var(--md-sys-typescale-headline-small-size);
     line-height: var(--md-sys-typescale-headline-small-line-height);
     letter-spacing: var(--md-sys-typescale-headline-small-tracking);
     font-weight: var(--md-sys-typescale-emphasized-headline-small-weight);
   }
   .s4-stat[data-size="hero"] .s4-stat-value {
-    font-family: var(--md-sys-typescale-display-medium-font);
     font-size: var(--md-sys-typescale-display-medium-size);
     line-height: var(--md-sys-typescale-display-medium-line-height);
     letter-spacing: var(--md-sys-typescale-display-medium-tracking);
@@ -54,10 +51,8 @@
     letter-spacing: var(--md-sys-typescale-body-small-tracking);
   }
   /* a row of stats: as many as fit, at least two per row even on a phone; with larger text a column is at least 8em, so a figure
-     or a label is never squeezed into a box narrower than its words (issue 78: one per row at 200% text on a 320 screen) */
-  .s4-stat-row {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, max(min(var(--s4-stat-min, 160px), calc(50% - var(--s4-space-2))), 8em)), 1fr));
-    gap: var(--s4-space-6) var(--s4-space-4);
-  }
+     or a label is never squeezed into a box narrower than its words (issue 78: one per row at 200% text on a 320 screen). A stat is
+     never narrower than its figure either: the row wraps instead (round 162; a grid of equal columns cut £616,734 in two at 390) */
+  .s4-stat-row { display: flex; flex-wrap: wrap; gap: var(--s4-space-6) var(--s4-space-4); }
+  .s4-stat-row > * { flex: 1 1 max(min(var(--s4-stat-min, 160px), 50% - var(--s4-space-2) - 0.5px), 8em); }
 }

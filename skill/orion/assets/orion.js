@@ -2828,6 +2828,11 @@ S4.register('fab', '.s4-fab-label', function (label) {
       var x = !e.defaultPrevented && e.target.closest && e.target.closest('.s4-nav-item[aria-current="page"][data-view]'), v = x && base(app);
       if (v && v.dataset.view !== x.dataset.view) show(app, x.dataset.view, 1);
     });
+    /* the window got narrower and what had the focus went (the rail, a list whose detail is open): the same place in the bar has it, else main (round 162) */
+    app.addEventListener('focusout', function (e) {
+      var x = e.target;
+      requestAnimationFrame(function () { if (x.isConnected && !x.getClientRects().length) S4.util.back(S4.util.all(app, '.s4-nav-item[data-view="' + x.dataset.view + '"]')); });
+    });
     app.addEventListener('s4-change', function (e) {
       var nav = e.target;
       if (!nav.matches || !nav.matches('.s4-nav-bar, .s4-nav-rail') || !e.detail || !e.detail.item) return;

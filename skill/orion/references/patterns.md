@@ -101,7 +101,7 @@ The most ordinary tool: rows to look through, and the one that is open beside th
 
 ```html
 <div class="s4-split" id="work" style="--s4-split-list: calc(100% - 22rem)">
-  <section class="s4-split-pane" aria-label="Bills"><div class="s4-table-wrap"><table class="s4-table" id="bills" aria-label="Bills"><thead><tr>
+  <section class="s4-split-pane" aria-label="Bills"><!-- a filter bar goes here --><div class="s4-table-wrap"><table class="s4-table" id="bills" aria-label="Bills"><thead><tr>
     <th scope="col" data-field="vendor" data-primary>Vendor</th><th scope="col" data-field="due" data-format="date">Due</th><th scope="col" class="s4-num" data-field="amount" data-format="currency:USD">Amount</th>
   </tr></thead></table></div></section>
   <section class="s4-split-pane" data-sticky aria-label="Bill">
@@ -128,6 +128,7 @@ The most ordinary tool: rows to look through, and the one that is open beside th
   while it has 600 for itself; narrower, each row becomes a block. So beside a detail give it five columns at most, the rest in the detail, and look at 900 and 1280 wide. `data-resizable`
   lets people drag the line, but its first pane stops at 60%.
 - **The phone (under 840):** the table alone, then the detail in its place, with Back in the top bar, its title from `data-detail-title`, and the focus back on the row. All of it by itself.
+- **A filter bar** goes in the first pane, right above the table: it belongs to the rows, so on a phone it leaves with them. Above the split it stays over the open record, where it filters nothing anyone sees.
 - **With a select column** a click with the mouse picks the row; a double-click, Enter or a tap opens it. Say so once, or give the name cell a button (`cell:`) that people can see.
 - **A pane, a page, or in place?** *A pane* when people go through row after row and what they read is short: a dozen fields, one or two actions. *A page* (`data-page-open` in the name
   cell) when the thing has tabs, a table or a long form of its own, when people send its address to each other, or when the table needs the whole width. *In place* (`detail:` and `th[data-row-expand]`) for three more

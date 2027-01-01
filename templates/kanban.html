@@ -14,7 +14,7 @@
      a finger (hold, then drag) or the keyboard; a story opens as a page; a new pitch is typed in place. -->
 <script>(function (k) { try { var t = JSON.parse(localStorage.getItem(k) || 'null'); if (t && t.mode && t.mode !== 'system') document.documentElement.dataset.theme = t.mode; } catch (e) {} })('orion-template-theme');</script>
 <link rel="preload" href="../components/assets/inter-app.woff2?v=2c7b6d7" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../components/orion.core.min.css?v=90b4939">
+<link rel="stylesheet" href="../components/orion.core.min.css?v=841c3a4">
 <link rel="stylesheet" href="../components/orion.commands.min.css?v=a0c5dfd">
 <link rel="stylesheet" href="../components/orion.direct.min.css?v=adee227">
 <link rel="stylesheet" href="../components/orion.charts.min.css?v=4378a30">
@@ -67,7 +67,7 @@
           <div class="pr-close"><span class="pr-caption">Closes At 22:30</span><span class="pr-close-time">3h 20m</span></div>
           <div class="pr-slots"><span class="pr-caption">Front Page · 3 Of 4</span><div role="img" aria-label="Front page: 3 of 4 slots filled"><i data-filled></i><i data-filled></i><i data-filled></i><i></i></div></div>
         </section>
-        <div class="s4-board" id="board" aria-label="Tonight’s Stories">
+        <div class="s4-board" id="pr-board" aria-label="Tonight’s Stories">
           <section class="s4-lane" aria-labelledby="l-pitched"><header class="s4-lane-head"><h2 class="s4-lane-title" id="l-pitched">Pitched</h2><span class="s4-lane-count"></span></header>
             <ul class="s4-lane-items" data-reorder data-reorder-group="board" aria-label="Pitched" data-lane="Pitched"></ul>
             <footer class="s4-lane-foot"><button class="s4-button" data-variant="text" data-size="s" type="button" data-lane-add="Working headline"><span class="s4-icon" data-icon="add"></span>Add Story</button></footer></section>
@@ -119,7 +119,7 @@
   </nav>
 </div>
 <script src="../components/assets/icons-app.js?v=667bb2a"></script>
-<script src="../components/orion.core.min.js?v=31eb75e"></script>
+<script src="../components/orion.core.min.js?v=5952641"></script>
 <script src="../components/orion.commands.min.js?v=cb264c2"></script>
 <script src="../components/orion.direct.min.js?v=df536f3"></script>
 <script src="../components/orion.charts.min.js?v=d00c7c6"></script>
@@ -144,7 +144,7 @@ var cards = [
   { id: 'c12', lane: 'Published', desk: 'Politics', title: 'Turnout hits a ten-year high', who: 'JW', words: 700, target: 700, due: '16:05' },
   { id: 'c13', lane: 'Published', desk: 'Sports', title: 'Marathon closes the bridge on Sunday', who: 'SO', words: 350, target: 350, due: '14:40' }
 ];
-var app = document.querySelector('.s4-app'), lanes = Array.prototype.slice.call(document.querySelectorAll('#board .s4-lane-items')), LANES = lanes.map(function (l) { return l.dataset.lane; });
+var app = document.querySelector('.s4-app'), lanes = Array.prototype.slice.call(document.querySelectorAll('#pr-board .s4-lane-items')), LANES = lanes.map(function (l) { return l.dataset.lane; });
 function esc(t) { var d = document.createElement('div'); d.textContent = t; return d.innerHTML; }
 function cardEl(c) {
   var li = document.createElement('li'); li.className = 'kb-card'; li.dataset.id = c.id; li.setAttribute('data-reorder-surface', '');
@@ -161,13 +161,13 @@ function counts() {
 cards.forEach(function (c) { lanes[LANES.indexOf(c.lane)].appendChild(cardEl(c)); });
 counts();
 /* dropped somewhere new: remember the lane, say so, offer the way back */
-document.getElementById('board').addEventListener('s4-reorder', function (e) {
+document.getElementById('pr-board').addEventListener('s4-reorder', function (e) {
   var d = e.detail, c = cards.filter(function (x) { return x.id === d.item.dataset.id; })[0];
   if (c && d.toList !== d.fromList) { c.lane = d.toList.dataset.lane; S4.snackbar({ text: c.title + ' moved to ' + c.lane, action: 'Undo', onAction: function () { S4.reorder.move(d.item, d.from, d.fromList); c.lane = d.fromList.dataset.lane; counts(); } }); }
   counts();
 });
 /* a new card is typed in place, at the foot of its lane (decision 0047): the board opens the draft, Pressroom makes the card */
-document.getElementById('board').addEventListener('s4-lane-add', function (e) {
+document.getElementById('pr-board').addEventListener('s4-lane-add', function (e) {
   var list = e.detail.list, c = { id: 'c' + Date.now(), lane: list.dataset.lane, desk: 'City', title: e.detail.value, who: 'ME', words: 0, target: 600, due: 'Tonight' };
   cards.push(c); list.appendChild(cardEl(c)); counts();
 });
