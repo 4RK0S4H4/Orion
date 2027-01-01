@@ -648,7 +648,7 @@ for (const [f, c] of Object.entries(refs)) outputs['skill/orion/references/' + f
    GitHub #40: app sessions with only the skill followed components/app/README.md and examples/ to nothing). Generated
    references only; the hand-written ones are their own source. scripts/check-skill-links.mjs fails any pointer left. */
 {
-  const HAND = ['patterns.md', 'setup.md', 'dials.md', 'app-rules.md', 'sites.md', 'characters.md', 'checker.md'];
+  const HAND = ['patterns.md', 'setup.md', 'dials.md', 'app-rules.md', 'sites.md', 'characters.md', 'checker.md', 'working.md'];
   const inSkill = (u) => typeof outputs['skill/orion/' + u] === 'string' || existsSync(join(root, 'skill/orion', u));
   const COMPS = new Set(GROUPS.flatMap(([, v]) => v));
   const point = (u, file) => {

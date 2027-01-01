@@ -143,6 +143,11 @@ filled, a block's contrast in every scheme and where its question stands, everyt
 layouts, a table that does not ask, the shared undo, the palette's sources, the view that fills the window, dense and fitting columns, and the table's one list of methods
 against the code. The parts that need neither the DevTools protocol nor touch run in Firefox and WebKit too (`--browser=`). `--only=5,12` runs parts, `--shots=dir` keeps pictures.
 
+**`npm run test:use`** (`tests/use.mjs`, round 162): six templates used for a while at 390 and 1280, four rounds of the same steps (the navigation and Back, tabs, menus, panels and their
+choices, the palette, a row opened, rows ticked, a chip, a long scroll, a smaller window). After every step: the focus, one chosen tab in each bar, nothing out of its box, nothing still moving, a
+quiet console. After the rounds: no more elements or listeners. About a minute and a half; `--only=workspace --width=390 --say` for one. A fault that is being fixed elsewhere goes in its `KNOWN` list,
+which fails the run once the fault is gone.
+
 **`npm run test:workspace`** (`tests/workspace.mjs`, decision 0147): the workspace in thirteen parts: the squeezed pane it answers, folding at 38 widths and back, every command and where the focus is
 after it, what a pane holds through every move, drags with a mouse and a finger, dividers (a drag is held to the layouts of the two panes beside it), the bottom pane, arrangements good and
 broken, F6 and the window's tones, a phone, right-to-left, forced colors, motion, zoom and paper, panes that come and go, and what does not ask. `--browser=`, `--only=` and `--shots=` as above.

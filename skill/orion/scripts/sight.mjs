@@ -127,10 +127,10 @@ export async function pictureAudit(page, screens = 12) {
 /* the widths between and beyond the two a page is looked at closely: a small phone, a tablet, a small laptop, a common laptop, a large
    screen. Coverage review F5: a dashboard split its money across two lines at 1440 and at no width that was checked */
 export const WIDTHS = [320, 768, 1024, 1440, 1920];
-export async function widthsAudit(page, look, views) {
+export async function widthsAudit(page, look, views, sizes = WIDTHS.map((w) => [w, w < 500 ? 700 : 900])) {
   const out = [];
-  for (const w of WIDTHS) {
-    await page.setViewportSize({ width: w, height: w < 500 ? 700 : 900 });
+  for (const [w, height] of sizes) {
+    await page.setViewportSize({ width: w, height });
     /* on a loaded machine the page may draw a frame or two before it has the new width: the wait starts once it has, so what draws itself again a frame after its size (a chart) has done so */
     await until(page, (w) => innerWidth === w, w); await quiet(page);
     for (const v of [null, ...views]) {

@@ -14,6 +14,10 @@ across lines or a box one glyph wide, a word cut at the edge of a box that clips
 an ellipsis or a line clamp, or let the words fit: a small cover sets its title smaller), a part outside its component, window controls short of the window's edges, and the
 same word and overflow checks frozen in the middle of every motion (rail, dialog, panel, menu, expand, page). Look at the two screenshots it saves too. Fix what it reports, run it once more, then hand over.
 
+**`--desktop`** is for a tool people use at a desk. It adds four sizes of a window there (1280 by 660, 1536 by 760, 1920 by 960, 2560 by 1320: common screens less the system's bar and the window's own), in light
+with scrollbars, over every view. It fails what sticks out or splits there and a control that no scrolling brings on screen; it warns when an app's main action comes only after scrolling; and it saves a picture of each size. Open them: a card stretched over
+nothing on the largest is for you to see.
+
 **No browser here** (decision 0131): the checks that read the page's files run first and are always reported (the CSS lint,
 invented tokens, fonts, the lean packs and icon file, direct clipboard calls, and unknown `s4-` classes and icon names read
 from the markup and from what your scripts write: `class="…"` and `data-icon="…"` in strings and template literals, `className`, `classList`,

@@ -135,6 +135,7 @@ last destination. Keep one shell (`.s4-app`) per page. The shell writes its own 
 
 ## The shell
 
+- A view's name is its address (`#bills`), so no element may have that name as its `id`: the link would take the page and the focus there.
 - The window scrolls; the top app bar, rail and nav bar are sticky. The top app bar turns to glass by itself when content
   scrolls under it. Don't add your own fixed bars or an inner full-height scroller.
 - Window classes are container queries on `.s4-app`: compact < 600 (nav bar), medium 600–839 (nav bar), expanded ≥ 840

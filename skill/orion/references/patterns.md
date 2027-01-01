@@ -498,6 +498,7 @@ box.addEventListener('keydown', (e) => {
 - Use the same app-name prefix for the theme key, so an app's settings are easy to find and clear.
 - Anything bigger, shared or sensitive belongs on a server; say so rather than storing it in the browser.
 - After a destructive change, keep the removed item in memory until the Undo snackbar times out.
+- A failed save, two tabs, imports, backups: `working.md`, "An app that keeps data".
 
 ## Theming API
 

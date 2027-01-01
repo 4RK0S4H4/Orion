@@ -1076,7 +1076,7 @@ Do, then offer Undo, instead of "Are you sure?".
     field), inside the click's own turn, on desktop and phone; never from `S4.palette.open()` or for another field. [0087]
 - Dialogs never focus a text field. [0043]
 - **No flow leaves focus on `<body>`**: Back, Escape, close, add in place, `S4.app.go`, a commit, cancel, Undo, a hidden
-  bar, a removed row, a closed tab, a command. Call `S4.util.release(box, to)` before hiding what may hold focus. Closing
+  bar, a removed row, a closed tab, a command, a window made narrower (the same place in the nav bar has it, else main; round 162). Call `S4.util.release(box, to)` before hiding what may hold focus. Closing
   a dialog, sheet or palette with no opener returns focus to what had it, else to main (`S4.util.land()`). [0065, 0069,
   0076]
 - **Escape** closes whatever an opener opened and leaves focus on the opener, from any of its buttons. [0073]
@@ -1457,7 +1457,8 @@ invented tokens, fonts, the lean packs and icon file, the direct clipboard call,
 `s4-` classes and icon names read from the markup (`markup.mjs`) and, where the source leaves no doubt, from what the page's own scripts write (`written.mjs`, `bad-static-script.html`; round 159). `--static` runs only those. With no Playwright or no
 Chromium it prints them, then one line naming the browser checks it skipped and what they need (`--chromium=<path>`,
 `S4_CHROMIUM`; nothing is downloaded). Exit 0 clean, 1 errors, 2 usage, 3 the static half clean but the browser checks
-did not run. Proven with no browser by `npm run test:static` (CI: the `tokens` job, no Playwright; the
+did not run. `--desktop` (round 162, GitHub #60, `bad-desktop.html`) adds four sizes of a window on a desk, over every view: what does not fit, a control no scrolling reaches, a main action
+below the first screen, and a picture of each. Proven with no browser by `npm run test:static` (CI: the `tokens` job, no Playwright; the
 `checker-no-browser` job, Playwright with no Chromium); fixtures `bad-static`, `bad-lean-date`, `bad-site-gap`,
 `ok-lean-reading`, `ok-lean-packs`.)
 (0127: the 1280 light pass runs with the classic scrollbars of a Windows or Linux desktop. `native.mjs` **fails** a link in the
@@ -1505,6 +1506,8 @@ reference holds each rule [0117].
   picture are measured on its pixels (`bad-picture-words.html`, `ok-picture-words.html`, `bad-wide-figure.html`). [0144]
 - `test:table` (`tests/working-table.mjs`): cells, refusals, undo, paste, fill, the opt-ins with everything the table already did, 5,000 rows by a count of nodes and layouts, the palette's
   sources, the filling view, dense and fitting columns. [0146]
+- `test:use` (`tests/use.mjs`, round 162): six templates used in rounds of the same steps at 390 and 1280; after each the focus, one chosen tab a bar, nothing out of its box, nothing still moving,
+  a quiet console; after the rounds as many elements and listeners as before.
 - `test:workspace` (`tests/workspace.mjs`): folding at 38 widths, every command and where the focus is after it, what a pane holds, drags, dividers by a count of layouts, arrangements that are
   not what they should be, F6, a phone, right-to-left, forced colors, zoom, paper. [0147]
 - `test:assistant` (`tests/assistant.mjs`): 1,500 words arriving, following and letting go, the formatter cut at every letter, hostile text, Stop and errors, approval, what is said, a page, a pane and
@@ -1543,7 +1546,7 @@ reference holds each rule [0117].
   `color-kit.js`; the color engine loads only when a page sets a seed, round 0071), `components/assets/inter-app.woff2`
   and `inter-site.woff2` (`scripts/font-subset.mjs`), `components/api.json`, `skill/orion/assets/*`,
   `skill/orion/references/*` except the hand-written `patterns.md`, `setup.md`, `dials.md`, `app-rules.md`, `sites.md`,
-  `characters.md`, `languages.md` and `checker.md` (and in `setup.md` the tables between its markers); `npm run build`
+  `characters.md`, `languages.md`, `checker.md` and `working.md` (and in `setup.md` the tables between its markers); `npm run build`
   stamps every local asset's `?v=`.
 - A new clickable component reads `--s4-shape-control` and joins `dialAudit`. [0058]
 - Before naming a class or attribute, grep for it.

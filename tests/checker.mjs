@@ -414,6 +414,11 @@ console.log('a single-file build reports only the app\'s own error');
   }
   const clipOk = spawnSync(process.execPath, [join(root, 'skill/orion/scripts/check.mjs'), join(root, 'tests/fixtures/ok-clipped-words.html'), '--out', out], { encoding: 'utf8', timeout: 120000 });
   expect(!/words cut by a box that clips/.test(clipOk.stdout) && clipOk.status !== 3, `ok-clipped-words.html: truncation on purpose is not called cut (exit ${clipOk.status}): ${(clipOk.stdout.match(/.*words cut by a box.*/) || [''])[0].slice(0, 160)}`);
+  /* round 162, GitHub #60: what only the low window of a laptop cuts off is found with --desktop, and only there; a template is clean at those sizes */
+  for (const [f, desk, ok, what] of [['tests/fixtures/bad-desktop.html', false, true, 'nothing without --desktop'], ['tests/fixtures/bad-desktop.html', true, false, 'a button no scrolling reaches at 1280 by 660'], ['templates/list-detail.html', true, true, 'a template at the desktop sizes']]) {
+    const r = spawnSync(process.execPath, [join(root, 'skill/orion/scripts/check.mjs'), join(root, f), ...(desk ? ['--desktop'] : []), '--out', out], { encoding: 'utf8', timeout: 180000 });
+    expect(ok ? r.status === 0 : r.status === 1 && /\[1280 by 660\] cut off: button "Close the Day"/.test(r.stdout) && /1 error\(s\)/.test(r.stdout), `${f}${desk ? ' --desktop' : ''}: ${what} (exit ${r.status}): ${(r.stdout.match(/✗ .*/) || [''])[0].slice(0, 200)}`);
+  }
   /* round 152: words over a picture that read, a unit after a number, a drop cap, words on glass */
   for (const ok of ['ok-picture-words.html', 'ok-words-as-drawn.html']) {
     const g = spawnSync(process.execPath, [join(root, 'skill/orion/scripts/check.mjs'), join(root, 'tests/fixtures', ok), '--out', out], { encoding: 'utf8', timeout: 120000 });
