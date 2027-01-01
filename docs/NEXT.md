@@ -3,8 +3,8 @@
 One page: what is true today. Replace what it says as things change; the story goes in the CHANGELOG, a decision record or
 `history/`. (`npm run check:docs` holds it to a page.)
 
-**Released:** 2.3.0 (2026-12-23). **On `main`, unreleased:** all of 3.0.0, rounds 145 to 161, published on 2026-12-31.
-**Being built:** round 162, what the last review found.
+**Released:** 2.3.0 (2026-12-23). **On `main`, unreleased:** all of 3.0.0, rounds 145 to 162, published on 2027-01-01.
+**Being built:** nothing; 3.0.0 waits for the owner's check and the release.
 
 ## 3.0.0
 
@@ -13,12 +13,10 @@ fixed, and whatever would make Orion the best base for any app, any desktop app 
 or pushed into something unique. The session leading it decides; the owner gives opinions.
 
 The plan, its promises and the state of every round: [`plans/3.0.md`](plans/3.0.md). The independent review of the whole is
-done; its answer was "release after fixes". Round 162 is those fixes, on two branches: `round162/tables` (tables, filters, the palette) and
-`round162/rest` (the release script, upgrades, the workspace, stats, the skill, the checker, `test:use`). Then, in this order:
+done; its answer was "release after fixes", and round 162 is those fixes. Left, in this order:
 
-1. Both branches on `main`, all checks and CI green.
-2. The owner's own check on a phone ([`device-check.md`](device-check.md)).
-3. The release ("Releases" in [`framework.md`](framework.md)), which closes the issues below.
+1. The owner's own check on a phone ([`device-check.md`](device-check.md)).
+2. The release ("Releases" in [`framework.md`](framework.md)), which closes the issues below.
 
 ## Open issues
 
